@@ -1,0 +1,8 @@
+
+== 0. flags
+PASS  "(none)": variant off, tuning 3,120,520,120,600, nothing installed  — {"v":null,"b1":false,"t":[3,120,520,120,600],"own":false,"ammo":3}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3": variant off, tuning 3,120,520,120,600, nothing installed  — {"v":null,"b1":false,"t":[3,120,520,120,600],"own":false,"ammo":3}
+PASS  "b1=G": variant G, tuning 10,110,260,120,600, installed  — {"v":"G","b1":true,"t":[10,110,260,120,600],"own":true,"ammo":10}
+PASS  "b1=m": variant M, tuning 10,110,260,120,600, installed  — {"v":"M","b1":true,"t":[10,110,260,120,600],"own":true,"ammo":10}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b1=S": variant S, tuning 10,110,260,120,600, installed  — {"v":"S","b1":true,"t":[10,110,260,120,600],"own":true,"ammo":10}
+PASS  "b1=X": variant off, tuning 3,120,520,120,600, nothing installed  — {"v":null,"b1":false,"t":[3,120,520,120,600],"own":false,"ammo":3}
