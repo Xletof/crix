@@ -396,7 +396,7 @@ export function installB2Super(scene, api, wrap, voice) {
       st.locks.forEach((e, k0) => {
         if (!live(e)) return;
         const r = (e.cfg?.radius ?? 22) * 1.15;
-        if (TB && !inSector(p, e, hh)) { diamond(e.x, e.y, r, ICE, 0.35, 2); return; }
+        if (TB && !inSector(p, e, hh)) { diamond(e.x, e.y, r, ICE, 0.55, 2); return; }
         const k = TB ? nAct++ : k0;
         g.lineStyle(2, VIOLET, 0.45); g.lineBetween(p.x, p.y, e.x, e.y);
         diamond(e.x, e.y, r, ICE, 0.95, 3);
@@ -412,7 +412,7 @@ export function installB2Super(scene, api, wrap, voice) {
       const x = f.e && live(f.e) ? f.e.x : f.x, y = f.e && live(f.e) ? f.e.y : f.y;
       const R0 = (f.e?.cfg?.radius ?? 22);
       if (f.kind === 'lock') diamond(x, y, R0 * (1.9 - 0.75 * u), ICE, 1 - u, 3);
-      else if (f.kind === 'drop') diamond(x, y, R0 * 1.15, ICE, 0.35 * (1 - u), 2);
+      else if (f.kind === 'drop') diamond(x, y, R0 * 1.15, ICE, 0.55 * (1 - u), 2);
       else if (f.kind === 'release') {
         diamond(x, y, R0 * (1.15 + 0.6 * u), ICE, 1 - u, 3);
         if (p?.alive) { g.lineStyle(2.5, VIOLET, 0.7 * (1 - u)); g.lineBetween(p.x + (x - p.x) * u, p.y + (y - p.y) * u, x, y); }
