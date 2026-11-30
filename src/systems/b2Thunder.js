@@ -120,13 +120,15 @@ export const ZAP = {
 export const ASCEND = {
   version: 1,
   keepS: 0.012, xfadeS: 0.014,  // R7's opening, sample for sample, then an equal-power crossfade
-  level: 1.8,                 // the release, into the composite (R7's opening keeps ZAP.level); sets R8 at or
+  level: 1.72,                // the release, into the composite (R7's opening keeps ZAP.level); sets R8 at or
                               // under R7's max momentary loudness on the kit path at 44.1 and 48 kHz
   send: 0.45, ceiling: 1.0, endS: 0.7,
   f0: 160, riseSemis: 1, riseAtS: 0.014, riseS: 0.045,   // the arc's rate: 160 Hz (R7's buzz), up a semitone, S-shaped
   jitter: 0.05, wander: [2.3, 0.015],                    // per-cycle unsteadiness; a slow random wander (Hz, depth)
   duty: [0.24, 0.36, 0.035],  // burst width (cycle fraction): from -> to, tau s (the arc fattens as it opens)
   ampVar: 0.5, dropout: 0.07, double: 0.1,              // per-cycle strength spread, skipped cycles, double strikes
+  irregS: 0.065,              // ... grown in over this: the pressure holds steady through the rise (no dip and
+                              // swell that could read as a second attack), then the arc turns ragged
   tilt: 0.85,                 // the arc's noise, white -> pink (0..1): a full discharge, not a hiss
   saw: 0.18,                  // a little band-limited saw at the arc's rate: enough pitch to carry the inflection
   formants: [[850, 1500, 1.2, 1.1], [2000, 3500, 1.1, 0.75]],   // [from Hz, to Hz, Q, gain]: broad, opening UP
@@ -278,9 +280,10 @@ function ascend(sr, seed) {
     P[0] += dt;
     if (P[0] >= 1) {   // a new cycle: its own strength, width, a skipped or a doubled strike
       P[0] -= 1; P[1] = r() * 2 - 1;
-      P[2] = r() < A.dropout ? 0 : 1 - A.ampVar * r();
+      const irr = t < A.irregS ? t / A.irregS : 1;
+      P[2] = r() < A.dropout * irr ? 0 : 1 - A.ampVar * irr * r();
       P[3] = (A.duty[1] + (A.duty[0] - A.duty[1]) * Math.exp(-t / A.duty[2])) * (0.75 + 0.5 * r());
-      P[7] = r() < A.double ? 0.35 + 0.3 * r() : -1;
+      P[7] = r() < A.double * irr ? 0.35 + 0.3 * r() : -1;
     }
     const ph = P[0], w = P[3];
     let gate = ph < w ? Math.sin((Math.PI * ph) / w) : 0;
