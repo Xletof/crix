@@ -1,0 +1,96 @@
+{
+ "scn": "crowdHold",
+ "info": {
+  "a": 5.061454830783555
+ },
+ "rep": {
+  "cast": 1,
+  "input": "hold-locks",
+  "locks": 5,
+  "spawned": 5,
+  "requested": 5,
+  "reported": 5,
+  "fanDeg": -77.1,
+  "anglesDeg": [
+   -90.5,
+   -86.6,
+   -77.1,
+   -75.7,
+   -62.9
+  ],
+  "directed": 4,
+  "maxDevFromCentreDeg": 14.2,
+  "merged": [
+   "0-1",
+   "2-3"
+  ],
+  "ends": {
+   "alive": 3,
+   "wall": 2
+  },
+  "contacts": 46,
+  "kills": 0,
+  "contactsContinue": true,
+  "worstDirDeg": 0,
+  "worstSpeed": 2.1e-16,
+  "worstRotDeg": 0,
+  "hidden": 0,
+  "bodyOff": 0,
+  "occludedTicks": 84,
+  "liveTicks": 165,
+  "locksGeom": [
+   {
+    "k": 0,
+    "lock": "grunt",
+    "perp": 8.4,
+    "thr": 47,
+    "along": 162.4,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 1,
+    "lock": "grunt",
+    "perp": 5.9,
+    "thr": 47,
+    "along": 205.6,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 3,
+    "lock": "grunt",
+    "perp": 0.9,
+    "thr": 47,
+    "along": 196.1,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 4,
+    "lock": "grunt",
+    "perp": 8.8,
+    "thr": 47,
+    "along": 151.5,
+    "clears": true,
+    "hit": true
+   }
+  ],
+  "traveled": [
+   null,
+   504,
+   null,
+   null,
+   576
+  ],
+  "endTicks": [
+   null,
+   28,
+   null,
+   null,
+   32
+  ],
+  "unexplained": []
+ },
+ "frames": 43
+}

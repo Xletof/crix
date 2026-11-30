@@ -1,0 +1,55 @@
+{
+ "scn": "crowdReal",
+ "info": {
+  "a": 5.061454830783555
+ },
+ "rep": {
+  "cast": 1,
+  "input": "tap",
+  "locks": 0,
+  "spawned": 5,
+  "requested": 5,
+  "reported": 5,
+  "fanDeg": -77.1,
+  "anglesDeg": [
+   -92.1,
+   -84.6,
+   -77.1,
+   -69.6,
+   -62.1
+  ],
+  "directed": 0,
+  "maxDevFromCentreDeg": 15,
+  "merged": [],
+  "ends": {
+   "alive": 5
+  },
+  "contacts": 23,
+  "kills": 23,
+  "contactsContinue": true,
+  "worstDirDeg": 0,
+  "worstSpeed": 0,
+  "worstRotDeg": 0,
+  "hidden": 0,
+  "bodyOff": 0,
+  "occludedTicks": 0,
+  "liveTicks": 175,
+  "locksGeom": [],
+  "traveled": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "endTicks": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "unexplained": []
+ },
+ "frames": 42
+}

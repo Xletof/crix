@@ -1,0 +1,95 @@
+{
+ "scn": "pivotMove",
+ "info": {
+  "a": 4.886921905584122
+ },
+ "rep": {
+  "cast": 1,
+  "input": "hold-locks",
+  "locks": 4,
+  "spawned": 5,
+  "requested": 5,
+  "reported": 5,
+  "fanDeg": 148.7,
+  "anglesDeg": [
+   133.7,
+   143.3,
+   -66.1,
+   -70.9,
+   -73.3
+  ],
+  "directed": 4,
+  "maxDevFromCentreDeg": 145.2,
+  "merged": [
+   "3-4"
+  ],
+  "ends": {
+   "wall": 2,
+   "alive": 3
+  },
+  "contacts": 11,
+  "kills": 0,
+  "contactsContinue": true,
+  "worstDirDeg": 0,
+  "worstSpeed": 2.1e-16,
+  "worstRotDeg": 0,
+  "hidden": 0,
+  "bodyOff": 0,
+  "occludedTicks": 34,
+  "liveTicks": 156,
+  "locksGeom": [
+   {
+    "k": 1,
+    "lock": "grunt",
+    "perp": 3.4,
+    "thr": 47,
+    "along": 172.9,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 2,
+    "lock": "grunt",
+    "perp": 20.5,
+    "thr": 47,
+    "along": 141,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 3,
+    "lock": "grunt",
+    "perp": 23,
+    "thr": 47,
+    "along": 198,
+    "clears": true,
+    "hit": true
+   },
+   {
+    "k": 4,
+    "lock": "grunt",
+    "perp": 24.1,
+    "thr": 47,
+    "along": 256.4,
+    "clears": true,
+    "hit": true
+   }
+  ],
+  "traveled": [
+   396,
+   522,
+   null,
+   null,
+   null
+  ],
+  "endTicks": [
+   22,
+   29,
+   null,
+   null,
+   null
+  ],
+  "unexplained": []
+ },
+ "frames": 43
+}

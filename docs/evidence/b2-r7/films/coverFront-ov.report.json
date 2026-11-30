@@ -1,0 +1,60 @@
+{
+ "scn": "coverFront",
+ "info": {
+  "a": 4.4505895925855405
+ },
+ "rep": {
+  "cast": 1,
+  "input": "tap",
+  "locks": 0,
+  "spawned": 5,
+  "requested": 5,
+  "reported": 5,
+  "fanDeg": -105,
+  "anglesDeg": [
+   -120,
+   -112.5,
+   -105,
+   -97.5,
+   -90
+  ],
+  "directed": 0,
+  "maxDevFromCentreDeg": 15,
+  "merged": [
+   "0-1",
+   "1-2",
+   "2-3"
+  ],
+  "ends": {
+   "alive": 3,
+   "wall": 2
+  },
+  "contacts": 3,
+  "kills": 0,
+  "contactsContinue": true,
+  "worstDirDeg": 0,
+  "worstSpeed": 0,
+  "worstRotDeg": 0,
+  "hidden": 0,
+  "bodyOff": 0,
+  "occludedTicks": 4,
+  "liveTicks": 112,
+  "locksGeom": [],
+  "traveled": [
+   null,
+   342,
+   324,
+   null,
+   null
+  ],
+  "endTicks": [
+   null,
+   19,
+   18,
+   null,
+   null
+  ],
+  "unexplained": []
+ },
+ "frames": 32
+}

@@ -218,6 +218,9 @@ A line at the top summarises the last cast. The overlay never appears without `&
 - **Taps go through the F key events.**
 - **Data:** `matrix/`.
 - **Films:** `films/` (60 fps, and 5× slowed), with contact sheets in `frames/`.
+  - Each overlay film (`-ov`) was re-rendered after the overlay fix and checked against a headless run of the
+    same scenario: the same cast, angles, contacts and ends (`films/*.report.json`).
+  - The plain films never used the overlay.
 
 | # | Scenario | Spawned | Ends | Errors in flight | What it shows |
 |---|---|---|---|---|---|
@@ -280,6 +283,8 @@ A line at the top summarises the last cast. The overlay never appears without `&
      - **The pellets are physically alive and flying throughout.** They are simply not drawn where the eye
        looks.
      - **Rendered frames:**
+       - **`frames/crowdReal-control-vs-b2pf.jpg`**, the clearest view: the same tap into a dying crowd, with
+         the control on top and `b2pf=1` below;
        - `frames/crowdReal-plain.jpg`: the five slugs vanish into the dying crowd;
        - `frames/crowdReal-pf.jpg`: the same with `b2pf=1`;
        - `frames/crowdTap-control-vs-b2pf.jpg`: the immortal crowd.

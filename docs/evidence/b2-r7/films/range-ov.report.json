@@ -1,0 +1,55 @@
+{
+ "scn": "range",
+ "info": {
+  "a": 0.17453292519943295
+ },
+ "rep": {
+  "cast": 1,
+  "input": "tap",
+  "locks": 0,
+  "spawned": 5,
+  "requested": 5,
+  "reported": 5,
+  "fanDeg": 10,
+  "anglesDeg": [
+   -5,
+   2.5,
+   10,
+   17.5,
+   25
+  ],
+  "directed": 0,
+  "maxDevFromCentreDeg": 15,
+  "merged": [],
+  "ends": {
+   "range": 5
+  },
+  "contacts": 0,
+  "kills": 0,
+  "contactsContinue": true,
+  "worstDirDeg": 0,
+  "worstSpeed": 2.1e-16,
+  "worstRotDeg": 0,
+  "hidden": 0,
+  "bodyOff": 0,
+  "occludedTicks": 0,
+  "liveTicks": 175,
+  "locksGeom": [],
+  "traveled": [
+   630,
+   630,
+   630,
+   630,
+   630
+  ],
+  "endTicks": [
+   35,
+   35,
+   35,
+   35,
+   35
+  ],
+  "unexplained": []
+ },
+ "frames": 47
+}
