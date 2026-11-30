@@ -1,0 +1,32 @@
+
+== 0. flags
+PASS  HC: visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2a=B2HC&b2aura=1: B2 on, Super sound B2HC, aura on, isolation on  — {"b2":true,"kind":"B2HC","aura":true,"iso":true,"auraObj":true}
+PASS  RT: visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2a=B2RT&b2aura=1: B2 on, Super sound B2RT, aura on, isolation on  — {"b2":true,"kind":"B2RT","aura":true,"iso":true,"auraObj":true}
+PASS  RTN: visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2a=B2RT: B2 on, Super sound B2RT, aura off, isolation on  — {"b2":true,"kind":"B2RT","aura":false,"iso":true,"auraObj":false}
+PASS  S: visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2a=B2S: B2 on, Super sound B2S, aura off, isolation on  — {"b2":true,"kind":"B2S","aura":false,"iso":true,"auraObj":false}
+PASS  lower case b2a=b2rt: B2 on, Super sound B2RT, aura off, isolation on  — {"b2":true,"kind":"B2RT","aura":false,"iso":true,"auraObj":false}
+PASS  R5 Reactor Detonation + aura still selectable: B2 on, Super sound B2RD, aura on, isolation on  — {"b2":true,"kind":"B2RD","aura":true,"iso":true,"auraObj":true}
+PASS  R5 aura with the B2S sound still selectable: B2 on, Super sound B2S, aura on, isolation on  — {"b2":true,"kind":"B2S","aura":true,"iso":true,"auraObj":true}
+PASS  legacy: B2-R3 + B2: B2 on, Super sound B2, aura off, isolation off  — {"b2":true,"kind":"B2","aura":false,"iso":false,"auraObj":false}
+PASS  legacy: B2-R2 + A: B2 on, Super sound A, aura off, isolation off  — {"b2":true,"kind":"A","aura":false,"iso":false,"auraObj":false}
+PASS  legacy: B2-R2 + B: B2 on, Super sound B, aura off, isolation off  — {"b2":true,"kind":"B","aura":false,"iso":false,"auraObj":false}
+PASS  b2aura without b2r=4 is ignored (with B2RT): B2 on, Super sound B2RT, aura off, isolation off  — {"b2":true,"kind":"B2RT","aura":false,"iso":false,"auraObj":false}
+PASS  B2RT without b2= does nothing: nothing installed  — {"b2":false,"kind":null,"aura":false,"iso":false,"auraObj":false}
+PASS  an unknown b2a value falls back to the B2-1 kit: B2 on, Super sound b2-1, aura off, isolation off  — {"b2":true,"kind":"b2-1","aura":false,"iso":false,"auraObj":false}
+
+== 1. gameplay parity: B2RT = B2-B
+PASS  RT (B2RT + aura), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 37 kills, 18855 draws
+PASS  RTN (B2RT), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 37 kills, 18855 draws
+PASS  HC (B2HC + aura), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 37 kills, 18855 draws
+PASS  RT, SWARM TIDE: = B2-B tick for tick  — 197 rounds, 44 kills, 19458 draws
+PASS  RT, MIXED s6, god mode off (shield hits, breaks, a death possible): = B2-B tick for tick  — 197 rounds, 35 kills, 19367 draws
+
+== 2. in the game: the rush on the committed cast only, one event per real blast
+PASS  B2RT: the wind-up sound starts only on the committed cast (none during a 40-tick held-F aim, a cancelled hold, a suppressed press or release); one discharge per real blast; each blast took over the rush (two hand-overs); the shipped Super shot replaced  — {"held":{"blasts":0,"rel":0,"kit":0,"wind":0,"hand":0,"live":[]},"released":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":1},"cancelled":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":1},"suppressedPress":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":1},"suppressedRelease":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":1},"second":{"blasts":2,"rel":2,"kit":2,"wind":2,"hand":2},"shipped":2}
+PASS  B2RT: the game's generic hit beep is not played for Super pellet hits (routed to the kit's impacts)  — {"beeps":12,"superHit":12}
+PASS  B2HC: the wind-up sound starts only on the committed cast (none during a 40-tick held-F aim, a cancelled hold, a suppressed press or release); one discharge per real blast; the shipped Super shot replaced  — {"held":{"blasts":0,"rel":0,"kit":0,"wind":0,"hand":null,"live":null},"released":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":null},"cancelled":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":null},"suppressedPress":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":null},"suppressedRelease":{"blasts":1,"rel":1,"kit":1,"wind":1,"hand":null},"second":{"blasts":2,"rel":2,"kit":2,"wind":2,"hand":null},"shipped":2}
+PASS  B2HC: the game's generic hit beep is not played for Super pellet hits (routed to the kit's impacts)  — {"beeps":12,"superHit":12}
+
+== 3. renders (structure and identity; NOT a listening test)
+PASS  b2Audio.js, b2Thunder.js and the worker draw no Math.random and set no timer (private streams; the capture rig and the parity harness own the clocks)
+PASS  no legacy layer in R6: kitR6 and b2Thunder.js use no sawtooth and no B2_TONES (the E6 pip); kitR6 calls none of B2's release / cooldown / wind-up layers (only handBed / releaseBed for the charge bed) and schedules no oscillator  — kitR6 4461 chars, b2Thunder 28078 chars

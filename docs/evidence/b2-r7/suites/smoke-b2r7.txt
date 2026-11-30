@@ -1,0 +1,83 @@
+
+== 0. flags
+PASS  control B2RT + aura: B2 on, Super sound B2RT, diagnostic 0, depth sort off  — {"b2":true,"kind":"B2RT","pd":0,"pdObj":false,"pf":false}
+PASS  A: B2RZ + aura: B2 on, Super sound B2RZ, diagnostic 0, depth sort off  — {"b2":true,"kind":"B2RZ","pd":0,"pdObj":false,"pf":false}
+PASS  B: B2RT + aura + b2pf=1: B2 on, Super sound B2RT, diagnostic 0, depth sort on  — {"b2":true,"kind":"B2RT","pd":0,"pdObj":false,"pf":true}
+PASS  C: B2RZ + aura + b2pf=1: B2 on, Super sound B2RZ, diagnostic 0, depth sort on  — {"b2":true,"kind":"B2RZ","pd":0,"pdObj":false,"pf":true}
+PASS  diagnostic b2pd=1 (records, no overlay): B2 on, Super sound B2RT, diagnostic 1, depth sort off  — {"b2":true,"kind":"B2RT","pd":1,"pdObj":true,"pf":false}
+PASS  diagnostic b2pd=2 (with the overlay): B2 on, Super sound B2RZ, diagnostic 2, depth sort off  — {"b2":true,"kind":"B2RZ","pd":2,"pdObj":true,"pf":false}
+PASS  lower case b2a=b2rz: B2 on, Super sound B2RZ, diagnostic 0, depth sort off  — {"b2":true,"kind":"B2RZ","pd":0,"pdObj":false,"pf":false}
+PASS  R5 Heavy Cannon still selectable: B2 on, Super sound B2HC, diagnostic 0, depth sort off  — {"b2":true,"kind":"B2HC","pd":0,"pdObj":false,"pf":false}
+PASS  b2pd=3 and b2pf=2 are ignored: B2 on, Super sound B2RT, diagnostic 0, depth sort off  — {"b2":true,"kind":"B2RT","pd":0,"pdObj":false,"pf":false}
+PASS  without b2= nothing installs (b2a=B2RZ&b2pd=2&b2pf=1): nothing installed  — {"b2":false,"kind":null,"pd":0,"pdObj":false,"pf":false}
+
+== 1. renders (structure and identity; NOT a listening test)
+PASS  R6 (B2RT) at 44.1 kHz is the approved render bit for bit: wind-up rush, event (L, R), three impacts and the four stems hash as pinned before B2-R7  — all 10 identical
+PASS  R6 (B2RT) at 48 kHz is the approved render bit for bit: wind-up rush, event (L, R), three impacts and the four stems hash as pinned before B2-R7  — all 10 identical
+PASS  R7 keeps R6 inside it: the wind-up rush and the impacts identical; R6's energy, dry, body and room stems identical sample for sample in R7 (after the limiter: R6 is limited by its own curve and never again)
+PASS  R7 = R6 + the electrical discharge: the six stems sum to the event before its end fade (residual 8.6e-8); its peak 1.0000 stays under the layer's ceiling 1
+PASS  the electrical discharge sits at the blast: 81.9% of its energy in the first 150 ms (>= 80%), and it leaves the low end to R6 (1.78% under 120 Hz; < 2%)
+PASS  its timbre moves bright to dark (the "ZZYYU"): the direct layer's spectral centroid (log-spaced 200 Hz-10 kHz) 2067 Hz at 10 ms, 685 Hz at 80 ms (above 1.5 kHz early, at least 40% lower by 80 ms)
+PASS  no falling glide (the rejected legacy signature): the dominant 60-1500 Hz peak never falls more than 3 semitones over 0.1 s or longer, in the R7 event and in the layer alone  — {"event":{"dur":0,"semis":0},"layer":{"dur":0,"semis":0}}
+PASS  no second event: the R7 event has no onset R6 does not have (5 ms RMS, +6 dB over 40 ms), and the layer alone has none after its own start  — {"R6":[595],"R7":[595],"layer":[]}
+PASS  R7 is deterministic and clean at both rates: two renders identical, every sample finite, no edge at either end
+PASS  the rush across the hand-over is R6's exactly (no dip: every 10 ms window from the blast to 50 ms within 1.5 dB of the wind-up rush), and with the electrical discharge the electrical part bursts at the blast and is back under +3 dB by 100 ms  — {"R6":[-0.8,0.9,0.6,0.1,-4.7],"R7rush":[-0.8,0.9,0.6,0.1,-4.7],"R7electrical":[7.8,5.1,4.9,5.5,-0.7]}
+
+== 2. in the game (live audio)
+PASS  B2RZ in the game: its kit plays the R7 render (design RZ) made off the main thread in the worker; each committed cast is one wind-up, one hand-over and one event  — {"kind":"B2RZ","design":"RZ","windups":2,"blasts":2,"hand":2,"game":2,"render":{"mode":"worker","mainMs":0,"workerMs":305.5,"steps":0,"sync":0,"readyAtMs":508.6}}
+PASS  one AudioContext, B2RT's kit then B2RZ's: each plays its own render (each channel nulls against its own design's Node render to its beds' floor, and NOT against the other's)  — {"rtVsRT":-55.8,"rtVsRZ":-6.2,"rzVsRZ":-56.6,"rzVsRT":-7.1,"designs":["RT","RZ"]}
+
+== 3. gameplay parity: = B2-B (with the F-release candidate, as the links ship) tick for tick
+PASS  the control (B2RT + aura, the R6 link), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  A (B2RZ + aura), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  B (B2RT + aura + b2pf=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, depth-sorted 570 pellet-frames
+PASS  C (B2RZ + aura + b2pf=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, depth-sorted 570 pellet-frames
+PASS  the diagnostic, recording (b2pd=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, diagnostic 4 casts 20 pellets 3 contacts
+PASS  the diagnostic with its overlay (b2pd=2) and C, MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, diagnostic 4 casts 20 pellets 3 contacts, depth-sorted 570 pellet-frames
+PASS  C + the diagnostic, SWARM TIDE: = B2-B (with b2c) tick for tick  — 197 rounds, 42 kills, 19183 draws
+PASS  C + the diagnostic, MIXED s6, god mode off: = B2-B (with b2c) tick for tick  — 197 rounds, 36 kills, 19747 draws
+
+== 4. the diagnostic: every end classified; injected faults caught (the A/B)
+PASS  range: five pellets in an open lane end by `range` (Bullet.preUpdate) after their 620 px  — {"ends":{"range":5},"traveled":[630,630,630,630,630]}
+PASS  wall: pellets fired into cover end by `wall` (handleBulletWallHits)  — {"range":1,"wall":4}
+PASS  Vader with the saber up: each pellet that reaches him ends by `vader-absorb` (the DEFLECTION catch)  — {"vader-absorb":5}
+PASS  room clear: pellets in flight when the room is cleared end by `room-clear`  — {"room-clear":5}
+PASS  A/B: a pellet killed outside every game path is flagged `unexplained`, with the call stack  — [{"reason":"unexplained","detail":"    at Bullet.myKill (http://localhost:5173/src/systems/b2Pellets.js:90:77) |   "}]
+PASS  A/B: a pellet switched off without a kill is flagged `unexplained-diff` by the per-tick state diff  — ["unexplained-diff"]
+PASS  A/B: a pellet turned in mid flight is flagged (heading error 90 deg, listed as an anomaly)  — {"worstDirDeg":90,"anomalies":["1.0"]}
+PASS  the overlay (ids, bearings, paths, contacts, ends) exists only with b2pd=2: none in ordinary play (A, C) or with b2pd=1  — {"none":0,"pd1":0,"pd2":7}
+
+== 5. projectile invariants (the shipped link: taps and touch holds)
+PASS  a line of five, tap: 5/5 spawned (tap); heading, speed and rotation kept (worst 0 deg / 2.1e-16 / 0 deg); 19 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — max deviation from the fan's centre 15 deg; merged pairs []
+PASS  a line of five, 20-tick touch hold (five locks): 5/5 spawned (hold-locks, 5 locks, 4 directed); heading, speed and rotation kept (worst 0 deg / 2.1e-16 / 0 deg); 25 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — max deviation from the fan's centre 0 deg; merged pairs [0-1,0-2,0-3,0-4,1-2,1-3,1-4,2-3,2-4,3-4]; locks hit 4/4
+PASS  a dense crowd (24), tap: 5/5 spawned (tap); heading, speed and rotation kept (worst 0 deg / 0 / 0 deg); 49 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — max deviation from the fan's centre 15 deg; merged pairs []
+PASS  a dense crowd (24), touch hold: 5/5 spawned (hold-locks, 5 locks, 4 directed); heading, speed and rotation kept (worst 0 deg / 0 / 0 deg); 46 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — max deviation from the fan's centre 14.2 deg; merged pairs [0-1,2-3]; locks hit 4/4
+PASS  moving enemies, touch hold: 5/5 spawned (hold-locks, 5 locks, 5 directed); heading, speed and rotation kept (worst 0 deg / 2.1e-16 / 0 deg); 19 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — max deviation from the fan's centre 25.4 deg; merged pairs [1-2]; locks hit 5/5
+PASS  a Bulwark facing the hero, a grunt behind: 5/5 spawned (tap); heading, speed and rotation kept (worst 0 deg / 2.1e-16 / 0 deg); 6 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":5}, none unexplained  — frontal pierces 3; max deviation from the fan's centre 15 deg; merged pairs []
+PASS  an enemy just in front of cover: 5/5 spawned (tap); heading, speed and rotation kept (worst 0 deg / 0 / 0 deg); 3 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"range":3,"wall":2}, none unexplained  — max deviation from the fan's centre 15 deg; merged pairs [2-3,3-4]
+PASS  a pivot (a lock on the left, the move stick ahead): 5/5 spawned (hold-locks, 4 locks, 4 directed); heading, speed and rotation kept (worst 0 deg / 0 / 0 deg); 11 enemy contacts, every pellet carried on through them; one hit per enemy per pellet; ends {"wall":1,"range":4}, none unexplained  — max deviation from the fan's centre 152.9 deg; merged pairs [0-1,3-4]; locks hit 4/4
+PASS  pool reuse: six casts 14 ticks apart (pellets in flight); 30/30 spawned, 20 pellets on reused pool objects, every (object, generation) unique, no anomaly, nothing unexplained  — {"ends":{"range":30},"reused":20}
+
+== 6. the correction: Super pellets in the actors' depth sort (&b2pf=1)
+PASS  without the flag every live pellet stays at the shared bullet depth 26 (under every y-sorted enemy); with b2pf=1 every live pellet, every frame, is at its y + 3 (the approved rifle streaks' rule)  — {"off":{"n":175,"at26":175},"on":{"n":175,"ysorted":175}}
+PASS  the artwork is untouched: the same texture (bullet-super) and scale with and without the flag  — {"tex":["bullet-super"],"scale":["1,1.9"]}
+PASS  a tap into a dense crowd: pellet-ticks drawn under an enemy sprite fall from 70 to 41 of 175 (at least a third fewer); the pellets' ends are the same  — {"off":70,"on":41,"ends":{"range":5}}
+
+== 7. restarts
+PASS  restart twice (C + the diagnostic with its overlay): one install each run (postupdate, enemy-hit and blast listeners do not grow), a fresh diagnostic each run (one cast, five pellets, nothing unexplained)  — [{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0},{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0},{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0}]
+PASS  quit to title: no B2, no overlay left  — {"b2":false,"overlay":0}
+
+== 8. dense fights: voices on the game clock
+PASS  SWARM TIDE, the rifle held, five Supers into the crowd: B2RZ drops nothing, plays an event for every blast, and peaks exactly where B2RT does (the same 1-3 buffer sources per Super)  — B2RZ peak 28/48, dropped 0, 5 events | B2RT peak 28/48, dropped 0
+
+== 9. cost
+PASS  the R7 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":220.5,"steps":0,"sync":0,"readyAtMs":372.6}
+PASS  the diagnostic's recording costs little: a SWARM TIDE fight with four Supers runs 0.766 ms per tick with it vs 0.766 without (within +25%; this software-rendered harness, headless)  — {"off":{"msPerTick":0.766},"pd1":{"msPerTick":0.766}}
+
+== 10. scope
+PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
+PASS  R7 touches only the B2 pilot: src changes since 398de56 (B2-R6 final) are the audio files, the two new pellet modules and the flag lines in debug.js / b2Flagship.js  — ["src/systems/b2Audio.js","src/systems/b2Flagship.js","src/systems/b2PelletDepth.js","src/systems/b2Pellets.js","src/systems/b2Thunder.js","src/systems/b2ThunderWorker.js","src/systems/debug.js"]
+PASS  the approved shield and Super art (b2Reactor.js), the rifle presentation (b2Feel.js), the targeting (b2Super.js), Bullet.js, GameScene.js, FX.js and config.js are byte-identical to 398de56  — []
+
+58/58 passed
+exit 0

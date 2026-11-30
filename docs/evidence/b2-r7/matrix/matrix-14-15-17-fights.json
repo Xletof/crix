@@ -1,0 +1,574 @@
+{
+ "14-last-enemy": {
+  "events": {
+   "room-alarm-klaxon": 1,
+   "wave-remaining": 1
+  },
+  "lastAlive": false,
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 0,
+   "anglesDeg": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 1,
+   "kills": 1,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 0,
+   "liveTicks": 185,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "unexplained": []
+  },
+  "pageErrors": []
+ },
+ "15-vader-open": {
+  "reflecting": false,
+  "absorbed": 0,
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 20,
+   "anglesDeg": [
+    5,
+    12.5,
+    20,
+    27.5,
+    35
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 5,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 0,
+   "liveTicks": 150,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "unexplained": []
+  },
+  "pageErrors": []
+ },
+ "15-vader-deflection": {
+  "reflecting": true,
+  "absorbed": 5,
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 20,
+   "anglesDeg": [
+    5,
+    12.5,
+    20,
+    27.5,
+    35
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [
+    "0-1",
+    "0-2",
+    "1-2",
+    "1-3",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "vader-absorb": 5
+   },
+   "contacts": 5,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 0,
+   "liveTicks": 42,
+   "locksGeom": [],
+   "traveled": [
+    162,
+    144,
+    144,
+    144,
+    162
+   ],
+   "endTicks": [
+    9,
+    8,
+    8,
+    8,
+    9
+   ],
+   "unexplained": []
+  },
+  "pageErrors": []
+ },
+ "17a-hold-then-pause": {
+  "casts": 1,
+  "cancels": {
+   "pause": 1
+  },
+  "superCharge": 0,
+  "pageErrors": []
+ },
+ "17b-suppressed-press": {
+  "casts": 0,
+  "denied": 1,
+  "pageErrors": []
+ },
+ "17c-death-in-windup": {
+  "alive": false,
+  "casts": 0,
+  "pelletsActive": 0,
+  "pageErrors": []
+ },
+ "17d-restart-mid-flight": {
+  "before": {
+   "live": 5,
+   "active": 5
+  },
+  "newScene": false,
+  "diagNew": false,
+  "activeAfterRestart": 0,
+  "firstCast": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 0,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 0,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 0,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "pageErrors": []
+ },
+ "fight-mixed6": {
+  "summary": {
+   "casts": 10,
+   "requested": 50,
+   "spawned": 50,
+   "contacts": 9,
+   "kills": 9,
+   "deaths": 0,
+   "ends": {
+    "wall": 15,
+    "range": 35
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 1.0177774980683254e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 0,
+   "liveTicks": 1480,
+   "castsKept": 10,
+   "pelletsKept": 50,
+   "alive": 0,
+   "anomalies": []
+  },
+  "rangeEndNearEnemy": 0,
+  "rangeEndAway": 35,
+  "casts": [
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 4,
+    "ends": {
+     "range": 2,
+     "wall": 3
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/104"
+   },
+   {
+    "input": "hold-locks",
+    "locks": 1,
+    "spawned": 5,
+    "dir": 1,
+    "maxDev": 18.6,
+    "merged": 2,
+    "ends": {
+     "range": 3,
+     "wall": 2
+    },
+    "contacts": 7,
+    "kills": 7,
+    "occl": "0/193"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 1,
+    "kills": 1,
+    "occl": "0/195"
+   },
+   {
+    "input": "hold-locks",
+    "locks": 1,
+    "spawned": 5,
+    "dir": 1,
+    "maxDev": 15,
+    "merged": 1,
+    "ends": {
+     "range": 4,
+     "wall": 1
+    },
+    "contacts": 1,
+    "kills": 1,
+    "occl": "0/160"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/175"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/170"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "wall": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/5"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "wall": 2,
+     "range": 3
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/173"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 2,
+    "ends": {
+     "range": 3,
+     "wall": 2
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/130"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/175"
+   }
+  ],
+  "pageErrors": []
+ },
+ "fight-swarm3": {
+  "summary": {
+   "casts": 10,
+   "requested": 50,
+   "spawned": 50,
+   "contacts": 8,
+   "kills": 8,
+   "deaths": 0,
+   "ends": {
+    "wall": 7,
+    "range": 43
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 1.0177774980683254e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 2,
+   "liveTicks": 1724,
+   "castsKept": 10,
+   "pelletsKept": 50,
+   "alive": 0,
+   "anomalies": []
+  },
+  "rangeEndNearEnemy": 0,
+  "rangeEndAway": 43,
+  "casts": [
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 4,
+    "ends": {
+     "range": 2,
+     "wall": 3
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/104"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 2,
+    "kills": 2,
+    "occl": "0/205"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 2,
+    "ends": {
+     "wall": 2,
+     "range": 3
+    },
+    "contacts": 1,
+    "kills": 1,
+    "occl": "0/138"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/185"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/175"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/175"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/195"
+   },
+   {
+    "input": "hold-locks",
+    "locks": 1,
+    "spawned": 5,
+    "dir": 1,
+    "maxDev": 15,
+    "merged": 1,
+    "ends": {
+     "range": 3,
+     "wall": 2
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/167"
+   },
+   {
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 5,
+    "kills": 5,
+    "occl": "2/205"
+   },
+   {
+    "input": "hold",
+    "locks": 0,
+    "spawned": 5,
+    "dir": 0,
+    "maxDev": 15,
+    "merged": 0,
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "occl": "0/175"
+   }
+  ],
+  "pageErrors": []
+ }
+}

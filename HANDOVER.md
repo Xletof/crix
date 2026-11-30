@@ -595,7 +595,74 @@ command, fix the line.*
         - `docs/evidence/b2-r6/run-all-reruns/`.
       - Deployed: `FRIX` at `6bcc4fc` (Pages #314, the second mix), then the
         final mix at `b844cd0` (Pages #316), then this record.
-    - `docs/evidence/b2-r6/README.md`. Awaiting the HUMAN handset verdict.
+    - `docs/evidence/b2-r6/README.md`. Played: impact approved, more electrical release requested, Super projectile anomalies reported (verdict above). That led to B2-R7 below.
+  - **B2-R7 (2026-11-30), two independent opt-in workstreams over B2-R4 + the approved aura. NOT approved, NOT
+    frozen, NOT a default.**
+    - **A. `&b2a=B2RZ`: R6 Reactor Thunder plus an electrical discharge.**
+      - **The layer:** `ZAP` in `systems/b2Thunder.js`, at the blast:
+        - an air burst;
+        - an arc buzz fixed at the bed's 160 Hz (it never glides);
+        - a timbre that holds bright for 18 ms, then darkens through three formants and a moving comb.
+      - **How it is added:** rendered by its own seeded generator through a second instance of R6's room,
+        under a gain limited to the headroom R6 leaves (ceiling 1.0). R6 is limited by its own curve and
+        never harder.
+      - **R6 untouched:**
+        - every R6 buffer and stem hashes identical at 44.1 and 48 kHz;
+        - R6's post-limiter stems are bit-identical inside R7;
+        - the rush across the hand-over is R6's exactly;
+        - B2RT is unchanged and still selectable.
+      - **Measured (browser path):**
+        - R7 is +1.4 LU max momentary alone (+1.0 in the fight), phone band +1.8 LU;
+        - the electrical part rises +7.8 dB at the blast and is back under the rush by 100 ms;
+        - no new onset, no falling glide;
+        - the master compressor stays at 0.00 dB on the Super alone;
+        - voices 28/48, the same as B2RT;
+        - worker render about 200–360 ms, off the main thread.
+      - **Found:** R6's described "jet comb" has been inert since R6 shipped; its line is commented out. The
+        approved R6 sound is the sound without it. It is left inert and documented.
+    - **B. Super projectile integrity:**
+      - **`&b2pd=1|2`** (debug): a pellet lifecycle diagnostic and its overlay (`systems/b2Pellets.js`).
+      - **`&b2pf=1`:** the one confirmed correction (`systems/b2PelletDepth.js`).
+      - **The reproduction matrix:** 17 scenarios, taps and touch holds through the HUD button, plus two real
+        fights.
+        - Every pellet spawned (5 of 5), kept its heading, speed and rotation exactly, and survived ordinary
+          and Bulwark contacts.
+        - Each pellet hit each enemy at most once.
+        - Every pellet ended by range, wall, Vader's catch or room clear: **no physics or lifecycle defect.**
+      - **Root causes:**
+        - **"disappear after hitting enemy":** **CONFIRMED presentation defect.** Pellets sit at the shared
+          bullet depth 26, under every y-sorted enemy, invisible for 40–51% of their life in a crowd (register:
+          two depth conventions). Also legitimate ends: cover behind the enemy (30% of pellets in a MIXED
+          fight), Vader's catch, and range expiry at 620 px with no end visual.
+        - **"half semi arc" and "point somewhere else":** **B2-C hold targeting working as written.** On a phone
+          a press of 160 ms or more is a hold:
+          - locks persist, and each lock re-aims its nearest fan slot with no angle limit;
+          - lined-up locks collapse the fan into one stream;
+          - pivots send pellets up to 153° from the fan's centre, crossing behind the hero.
+        - **"ricochet":** no pellet ever changed direction in flight; the cross-behind case reads as one.
+        - **The muzzle-origin offset** (≤36 px parallel; the muzzle is at radius + 14 = 36 px) cannot miss a
+          stationary enemy of any roster radius (min threshold 38 px). No defect.
+      - **`&b2pf=1`:** live Super pellets take the approved rifle streaks' depth rule (y + 3) each frame.
+        Pellet-ticks drawn under enemies fall 70 → 41 (crowd tap) and 90 → 40 (line hold). Art, motion and
+        hits are unchanged; the fights are tick-for-tick identical, so balance is unchanged.
+      - **Options for the HUMAN, not built** (they change the approved targeting): cap a lock's pull from the
+        fan's centre; launch a directed pellet from the barrel on its own bearing; spread pellets that share a
+        bearing; a range-end fade (new art).
+      - **Found while building:** the overlay's 41 Phaser Text labels drew 1,271 gameplay `Math.random` values
+        (a UUID per canvas texture) and moved a seeded fight. They are now built under a private stream, on the
+        first cast. The trap is in `docs/engineering/testing.md` rule 8.
+    - **Links:** base `...&b2=B&b2r=4&b2iso=1&b2c=1&` plus:
+      - control `b2a=B2RT&b2aura=1&b0=R7CTL`;
+      - A `b2a=B2RZ&b2aura=1&b0=R7A`;
+      - B `b2a=B2RT&b2aura=1&b2pf=1&b0=R7B`;
+      - C `b2a=B2RZ&b2aura=1&b2pf=1&b0=R7C`;
+      - diagnostic `b2a=B2RZ&b2aura=1&b2pd=2&b0=R7DIAG`.
+    - **Proof:**
+      - `tests/smoke-b2r7.mjs` 58/58.
+      - Against `398de56`: [COVERING].
+      - run-all [RUNALL].
+      - Deployed: [DEPLOY].
+    - `docs/evidence/b2-r7/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as
@@ -625,7 +692,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (in progress). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), which awaits the HUMAN verdict (`docs/evidence/b2-r7/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 

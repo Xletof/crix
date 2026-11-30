@@ -65,6 +65,12 @@ never weaken a check to make it pass.
 8. **Determinism.** Rigs seed `Math.random`; overlays, particles, `Text` labels
    and a filming camera consume randomness and change the fight. Publish a film
    only after it is verified tick for tick against the headless replay.
+   A Phaser `Text` makes its canvas texture under a UUID key, and Phaser's UUID
+   draws `Math.random` 31 times per label. Built inside a scene's `create`, the
+   draws shift timers the AI rolls during the room's start-up (B2-R7: 41 labels,
+   1,271 draws, a seeded fight diverged at tick 51). Build debug labels under a
+   private stream (`systems/b2Pellets.js` `build()`), and prove the overlay is
+   tick-for-tick identical to flag-off.
 9. **Config from a rig:** reading via dynamic `import('/src/config.js')` is safe;
    mutating it is not (second module instance). Mutate through the game's own
    entry points (`director.cfg`, `?camdbg=1`, DEBUG scene).

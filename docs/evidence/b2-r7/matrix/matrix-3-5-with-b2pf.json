@@ -1,0 +1,1026 @@
+[
+ {
+  "id": "3",
+  "name": "a line of five enemies behind one another",
+  "mode": "tapKey",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 20,
+   "anglesDeg": [
+    5,
+    12.5,
+    20,
+    27.5,
+    35
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 19,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 8,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 19,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 7.63333123551244e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 8,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "3",
+  "name": "a line of five enemies behind one another",
+  "mode": "tapTouch",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 20,
+   "anglesDeg": [
+    5,
+    12.5,
+    20,
+    27.5,
+    35
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 19,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 8,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 19,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 7.63333123551244e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 8,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "3",
+  "name": "a line of five enemies behind one another",
+  "mode": "holdTouch:20",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 20,
+   "anglesDeg": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 0,
+   "merged": [
+    "0-1",
+    "0-2",
+    "0-3",
+    "0-4",
+    "1-2",
+    "1-3",
+    "1-4",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 25,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 40,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 104,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 104,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 104,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 104,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 25,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 2.5444437451708134e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 40,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "tapKey",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -22.1,
+    -14.6,
+    -7.1,
+    0.4,
+    7.9
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 49,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 41,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 49,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 41,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "tapTouch",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -22.1,
+    -14.6,
+    -7.1,
+    0.4,
+    7.9
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 49,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 41,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 49,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 41,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "holdTouch:12",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -20.5,
+    -16.6,
+    -7.1,
+    -5.7,
+    7.1
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 14.2,
+   "merged": [
+    "0-1",
+    "2-3"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 46,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 52,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 8.3,
+     "thr": 47,
+     "along": 162.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 6,
+     "thr": 47,
+     "along": 205.6,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.9,
+     "thr": 47,
+     "along": 196.2,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 8.8,
+     "thr": 47,
+     "along": 151.5,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 46,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 52,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "holdTouch:24",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -20.5,
+    -16.6,
+    -7.1,
+    -5.7,
+    7.1
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 14.2,
+   "merged": [
+    "0-1",
+    "2-3"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 46,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 52,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 8.3,
+     "thr": 47,
+     "along": 162.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 6,
+     "thr": 47,
+     "along": 205.6,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.9,
+     "thr": 47,
+     "along": 196.2,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 8.8,
+     "thr": 47,
+     "along": 151.5,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 46,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 52,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "tapKey",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    3,
+    10.5,
+    18,
+    25.5,
+    33
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 14,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 17,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 14,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 7.63333123551244e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 17,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "holdTouch:12",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    22,
+    20,
+    18,
+    19,
+    21
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 4,
+   "merged": [
+    "0-1",
+    "0-2",
+    "0-3",
+    "0-4",
+    "1-2",
+    "1-3",
+    "1-4",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 25,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 37,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 2.5,
+     "thr": 47,
+     "along": 444,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 1.2,
+     "thr": 47,
+     "along": 284,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.6,
+     "thr": 47,
+     "along": 204,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 1.9,
+     "thr": 47,
+     "along": 364,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 25,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 37,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "holdTouch:24",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    22,
+    20,
+    18,
+    19,
+    21
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 4,
+   "merged": [
+    "0-1",
+    "0-2",
+    "0-3",
+    "0-4",
+    "1-2",
+    "1-3",
+    "1-4",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 25,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 37,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 2.5,
+     "thr": 47,
+     "along": 444,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 1.2,
+     "thr": 47,
+     "along": 284,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.6,
+     "thr": 47,
+     "along": 204,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 1.9,
+     "thr": 47,
+     "along": 364,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 25,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 37,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ }
+]

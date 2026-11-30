@@ -1,0 +1,2135 @@
+[
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "tapKey",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -22.1,
+    -14.6,
+    -7.1,
+    0.4,
+    7.9
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 49,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 70,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 49,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 70,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "tapTouch",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -22.1,
+    -14.6,
+    -7.1,
+    0.4,
+    7.9
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 49,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 70,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 49,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 70,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "holdTouch:12",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -20.5,
+    -16.6,
+    -7.1,
+    -5.7,
+    7.1
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 14.2,
+   "merged": [
+    "0-1",
+    "2-3"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 46,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 80,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 8.3,
+     "thr": 47,
+     "along": 162.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 6,
+     "thr": 47,
+     "along": 205.6,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.9,
+     "thr": 47,
+     "along": 196.2,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 8.8,
+     "thr": 47,
+     "along": 151.5,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 46,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 80,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "4",
+  "name": "a dense crowd (24 grunts, 46 px grid, centred 300 px)",
+  "mode": "holdTouch:24",
+  "info": {
+   "a": 0
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -7.1,
+   "anglesDeg": [
+    -20.5,
+    -16.6,
+    -7.1,
+    -5.7,
+    7.1
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 14.2,
+   "merged": [
+    "0-1",
+    "2-3"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 46,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 80,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 8.3,
+     "thr": 47,
+     "along": 162.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 6,
+     "thr": 47,
+     "along": 205.6,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.9,
+     "thr": 47,
+     "along": 196.2,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 8.8,
+     "thr": 47,
+     "along": 151.5,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 46,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 80,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "tapKey",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    3,
+    10.5,
+    18,
+    25.5,
+    33
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 14,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 25,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 14,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 7.63333123551244e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 25,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "holdTouch:12",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    22,
+    20,
+    18,
+    19,
+    21
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 4,
+   "merged": [
+    "0-1",
+    "0-2",
+    "0-3",
+    "0-4",
+    "1-2",
+    "1-3",
+    "1-4",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 25,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 71,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 2.5,
+     "thr": 47,
+     "along": 444,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 1.2,
+     "thr": 47,
+     "along": 284,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.6,
+     "thr": 47,
+     "along": 204,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 1.9,
+     "thr": 47,
+     "along": 364,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 25,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 71,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "5",
+  "name": "five enemies at nearly identical bearings (+-2 deg)",
+  "mode": "holdTouch:24",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18,
+   "anglesDeg": [
+    22,
+    20,
+    18,
+    19,
+    21
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 4,
+   "merged": [
+    "0-1",
+    "0-2",
+    "0-3",
+    "0-4",
+    "1-2",
+    "1-3",
+    "1-4",
+    "2-3",
+    "2-4",
+    "3-4"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 25,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 71,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 2.5,
+     "thr": 47,
+     "along": 444,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 1.2,
+     "thr": 47,
+     "along": 284,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0.6,
+     "thr": 47,
+     "along": 204,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 1.9,
+     "thr": 47,
+     "along": 364,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 25,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 71,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "6",
+  "name": "a wide group (+-40 deg at 300 px), hold sweeping across it to lock all",
+  "mode": "tapKey",
+  "info": {
+   "a": 1.832595714594046
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 65,
+   "anglesDeg": [
+    50,
+    57.5,
+    65,
+    72.5,
+    80
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 4,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 10,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 4,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 10,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "6",
+  "name": "a wide group (+-40 deg at 300 px), hold sweeping across it to lock all",
+  "mode": "holdSweep:48",
+  "info": {
+   "a": 1.832595714594046
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 153.7,
+   "anglesDeg": [
+    125,
+    145,
+    105,
+    85,
+    65
+   ],
+   "directed": 5,
+   "maxDevFromCentreDeg": 88.7,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 5,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 7,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 17.2,
+     "thr": 47,
+     "along": 268.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 5.5,
+     "thr": 47,
+     "along": 264.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 2,
+     "lock": "grunt",
+     "perp": 27.1,
+     "thr": 47,
+     "along": 276.3,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 33.5,
+     "thr": 47,
+     "along": 287,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 36,
+     "thr": 47,
+     "along": 299.2,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 5,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 7,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "7",
+  "name": "moving enemies during the wind-up (8 grunts at full speed)",
+  "mode": "tapKey",
+  "info": {
+   "a": 0.4363323129985824
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 14.8,
+   "anglesDeg": [
+    -0.2,
+    7.3,
+    14.8,
+    22.3,
+    29.8
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 13,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 19,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 13,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 1.2722218725854067e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 19,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "7",
+  "name": "moving enemies during the wind-up (8 grunts at full speed)",
+  "mode": "tapTouch",
+  "info": {
+   "a": 0.4363323129985824
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 15.2,
+   "anglesDeg": [
+    0.2,
+    7.7,
+    15.2,
+    22.7,
+    30.2
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 13,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 18,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 13,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 1.526666247102488e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 18,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "7",
+  "name": "moving enemies during the wind-up (8 grunts at full speed)",
+  "mode": "holdTouch:20",
+  "info": {
+   "a": 0.4363323129985824
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 5,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 18.8,
+   "anglesDeg": [
+    -6.6,
+    13.8,
+    17.1,
+    22.2,
+    42.7
+   ],
+   "directed": 5,
+   "maxDevFromCentreDeg": 25.4,
+   "merged": [
+    "1-2"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 19,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 29,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 15.4,
+     "thr": 47,
+     "along": 153.3,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 3.1,
+     "thr": 47,
+     "along": 212.4,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 2,
+     "lock": "grunt",
+     "perp": 1.1,
+     "thr": 47,
+     "along": 215.2,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 2.1,
+     "thr": 47,
+     "along": 149.9,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 14.5,
+     "thr": 47,
+     "along": 163.5,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 19,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 2.5444437451708134e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 29,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "8",
+  "name": "pivot during targeting: a lock on the left, then the fan aimed ahead by a drag",
+  "mode": "holdDragA:24",
+  "info": {
+   "a": 3.4033920413889427
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 4,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -165,
+   "anglesDeg": [
+    105,
+    -165,
+    -165,
+    -165,
+    -150
+   ],
+   "directed": 3,
+   "maxDevFromCentreDeg": 90,
+   "merged": [
+    "1-2",
+    "1-3",
+    "2-3"
+   ],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 10,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 39,
+   "liveTicks": 175,
+   "locksGeom": [
+    {
+     "k": 0,
+     "lock": "grunt",
+     "perp": 36,
+     "thr": 47,
+     "along": 170,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 224,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 0,
+     "thr": 47,
+     "along": 224,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 10,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 39,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "8",
+  "name": "pivot during targeting: a lock on the left, then the fan aimed ahead by a drag",
+  "mode": "holdMoveA:24",
+  "info": {
+   "a": 3.4033920413889427
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 4,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 61.9,
+   "anglesDeg": [
+    46.9,
+    56.1,
+    -145.2,
+    -151.9,
+    -155.2
+   ],
+   "directed": 4,
+   "maxDevFromCentreDeg": 152.9,
+   "merged": [
+    "0-1",
+    "3-4"
+   ],
+   "ends": {
+    "wall": 1,
+    "range": 4
+   },
+   "contacts": 11,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 38,
+   "liveTicks": 152,
+   "locksGeom": [
+    {
+     "k": 1,
+     "lock": "grunt",
+     "perp": 3.7,
+     "thr": 47,
+     "along": 161.9,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 2,
+     "lock": "grunt",
+     "perp": 16.5,
+     "thr": 47,
+     "along": 150,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 3,
+     "lock": "grunt",
+     "perp": 20,
+     "thr": 47,
+     "along": 205.5,
+     "clears": true,
+     "hit": true
+    },
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 21.8,
+     "thr": 47,
+     "along": 263.2,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    216,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    12,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 11,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "wall": 1,
+    "range": 4
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 38,
+   "liveTicks": 152,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "9",
+  "name": "close-range off-axis lock (70 px at 50 deg) with the fan aimed ahead",
+  "mode": "holdDragA:20",
+  "info": {
+   "a": 3.4033920413889427
+  },
+  "report": {
+   "cast": 1,
+   "input": "hold-locks",
+   "locks": 2,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -165,
+   "anglesDeg": [
+    -180,
+    -172.5,
+    -165,
+    -157.5,
+    -115
+   ],
+   "directed": 1,
+   "maxDevFromCentreDeg": 50,
+   "merged": [],
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "contacts": 4,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 10,
+   "liveTicks": 171,
+   "locksGeom": [
+    {
+     "k": 4,
+     "lock": "grunt",
+     "perp": 27.5,
+     "thr": 47,
+     "along": 46.8,
+     "clears": true,
+     "hit": true
+    }
+   ],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    558
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    31
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 4,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "wall": 1,
+    "range": 4
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 2.5444437451708134e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 10,
+   "liveTicks": 171,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "10",
+  "name": "Bulwark frontal field (facing the hero) with a grunt behind",
+  "mode": "tapKey",
+  "info": {
+   "a": 3.316125578789226,
+   "frontal": true
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": -170,
+   "anglesDeg": [
+    -185,
+    -177.5,
+    -170,
+    -162.5,
+    -155
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [],
+   "ends": {
+    "range": 5
+   },
+   "contacts": 6,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 2.1e-16,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 20,
+   "liveTicks": 175,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    630,
+    630
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    35,
+    35
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 6,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 5
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 2.5444437451708134e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 20,
+   "liveTicks": 175,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "11",
+  "name": "an enemy just in front of cover",
+  "mode": "tapKey",
+  "info": {
+   "a": 2.356194490192345,
+   "wallAt": 330
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 135,
+   "anglesDeg": [
+    120,
+    127.5,
+    135,
+    142.5,
+    150
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [
+    "2-3",
+    "3-4"
+   ],
+   "ends": {
+    "range": 3,
+    "wall": 2
+   },
+   "contacts": 3,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 8,
+   "liveTicks": 135,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    630,
+    630,
+    270,
+    270
+   ],
+   "endTicks": [
+    35,
+    35,
+    35,
+    15,
+    15
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 3,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "wall": 2,
+    "range": 3
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 8,
+   "liveTicks": 135,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "12",
+  "name": "a wall impact (no enemy; facing the wall)",
+  "mode": "tapKey",
+  "info": {
+   "a": 2.4870941840919194,
+   "wallAt": 290
+  },
+  "report": {
+   "cast": 1,
+   "input": "tap",
+   "locks": 0,
+   "spawned": 5,
+   "requested": 5,
+   "reported": 5,
+   "fanDeg": 142.5,
+   "anglesDeg": [
+    127.5,
+    135,
+    142.5,
+    150,
+    157.5
+   ],
+   "directed": 0,
+   "maxDevFromCentreDeg": 15,
+   "merged": [
+    "0-1",
+    "1-2",
+    "2-3",
+    "3-4"
+   ],
+   "ends": {
+    "range": 1,
+    "wall": 4
+   },
+   "contacts": 0,
+   "kills": 0,
+   "contactsContinue": true,
+   "worstDirDeg": 0,
+   "worstSpeed": 0,
+   "worstRotDeg": 0,
+   "hidden": 0,
+   "bodyOff": 0,
+   "occludedTicks": 0,
+   "liveTicks": 102,
+   "locksGeom": [],
+   "traveled": [
+    630,
+    288,
+    270,
+    252,
+    396
+   ],
+   "endTicks": [
+    35,
+    16,
+    15,
+    14,
+    22
+   ],
+   "unexplained": []
+  },
+  "summary": {
+   "casts": 1,
+   "requested": 5,
+   "spawned": 5,
+   "contacts": 0,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "wall": 4,
+    "range": 1
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 0,
+   "rotErrMaxDeg": 5.088887490341627e-14,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 0,
+   "liveTicks": 102,
+   "castsKept": 1,
+   "pelletsKept": 5,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ },
+ {
+  "id": "16",
+  "name": "repeated casts and pool reuse (6 casts, 14 ticks apart, pellets still in flight)",
+  "mode": "repeat:6",
+  "info": {
+   "a": 0.3490658503988659
+  },
+  "reports": [
+   {
+    "cast": 1,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 9,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 13,
+    "liveTicks": 150,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "unexplained": []
+   },
+   {
+    "cast": 2,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 3,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 6,
+    "liveTicks": 150,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "unexplained": []
+   },
+   {
+    "cast": 3,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 3,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 5,
+    "liveTicks": 150,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "unexplained": []
+   },
+   {
+    "cast": 4,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 2,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 1,
+    "liveTicks": 145,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     29,
+     29,
+     29,
+     29,
+     29
+    ],
+    "unexplained": []
+   },
+   {
+    "cast": 5,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 0,
+    "liveTicks": 160,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     32,
+     32,
+     32,
+     32,
+     32
+    ],
+    "unexplained": []
+   },
+   {
+    "cast": 6,
+    "input": "tap",
+    "locks": 0,
+    "spawned": 5,
+    "requested": 5,
+    "reported": 5,
+    "fanDeg": 20,
+    "anglesDeg": [
+     5,
+     12.5,
+     20,
+     27.5,
+     35
+    ],
+    "directed": 0,
+    "maxDevFromCentreDeg": 15,
+    "merged": [],
+    "ends": {
+     "range": 5
+    },
+    "contacts": 0,
+    "kills": 0,
+    "contactsContinue": true,
+    "worstDirDeg": 0,
+    "worstSpeed": 2.1e-16,
+    "worstRotDeg": 0,
+    "hidden": 0,
+    "bodyOff": 0,
+    "occludedTicks": 0,
+    "liveTicks": 175,
+    "locksGeom": [],
+    "traveled": [
+     630,
+     630,
+     630,
+     630,
+     630
+    ],
+    "endTicks": [
+     35,
+     35,
+     35,
+     35,
+     35
+    ],
+    "unexplained": []
+   }
+  ],
+  "summary": {
+   "casts": 6,
+   "requested": 30,
+   "spawned": 30,
+   "contacts": 17,
+   "kills": 0,
+   "deaths": 0,
+   "ends": {
+    "range": 30
+   },
+   "unexplained": 0,
+   "dirErrMaxDeg": 0,
+   "speedErrMax": 2.1053118096595562e-16,
+   "rotErrMaxDeg": 1.0177774980683254e-13,
+   "hiddenTicks": 0,
+   "bodyOffTicks": 0,
+   "occludedTicks": 25,
+   "liveTicks": 930,
+   "castsKept": 6,
+   "pelletsKept": 30,
+   "alive": 0,
+   "anomalies": []
+  },
+  "errors": []
+ }
+]

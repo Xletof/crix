@@ -2519,6 +2519,43 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
   looked fine while its absolute low mids at equal LUFS were 6 dB under Heavy
   Cannon's: K-weighting counts its 2–8 kHz energy heavily.
 
+
+## The B2-R7 rig (`&b2a=B2RZ`, `&b2pd=1|2`, `&b2pf=1`)
+
+- `smoke-b2r7.mjs [--only=1,5]` (standalone, :5173; Chromium with
+  `--autoplay-policy=no-user-gesture-required`). The conditions are in `M`:
+  - `RT`, the control: R6 + aura;
+  - `RZ`, condition A: R7 + aura;
+  - `RTF` and `RZF`, conditions B and C: the same, plus `b2pf=1`.
+
+  Sections:
+  - §0 flags;
+  - §1 Node renders: R6 pinned bit for bit at 44.1 and 48 kHz (buffers and stems); R6's stems identical inside
+    R7; the layer concentrated at the blast; no new onset; no falling glide; the rush across the hand-over;
+  - §2 live audio: B2RZ plays its own worker render. Two kits on one context each null against their own Node
+    render, and not against the other's; A/B'd on an injected cache bug;
+  - §3 parity of every condition and both diagnostic modes against B2-B with `b2c=1`;
+  - §4 the diagnostic's termination classes, and injected faults (stray kill, silent deactivation, mid-flight
+    turn); the overlay only with `b2pd=2`;
+  - §5 projectile invariants, with taps and with touch holds through the HUD Super button's own handlers;
+  - §6 the depth correction (A/B: 26 without the flag);
+  - §7 restarts; §8 voices on the game clock; §9 cost; §10 scope.
+- **Super casts land about 7 ticks after the press.** The shipped 70 ms wind-up runs under the cast's
+  slow-motion. Anything that must act on live pellets (a stray kill, a room clear) waits at least 12 ticks;
+  waiting 5 or 6 ticks found no pellet yet.
+- **Under `b2c=1` the Super fires on key UP**, one tick after a keydown-only build. Compare `b2c` links with a
+  `b2c` baseline.
+- **A touch press of 160 ms or more is a HOLD.** It locks the nearest enemy at once and any enemy in the cone
+  after 110 ms, and every lock re-aims a fan slot. Drive the HUD button (`superButton.handleDown`, `handleMove`
+  and `handleUp`), not the keyboard, to see what a phone does.
+- **Read the hero each time.** A restart makes a new `Player` on the same scene. A helper that captured
+  `gs.player` once charges the old hero, and the new run never casts.
+- **The hangar has no clear upward 700 px lane anywhere.** Lane helpers search positions too, and films use
+  shorter lanes. A failed lane search must throw: `Math.cos(null)` silently aims east into a crate.
+- **The R6 rig's evidence tools still apply** (`docs/evidence/b2-r6/tools`). The R7 copies are in
+  `docs/evidence/b2-r7/tools`: `ev7.py`, `p-null7.mjs`, `p-comp2.mjs`, and `pmatrix*.mjs` / `pfilm.mjs` for the
+  reproduction matrix and films.
+
 ## The B2-R5 rig (`&b2a=B2HC|B2RD`, `&b2aura=1`)
 
 - `smoke-b2r5.mjs [--only=2,4]` (standalone, :5173; Chromium with
