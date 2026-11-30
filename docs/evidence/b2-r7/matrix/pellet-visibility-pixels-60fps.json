@@ -1,0 +1,89 @@
+{
+ "refPixels": 1526.8,
+ "rows": [
+  {
+   "name": "open lane (the reference: nothing in the way)",
+   "mode": "tapKey",
+   "control": {
+    "meanVisible": 0.91,
+    "framesUnder25": 3,
+    "frames": 35
+   },
+   "pf": {
+    "meanVisible": 0.94,
+    "framesUnder25": 1,
+    "frames": 35
+   }
+  },
+  {
+   "name": "crowd of 24 grunts that cannot die (the matrix dummies)",
+   "mode": "tapKey",
+   "control": {
+    "meanVisible": 0.28,
+    "framesUnder25": 21,
+    "frames": 33
+   },
+   "pf": {
+    "meanVisible": 0.51,
+    "framesUnder25": 9,
+    "frames": 33
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 1 (each pellet kills)",
+   "mode": "tapKey",
+   "control": {
+    "meanVisible": 0.45,
+    "framesUnder25": 9,
+    "frames": 47
+   },
+   "pf": {
+    "meanVisible": 0.96,
+    "framesUnder25": 1,
+    "frames": 47
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 1, touch hold",
+   "mode": "holdTouch:12",
+   "control": {
+    "meanVisible": 0.38,
+    "framesUnder25": 14,
+    "frames": 47
+   },
+   "pf": {
+    "meanVisible": 0.79,
+    "framesUnder25": 1,
+    "frames": 47
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 12 (a grunt survives a pellet)",
+   "mode": "tapKey",
+   "control": {
+    "meanVisible": 0.41,
+    "framesUnder25": 11,
+    "frames": 47
+   },
+   "pf": {
+    "meanVisible": 0.91,
+    "framesUnder25": 1,
+    "frames": 47
+   }
+  },
+  {
+   "name": "mixed crowd with Bulwarks, real hp, sector 6",
+   "mode": "tapKey",
+   "control": {
+    "meanVisible": 0.42,
+    "framesUnder25": 10,
+    "frames": 46
+   },
+   "pf": {
+    "meanVisible": 0.95,
+    "framesUnder25": 1,
+    "frames": 46
+   }
+  }
+ ]
+}

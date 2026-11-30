@@ -471,7 +471,39 @@ if (on(6)) {
   }
   check('without the flag every live pellet stays at the shared bullet depth 26 (under every y-sorted enemy); with b2pf=1 every live pellet, every frame, is at its y + 3 (the approved rifle streaks\' rule)', res.off.n > 50 && res.off.at26 === res.off.n && res.on.ysorted === res.on.n && res.on.n === res.off.n, JSON.stringify({ off: { n: res.off.n, at26: res.off.at26 }, on: { n: res.on.n, ysorted: res.on.ysorted } }));
   check('the artwork is untouched: the same texture (bullet-super) and scale with and without the flag', JSON.stringify(res.on.tex) === JSON.stringify(res.off.tex) && JSON.stringify(res.on.scale) === JSON.stringify(res.off.scale) && res.on.tex[0] === 'bullet-super', JSON.stringify({ tex: res.on.tex, scale: res.on.scale }));
-  check(`a tap into a dense crowd: pellet-ticks drawn under an enemy sprite fall from ${res.off.occl} to ${res.on.occl} of ${res.on.live} (at least a third fewer); the pellets' ends are the same`, res.on.occl <= res.off.occl * 0.67 && JSON.stringify(res.on.ends) === JSON.stringify(res.off.ends), JSON.stringify({ off: res.off.occl, on: res.on.occl, ends: res.on.ends }));
+  // what the eye gets: how much of each pellet is SEEN, by pixels. Each frame the Game scene is rendered twice
+  // (pellets shown / hidden, gl.readPixels) and the difference counted, whatever covers a pellet (enemy sprites,
+  // death explosions, hit flashes, numbers); normalised by pellets in an open lane. A crowd that DIES (real hp):
+  // the matrix dummies never die, and a dying crowd is what a handset shows.
+  const glB = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const seen = async (fl, crowd) => {
+    const ctx = await glB.newContext({ viewport: { width: 390, height: 844 } }); const p = await boot(fl, { ctx, q: Q_STAGE }); await p.evaluate(LIB);
+    const r = await p.evaluate((crowd) => {
+      const gs = window.__gs, r = window.game.renderer, gl = r.gl; if (!gl) return { error: 'no WebGL' };
+      const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, A = new Uint8Array(W * H * 4), Bf = new Uint8Array(W * H * 4);
+      window.__stage(800, 900); gs.arenaActive = false; gs._spawnQueue = []; window.__prefer = -Math.PI / 2;
+      const a = window.__lane(480, 20); gs.player.facing = a;
+      if (crowd) { const c = window.__at(a, 300); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const u = (i - 2.5) * 46, v = (j - 1.5) * 46; const e = gs.spawnEnemyAt('grunt', c.x + Math.cos(a) * u - Math.sin(a) * v, c.y + Math.sin(a) * u + Math.cos(a) * v); e.cfg = { ...e.cfg, speed: 0 }; } }
+      window.__adv(2); window.__tapKey();
+      const rg = (buf) => { r.preRender(); gs.sys.render(r); r.postRender(); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); };
+      const per = [];
+      for (let t = 0; t < 120; t++) {
+        window.__adv(1); const ps = gs.playerSuperBullets.getChildren().filter((b) => b.active); if (!ps.length) { if (per.length) break; continue; }
+        rg(A); for (const b of ps) b.setVisible(false); rg(Bf); for (const b of ps) b.setVisible(true);
+        let d = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - Bf[i]) + Math.abs(A[i + 1] - Bf[i + 1]) + Math.abs(A[i + 2] - Bf[i + 2]) > 24) d++;
+        const cam = gs.cameras.main, on = ps.filter((b) => b.x > cam.worldView.x + 10 && b.x < cam.worldView.right - 10 && b.y > cam.worldView.y + 10 && b.y < cam.worldView.bottom - 10).length;
+        if (on) per.push(d / on);
+      }
+      return { per, kills: window.__castReport(window.__lastCast()).kills };
+    }, crowd);
+    await ctx.close(); return r;
+  };
+  const ref = await seen(join(M.RZ, 'b2pd=1'), false), off = await seen(join(M.RZ, 'b2pd=1'), true), on2 = await seen(join(M.RZF, 'b2pd=1'), true);
+  await glB.close();
+  const med = (a) => { const x = [...a].sort((p, q) => p - q); return x[x.length >> 1]; }, R0 = med(ref.per || [1]);
+  const mean = (o) => +((o.per || []).reduce((s2, x) => s2 + x / R0, 0) / Math.max(1, (o.per || []).length)).toFixed(2);
+  const vOff = mean(off), vOn = mean(on2);
+  check(`a tap into a crowd that dies (24 grunts, real hp; ${off.kills} and ${on2.kills} kills): how much of each pellet is seen, by pixels, ${vOff} without the flag and ${vOn} with it (with: at least 0.75, and at least 0.25 more)`, !off.error && vOn >= 0.75 && vOn >= vOff + 0.25 && off.kills >= 15, JSON.stringify({ off: vOff, on: vOn, refPixels: R0, frames: [off.per?.length, on2.per?.length], error: off.error || null }));
 }
 
 // ── 7. RESTARTS ───────────────────────────────────────────────────────────

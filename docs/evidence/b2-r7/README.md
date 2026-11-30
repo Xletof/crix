@@ -114,7 +114,7 @@ A line at the top summarises the last cast. The overlay never appears without `&
 
 | | R7 | R6 | R7 − R6 |
 |---|---|---|---|
-| Isolated Super, max momentary loudness | −23.3 LUFS | −24.7 LUFS | **+1.4 LU** |
+| Isolated Super, max momentary loudness (44.1 kHz capture) | −23.3 LUFS | −24.7 LUFS | **+1.4 LU** (48 kHz: +1.1, see below) |
 | Isolated, Super-window integrated | −26.6 | −28.3 | +1.7 |
 | Isolated, phone band (300 Hz–8 kHz) max M | −25.4 | −27.2 | +1.8 |
 | Isolated, mono max M | −26.7 | −28.0 | +1.3 |
@@ -126,7 +126,10 @@ A line at the top summarises the last cast. The overlay never appears without `&
 
 - Offline, from the kit-path renders against R6, the layer adds about +3 dB in 2–4 kHz over 0–60 ms.
 - It adds +1 to +2 dB in 1–2 kHz as the formants fall (60–250 ms), and nothing in 60–250 Hz.
-- **Native level: R7 is about 1.4 LU louder alone.** That comes from the added electrical content, not from
+- **Sample rate matters.** The capture rig runs at 44.1 kHz. At 48 kHz, which most phones use, the headroom
+  gain holds the layer back harder: its minimum is −5.0 dB against −2.6. Kit-path emulation gives +1.39 LU at
+  44.1 kHz (matching the capture) and **+1.13 LU at 48 kHz**.
+- **Native level: R7 is about 1.1–1.4 LU louder alone.** That comes from the added electrical content, not from
   any change to R6. The matched FLACs remove the level difference.
 - **The knob:** `ZAP.level` in `b2Thunder.js` (2.5). For example, 1.5 gives about +0.7 LU.
 
@@ -222,7 +225,7 @@ A line at the top summarises the last cast. The overlay never appears without `&
 | 2 | One grunt at 110 px | 5/5 | range | 0 | 5 contacts, all pellets continue |
 | 3 | Line of five: tap | 5/5 | range | 0 | 19 contacts |
 | 3 | Line of five: 20-tick hold | 5/5 | range | 0 | **5 locks, 4 directed onto one bearing: the fan collapses into one stream (every pair merged)** |
-| 4 | Crowd of 24: tap | 5/5 | range | 0 | 49 contacts; **pellets drawn under enemies 70/175 ticks** |
+| 4 | Crowd of 24 (immortal dummies): tap | 5/5 | range | 0 | 49 contacts |
 | 4 | Crowd of 24: hold | 5/5 | range | 0 | 4 directed, 2 merged pairs (3 visible streams) |
 | 5 | Five at near-identical bearings, hold | 5/5 | range | 0 | the fan collapses into one stream |
 | 6 | Wide group, a sweeping hold | 5/5 | range | 0 | 5 directed, **up to 89° from the fan's centre** |
@@ -239,6 +242,14 @@ A line at the top summarises the last cast. The overlay never appears without `&
 | 17 | Cancelled hold, suppressed press, death in the wind-up, restart in flight | — | — | — | no cast / denied / no pellets / no stale pellets |
 | — | Real fights, MIXED s6 and SWARM TIDE s3, 10 Supers each (taps and holds) | 50/50, 50/50 | wall 15 / range 35; wall 7 / range 43 | 0 | 0 unexplained; no pellet expired near an enemy |
 
+- **The matrix crowds above use immortal dummies** (1e6 hp), which never die. Real crowds die under the
+  Super, so the crowd scenarios were repeated with enemies at their real hp and the sector's multiplier:
+  sector 1, where every pellet kills; sector 12, where a grunt survives a pellet; a mixed crowd with Bulwarks at
+  sector 6; a line at sector 12; and the real SWARM TIDE wave at peak density. Each ran at 60 fps and at 30 fps,
+  as a tap and as a touch hold, with the control and with `b2pf=1`.
+  - In every run: 5/5 spawned, 22–34 kills, every end range or wall, zero heading error, nothing
+    unexplained.
+  - Data: `matrix/killable-crowds-60fps.json` and `matrix/killable-crowds-30fps.json`.
 - **"Errors in flight"** is the worst heading, speed and rotation error against the launch, over every live
   tick. It was 0° / ≤2e-16 / 0° in every scenario: **no pellet ever changed direction or speed.** None was ever
   hidden or body-less while alive.
@@ -249,11 +260,32 @@ A line at the top summarises the last cast. The overlay never appears without `&
 ### Root cause per reported symptom
 
 1. **"Super projectiles can disappear after hitting enemy."**
-   - **Primary cause, a presentation defect, CONFIRMED:**
-     - Pellets are drawn at depth 26, under every y-sorted enemy sprite, wherever they are.
-     - In a crowd they are physically alive and flying, but invisible for 40–51% of their life behind the bodies
-       they pierce. They are also masked by the white hit flashes, the red spark sprays and the damage numbers.
-     - Rendered frames, `frames/crowdTap-plain.jpg`: the five slugs vanish on entering the crowd.
+   - **Primary cause, a presentation defect, CONFIRMED on crowds that die:**
+     - Pellets are drawn at depth 26. Above them sit every y-sorted enemy sprite, and also the death explosions,
+       hit flashes, spark sprays and damage numbers.
+     - **Measured by pixels:** each frame the Game scene is rendered with and without the pellets, and the
+       difference counted, normalised by pellets in an open lane (0.91–0.96 seen there). Share of each pellet
+       actually seen while it crosses a crowd:
+
+       | Crowd | Control | With `b2pf=1` |
+       |---|---|---|
+       | Real hp, sector 1, tap | **0.45** | 0.96 |
+       | Real hp, sector 1, touch hold | 0.38 | 0.79 |
+       | Real hp, sector 12, tap | 0.41 | 0.91 |
+       | Mixed crowd with Bulwarks, tap | 0.42 | 0.95 |
+       | Immortal dummies | 0.28 | 0.51 |
+
+       At 30 fps: 0.37–0.47 in the control, 0.80–1.01 with the flag. Under 25% seen: 6–14 frames of about 47
+       in the control, against 0–1 with the flag (`matrix/pellet-visibility-pixels-*.json`).
+     - **The pellets are physically alive and flying throughout.** They are simply not drawn where the eye
+       looks.
+     - **Rendered frames:**
+       - `frames/crowdReal-plain.jpg`: the five slugs vanish into the dying crowd;
+       - `frames/crowdReal-pf.jpg`: the same with `b2pf=1`;
+       - `frames/crowdTap-control-vs-b2pf.jpg`: the immortal crowd.
+     - **A tighter metric (enemy bodies within their radius) misses it:** a killed enemy has stopped drawing
+       before a pellet reaches its centre. What covers the pellet is the bodies ahead of it and the death and hit
+       effects.
    - **Legitimate ends that look like disappearing:**
      - **Cover behind the enemy (row 11):** 15 of 50 pellets in the MIXED fight ended on cover.
      - **Vader's catch (row 15).**
@@ -295,17 +327,13 @@ A line at the top summarises the last cast. The overlay never appears without `&
   north of it and behind what stands south of it, like everything else in the room.
 - **What it leaves alone:** texture, scale, rotation, position, body, motion, lifetime and the R4 fireball
   (depth 8010, still above it).
-- **Effect** (pellet-ticks drawn under an enemy sprite, of 175):
-
-  | | Control | `b2pf=1` |
-  |---|---|---|
-  | Crowd, tap | 70 | 41 |
-  | Line, tap | 23 | 8 |
-  | Line, hold | 90 | 40 |
-  | Same-bearing, hold | 71 | 37 |
-
-  The rest is normal three-quarter-view occlusion by the bodies in front.
-  `frames/crowdTap-control-vs-b2pf.jpg` shows the slugs staying visible as they cross the crowd.
+- **Effect:** the share of each pellet seen in a dying crowd rises from 0.38–0.45 to 0.79–0.96 (table above;
+  60 and 30 fps).
+  - The pellets are then drawn above the death explosions and the hit flashes, which are fixed low-depth
+    effects, as well as above enemies north of them.
+  - That is a change in draw order, not in any effect's art.
+  - What remains hidden is normal three-quarter-view occlusion by bodies in front of the pellet, and the launch
+    frames inside the R4 fireball.
 - **Balance:** none. It is presentation only, and every flagged fight is tick-for-tick identical to flag-off,
   so hits, kills and damage are unchanged by construction.
 

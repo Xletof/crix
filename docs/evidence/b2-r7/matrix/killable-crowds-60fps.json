@@ -1,0 +1,565 @@
+{
+ "dt": 16.666666666666668,
+ "rows": [
+  {
+   "name": "crowd of 24 grunts, real hp, sector 1 (every pellet kills)",
+   "mode": "tapKey",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      320,
+      320,
+      320
+     ],
+     "mult": 1
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 23,
+     "kills": 23,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 250,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      320,
+      320,
+      320
+     ],
+     "mult": 1
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 23,
+     "kills": 23,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 250,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 1 (every pellet kills)",
+   "mode": "holdTouch:12",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      320,
+      320,
+      320
+     ],
+     "mult": 1
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 22,
+     "kills": 22,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 250,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      320,
+      320,
+      320
+     ],
+     "mult": 1
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 22,
+     "kills": 22,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 250,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 12 (a grunt survives one pellet)",
+   "mode": "tapKey",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      602,
+      602,
+      602
+     ],
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 41,
+     "kills": 32,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 8,
+     "live": 250,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      602,
+      602,
+      602
+     ],
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 41,
+     "kills": 32,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 8,
+     "live": 250,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "crowd of 24 grunts, real hp, sector 12 (a grunt survives one pellet)",
+   "mode": "holdTouch:12",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      602,
+      602,
+      602
+     ],
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 35,
+     "kills": 23,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 24,
+     "live": 235,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      602,
+      602,
+      602
+     ],
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 35,
+     "kills": 23,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 6,
+     "live": 235,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "mixed crowd (grunts, Bulwarks, shooters), real hp, sector 6",
+   "mode": "tapKey",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      448,
+      448,
+      784
+     ],
+     "mult": 1.4
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 31,
+     "kills": 28,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 2,
+     "live": 245,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      448,
+      448,
+      784
+     ],
+     "mult": 1.4
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 31,
+     "kills": 28,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 1,
+     "live": 245,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "mixed crowd (grunts, Bulwarks, shooters), real hp, sector 6",
+   "mode": "holdTouch:12",
+   "control": {
+    "info": {
+     "a": 0,
+     "hp": [
+      448,
+      448,
+      784
+     ],
+     "mult": 1.4
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 27,
+     "kills": 22,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 17,
+     "live": 255,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0,
+     "hp": [
+      448,
+      448,
+      784
+     ],
+     "mult": 1.4
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 2,
+     "contacts": 27,
+     "kills": 22,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 255,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "line of five grunts, real hp, sector 12",
+   "mode": "tapKey",
+   "control": {
+    "info": {
+     "a": 0.3490658503988659,
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 10,
+     "kills": 7,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 2.1e-16,
+     "unexplained": 0,
+     "occl": 3,
+     "live": 225,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0.3490658503988659,
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "directed": 0,
+     "merged": 0,
+     "contacts": 10,
+     "kills": 7,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 2.1e-16,
+     "unexplained": 0,
+     "occl": 2,
+     "live": 225,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "line of five grunts, real hp, sector 12",
+   "mode": "holdTouch:12",
+   "control": {
+    "info": {
+     "a": 0.3490658503988659,
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 10,
+     "contacts": 10,
+     "kills": 10,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 2.1e-16,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 225,
+     "contactsContinue": true
+    }
+   },
+   "pf": {
+    "info": {
+     "a": 0.3490658503988659,
+     "mult": 1.88
+    },
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 5,
+     "directed": 4,
+     "merged": 10,
+     "contacts": 10,
+     "kills": 10,
+     "ends": {
+      "range": 5
+     },
+     "worstDirDeg": 0,
+     "worstSpeed": 2.1e-16,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 225,
+     "contactsContinue": true
+    }
+   }
+  },
+  {
+   "name": "SWARM TIDE sector 3, the real wave at peak density",
+   "mode": "tapKey",
+   "control": {
+    "alive": 10,
+    "peak": 10,
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "contacts": 4,
+     "kills": 4,
+     "ends": {
+      "range": 3,
+      "wall": 2
+     },
+     "worstDirDeg": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 151
+    }
+   },
+   "pf": {
+    "alive": 10,
+    "peak": 10,
+    "rep": {
+     "spawned": 5,
+     "input": "tap",
+     "locks": 0,
+     "contacts": 4,
+     "kills": 4,
+     "ends": {
+      "range": 3,
+      "wall": 2
+     },
+     "worstDirDeg": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 151
+    }
+   }
+  },
+  {
+   "name": "SWARM TIDE sector 3, the real wave at peak density",
+   "mode": "holdTouch:12",
+   "control": {
+    "alive": 10,
+    "peak": 10,
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 1,
+     "contacts": 7,
+     "kills": 7,
+     "ends": {
+      "wall": 2,
+      "range": 3
+     },
+     "worstDirDeg": 0,
+     "unexplained": 0,
+     "occl": 1,
+     "live": 173
+    }
+   },
+   "pf": {
+    "alive": 10,
+    "peak": 10,
+    "rep": {
+     "spawned": 5,
+     "input": "hold-locks",
+     "locks": 1,
+     "contacts": 7,
+     "kills": 7,
+     "ends": {
+      "wall": 2,
+      "range": 3
+     },
+     "worstDirDeg": 0,
+     "unexplained": 0,
+     "occl": 0,
+     "live": 173
+    }
+   }
+  }
+ ]
+}

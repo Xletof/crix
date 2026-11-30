@@ -528,8 +528,10 @@ command, fix the line.*
       - **R6's physical impact is HUMAN-approved:** the dry transient, bass,
         pressure body, acoustic size, room response and sound identity. The
         earlier concern about its lower measured punch is superseded. Do not
-        tune its punch, bass or room further. B2RT stays selectable and
-        unchanged (still opt-in, not a default, not frozen as a whole).
+        tune its punch, bass or room further. **That physical impact is
+        APPROVED / FROZEN 🔒** (CLAUDE.md's frozen list). B2RT stays
+        selectable and unchanged, still opt-in and not a default. Its
+        electrical release stays open to refinement (B2-R7).
       - Requested: a more pronounced electrical release ("WHHHZZYYU")
         embedded in the blast, at the same moment; and an investigation of
         the reported Super projectile anomalies. That led to B2-R7 below.
@@ -612,7 +614,8 @@ command, fix the line.*
         - the rush across the hand-over is R6's exactly;
         - B2RT is unchanged and still selectable.
       - **Measured (browser path):**
-        - R7 is +1.4 LU max momentary alone (+1.0 in the fight), phone band +1.8 LU;
+        - R7 is +1.4 LU max momentary alone at 44.1 kHz (+1.1 at 48 kHz; +1.0 in the fight), phone band
+          +1.8 LU;
         - the electrical part rises +7.8 dB at the blast and is back under the rush by 100 ms;
         - no new onset, no falling glide;
         - the master compressor stays at 0.00 dB on the Super alone;
@@ -630,10 +633,13 @@ command, fix the line.*
         - Each pellet hit each enemy at most once.
         - Every pellet ended by range, wall, Vader's catch or room clear: **no physics or lifecycle defect.**
       - **Root causes:**
-        - **"disappear after hitting enemy":** **CONFIRMED presentation defect.** Pellets sit at the shared
-          bullet depth 26, under every y-sorted enemy, invisible for 40–51% of their life in a crowd (register:
-          two depth conventions). Also legitimate ends: cover behind the enemy (30% of pellets in a MIXED
-          fight), Vader's catch, and range expiry at 620 px with no end visual.
+        - **"disappear after hitting enemy":** **CONFIRMED presentation defect, on crowds that die.** Pellets
+          sit at the shared bullet depth 26 (register: two depth conventions), under the enemies ahead and under
+          the death explosions, hit flashes and numbers.
+          - Measured by pixels (the scene rendered with and without the pellets), only 0.38–0.45 of each pellet
+            is seen while it crosses a real-hp crowd, at 60 and at 30 fps (open lane: 0.91–0.96).
+          - Also legitimate ends: cover behind the enemy (30% of pellets in a MIXED fight), Vader's catch, and
+            range expiry at 620 px with no end visual.
         - **"half semi arc" and "point somewhere else":** **B2-C hold targeting working as written.** On a phone
           a press of 160 ms or more is a hold:
           - locks persist, and each lock re-aims its nearest fan slot with no angle limit;
@@ -643,8 +649,10 @@ command, fix the line.*
         - **The muzzle-origin offset** (≤36 px parallel; the muzzle is at radius + 14 = 36 px) cannot miss a
           stationary enemy of any roster radius (min threshold 38 px). No defect.
       - **`&b2pf=1`:** live Super pellets take the approved rifle streaks' depth rule (y + 3) each frame.
-        Pellet-ticks drawn under enemies fall 70 → 41 (crowd tap) and 90 → 40 (line hold). Art, motion and
-        hits are unchanged; the fights are tick-for-tick identical, so balance is unchanged.
+        - The share seen in a dying crowd rises to 0.79–0.96.
+        - Art, motion and hits are unchanged; the fights are tick-for-tick identical, so balance is
+          unchanged.
+        - The pellets now draw above the low-depth death and hit effects: a draw-order change.
       - **Options for the HUMAN, not built** (they change the approved targeting): cap a lock's pull from the
         fan's centre; launch a directed pellet from the barrel on its own bearing; spread pellets that share a
         bearing; a range-end fade (new art).
