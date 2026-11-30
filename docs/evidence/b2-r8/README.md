@@ -160,7 +160,10 @@ All files are at or under −1 dBTP by a 4×-oversampled meter and by ffmpeg `eb
   - `img/isolated-R8-R7.png` and `img/in-fight-R8-R7.png`: the browser captures;
   - `img/closeup-R7-vs-R8-layer.png`: the layers alone. R7's falling arc is visible; R8 has none.
 
-**I cannot listen.** Every audio statement here is a measurement. Whether R8 reads as "Mi–FAAAZZHHH" and as
+**I cannot listen.** Every audio statement here is a measurement.
+
+The semitone rise is carried by noise bursts at periodicity 0.2, so it may be faint. The upward opening of the
+brightness and the absence of R7's falling arc are the clearer measured changes. Whether R8 reads as "Mi–FAAAZZHHH" and as
 electrical rather than a violin is the HUMAN's judgement. If it reads too noisy or too thin, the knobs are in
 `ASCEND`:
 - `saw` (pitch presence) and `tilt` (darker / brighter);
@@ -200,6 +203,9 @@ electrical rather than a violin is the HUMAN's judgement. If it reads too noisy 
   - new art, a heading-rule change, or any change to the muzzle-origin offset.
 
 ### What it costs: the balance comparison
+
+**The headline cost: a hold pivoted with the move stick serves only its first lock, losing 75% of its damage in
+the pivot scenarios.** Most handset holds are un-aimed. The details follow.
 
 Staged and killable (real hp, sector 6), identical setups, original vs bounded
 (`targeting/balance.md`; tools `tools/tb.mjs`):
@@ -281,8 +287,11 @@ In the bounded drag to 180°, three locks in a line take three pellets on almost
 
 ### The real-touch matrix
 
-`tools/fc.mjs`, `cancel/fc-1.log`: CDP `Input.dispatchTouchEvent` on a hasTouch phone context, so the browser's
-own touch events reach Phaser and the HUD button. Each case ran without and with the flag:
+`tools/fc.mjs`, `cancel/fc-final.log`: CDP `Input.dispatchTouchEvent` on a hasTouch phone context, so the
+browser's own touch events reach Phaser and the HUD button. Each case ran without and with the flag.
+
+The touches are real. Blur and hidden are dispatched synthetically: the `blur` event a browser fires on focus
+loss, and `visibilitychange` with `document.hidden` overridden.
 
 | Case | Casts without | Casts with `b2fc=1` |
 |---|---|---|
@@ -309,7 +318,22 @@ retry). It is now silent. The cancel itself plays nothing, as before.
 
 The pause flows were already safe, because every pause also pauses the HUD and its resume resets the button.
 
+On the title screen, the stale finger's lift after QUIT TO TITLE lands on the title's ENDLESS button and starts a
+new run. That is existing title behaviour, not a Super, and is left as is.
+
 ---
+
+### With every R8 flag off, held Supers are unchanged
+
+The balance rig's original-mode casts ran with every R8 flag off, on `1b64c56` and on the R8 build
+(`targeting/tbx-old.json`, `tbx-new.json`). That is 21 casts: taps, holds, aimed and un-aimed pivots, sweeps
+and full turns.
+
+All 21 are **identical in every field**: locks, launch angles, directed pellets, damage, kills, contacts,
+merges, the hero's movement and how each pellet ended.
+
+The refactor of the heading rule into `holdHeading` and the gated touch wrappers change nothing without their
+flags.
 
 ## The R7 visibility correction
 

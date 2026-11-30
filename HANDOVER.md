@@ -697,6 +697,76 @@ command, fix the line.*
         electrical and an upward "Mi–FAaaa".
       - **The HUMAN agrees with the R7 assessment:** keep the `&b2pf=1` visibility correction, restore
         directional coherence for held Supers, and fix the focus-loss release. That led to B2-R8 below.
+  - **B2-R8 (2026-11-30), three independent opt-in workstreams over B2-R4 + the approved aura + the R7
+    visibility correction (`&b2pf=1`). NOT approved, NOT frozen, NOT a default.**
+    - **A. `&b2a=B2RE`, Electric Ascension.**
+      - **What made R7 a violin (measured and ablated):** R7's moving comb (0.3 → 2.4 ms, feedback 0.55), on a
+        sawtooth through narrow formants (Q 4–5), makes a strongly periodic resonance that FALLS from about 3 kHz
+        to 417 Hz (periodicity 0.6–0.8): a falling string glissando.
+        - R7's "no falling glide" check had only checked the buzz's own pitch.
+        - Removing the comb takes periodicity to 0.34; widening the formants as well takes it to 0.29.
+      - **R8 (`ASCEND` in `systems/b2Thunder.js`):**
+        - R7's opening, sample for sample, for 12 ms (the same `ZAP` generator and seed), then a 14 ms crossfade.
+        - Then a Tesla-coil arc: noise bursts at the buzz rate, rising one semitone and holding.
+        - Broad resonances (Q ≈ 1) opening upward; steady pressure through the rise, then ragged.
+        - Sparks, and a hiss from gated "zz" to "hhh".
+        - No comb, no feedback, no falling resonance.
+        - The same additive architecture as R7: its own room, after R6's limiter, under the headroom gain.
+      - **Untouched:**
+        - R6 and R7 hash as pinned at 44.1 and 48 kHz (every buffer and stem);
+        - R6 is inside R8 sample for sample;
+        - the idle, charge, ready and lock cues are unchanged (kit-level residue equals R7's against itself,
+          and the R5 rig's isolated capture is sample-identical until 34 ms after the release);
+        - fight films 900/900 frames identical.
+      - **Measured:**
+        - loudness R8 − R7 −0.02 LU (48 kHz) / −0.14 LU (44.1 kHz) on the kit path; −0.2 / −0.1 LU on the browser
+          captures; phone band below R7;
+        - periodicity 0.18–0.20 (R7 0.63–0.67); flatness ≈ 0.30 (R7 0.04–0.06); max tonal prominence 10–12 dB
+          (R7 18–21);
+        - brightness opens (2.3 → 2.8 kHz) where R7's falls (2.7 → 1.05 kHz);
+        - no second attack; voices 28/48 (= B2RZ); worker render about 345 ms.
+      - **Exports:** every listening file and stem is at or under −1 dBTP (one common export gain, −3.74 dB, for
+        the composite and stems; they still sum to −125 dB). The raw composite's +2.54 dBTP is not in the game
+        mix.
+    - **B. `&b2tb=1`, bounded directional targeting (with `&b2c=1`).**
+      - **The rule:** on a held Super a lock re-aims a pellet only while it is actionable: eligible from the hero's
+        position, and within ±22° (`B2C_SUPER.sectorDeg`, the acquisition cone's half-angle) of the committed
+        heading. It is checked again at the launch after the wind-up.
+      - **Remembered locks** are drawn dim (0.55; no tether, core or pip); their slots fly as the fan.
+      - **Unchanged:** taps, the heading rule, the fan, damage, speed, range and economy.
+      - **Measured (staged, killable; `targeting/balance.md`):**
+        - the backward pellets are gone (worst launch angle 128–180° → at most 20°; five always spawn);
+        - forward, aligned and moving crowds are identical;
+        - aimed (drag) pivots serve 3 of 4 locks (−25% damage);
+        - **un-aimed (move-stick) pivots serve only the first lock (−75% damage in those scenarios).** The fan's
+          centre on an un-aimed hold is still the first lock, and most handset holds are un-aimed.
+        - Sector width 15–45° changes almost nothing: the loss comes from the heading rule.
+      - **Option for the HUMAN, not built:** an un-aimed hold's centre follows the cone when the pivot gained
+        locks.
+    - **C. `&b2fc=1`, a cancelled press stays cancelled (with `&b2c=1`).**
+      - **The idle fallbacks** in `setSuperAimInput` / `releaseSuperAim` let a press that never began act on its
+        release. They also let a cancelled press begin again:
+        - blur, then lift OR move: a cast;
+        - a system touchcancel (delivered as a `pointerup`) committed the Super (found in R8);
+        - suppression that ends before the lift: a cast;
+        - a hidden page did not cancel.
+      - **The fix:** the cancelled press is remembered by its pointer id and touch-down time. Its moves and release
+        are ignored, a touchcancel cancels, and hidden cancels like blur.
+      - **Real-touch matrix (CDP touch events, 22 cases, without and with the flag):**
+        - every legitimate gesture is identical;
+        - every cancelled case that cast without the fix (blur then lift / move / drag, hidden, touchcancel,
+          suppression ended before the lift) casts 0 with it, with the meter kept and no Super sound;
+        - death, still-suppressed, restart and quit were 0 already.
+        - Blur and hidden are dispatched synthetically; the touches are real.
+      - **Side effect:** a release after a suppression cancel no longer plays the deny cue.
+    - **Links** (base `...&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&` plus):
+      - control `b2a=B2RZ&b0=R8CTL`;
+      - A `b2a=B2RE&b0=R8A`;
+      - B `b2a=B2RZ&b2tb=1&b0=R8B`;
+      - C `b2a=B2RE&b2tb=1&b0=R8C`;
+      - diagnostic `b2a=B2RE&b2tb=1&b2pd=2&b0=R8DIAG`.
+    - **Proof:** PENDING (filled in at the end of the run).
+    - `docs/evidence/b2-r8/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as

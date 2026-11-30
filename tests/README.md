@@ -2562,8 +2562,11 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
 - **Heavy parallel load moves the seeded MIXED fight at tick 741.**
   - It happened twice: R8's link C, and `smoke-b2r7`'s C, which carries no R8 flag.
   - Both matched standalone.
-  - A likely cause, not verified: `systems/juice.js` ends hitstop with a real-time `setTimeout`, which a busy
-    machine stretches across a different number of stepped ticks.
+  - Cause unexplained.
+    - Not `juice.js`'s real-time hitstop timer: the trace runs all its ticks inside one synchronous `evaluate`,
+      and `nofreeze=1` mutes hitstop.
+    - Real time can only enter between `boot`'s evaluate and the trace's, or through a wall-clock read.
+    - If it recurs, set `window.__raw` and diff the tick's state strings.
   - Rerun parity failures standalone before believing them.
 - **Pivot scenarios need lanes clear both ways** (`__lane2`): with a one-way lane, the grunts behind the hero
   stood behind a wall in both modes.

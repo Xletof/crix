@@ -75,3 +75,10 @@ PASS  links B2B and D (R5AUHC) as shipped: the same fight tick for tick  — 197
 
 == 7. audio-RNG isolation with the new kits
 PASS  D with live audio and isolation = the silent run tick for tick (four Supers, a Broken Wings chain, a death; the music loop is not running in this harness and is not isolated)  — 19460 draws
+PASS  E with live audio and isolation = the silent run tick for tick (four Supers, a Broken Wings chain, a death; the music loop is not running in this harness and is not isolated)  — 19460 draws
+
+== 9. scope
+PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
+
+63/63 passed
+exit 0
