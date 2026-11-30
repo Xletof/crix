@@ -351,7 +351,29 @@ differ only as the bounded contract says (§5).
 **One divergence, not reproduced:** link C diverged once, at tick 741, while three other browser jobs ran in
 parallel. Standalone it matched the R7 link tick for tick in two runs (`tools/cfight.mjs`).
 
-Covering suites, run-all and the production check: see the end of this file (`suites/`).
+### The production bundle actually plays R8 (`tools/prod8.mjs`, `suites/prod-bundle-local.txt`)
+
+R7's production check only confirmed that the pages loaded. R8's drives the built bundle like a player:
+- it serves `npm run build` with `vite preview`; the production bundle has no `window.game`, so the check uses
+  `&b2range=1` and FILL SUPER, then a tapped F;
+- it hooks `Worker` and `AudioBufferSourceNode.start`, and nulls every stereo event buffer actually started
+  against the Node renders of both variants.
+
+**5/5 links:**
+- each link's worker rendered its own variant (RZ for Control and B; RE for A, C and the diagnostic);
+- the event that played nulls against its own render at **−184 dB** (float residue) and against the other at
+  only −7 dB;
+- there were no page errors.
+
+**Limits:**
+- the Pages host itself is unreachable from this container (the egress proxy refuses `xletof.github.io`), so
+  the check ran on a local `npm run build` of the deployed source (src identical to the deployed commit; Pages
+  runs the same `npm ci && npm run build`);
+- headless Chromium ran at 44.1 kHz only;
+- the bundle exposes no game handle, so the `b2fc` and `b2tb` state could not be read there (they are checked
+  on the dev build).
+
+Covering suites and run-all: see the end of this file (`suites/`).
 
 ## Files
 
