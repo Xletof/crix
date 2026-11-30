@@ -55,7 +55,12 @@ export function installB2PelletDiag(scene, api, wrap, { overlay = false } = {}) 
     };
     cur = c; casts.push(c); if (casts.length > MAX_CASTS) casts.shift();
     stats.casts++; stats.requested += n;
-    try { return prev.call(this, angle); } finally { cur = null; }
+    try { return prev.call(this, angle); } finally {
+      // B2-R8 `&b2tb=1`: what the bounded launch actually served (the plan above holds every remembered lock)
+      const L = api.superInput?.state?.launch;
+      if (L && plan && L.heading === angle) { c.actionable = L.actionable.map(idOf); c.remembered = L.remembered.map(idOf); api.superInput.state.launch = null; }
+      cur = null;
+    }
   });
   const onBlastEv = (count) => { const c = casts[casts.length - 1]; if (c && c.reported == null && c.tick === tick) c.reported = count; };
   scene.events.on('player-super-blast', onBlastEv);

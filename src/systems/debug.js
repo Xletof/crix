@@ -310,6 +310,7 @@ let b2Aura = false;
 let b2PelletDiag = 0;
 let b2PelletFix = false;
 let b2CancelFix = false;
+let b2TargetBound = false;
 export function getB2Variant() { return b2Variant; }
 export function isB2Range() { return b2Range; }
 export function getB2Knobs() { return b2Knobs; }
@@ -349,10 +350,16 @@ export function isB2PelletFix() { return b2PelletFix; }
  *  (touchcancel) cancels instead of committing, and the page going hidden cancels like focus loss
  *  (systems/b2Super.js). Absent = the B2-C input exactly. */
 export function isB2CancelFix() { return b2CancelFix; }
+/** `&b2tb=1` (B2-R8, with `&b2c=1` only; opt-in, not approved): BOUNDED directional targeting. On a held
+ *  Super a lock re-aims a pellet only while it lies within the discharge sector (B2C_SUPER.sectorDeg, the
+ *  acquisition cone's half-angle) of the committed firing heading, checked again at the launch from the
+ *  hero's live position; locks outside it stay remembered and are drawn dim, and their slots keep the
+ *  fan's direction. The heading rule, the fan, damage, speed and range are unchanged (systems/b2Super.js). */
+export function isB2TargetBound() { return b2TargetBound; }
 export function setB2(v, params = null) {
   const s = v == null ? '' : String(v).trim().toUpperCase();
   b2Variant = (s === 'A' || s === 'B') && !b1Variant ? s : null;
-  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false;
+  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false; b2TargetBound = false;
   if (!b2Variant || !params) return;
   b2Range = params.get('b2range') === '1';
   b2Debug = params.get('b2dbg') === '1';
@@ -368,6 +375,7 @@ export function setB2(v, params = null) {
   { const d = params.get('b2pd'); b2PelletDiag = d === '2' ? 2 : d === '1' ? 1 : 0; }
   b2PelletFix = params.get('b2pf') === '1';
   b2CancelFix = params.get('b2fc') === '1' && b2Cand;
+  b2TargetBound = params.get('b2tb') === '1' && b2Cand;
   for (const [k, val] of params) {
     if (!k.startsWith('b2x.')) continue;
     const n = Number(val);

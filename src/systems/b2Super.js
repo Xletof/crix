@@ -43,7 +43,7 @@
 // lead, with the red cone hidden.
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
-import { isB2CancelFix } from './debug.js';
+import { isB2CancelFix, isB2TargetBound } from './debug.js';
 
 export const B2C_SUPER = {
   tapMs: 160,       // released before this: a tap
@@ -51,6 +51,7 @@ export const B2C_SUPER = {
   coneDeg: 22,      // half-angle of the acquisition cone
   dwellMs: 110,     // time inside the cone that makes a lock
   mouseMovePx: 24,  // the mouse takes the heading once it has moved this far (a deliberate move, not a nudge)
+  sectorDeg: 22,    // B2-R8 `&b2tb=1`: half-angle of the discharge sector around the committed heading (= coneDeg)
 };
 const ICE = 0xeef8ff, VIOLET = 0x8c9cff, KEY = 0x10142c;   // KEY: the dark keyline that keeps a mark legible on white armour
 const TAU = Math.PI * 2;
@@ -101,6 +102,22 @@ export function installB2Super(scene, api, wrap, voice) {
     return best;
   };
   const ready = (p) => p?.alive && (p.superCharge || 0) >= PLAYER.superHitsToCharge;
+  // THE FAN'S CENTRE on a hold (commit's rule; also what the bounded feedback previews). An EXPLICIT aim
+  // (the mouse moved on purpose, or a touch drag) owns it. Otherwise the heading only steered the
+  // acquisition cone (a held move key, a pushed move stick) and must not throw the Super away from the
+  // fight: the centre is the first lock, or the nearest enemy, exactly as a tap would aim.
+  const holdHeading = (p, locks) => {
+    const first = locks[0] || nearest(p);
+    return st.aimed ? st.heading : first ? Math.atan2(first.y - p.y, first.x - p.x) : st.heading;
+  };
+  // ── B2-R8 `&b2tb=1`: BOUNDED DIRECTIONAL TARGETING ──────────────────────────
+  // One rule, used by the feedback while holding and by the launch: a lock is ACTIONABLE when it is
+  // eligible (alive, in reach) from the hero's position AND its bearing lies within the discharge sector
+  // around the committed heading. Only actionable locks re-aim a pellet; the rest stay remembered (drawn
+  // dim) and their slots keep the fan's direction, so no pellet leaves more than sectorDeg off the heading.
+  const TB = isB2TargetBound();
+  const inSector = (p, e, heading) => eligible(p, e) && Math.abs(wrapAng(Math.atan2(e.y - p.y, e.x - p.x) - heading)) <= Phaser.Math.DegToRad(C.sectorDeg);
+  if (TB) Object.assign(stats, { bounded: true, actionableAtLaunch: 0, rememberedAtLaunch: 0, maxLaunchDevDeg: 0 });
 
   function begin(src) {
     const p = scene.player;
@@ -143,8 +160,7 @@ export function installB2Super(scene, api, wrap, voice) {
       // drag) owns it. Otherwise the heading only steered the acquisition cone (a held move
       // key, a pushed move stick) and must not throw the Super away from the fight: the
       // centre is the first lock, or the nearest enemy, exactly as a tap would aim.
-      const first = locks[0] || nearest(p);
-      heading = st.aimed ? st.heading : first ? Math.atan2(first.y - p.y, first.x - p.x) : st.heading;
+      heading = holdHeading(p, locks);
       stats.holds++;
       if (st.aimed) stats.aimedHolds = (stats.aimedHolds || 0) + 1;
     }
@@ -156,6 +172,10 @@ export function installB2Super(scene, api, wrap, voice) {
     stats.casts++;
     if (plan && plan.locks.length > stats.maxLocks) stats.maxLocks = plan.locks.length;
     st.lastLocks = plan ? plan.locks.slice() : [];
+    if (TB && plan) {   // the release pops only what the discharge will serve; a remembered lock just fades
+      for (const e of st.lastLocks) if (!inSector(p, e, heading)) st.fx.push({ kind: 'drop', e, x: e.x, y: e.y, t: 0, life: 160 });
+      st.lastLocks = st.lastLocks.filter((e) => inSector(p, e, heading));
+    }
     for (const e of st.lastLocks) st.fx.push({ kind: 'release', e, x: e.x, y: e.y, t: 0, life: 160 });
     st.locks = []; st.dwell.clear();
     return true;
@@ -176,7 +196,13 @@ export function installB2Super(scene, api, wrap, voice) {
   wrap(scene, '_superBlast', (prev) => function (angle) {
     const plan = st.plan; st.plan = null;
     const p = this.player;
-    const locks = plan ? plan.locks.filter((e) => live(e)) : [];
+    // (b2tb) checked again HERE, at the launch, from the hero's live position after the wind-up
+    const locks = plan ? plan.locks.filter((e) => (TB ? inSector(p, e, angle) : live(e))) : [];
+    if (TB && plan) {
+      st.launch = { heading: angle, actionable: locks.slice(), remembered: plan.locks.filter((e) => !locks.includes(e)) };
+      st.lastLocks = locks.slice();
+      stats.actionableAtLaunch += locks.length; stats.rememberedAtLaunch += st.launch.remembered.length;
+    }
     // a tap (no plan) is the shipped fan; on a hold EVERY lock takes a pellet, a lone one too
     if (!p || !plan || locks.length === 0) return coolFlash(() => prev.call(this, angle));
     const n = PLAYER.superPellets, half = (n - 1) / 2;
@@ -192,6 +218,7 @@ export function installB2Super(scene, api, wrap, voice) {
       for (let i = 0; i < n; i++) { if (assigned[i] != null) continue; const d = Math.abs(wrapAng(a - slots[i])); if (d < bd) { bd = d; bi = i; } }
       if (bi >= 0) { assigned[bi] = a; stats.directed++; }
     }
+    if (TB) for (let k = 0; k < n; k++) { const d = Math.abs(wrapAng((assigned[k] != null ? assigned[k] : slots[k]) - angle)) * 180 / Math.PI; if (d > stats.maxLaunchDevDeg) stats.maxLaunchDevDeg = d; }
     const group = this.playerSuperBullets;
     const fire0 = group.fire;
     let i = 0;
@@ -362,10 +389,15 @@ export function installB2Super(scene, api, wrap, voice) {
         const u = d / C.dwellMs, r = (e.cfg?.radius ?? 22) * (1.7 - 0.55 * u);
         brackets(e.x, e.y, r, VIOLET, 0.45 + 0.5 * u);
       }
-      // 3 locks + tethers + pips
-      st.locks.forEach((e, k) => {
+      // 3 locks + tethers + pips (b2tb: a lock outside the discharge sector of the heading a release
+      // would commit to now is REMEMBERED: a dim diamond, no tether, no core, no pip)
+      const hh = TB ? holdHeading(p, st.locks.filter((e) => eligible(p, e))) : 0;
+      let nAct = 0;
+      st.locks.forEach((e, k0) => {
         if (!live(e)) return;
         const r = (e.cfg?.radius ?? 22) * 1.15;
+        if (TB && !inSector(p, e, hh)) { diamond(e.x, e.y, r, ICE, 0.35, 2); return; }
+        const k = TB ? nAct++ : k0;
         g.lineStyle(2, VIOLET, 0.45); g.lineBetween(p.x, p.y, e.x, e.y);
         diamond(e.x, e.y, r, ICE, 0.95, 3);
         g.fillStyle(KEY, 0.7); g.fillCircle(e.x, e.y, 5); g.fillStyle(VIOLET, 1); g.fillCircle(e.x, e.y, 3.5);
@@ -380,6 +412,7 @@ export function installB2Super(scene, api, wrap, voice) {
       const x = f.e && live(f.e) ? f.e.x : f.x, y = f.e && live(f.e) ? f.e.y : f.y;
       const R0 = (f.e?.cfg?.radius ?? 22);
       if (f.kind === 'lock') diamond(x, y, R0 * (1.9 - 0.75 * u), ICE, 1 - u, 3);
+      else if (f.kind === 'drop') diamond(x, y, R0 * 1.15, ICE, 0.35 * (1 - u), 2);
       else if (f.kind === 'release') {
         diamond(x, y, R0 * (1.15 + 0.6 * u), ICE, 1 - u, 3);
         if (p?.alive) { g.lineStyle(2.5, VIOLET, 0.7 * (1 - u)); g.lineBetween(p.x + (x - p.x) * u, p.y + (y - p.y) * u, x, y); }

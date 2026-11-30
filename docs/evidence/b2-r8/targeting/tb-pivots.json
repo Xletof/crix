@@ -1,0 +1,388 @@
+[
+ {
+  "id": "S6",
+  "name": "90 deg pivot: 1 grunt ahead (170 px, nearest), 3 grunts at +90 deg (260-380 px)",
+  "cast": "hold, move-stick to +90 (un-aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 134.9,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 3,
+   "fanDeg": -44.9,
+   "anglesDeg": [
+    -59.9,
+    90,
+    -48.5,
+    90,
+    90
+   ],
+   "heroMoved": 208,
+   "ends": {
+    "range": 2,
+    "wall": 3
+   },
+   "aimedHolds": 0
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxLaunchDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 1,
+   "fanDeg": -44.9,
+   "anglesDeg": [
+    -59.9,
+    -52.4,
+    -48.5,
+    -37.4,
+    -29.9
+   ],
+   "heroMoved": 213,
+   "ends": {
+    "range": 5
+   },
+   "aimedHolds": 0
+  }
+ },
+ {
+  "id": "S6",
+  "name": "90 deg pivot: 1 grunt ahead (170 px, nearest), 3 grunts at +90 deg (260-380 px)",
+  "cast": "hold, drag to +90 (aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 90,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 3,
+   "fanDeg": 90,
+   "anglesDeg": [
+    0,
+    90,
+    90,
+    90,
+    105
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "aimedHolds": 1
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxLaunchDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "fanDeg": 90,
+   "anglesDeg": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "aimedHolds": 1
+  }
+ },
+ {
+  "id": "S7",
+  "name": "180 deg pivot: 1 grunt ahead (170 px, nearest), 3 grunts behind (260-380 px)",
+  "cast": "hold, move-stick to 180 (un-aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 151.1,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 0,
+   "fanDeg": -38.2,
+   "anglesDeg": [
+    -152.3,
+    -178.6,
+    -38.6,
+    170.7,
+    -23.2
+   ],
+   "heroMoved": 252,
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "aimedHolds": 0
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxLaunchDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "fanDeg": -38.2,
+   "anglesDeg": [
+    -53.2,
+    -45.7,
+    -38.6,
+    -30.7,
+    -23.2
+   ],
+   "heroMoved": 258,
+   "ends": {
+    "range": 3,
+    "wall": 2
+   },
+   "aimedHolds": 0
+  }
+ },
+ {
+  "id": "S7",
+  "name": "180 deg pivot: 1 grunt ahead (170 px, nearest), 3 grunts behind (260-380 px)",
+  "cast": "hold, drag to 180 (aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 180,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 3,
+   "fanDeg": 150,
+   "anglesDeg": [
+    135,
+    150,
+    150,
+    150,
+    -30
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 5
+   },
+   "aimedHolds": 1
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxLaunchDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "fanDeg": 150,
+   "anglesDeg": [
+    135,
+    150,
+    150,
+    150,
+    165
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 5
+   },
+   "aimedHolds": 1
+  }
+ },
+ {
+  "id": "S8",
+  "name": "R7 row 8: a lock on the left (170 px), then 3 grunts ahead (the 153 deg case)",
+  "cast": "hold, move-stick ahead (un-aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 127.7,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 3,
+   "fanDeg": -37.7,
+   "anglesDeg": [
+    -52.7,
+    -42.2,
+    90,
+    90,
+    90
+   ],
+   "heroMoved": 173,
+   "ends": {
+    "range": 2,
+    "wall": 3
+   },
+   "aimedHolds": 0
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxLaunchDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 1,
+   "fanDeg": -37.7,
+   "anglesDeg": [
+    -52.7,
+    -42.2,
+    -37.7,
+    -30.2,
+    -22.7
+   ],
+   "heroMoved": 173,
+   "ends": {
+    "range": 5
+   },
+   "aimedHolds": 0
+  }
+ },
+ {
+  "id": "S8",
+  "name": "R7 row 8: a lock on the left (170 px), then 3 grunts ahead (the 153 deg case)",
+  "cast": "hold, drag ahead (aimed)",
+  "original": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 4,
+   "remembered": 0,
+   "maxLaunchDevDeg": 90,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 4,
+   "merged": 3,
+   "fanDeg": 90,
+   "anglesDeg": [
+    0,
+    90,
+    90,
+    90,
+    105
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "aimedHolds": 1
+  },
+  "bounded": {
+   "input": "hold-locks",
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxLaunchDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "fanDeg": 90,
+   "anglesDeg": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "heroMoved": 28,
+   "ends": {
+    "range": 4,
+    "wall": 1
+   },
+   "aimedHolds": 1
+  }
+ }
+]
