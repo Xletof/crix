@@ -427,6 +427,8 @@ export function installB2Super(scene, api, wrap, voice) {
   scene.events.on('postupdate', onPost);
   return {
     state: st, stats, begin, commit, cancel, config: C,
+    // (b2tb, read-only, for tests) each held lock and whether the discharge would serve it if released now
+    lockView: () => { const p = scene.player; if (!TB || !p || st.phase !== 'targeting') return null; const hh = holdHeading(p, st.locks.filter((e) => eligible(p, e))); return st.locks.filter((e) => live(e)).map((e) => ({ e, actionable: inSector(p, e, hh) })); },
     destroy() {
       scene.events.off('postupdate', onPost);
       scene.events.off('pause', onPause);
