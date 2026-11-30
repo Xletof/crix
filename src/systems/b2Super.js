@@ -43,6 +43,7 @@
 // lead, with the red cone hidden.
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
+import { isB2CancelFix } from './debug.js';
 
 export const B2C_SUPER = {
   tapMs: 160,       // released before this: a tap
@@ -65,6 +66,27 @@ export function installB2Super(scene, api, wrap, voice) {
     touchVec: null, mouse0: null, mouseOn: false, aimed: false, plan: null, lastLocks: [], fx: [],
   };
   const stats = { taps: 0, holds: 0, casts: 0, locks: 0, maxLocks: 0, directed: 0, cancels: {}, denied: 0, impacts: 0, ignoredRepeat: 0 };
+  // ── B2-R8 `&b2fc=1`: A CANCELLED PRESS STAYS CANCELLED ─────────────────────
+  // Why the idle fallbacks below exist: the HUD Super button calls `setSuperAimInput` on its
+  // touch-down, so a press normally begins targeting there. The fallbacks let a press that did
+  // not begin (a suppressed touch-down: the deny cue, then the release retries and denies again;
+  // a direct call) still act on its release, as the shipped button did. They also let a press
+  // that a CANCEL ended begin again: blur cancels but leaves the button holding its finger, so
+  // that finger's next move or its release began and committed a fresh Super (B2-R7 row 17).
+  // With the flag, the cancelled press is remembered by the browser's own identity for it (the
+  // pointer id and its touch-down time) and nothing it does later can begin or commit a cast.
+  // A new press (a new touch-down time) is never mistaken for it. A touchcancel (the system took
+  // the touch) cancels instead of committing, and the page going hidden cancels like blur.
+  const FC = isB2CancelFix();
+  if (FC) stats.staleIgnored = 0;
+  const hudOf = () => scene.game?.scene?.getScene?.('HUD');
+  function pressOf() {
+    const hud = hudOf(), btn = hud?.superButton;
+    if (!btn || btn.pointerId == null) return null;
+    const ptr = hud.input?.manager?.pointers?.[btn.pointerId];
+    return ptr ? { pid: btn.pointerId, down: ptr.downTime, ptr } : null;
+  }
+  const samePress = (a, b) => !!a && !!b && a.pid === b.pid && a.down === b.down;
   let clock = 0;
   const live = (e) => e && e.active && e.alive;
   const reachOf = (e) => PLAYER.superRange + (e.cfg?.radius ?? 22);
@@ -96,6 +118,7 @@ export function installB2Super(scene, api, wrap, voice) {
   }
   function cancel(reason) {
     if (st.phase === 'idle') return;
+    if (FC) st.deadPress = st.src === 'touch' ? st.press : null;
     st.phase = 'idle'; st.locks = []; st.dwell.clear(); st.touchVec = null; touchLead(false);
     stats.cancels[reason] = (stats.cancels[reason] || 0) + 1;
   }
@@ -186,7 +209,14 @@ export function installB2Super(scene, api, wrap, voice) {
   }
   // touch: the Super button's own hold / drag / release, into the same machine
   wrap(p0, 'setSuperAimInput', () => function (vec) {
-    if (st.phase === 'idle') begin('touch');
+    if (st.phase === 'idle') {
+      if (FC && st.deadPress) {
+        if (samePress(pressOf(), st.deadPress)) { stats.staleIgnored++; return; }   // the cancelled press moving
+        st.deadPress = null;                                                          // a new press
+      }
+      begin('touch');
+      if (FC) st.press = st.phase === 'targeting' && st.src === 'touch' ? pressOf() : null;
+    }
     if (st.src !== 'touch') return;
     st.touchVec = vec || null;
     if (vec && vec.force > 0.05) st.aimed = true;
@@ -210,6 +240,13 @@ export function installB2Super(scene, api, wrap, voice) {
     try { return prev.apply(this, a); } finally { p.superAiming = was; }
   });
   wrap(p0, 'releaseSuperAim', () => function (vec) {
+    if (FC) {
+      // the button holds one press at a time and a new press clears `deadPress` on its touch-down,
+      // so an idle release while it is set is the cancelled press's (or a stray pointer the stuck
+      // button took for it): never a cast
+      if (st.phase === 'idle' && st.deadPress) { st.deadPress = null; stats.staleIgnored++; return; }
+      if (st.phase === 'targeting' && st.src === 'touch' && st.press?.ptr?.wasCanceled) { cancel('pointercancel'); st.deadPress = null; return; }
+    }
     if (st.phase === 'idle') begin('touch');
     if (st.phase !== 'targeting' || st.src !== 'touch') return;
     st.touchVec = vec || null;
@@ -218,6 +255,8 @@ export function installB2Super(scene, api, wrap, voice) {
   });
   const onBlur = () => cancel('focus');
   if (typeof window !== 'undefined') window.addEventListener('blur', onBlur);
+  const onVis = () => { if (document.hidden) cancel('hidden'); };
+  if (FC && typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
   const onPause = () => cancel('pause');
   scene.events.on('pause', onPause);
   const onHit = (e) => {
@@ -247,6 +286,8 @@ export function installB2Super(scene, api, wrap, voice) {
   function tick(dt) {
     clock += dt;
     const p = scene.player;
+    // (b2fc) a button reset without a release (the HUD's resume reset) ends the cancelled press too
+    if (FC && st.deadPress && st.phase === 'idle') { const btn = hudOf()?.superButton; if (!btn || btn.pointerId == null) st.deadPress = null; }
     if (st.phase === 'targeting') {
       if (!p?.alive) cancel('dead');
       else if (p.suppressed) cancel('suppressed');
@@ -359,6 +400,7 @@ export function installB2Super(scene, api, wrap, voice) {
       scene.events.off('enemy-hit', onHit);
       if (kb) { kb.off('keydown-F', keyDown); kb.off('keyup-F', keyUp); kb.off('keydown-ENTER', keyDown); kb.off('keyup-ENTER', keyUp); }
       if (typeof window !== 'undefined') window.removeEventListener('blur', onBlur);
+      if (FC && typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
       try { g.destroy(); } catch (_) { /* */ }
     },
   };

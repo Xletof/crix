@@ -1,0 +1,1002 @@
+[
+ {
+  "name": "quickTap",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "holdRelease",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurRelease",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurMoveRelease",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 3,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurDragRelease",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 7,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurThenNewTap",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurThenNewHold",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurResetSamePidSameCoords",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "newPressPointerId": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "newPressPointerId": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurResetOtherPid",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "newPressPointerId": 2
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "newPressPointerId": 2
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "hiddenRelease",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "hidden": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "touchCancel",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "pointercancel": 1
+   },
+   "stale": 0,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "touchCancelThenTap",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "pointercancel": 1
+   },
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "pauseResume",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "pause": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "afterResume": {
+     "fire": 0,
+     "phase": "idle",
+     "deadPress": false
+    }
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "pause": 1
+   },
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "afterResume": {
+     "fire": 0,
+     "phase": "idle",
+     "deadPress": false
+    }
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "suppressedThenExpired",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "suppressed": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "extra": {
+    "suppressedMsAtRelease": 0
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "suppressed": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "extra": {
+    "suppressedMsAtRelease": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "suppressedAtRelease",
+  "off": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 1,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "suppressed": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "suppressed": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "death",
+  "off": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "dead": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "dead": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "secondFingerOnButton",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "moveStickFingerDuringHold",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "blurWithMoveStickFinger",
+  "off": {
+   "casts": 1,
+   "blasts": 1,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": null,
+   "voice": {
+    "wind": 1,
+    "rel": 1,
+    "blast": 1
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {
+    "focus": 1
+   },
+   "stale": 1,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "repeatedTaps",
+  "off": {
+   "casts": 3,
+   "blasts": 3,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 3,
+    "rel": 3,
+    "blast": 3
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 3,
+   "blasts": 3,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 3,
+    "rel": 3,
+    "blast": 3
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "restartDuringHold",
+  "off": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "extra": {
+    "charged": 4
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 4,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "extra": {
+    "charged": 4
+   },
+   "errs": []
+  }
+ },
+ {
+  "name": "quitToTitleDuringHold",
+  "off": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": null,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "extra": {
+    "title": false
+   },
+   "errs": []
+  },
+  "fix": {
+   "casts": 0,
+   "blasts": 0,
+   "deny": 0,
+   "chargeAfter": 0,
+   "phase": "idle",
+   "locks": 0,
+   "superAiming": false,
+   "deadPress": false,
+   "btnHeld": false,
+   "cancels": {},
+   "stale": 0,
+   "voice": {
+    "wind": 0,
+    "rel": 0,
+    "blast": 0
+   },
+   "extra": {
+    "title": false
+   },
+   "errs": []
+  }
+ }
+]
