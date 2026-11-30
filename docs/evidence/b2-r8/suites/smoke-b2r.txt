@@ -3,3 +3,9 @@
 PASS  "b2r=1": REACTOR off  — {"flag":false,"b2":false,"skin":false,"atlas":false}
 PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B": REACTOR off  — {"flag":false,"b2":true,"skin":false,"atlas":false}
 PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=1": REACTOR ON  — {"flag":1,"b2":true,"skin":true,"atlas":true}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=A&b2r=1": REACTOR ON  — {"flag":1,"b2":true,"skin":true,"atlas":true}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=0": REACTOR off  — {"flag":false,"b2":true,"skin":false,"atlas":false}
+
+== 1. pixels only: the same fight
+PASS  MIXED s6: 1500 ticks, held stream + FOUR Supers + a Broken Wings chain — REACTOR = B2-B tick for tick (state, ammo, meters, every enemy, bolt and pellet, Math.random draws, events)  — 197 rounds, 4 Supers, 37 kills, 18855 draws; hidden: 32 objects, 814 particles in 718 calls
+PASS  SWARM TIDE: 1500 ticks, held stream + FOUR Supers + a Broken Wings chain — REACTOR = B2-B tick for tick (state, ammo, meters, every enemy, bolt and pellet, Math.random draws, events)  — 197 rounds, 4 Supers, 44 kills, 19458 draws; hidden: 32 objects, 798 particles in 702 calls
