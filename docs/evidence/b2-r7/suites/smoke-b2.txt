@@ -3,3 +3,14 @@
 PASS  "(none)": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
 PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
 PASS  "b2=A": B2 A; installed; PLAYER.ammoMax 3  — {"v":"A","w":"1111","tick":false,"ammoMax":3}
+PASS  "b2=b": B2 B; installed; PLAYER.ammoMax 3  — {"v":"B","w":"1111","tick":false,"ammoMax":3}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B": B2 B; installed; PLAYER.ammoMax 3  — {"v":"B","w":"0111","tick":false,"ammoMax":3}
+PASS  "b2=X": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
+PASS  "b2=": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
+PASS  "b2=1": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
+PASS  "b1=G&b2=B": B2 off (a B1 variant wins); nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 10  — {"v":null,"w":"0000","tick":true,"ammoMax":10}
+PASS  "b2=B&b1=S": B2 off (a B1 variant wins); nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 10  — {"v":null,"w":"0000","tick":true,"ammoMax":10}
+PASS  knobs: b2x.dmg=80 and b2x.mag=12 apply; cadence clamps to its floor (40); a non-number and an unknown knob are ignored  — {"dmg":80,"cadence":40,"mag":12,"reload":900,"idleReload":1100,"speed":1000,"range":450,"sweep":900,"snap":20,"lead":1,"lethal":1,"flinch":600,"stop":250,"meter":1000,"melee":1600,"meleeToSuper":0.5,"nemesis":0.34,"hot":1.4,"hotRounds":80}
+PASS  b2range=1 needs a B2 variant: on with b2=A (panel present), ignored without
+
+== 1. flag off = 266b1ac (http://localhost:5174/)
