@@ -354,9 +354,17 @@ Options, each a gameplay change:
 
 ## Verification
 
-- `tests/smoke-b2r7.mjs`: see `suites/smoke-b2r7.txt`.
-- Covering suites against `398de56` (B2-R6 final) on :5174: `suites/`.
-- run-all: see below.
+- **`tests/smoke-b2r7.mjs`: 58/58** (`suites/smoke-b2r7.txt`).
+- **Covering suites against `398de56`** (B2-R6 final, on :5174 for the `--old` comparisons), all passing:
+  smoke-b2r6 55/55, smoke-b2r5 63/63, smoke-b2r4 97/97, smoke-b2r3 81/81, smoke-b2r2 62/62, smoke-b2r 38/38,
+  smoke-b2t 37/37, smoke-b2c 46/46, smoke-b2 88/88, smoke-b1 71/71, smoke-b0 46/46; P2-A3 scope 4/4;
+  controls and restart pass (`suites/`).
+- **Production bundle** (`npm run build`, served by `vite preview`): the five links and the default load with
+  no page errors, and the worker chunk is emitted.
+- **run-all: 47/52, NOT green, none new** (`run-all.txt`, `run-all-reruns/README.md`):
+  - champion-placement and captain-closeout fail on `398de56` too, on the same checks;
+  - captain-rifle and deflect pass standalone;
+  - readability is intermittent on both builds.
 
 ## Scope
 

@@ -24,7 +24,7 @@ PASS  R7 is deterministic and clean at both rates: two renders identical, every 
 PASS  the rush across the hand-over is R6's exactly (no dip: every 10 ms window from the blast to 50 ms within 1.5 dB of the wind-up rush), and with the electrical discharge the electrical part bursts at the blast and is back under +3 dB by 100 ms  — {"R6":[-0.8,0.9,0.6,0.1,-4.7],"R7rush":[-0.8,0.9,0.6,0.1,-4.7],"R7electrical":[7.8,5.1,4.9,5.5,-0.7]}
 
 == 2. in the game (live audio)
-PASS  B2RZ in the game: its kit plays the R7 render (design RZ) made off the main thread in the worker; each committed cast is one wind-up, one hand-over and one event  — {"kind":"B2RZ","design":"RZ","windups":2,"blasts":2,"hand":2,"game":2,"render":{"mode":"worker","mainMs":0,"workerMs":305.5,"steps":0,"sync":0,"readyAtMs":508.6}}
+PASS  B2RZ in the game: its kit plays the R7 render (design RZ) made off the main thread in the worker; each committed cast is one wind-up, one hand-over and one event  — {"kind":"B2RZ","design":"RZ","windups":2,"blasts":2,"hand":2,"game":2,"render":{"mode":"worker","mainMs":0,"workerMs":265.7,"steps":0,"sync":0,"readyAtMs":451.7}}
 PASS  one AudioContext, B2RT's kit then B2RZ's: each plays its own render (each channel nulls against its own design's Node render to its beds' floor, and NOT against the other's)  — {"rtVsRT":-55.8,"rtVsRZ":-6.2,"rzVsRZ":-56.6,"rzVsRT":-7.1,"designs":["RT","RZ"]}
 
 == 3. gameplay parity: = B2-B (with the F-release candidate, as the links ship) tick for tick
@@ -61,7 +61,7 @@ PASS  pool reuse: six casts 14 ticks apart (pellets in flight); 30/30 spawned, 2
 == 6. the correction: Super pellets in the actors' depth sort (&b2pf=1)
 PASS  without the flag every live pellet stays at the shared bullet depth 26 (under every y-sorted enemy); with b2pf=1 every live pellet, every frame, is at its y + 3 (the approved rifle streaks' rule)  — {"off":{"n":175,"at26":175},"on":{"n":175,"ysorted":175}}
 PASS  the artwork is untouched: the same texture (bullet-super) and scale with and without the flag  — {"tex":["bullet-super"],"scale":["1,1.9"]}
-PASS  a tap into a dense crowd: pellet-ticks drawn under an enemy sprite fall from 70 to 41 of 175 (at least a third fewer); the pellets' ends are the same  — {"off":70,"on":41,"ends":{"range":5}}
+PASS  a tap into a crowd that dies (24 grunts, real hp; 23 and 23 kills): how much of each pellet is seen, by pixels, 0.45 without the flag and 0.96 with it (with: at least 0.75, and at least 0.25 more)  — {"off":0.45,"on":0.96,"refPixels":1526.8,"frames":[47,47],"error":null}
 
 == 7. restarts
 PASS  restart twice (C + the diagnostic with its overlay): one install each run (postupdate, enemy-hit and blast listeners do not grow), a fresh diagnostic each run (one cast, five pellets, nothing unexplained)  — [{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0},{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0},{"post":14,"hit":6,"blast":3,"pd":true,"pf":true,"fireIsDiag":true,"casts":1,"spawned":5,"unexplained":0}]
@@ -71,8 +71,8 @@ PASS  quit to title: no B2, no overlay left  — {"b2":false,"overlay":0}
 PASS  SWARM TIDE, the rifle held, five Supers into the crowd: B2RZ drops nothing, plays an event for every blast, and peaks exactly where B2RT does (the same 1-3 buffer sources per Super)  — B2RZ peak 28/48, dropped 0, 5 events | B2RT peak 28/48, dropped 0
 
 == 9. cost
-PASS  the R7 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":220.5,"steps":0,"sync":0,"readyAtMs":372.6}
-PASS  the diagnostic's recording costs little: a SWARM TIDE fight with four Supers runs 0.766 ms per tick with it vs 0.766 without (within +25%; this software-rendered harness, headless)  — {"off":{"msPerTick":0.766},"pd1":{"msPerTick":0.766}}
+PASS  the R7 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":255,"steps":0,"sync":0,"readyAtMs":392.1}
+PASS  the diagnostic's recording costs little: a SWARM TIDE fight with four Supers runs 0.822 ms per tick with it vs 0.721 without (within +25%; this software-rendered harness, headless)  — {"off":{"msPerTick":0.721},"pd1":{"msPerTick":0.822}}
 
 == 10. scope
 PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines

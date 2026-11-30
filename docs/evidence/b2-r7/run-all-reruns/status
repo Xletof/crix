@@ -1,0 +1,10 @@
+head champion-placement exit 1 408s FAIL: 6 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, in the same order — no hidden reroll; 
+head captain-rifle exit 0 116s PASS: 21 checks — one plan per commitment, drawn once, executed whole, never re-solved
+head captain-closeout exit 1 104s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence
+head deflect exit 0 45s PASS: 73 checks — he bats your fire back and keeps your power
+head readability exit 1 95s FAIL: 1 of 19 checks failed: he is PLANTED through his wind-up, not walking through it
+head DONE
+old champion-placement exit 1 415s FAIL: 7 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, in the same order — no hidden reroll; 
+old captain-closeout exit 1 106s FAIL: 9 of 60 checks failed: it never entered the punctuation queue, which would have delayed it past its own moment; it TRACKS the head — move the body 70px 
+old readability exit 1 97s FAIL: 1 of 19 checks failed: and comes back to his hand EVEN AFTER HE MOVES
+old DONE

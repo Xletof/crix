@@ -667,8 +667,16 @@ command, fix the line.*
       - diagnostic `b2a=B2RZ&b2aura=1&b2pd=2&b0=R7DIAG`.
     - **Proof:**
       - `tests/smoke-b2r7.mjs` 58/58.
-      - Against `398de56`: [COVERING].
-      - run-all [RUNALL].
+      - Against `398de56` (B2-R6 final): smoke-b2r6 55/55, smoke-b2r5 63/63, smoke-b2r4 97/97,
+        smoke-b2r3 81/81, smoke-b2r2 62/62, smoke-b2r 38/38, smoke-b2t 37/37, smoke-b2c 46/46, smoke-b2
+        88/88, smoke-b1 71/71, smoke-b0 46/46; P2-A3 scope 4/4; controls and restart pass. The production
+        bundle shows no page errors on the five links.
+      - run-all 47/52, NOT green, none new:
+        - champion-placement and captain-closeout fail on `398de56` too, on the same checks;
+        - captain-rifle and deflect pass standalone;
+        - readability is intermittent: it failed 1 of 3 runs here and 3 of 3 on `398de56`, on different
+          checks;
+        - `docs/evidence/b2-r7/run-all-reruns/`.
       - Deployed: [DEPLOY].
     - `docs/evidence/b2-r7/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
