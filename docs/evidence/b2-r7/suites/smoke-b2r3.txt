@@ -1,0 +1,9 @@
+
+== 0. flags
+PASS  "b2r=3&b2a=B2": skin none, audio none  — {"lvl":false,"aud":null,"b2":false,"skin":null,"r3":false,"voice":null}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B": skin none, audio B2-1 kit  — {"lvl":false,"aud":null,"b2":true,"skin":null,"r3":false,"voice":"b2-1"}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=1": skin reactor, audio B2-1 kit  — {"lvl":1,"aud":null,"b2":true,"skin":"reactor","r3":false,"voice":"b2-1"}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=2": skin reactor2, audio B2-1 kit  — {"lvl":2,"aud":null,"b2":true,"skin":"reactor2","r3":false,"voice":"b2-1"}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=3": skin reactor3, audio B2-1 kit  — {"lvl":3,"aud":null,"b2":true,"skin":"reactor3","r3":true,"voice":"b2-1"}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=3&b2a=B2": skin reactor3, audio B2  — {"lvl":3,"aud":"B2","b2":true,"skin":"reactor3","r3":true,"voice":"B2"}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=3&b2a=B": skin reactor3, audio B  — {"lvl":3,"aud":"B","b2":true,"skin":"reactor3","r3":true,"voice":"B"}
