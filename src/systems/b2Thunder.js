@@ -102,6 +102,44 @@ export const ZAP = {
   hpHz: 300,                  // the low end stays R6's: the buzz's pitch reads through its harmonics
 };
 
+// ── B2-R8 — ELECTRIC ASCENSION (`variant: 'RE'`, `&b2a=B2RE`; HUMAN-authorized 2026-11-30; NOT approved) ──
+// The HUMAN liked R7's start and the idle buzz, but heard its release as "a violin ... like a shock sound
+// effect in a horror movie" and asked for "more electrical instead of violin and MiFAaaaa". Measured cause
+// in R7's ZAP: the moving comb (0.3 -> 2.4 ms, feedback 0.55) on a sawtooth makes a strongly periodic
+// resonance that FALLS from ~3 kHz to 417 Hz (periodicity 0.6-0.8 from 40 ms), and the formants are narrow
+// (Q 4-5): a falling bowed-string glissando. R8 keeps R7's opening and replaces what follows:
+//   opening   R7's ZAP exactly (same generator, same seed) for the first `keepS`, then an equal-power
+//             crossfade over `xfadeS` into
+//   ASCENSION a Tesla-coil arc: noise BURSTS at the buzz rate (not a saw), per-cycle random strength,
+//             width and dropouts, whose rate rises about a semitone (`riseSemis`) over `riseS` and then
+//             holds, unsteady (the Mi-Fa direction, an inflection, not two notes); broad resonances (Q ~1)
+//             that OPEN UPWARD with it; a crackle of sparks; and a hiss that turns from "zz" to "hhh"
+//             as its gating fades. No comb, no feedback, no gliding-down resonance.
+// Same architecture as R7: its own seeded generators, its own instance of R6's room, added after R6's
+// limiter under a gain limited to the headroom R6 leaves. R6, B2RT and B2RZ are untouched.
+export const ASCEND = {
+  version: 1,
+  keepS: 0.012, xfadeS: 0.014,  // R7's opening, sample for sample, then an equal-power crossfade
+  level: 1.8,                 // the release, into the composite (R7's opening keeps ZAP.level); sets R8 at or
+                              // under R7's max momentary loudness on the kit path at 44.1 and 48 kHz
+  send: 0.45, ceiling: 1.0, endS: 0.7,
+  f0: 160, riseSemis: 1, riseAtS: 0.014, riseS: 0.045,   // the arc's rate: 160 Hz (R7's buzz), up a semitone, S-shaped
+  jitter: 0.05, wander: [2.3, 0.015],                    // per-cycle unsteadiness; a slow random wander (Hz, depth)
+  duty: [0.24, 0.36, 0.035],  // burst width (cycle fraction): from -> to, tau s (the arc fattens as it opens)
+  ampVar: 0.5, dropout: 0.07, double: 0.1,              // per-cycle strength spread, skipped cycles, double strikes
+  tilt: 0.85,                 // the arc's noise, white -> pink (0..1): a full discharge, not a hiss
+  saw: 0.18,                  // a little band-limited saw at the arc's rate: enough pitch to carry the inflection
+  formants: [[850, 1500, 1.2, 1.1], [2000, 3500, 1.1, 0.75]],   // [from Hz, to Hz, Q, gain]: broad, opening UP
+  openTau: 0.028,             // the resonances' and the hiss's rise after riseAtS
+  flat: 0.22,                 // the unfiltered arc beside the resonances (no single peak carries it)
+  crackle: [1100, 0.006, 0.07, 1800, 0.3],               // sparks: peak rate /s, rise tau, decay tau, high-pass Hz, gain
+  hiss: [1700, 3600, 0.8, 0.24, 0.85, 0.3, 0.12],        // from Hz, to Hz, Q, gain, gating depth from -> to, tau s
+  hissFloor: 0.6,             // the hiss before the opening (the rest comes in with it)
+  holdS: 0.045,               // the release holds its pressure through the rise, then
+  env: [0.6, 0.06, 0.4, 0.14],                           // decays twice [gain, tau s, gain, tau s]
+  drive: 2.0, hpHz: 300,      // the low end stays R6's
+};
+
 // ── small DSP kit (state in plain objects; coefficients per RBJ's cookbook) ──
 // Hot state lives in typed arrays: a double held in a closure variable is re-boxed on every write,
 // which made the first version ~10x slower than it needed to be.
@@ -215,18 +253,69 @@ function zap(sr, seed) {
   };
 }
 
+// ── R8: the electric ascension (mono; t = seconds since the blast; its own seed and state) ──
+function ascend(sr, seed) {
+  const A = ASCEND, r = mulberry32(seed), pink = pinker();
+  const F = A.formants.map(() => bq()), fd = A.formants.map(([a, b]) => Math.log(b / a));
+  const hs = bq(), hsd = Math.log(A.hiss[1] / A.hiss[0]), ck = mk('hp', A.crackle[3], 0.7, sr), hp = mk('hp', A.hpHz, 0.7, sr);
+  const g0 = th(A.drive), nEnd = Math.round(A.endS * sr), ratio = Math.pow(2, A.riseSemis / 12);
+  const P = new Float64Array(8);    // 0 phase, 1 cycle jitter, 2 cycle strength, 3 cycle duty, 4 open 0..1, 5 crackle 1-pole, 6 wander phase, 7 double-strike offset
+  const I = new Int32Array(1);      // sample counter
+  P[2] = 1; P[3] = A.duty[0]; P[6] = r() * TAU; P[7] = -1;
+  return (t) => {
+    const i = I[0]++;
+    if (i >= nEnd) return 0;
+    const te = t < A.holdS ? 0 : t - A.holdS, env = A.env[0] * Math.exp(-te / A.env[1]) + A.env[2] * Math.exp(-te / A.env[3]);
+    const u = t < A.riseAtS ? 0 : Math.min(1, (t - A.riseAtS) / A.riseS), rise = u * u * (3 - 2 * u);   // S-curve
+    if ((i & 15) === 0) {
+      P[4] = t < A.riseAtS ? 0 : 1 - Math.exp(-(t - A.riseAtS) / A.openTau);
+      for (let k = 0; k < F.length; k++) bqSet(F[k], 'bp', A.formants[k][0] * Math.exp(fd[k] * P[4]), A.formants[k][2], sr);
+      bqSet(hs, 'bp', A.hiss[0] * Math.exp(hsd * P[4]), A.hiss[2], sr);
+    }
+    // the arc's rate: up a semitone (S-shaped), then held, unsteady per cycle and wandering slowly
+    const f = A.f0 * Math.pow(ratio, rise) * (1 + A.jitter * P[1] + A.wander[1] * Math.sin(TAU * A.wander[0] * t + P[6]));
+    const dt = f / sr;
+    P[0] += dt;
+    if (P[0] >= 1) {   // a new cycle: its own strength, width, a skipped or a doubled strike
+      P[0] -= 1; P[1] = r() * 2 - 1;
+      P[2] = r() < A.dropout ? 0 : 1 - A.ampVar * r();
+      P[3] = (A.duty[1] + (A.duty[0] - A.duty[1]) * Math.exp(-t / A.duty[2])) * (0.75 + 0.5 * r());
+      P[7] = r() < A.double ? 0.35 + 0.3 * r() : -1;
+    }
+    const ph = P[0], w = P[3];
+    let gate = ph < w ? Math.sin((Math.PI * ph) / w) : 0;
+    if (P[7] >= 0 && ph >= P[7] && ph < P[7] + w * 0.6) gate += 0.7 * Math.sin((Math.PI * (ph - P[7])) / (w * 0.6));
+    const wn = r() * 2 - 1, nz = wn + A.tilt * (2.2 * pink(wn) - wn);
+    const arc = nz * gate * P[2] + A.saw * (2 * ph - 1 - blep(ph, dt));
+    // the resonances open UPWARD with the rise; the unfiltered arc beside them
+    // (a constant-Q band passes more noise as it rises: each band is scaled back to its starting energy)
+    let v = arc * A.flat; for (let k = 0; k < F.length; k++) v += bqRun(F[k], arc) * A.formants[k][3] * Math.exp(-0.5 * fd[k] * P[4]);
+    // sparks: sparse impulses, heavy-tailed strength, random polarity, high-passed
+    const cr = A.crackle[0] * (1 - Math.exp(-t / A.crackle[1])) * Math.exp(-t / A.crackle[2]);
+    let sp = 0; if (r() < cr / sr) { const m = r(); sp = (r() < 0.5 ? -1 : 1) * m * m * m * 6; }
+    P[5] = sp + P[5] * 0.55;
+    v += bqRun(ck, P[5]) * A.crackle[4];
+    // the hiss: "zz" (gated with the arc) turning "hhh" (ungated)
+    const dep = A.hiss[5] + (A.hiss[4] - A.hiss[5]) * Math.exp(-t / A.hiss[6]);
+    v += bqRun(hs, r() * 2 - 1) * A.hiss[3] * (A.hissFloor + (1 - A.hissFloor) * P[4]) * (1 - dep + dep * Math.min(1, gate * 1.5));
+    return th(A.drive * bqRun(hp, v) * env) / g0;
+  };
+}
+
 // ── B and C: the blast and the room, sample by sample in blocks (state in this closure) ──
 // `mode` null: the R6 event (the approved impact: rush, KRA, THOOOM, zips, room). 'ZAP' (B2-R7): the
 // electrical discharge ONLY, through a second instance of the same room (R6's parameters): nothing of
 // R6 is generated; the R6 event is rendered by its own call, unchanged.
 function makeBlast(sr, stems, mode = null) {
-  const T = THUNDER, X = T.mix, RM = T.room, S = X.send, zo = mode === 'ZAP';
+  const T = THUNDER, X = T.mix, RM = T.room, S = X.send, ao = mode === 'ASC', zo = mode === 'ZAP' || ao;
   const n = Math.round(T.blastS * sr), L = new Float32Array(n), R = new Float32Array(n);
   const st = !stems ? null : zo ? { zap: [new Float32Array(n), new Float32Array(n)], room: [new Float32Array(n), new Float32Array(n)] }
     : { energy: [new Float32Array(n), new Float32Array(n)], dry: [new Float32Array(n), new Float32Array(n)], body: [new Float32Array(n), new Float32Array(n)], room: [new Float32Array(n), new Float32Array(n)] };
   const PK = new Float64Array(5);   // the stems' and the sum's peaks before the limiter (ZAP: 0 the layer, 3 its room, 4 the sum)
   const r = mulberry32(0xb26a7d01), wr = rush(sr, 0xb26a1001 ^ 0x5a5a, true);
   const Z = ZAP, zp = zo ? zap(sr, 0xb27a2a01) : null;   // R7: its own seed and state
+  // R8: R7's opening (the same generator and seed), crossfaded into the ascension (its own seed)
+  const AS = ASCEND, ap = ao ? ascend(sr, 0xb28a5c01) : null, aK = Math.round(AS.keepS * sr), aX = Math.max(1, Math.round(AS.xfadeS * sr));
   // B: crack micro-pulses (start s, positive phase s, amplitude)
   const CK = [[0, 0.75, 1], [0.0016, 0.5, 0.62], [0.0031, 0.45, -0.5], [0.0049, 0.6, 0.44], [0.0072, 0.4, -0.36], [0.0101, 0.55, 0.3], [0.0139, 0.35, -0.22], [0.019, 0.5, 0.17], [0.026, 0.4, 0.12]];
   const ckT = Float64Array.from(CK, (c) => c[0]), ckS = Float64Array.from(CK, (c) => c[1] / 1000), ckA = Float64Array.from(CK, (c) => c[2]);
@@ -300,8 +389,13 @@ function makeBlast(sr, stems, mode = null) {
     for (let i = i0; i < i1; i++) {
       const t = i / sr;
       if (zo) {   // B2-R7: the electrical discharge alone, into the room below
-        const za = zp(t) * Z.level;
-        erBuf[EW[0]] = Z.send * za;
+        let za;
+        if (!ao) za = zp(t) * Z.level;
+        else {
+          const x = i <= aK ? 0 : i >= aK + aX ? 1 : (i - aK) / aX;
+          za = (x < 1 ? zp(t) * Z.level * Math.cos((Math.PI / 2) * x) : 0) + (x > 0 ? ap(t) * AS.level * Math.sin((Math.PI / 2) * x) : (ap(t), 0));
+        }
+        erBuf[EW[0]] = (ao ? AS.send : Z.send) * za;
         room(t, i);
         const rmL = RO[0] * X.er + RO[2] * X.late, rmR = RO[1] * X.er + RO[3] * X.late;
         L[i] = bqRun(dcL, (za + rmL) * X.out); R[i] = bqRun(dcR, (za + rmR) * X.out);
@@ -429,7 +523,8 @@ function zapGain(L, R, ZL, ZR, sr, ceiling, relS = 0.03) {
 
 /** The whole Super, as a job: one step renders about `THUNDER.block` samples (run it to the end
  *  for a synchronous render). Returns { sr, pre, L, R, impacts: [Float32Array], stems?, info }.
- *  `variant`: null / 'RT' = B2-R6 Reactor Thunder (the approved impact), 'RZ' = B2-R7 (R6 + ZAP). */
+ *  `variant`: null / 'RT' = B2-R6 Reactor Thunder (the approved impact), 'RZ' = B2-R7 (R6 + ZAP),
+ *  'RE' = B2-R8 (R6 + ASCEND: R7's opening, then the electric ascension). */
 export function* thunderJob(sr, { stems = false, variant = null, rawStems = false } = {}) {
   const T = THUNDER, X = T.mix, B = T.block;
   // ── the wind-up rush (mono) ──
@@ -451,15 +546,18 @@ export function* thunderJob(sr, { stems = false, variant = null, rawStems = fals
   // ── B2-R7: the electrical discharge, rendered on its own (with its own room instance) and added
   //    under its own headroom gain; the R6 samples above are final and are not touched again ──
   let zi = null;
-  if (variant === 'RZ') {
-    const zb = makeBlast(sr, stems, 'ZAP');
+  if (variant === 'RZ' || variant === 'RE') {
+    const re = variant === 'RE';
+    const zb = makeBlast(sr, stems, re ? 'ASC' : 'ZAP');
     for (let i0 = 0; i0 < n; i0 += B) { zb.run(i0, Math.min(n, i0 + B)); yield; }
-    const zg = zapGain(L, R, zb.L, zb.R, sr, ZAP.ceiling); yield;
+    const zg = zapGain(L, R, zb.L, zb.R, sr, re ? ASCEND.ceiling : ZAP.ceiling); yield;
     const gz = zg.g;
     for (let i = n - fe; i < n; i++) gz[i] *= (n - 1 - i) / fe;   // the same end fade as the event
     for (let i = 0; i < n; i++) { L[i] += zb.L[i] * gz[i]; R[i] += zb.R[i] * gz[i]; }
-    if (st) { st.zap = zb.st.zap; st.zapRoom = zb.st.room; for (const ch of [...st.zap, ...st.zapRoom]) for (let i = 0; i < n; i++) ch[i] *= gz[i]; }
-    zi = { variant: 'RZ', zapVersion: ZAP.version, zapPeaks: zb.peaks(), zapGainMinDb: zg.minDb, zapGainMsBelowUnity: zg.msBelowUnity };
+    if (st && !re) { st.zap = zb.st.zap; st.zapRoom = zb.st.room; for (const ch of [...st.zap, ...st.zapRoom]) for (let i = 0; i < n; i++) ch[i] *= gz[i]; }
+    if (st && re) { st.asc = zb.st.zap; st.ascRoom = zb.st.room; for (const ch of [...st.asc, ...st.ascRoom]) for (let i = 0; i < n; i++) ch[i] *= gz[i]; }
+    zi = re ? { variant: 'RE', ascVersion: ASCEND.version, zapVersion: ZAP.version, zapPeaks: zb.peaks(), zapGainMinDb: zg.minDb, zapGainMsBelowUnity: zg.msBelowUnity }
+      : { variant: 'RZ', zapVersion: ZAP.version, zapPeaks: zb.peaks(), zapGainMinDb: zg.minDb, zapGainMsBelowUnity: zg.msBelowUnity };
     if (rawStems) zi.zapGain = gz;
     yield;
   }

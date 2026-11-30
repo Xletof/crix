@@ -1,0 +1,30 @@
+{
+ "44100": {
+  "pre": "038f81affdfd3d4e",
+  "L": "8fd1b2bbfd682e26",
+  "R": "fed60334b8a55e5e",
+  "imp": "4266380e6cf5c4c9,efc8404e40119a57,d590553e169a5bc5",
+  "st_energy": "7e8a6430fb843d48,7e8a6430fb843d48",
+  "st_dry": "243d79e322663cc1,42d2dd557547698b",
+  "st_body": "97646c9024edd043,97646c9024edd043",
+  "st_room": "465e7d987683bd83,2f9b15aee44c5e2b",
+  "st_zap": "543c7d55f51b2052,543c7d55f51b2052",
+  "st_zapRoom": "32d70a61410699be,43dacc0ad4985701",
+  "nostemsL": "8fd1b2bbfd682e26",
+  "nostemsPre": "038f81affdfd3d4e"
+ },
+ "48000": {
+  "pre": "8f36b79fe182f2d4",
+  "L": "4ef84eefd226ecf1",
+  "R": "95f76dfffa5afab0",
+  "imp": "89def0580c49fe25,8b7fe109bac7d88d,328f9c26966a872c",
+  "st_energy": "2a86244befd4f337,2a86244befd4f337",
+  "st_dry": "a676b270062e2a9e,f4c789a16654f973",
+  "st_body": "df8bfa9b68ca7a20,df8bfa9b68ca7a20",
+  "st_room": "2f91d63a7c4c014d,1e354147c644be1b",
+  "st_zap": "a41bb80697d6e112,a41bb80697d6e112",
+  "st_zapRoom": "6ba622e01c778af3,30411448e7024195",
+  "nostemsL": "4ef84eefd226ecf1",
+  "nostemsPre": "8f36b79fe182f2d4"
+ }
+}

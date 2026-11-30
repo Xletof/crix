@@ -823,9 +823,9 @@ export const R6_SUPER = { impactGapS: 0.05, impactMax: 3, impactLagS: 0.15, wind
 // The rendered buffers, once per sample rate for the page (the AudioContext outlives restarts):
 // a module worker renders them; without one (or if it fails) a job renders one block per frame;
 // if the Super comes first, the rest is rendered on the spot (same function, same result).
-// B2-R7: keyed by variant too ('RT' = R6, 'RZ' = R7): an R7 kit must never play R6's buffers, nor R6 R7's.
+// B2-R7: keyed by variant too ('RT' = R6, 'RZ' = R7, 'RE' = B2-R8): a kit never plays another variant's buffers.
 const THUNDER_CACHE = new Map();
-const thunderOpts = (variant) => (variant === 'RZ' ? { variant: 'RZ' } : undefined);
+const thunderOpts = (variant) => (variant === 'RZ' || variant === 'RE' ? { variant } : undefined);
 function thunderEntry(sr, variant = 'RT') {
   const key = `${variant}:${sr}`;
   let e = THUNDER_CACHE.get(key);
@@ -843,7 +843,7 @@ function thunderEntry(sr, variant = 'RT') {
       try { w.terminate(); } catch (_) { /* */ } e.worker = null;
     };
     w.onerror = () => { try { w.terminate(); } catch (_) { /* */ } e.worker = null; toJob(); };
-    w.postMessage(variant === 'RZ' ? { sr, variant } : { sr });
+    w.postMessage(variant === 'RZ' || variant === 'RE' ? { sr, variant } : { sr });
   } catch (_) { toJob(); }
   return e;
 }
@@ -950,7 +950,7 @@ function kitR6(ctx, dest, stats, now, superDest, variant = 'RT') {
 export function createB2Audio(kind, opts = {}) {
   let ctx = null, kit = null, bus = null, superBus = null, superChain = [], motorUntil = 0, lastTick = -1, lastDuck = -1, ambT = 0;
   const R5 = kind === 'B2HC' || kind === 'B2RD';        // B2-R5: B2 with a new Super discharge
-  const R6 = kind === 'B2RT' || kind === 'B2RZ';        // B2-R6: B2 with Reactor Thunder; B2-R7 (B2RZ): R6 + the electrical discharge
+  const R6 = kind === 'B2RT' || kind === 'B2RZ' || kind === 'B2RE';   // B2-R6: B2 with Reactor Thunder; B2-R7 (B2RZ): R6 + the electrical discharge; B2-R8 (B2RE): R6 + the electric ascension
   const B2FAM = kind === 'B2' || kind === 'B2S' || R5 || R6;   // the approved B2 behaviour: trim, confirmation, cuts
   const stats = { kind, shots: 0, ticks: 0, ducks: 0, live: false, events: {}, peakVoices: 0, dropped: 0 };
   const ev = (k) => { stats.events[k] = (stats.events[k] || 0) + 1; };
@@ -988,7 +988,7 @@ export function createB2Audio(kind, opts = {}) {
         superBus.connect(d.sfxGain);
         superChain = [superBus];
       }
-      kit = kind === 'A' ? kitA(ctx, bus, stats, now) : kind === 'B2' ? kitB2(ctx, bus, stats, now) : kind === 'B2S' ? kitB2S(ctx, bus, stats, now, superBus) : R5 ? kitR5(ctx, bus, stats, now, superBus, kind === 'B2HC' ? 'HC' : 'RD') : R6 ? kitR6(ctx, bus, stats, now, superBus, kind === 'B2RZ' ? 'RZ' : 'RT') : kitB(ctx, bus, stats, now);
+      kit = kind === 'A' ? kitA(ctx, bus, stats, now) : kind === 'B2' ? kitB2(ctx, bus, stats, now) : kind === 'B2S' ? kitB2S(ctx, bus, stats, now, superBus) : R5 ? kitR5(ctx, bus, stats, now, superBus, kind === 'B2HC' ? 'HC' : 'RD') : R6 ? kitR6(ctx, bus, stats, now, superBus, kind === 'B2RZ' ? 'RZ' : kind === 'B2RE' ? 'RE' : 'RT') : kitB(ctx, bus, stats, now);
     }
     stats.live = opts.now ? true : ctx.state === 'running';
     return stats.live;
