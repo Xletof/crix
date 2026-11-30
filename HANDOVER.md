@@ -686,7 +686,17 @@ command, fix the line.*
           checks;
         - `docs/evidence/b2-r7/run-all-reruns/`.
       - Deployed: `FRIX` at `47a286c` (Pages #318, success), then this record.
-    - `docs/evidence/b2-r7/README.md`. Awaiting the HUMAN handset verdict.
+    - `docs/evidence/b2-r7/README.md`.
+    - **HUMAN verdict on R7 (2026-11-30), verbatim:** "I like the start of the sound a lot, I already like the
+      idle bzz sounds. The thing is it plays like a violin sound when releasing super like a shock sound effect
+      in a horror movie and it reminds me of Re on solfege. I need more electrical instead of violin and
+      MiFAaaaa on solfege."
+      - **R7's opening is approved** ("the start of the sound"), and so is the idle buzz. R6's physical impact
+        stays approved and frozen.
+      - **R7's release is rejected:** it reads as a violin or horror stinger, a "Re". The HUMAN wants more
+        electrical and an upward "Mi–FAaaa".
+      - **The HUMAN agrees with the R7 assessment:** keep the `&b2pf=1` visibility correction, restore
+        directional coherence for held Supers, and fix the focus-loss release. That led to B2-R8 below.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as
@@ -716,7 +726,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), which awaits the HUMAN verdict (`docs/evidence/b2-r7/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`docs/evidence/b2-r8/README.md`, in progress). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 
