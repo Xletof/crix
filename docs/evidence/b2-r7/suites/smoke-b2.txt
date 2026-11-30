@@ -1,0 +1,5 @@
+
+== 0. flags
+PASS  "(none)": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3": B2 off; nothing installed, nothing wrapped, the meter blip intact; PLAYER.ammoMax 3  — {"v":null,"w":"0000","tick":true,"ammoMax":3}
+PASS  "b2=A": B2 A; installed; PLAYER.ammoMax 3  — {"v":"A","w":"1111","tick":false,"ammoMax":3}
