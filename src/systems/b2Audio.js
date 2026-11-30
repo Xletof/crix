@@ -823,14 +823,17 @@ export const R6_SUPER = { impactGapS: 0.05, impactMax: 3, impactLagS: 0.15, wind
 // The rendered buffers, once per sample rate for the page (the AudioContext outlives restarts):
 // a module worker renders them; without one (or if it fails) a job renders one block per frame;
 // if the Super comes first, the rest is rendered on the spot (same function, same result).
+// B2-R7: keyed by variant too ('RT' = R6, 'RZ' = R7): an R7 kit must never play R6's buffers, nor R6 R7's.
 const THUNDER_CACHE = new Map();
-function thunderEntry(sr) {
-  let e = THUNDER_CACHE.get(sr);
+const thunderOpts = (variant) => (variant === 'RZ' ? { variant: 'RZ' } : undefined);
+function thunderEntry(sr, variant = 'RT') {
+  const key = `${variant}:${sr}`;
+  let e = THUNDER_CACHE.get(key);
   if (e) return e;
-  e = { sr, res: null, job: null, worker: null, stats: { mode: 'job', mainMs: 0, workerMs: 0, steps: 0, sync: 0, readyAtMs: 0 } };
-  THUNDER_CACHE.set(sr, e);
+  e = { sr, variant, key, res: null, job: null, worker: null, stats: { mode: 'job', mainMs: 0, workerMs: 0, steps: 0, sync: 0, readyAtMs: 0 } };
+  THUNDER_CACHE.set(key, e);
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
-  const toJob = () => { if (!e.res && !e.job) { e.job = thunderJob(sr); e.stats.mode = 'job'; } };
+  const toJob = () => { if (!e.res && !e.job) { e.job = thunderJob(sr, thunderOpts(variant)); e.stats.mode = 'job'; } };
   try {
     if (typeof Worker === 'undefined') throw new Error('no Worker');
     const w = new Worker(new URL('./b2ThunderWorker.js', import.meta.url), { type: 'module' });
@@ -840,13 +843,13 @@ function thunderEntry(sr) {
       try { w.terminate(); } catch (_) { /* */ } e.worker = null;
     };
     w.onerror = () => { try { w.terminate(); } catch (_) { /* */ } e.worker = null; toJob(); };
-    w.postMessage({ sr });
+    w.postMessage(variant === 'RZ' ? { sr, variant } : { sr });
   } catch (_) { toJob(); }
   return e;
 }
 function thunderStep(e, all) {
   if (e.res) return e.res;
-  if (!e.job) { if (!all) return null; e.job = thunderJob(e.sr); e.stats.sync++; e.stats.mode += '+sync'; }
+  if (!e.job) { if (!all) return null; e.job = thunderJob(e.sr, thunderOpts(e.variant)); e.stats.sync++; e.stats.mode += '+sync'; }
   const t0 = performance.now();
   let r = e.job.next(); e.stats.steps++;
   while (!r.done && all) { r = e.job.next(); e.stats.steps++; }
@@ -854,24 +857,26 @@ function thunderStep(e, all) {
   if (r.done) { e.res = r.value; e.job = null; if (e.worker) { try { e.worker.terminate(); } catch (_) { /* */ } e.worker = null; } }
   return e.res;
 }
-const THUNDER_BUFS = new WeakMap();   // per AudioContext
-function thunderBuffers(ctx, res) {
-  let b = THUNDER_BUFS.get(ctx);
+const THUNDER_BUFS = new WeakMap();   // per AudioContext: a Map variant -> buffers
+function thunderBuffers(ctx, res, variant = 'RT') {
+  let m = THUNDER_BUFS.get(ctx);
+  if (!m) { m = new Map(); THUNDER_BUFS.set(ctx, m); }
+  let b = m.get(variant);
   if (b && b.sr === res.sr) return b;
   const mono = (a) => { const x = ctx.createBuffer(1, a.length, res.sr); x.copyToChannel(a, 0); return x; };
   const blast = ctx.createBuffer(2, res.L.length, res.sr); blast.copyToChannel(res.L, 0); blast.copyToChannel(res.R, 1);
-  b = { sr: res.sr, pre: mono(res.pre), blast, impacts: res.impacts.map(mono) };
-  THUNDER_BUFS.set(ctx, b);
+  b = { sr: res.sr, variant, pre: mono(res.pre), blast, impacts: res.impacts.map(mono) };
+  m.set(variant, b);
   return b;
 }
-function kitR6(ctx, dest, stats, now, superDest) {
+function kitR6(ctx, dest, stats, now, superDest, variant = 'RT') {
   const base = kitB2(ctx, dest, stats, now);
   const ends = base._v.ends;
-  const S = R6_SUPER, entry = thunderEntry(ctx.sampleRate);
-  const st = (stats.super = { design: 'RT', windups: 0, releases: 0, blasts: 0, handovers: 0, impacts: 0, merged: 0, late: 0, capped: 0, cuts: 0, deathCuts: 0, minGap: Infinity, maxLag: 0, render: entry.stats, xfadeS: THUNDER.xfadeS });
+  const S = R6_SUPER, entry = thunderEntry(ctx.sampleRate, variant);
+  const st = (stats.super = { design: variant, windups: 0, releases: 0, blasts: 0, handovers: 0, impacts: 0, merged: 0, late: 0, capped: 0, cuts: 0, deathCuts: 0, minGap: Infinity, maxLag: 0, render: entry.stats, xfadeS: THUNDER.xfadeS });
   const live = [];      // { s, g, end, kind }
   let pre = null, relT = -1, impN = 0, lastImpT = -1, lastHitCall = -1, bufs = null;
-  const ensure = (all) => { if (!bufs) { const r = thunderStep(entry, all); if (r) bufs = thunderBuffers(ctx, r); } return bufs; };
+  const ensure = (all) => { if (!bufs) { const r = thunderStep(entry, all); if (r) bufs = thunderBuffers(ctx, r, variant); } return bufs; };
   const play = (buf, t, gain, kind) => {
     const s = ctx.createBufferSource(); s.buffer = buf; const g = ctx.createGain(); g.gain.setValueAtTime(gain, t);
     s.connect(g); g.connect(superDest); s.start(t);
@@ -945,7 +950,7 @@ function kitR6(ctx, dest, stats, now, superDest) {
 export function createB2Audio(kind, opts = {}) {
   let ctx = null, kit = null, bus = null, superBus = null, superChain = [], motorUntil = 0, lastTick = -1, lastDuck = -1, ambT = 0;
   const R5 = kind === 'B2HC' || kind === 'B2RD';        // B2-R5: B2 with a new Super discharge
-  const R6 = kind === 'B2RT';                           // B2-R6: B2 with Reactor Thunder
+  const R6 = kind === 'B2RT' || kind === 'B2RZ';        // B2-R6: B2 with Reactor Thunder; B2-R7 (B2RZ): R6 + the electrical discharge
   const B2FAM = kind === 'B2' || kind === 'B2S' || R5 || R6;   // the approved B2 behaviour: trim, confirmation, cuts
   const stats = { kind, shots: 0, ticks: 0, ducks: 0, live: false, events: {}, peakVoices: 0, dropped: 0 };
   const ev = (k) => { stats.events[k] = (stats.events[k] || 0) + 1; };
@@ -983,7 +988,7 @@ export function createB2Audio(kind, opts = {}) {
         superBus.connect(d.sfxGain);
         superChain = [superBus];
       }
-      kit = kind === 'A' ? kitA(ctx, bus, stats, now) : kind === 'B2' ? kitB2(ctx, bus, stats, now) : kind === 'B2S' ? kitB2S(ctx, bus, stats, now, superBus) : R5 ? kitR5(ctx, bus, stats, now, superBus, kind === 'B2HC' ? 'HC' : 'RD') : R6 ? kitR6(ctx, bus, stats, now, superBus) : kitB(ctx, bus, stats, now);
+      kit = kind === 'A' ? kitA(ctx, bus, stats, now) : kind === 'B2' ? kitB2(ctx, bus, stats, now) : kind === 'B2S' ? kitB2S(ctx, bus, stats, now, superBus) : R5 ? kitR5(ctx, bus, stats, now, superBus, kind === 'B2HC' ? 'HC' : 'RD') : R6 ? kitR6(ctx, bus, stats, now, superBus, kind === 'B2RZ' ? 'RZ' : 'RT') : kitB(ctx, bus, stats, now);
     }
     stats.live = opts.now ? true : ctx.state === 'running';
     return stats.live;

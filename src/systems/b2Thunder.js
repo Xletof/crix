@@ -67,6 +67,41 @@ export const THUNDER = {
   },
 };
 
+// ── B2-R7 — FINAL DISCHARGE (`variant: 'RZ'`, `&b2a=B2RZ`; HUMAN-authorized 2026-11-30; NOT approved) ──
+// The HUMAN approved R6's physical impact ("impact is very good") and asked for the electrical
+// release to happen "all at same time with current nice sound it has, just need more WHHHZZYYU".
+// R7 is R6 PLUS one layer, the electrical discharge, on the blast's own clock (sample 0 = the blast):
+//   WHHH  an air burst (noise in a high band) that swells with the crack and is gone by ~60 ms;
+//   ZZ    an arc buzz at the reactor bed's own 160 Hz (the rush is pulsed at it too): a band-limited
+//         saw plus noise gated at the buzz rate, unsteady per cycle. Its PITCH NEVER GLIDES (the
+//         falling pip was rejected): only its timbre moves;
+//   YYU   that timbre: three formant bands that hold bright ("Z/Y") for ~18 ms, then darken toward
+//         "U", and a moving comb (a short delay with feedback, 0.3 -> 2.4 ms) that sweeps with them.
+// Everything else is R6, sample for sample: the wind-up rush (`pre`), the rush inside the event, the
+// crack, the grit, the body, the zips and the impacts draw from their own unchanged generators (this
+// layer has its own seed and filters). The room hears the layer through its send; the room's
+// parameters are R6's. One peak limiter on the composite, as in R6 (its gain curve is reported).
+export const ZAP = {
+  version: 1,
+  level: 2.5,                 // into the composite, before THUNDER.mix.out (the only gain this layer adds; with
+                              // the headroom gain below, +1.1 LU max momentary over R6 on the kit path)
+  send: 0.45,                 // into the room (R6's room, unchanged)
+  ceiling: 1.0,               // the composite's peak with this layer (R6's own is 0.8 and R6 is never limited
+                              // harder: this layer alone yields). In game, 1.0 x R6_TRIM x sfx 0.6 x master 0.5
+                              // = -13.5 dBFS at the master compressor, under its -10 dB threshold
+  endS: 0.6,                  // the layer is silent after this (its envelope is ~-60 dB there)
+  f0: 160, jitter: 0.04, fmHz: 41, fmDepth: 0.03,   // the buzz: the bed's pitch, unsteady per cycle; never glides
+  attackS: 0.003,             // with the crack: up in 3 ms from the blast
+  env: [0.75, 0.05, 0.25, 0.16],                    // two decays: [gain, tau s, gain, tau s]
+  holdS: 0.018, glideTau: 0.045,                    // bright for 18 ms, then the timbre darkens (63% by ~63 ms)
+  formants: [[850, 380, 4, 1.0], [2600, 900, 5, 1.3], [4200, 2300, 5, 0.6]],   // [from Hz, to Hz, Q, gain]
+  comb: [0.3, 2.4, 0.55],     // the moving comb: delay ms from -> to (with the timbre), feedback
+  sizzle: [2000, 0.03, 0.5],  // the buzz's top (above Hz), decay tau s, gain: the edge of the "ZZ" at the onset
+  air: [3800, 1.2, 0.0015, 0.022, 0.6],             // the air burst: band Hz, Q, rise tau s, decay tau s, gain
+  drive: 1.8,
+  hpHz: 300,                  // the low end stays R6's: the buzz's pitch reads through its harmonics
+};
+
 // ── small DSP kit (state in plain objects; coefficients per RBJ's cookbook) ──
 // Hot state lives in typed arrays: a double held in a closure variable is re-boxed on every write,
 // which made the first version ~10x slower than it needed to be.
@@ -142,13 +177,56 @@ function rush(sr, seed, post) {
   };
 }
 
+// ── R7: the electrical discharge (mono; t = seconds since the blast; its own seed and state) ──
+// polyBLEP: a band-limited saw edge (no aliasing whistle from the buzz's harmonics)
+function blep(p, dt) { if (p < dt) { const x = p / dt; return x + x - x * x - 1; } if (p > 1 - dt) { const x = (p - 1) / dt; return x * x + x + x + 1; } return 0; }
+function zap(sr, seed) {
+  const Z = ZAP, r = mulberry32(seed);
+  const F = Z.formants.map(() => bq()), sz = mk('hp', Z.sizzle[0], 0.7, sr), air = mk('bp', Z.air[0], Z.air[1], sr), hp = mk('hp', Z.hpHz, 0.7, sr);
+  const D = new Float32Array(Math.ceil(0.004 * sr) + 4), DN = D.length, g0 = th(Z.drive), nEnd = Math.round(Z.endS * sr);
+  const P = new Float64Array(3);    // 0 buzz phase, 1 this cycle's jitter, 2 the timbre glide 0..1
+  const I = new Int32Array(2);      // 0 comb write index, 1 sample counter
+  const fd = Z.formants.map(([a, b]) => Math.log(b / a));
+  return (t) => {
+    const i = I[1]++;
+    if (i >= nEnd) return 0;        // (filters idle afterwards: no denormal tails)
+    const env = (t < Z.attackS ? Math.pow(Math.sin((Math.PI / 2) * (t / Z.attackS)), 2) : 1) * (Z.env[0] * Math.exp(-t / Z.env[1]) + Z.env[2] * Math.exp(-t / Z.env[3]));
+    if ((i & 15) === 0) {
+      P[2] = t < Z.holdS ? 0 : 1 - Math.exp(-(t - Z.holdS) / Z.glideTau);
+      for (let k = 0; k < F.length; k++) bqSet(F[k], 'bp', Z.formants[k][0] * Math.exp(fd[k] * P[2]), Z.formants[k][2], sr);
+    }
+    // ZZ: the arc buzz (pitch fixed at f0, unsteady per cycle, roughened by a fast FM)
+    const dt = (Z.f0 * (1 + Z.fmDepth * Math.sin(TAU * Z.fmHz * t) + Z.jitter * P[1])) / sr;
+    P[0] += dt; if (P[0] >= 1) { P[0] -= 1; P[1] = r() * 2 - 1; }
+    const saw = 2 * P[0] - 1 - blep(P[0], dt);
+    const s = Math.sin(Math.PI * P[0]), s2 = s * s, gate = s2 * s2 * s2 * s2;
+    const buzz = 0.6 * saw + 1.4 * (r() * 2 - 1) * gate;
+    // YYU: the formants carry it, bright to dark
+    let v = 0; for (let k = 0; k < F.length; k++) v += bqRun(F[k], buzz) * Z.formants[k][3];
+    v += bqRun(sz, buzz) * Z.sizzle[2] * Math.exp(-t / Z.sizzle[1]);
+    // WHHH: the air burst with the crack
+    v += bqRun(air, r() * 2 - 1) * Z.air[4] * (1 - Math.exp(-t / Z.air[2])) * Math.exp(-t / Z.air[3]);
+    // the moving comb, sweeping with the timbre
+    const w = I[0]; let rp = w - ((Z.comb[0] + (Z.comb[1] - Z.comb[0]) * P[2]) / 1000) * sr; if (rp < 0) rp += DN;
+    let i0 = rp | 0; const fr = rp - i0; if (i0 >= DN) i0 -= DN;
+    const rd = D[i0] * (1 - fr) + D[i0 + 1 === DN ? 0 : i0 + 1] * fr;
+    D[w] = v + Z.comb[2] * rd; I[0] = w + 1 === DN ? 0 : w + 1;
+    return th(Z.drive * bqRun(hp, v + rd) * env) / g0;
+  };
+}
+
 // ── B and C: the blast and the room, sample by sample in blocks (state in this closure) ──
-function makeBlast(sr, stems) {
-  const T = THUNDER, X = T.mix, RM = T.room, S = X.send;
+// `mode` null: the R6 event (the approved impact: rush, KRA, THOOOM, zips, room). 'ZAP' (B2-R7): the
+// electrical discharge ONLY, through a second instance of the same room (R6's parameters): nothing of
+// R6 is generated; the R6 event is rendered by its own call, unchanged.
+function makeBlast(sr, stems, mode = null) {
+  const T = THUNDER, X = T.mix, RM = T.room, S = X.send, zo = mode === 'ZAP';
   const n = Math.round(T.blastS * sr), L = new Float32Array(n), R = new Float32Array(n);
-  const st = stems ? { energy: [new Float32Array(n), new Float32Array(n)], dry: [new Float32Array(n), new Float32Array(n)], body: [new Float32Array(n), new Float32Array(n)], room: [new Float32Array(n), new Float32Array(n)] } : null;
-  const PK = new Float64Array(5);   // the stems' and the sum's peaks before the limiter
+  const st = !stems ? null : zo ? { zap: [new Float32Array(n), new Float32Array(n)], room: [new Float32Array(n), new Float32Array(n)] }
+    : { energy: [new Float32Array(n), new Float32Array(n)], dry: [new Float32Array(n), new Float32Array(n)], body: [new Float32Array(n), new Float32Array(n)], room: [new Float32Array(n), new Float32Array(n)] };
+  const PK = new Float64Array(5);   // the stems' and the sum's peaks before the limiter (ZAP: 0 the layer, 3 its room, 4 the sum)
   const r = mulberry32(0xb26a7d01), wr = rush(sr, 0xb26a1001 ^ 0x5a5a, true);
+  const Z = ZAP, zp = zo ? zap(sr, 0xb27a2a01) : null;   // R7: its own seed and state
   // B: crack micro-pulses (start s, positive phase s, amplitude)
   const CK = [[0, 0.75, 1], [0.0016, 0.5, 0.62], [0.0031, 0.45, -0.5], [0.0049, 0.6, 0.44], [0.0072, 0.4, -0.36], [0.0101, 0.55, 0.3], [0.0139, 0.35, -0.22], [0.019, 0.5, 0.17], [0.026, 0.4, 0.12]];
   const ckT = Float64Array.from(CK, (c) => c[0]), ckS = Float64Array.from(CK, (c) => c[1] / 1000), ckA = Float64Array.from(CK, (c) => c[2]);
@@ -185,10 +263,53 @@ function makeBlast(sr, stems) {
   const dk = (tau) => Math.exp(-1 / (tau * sr));
   const k14 = dk(0.014), k35g = dk(0.035), k7 = dk(0.007), k16 = dk(0.016), k9 = dk(0.009), k25 = dk(0.025), k4 = dk(0.004), k90 = dk(0.09), k220 = dk(0.22), k35 = dk(0.035), k100 = dk(0.11), k300 = dk(0.3), k120 = dk(0.25);
   const E = new Float64Array([1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1]), EW = new Int32Array(1);   // envelopes, the low phase; the ER write index
+  // C, one sample: the send at erBuf[EW[0]] -> early reflections -> input diffusion -> FDN; outputs in RO
+  // (shared by the R6 event and, in a second instance, by B2-R7's electrical discharge)
+  const RO = new Float64Array(4);   // el, er, lateL, lateR
+  function room(t, i) {
+    const ew = EW[0];
+    let el = 0, er = 0;
+    for (let k = 0; k < NT; k++) {
+      let ri = ew - tD[k]; if (ri < 0) ri += ERN;
+      const z = (tZ[k] = erBuf[ri] * (1 - tLp[k]) + tZ[k] * tLp[k]);
+      const a = tAp[k], aw = tApW[k], y = -0.5 * z + a[aw]; a[aw] = z + 0.5 * y; tApW[k] = aw + 1 === a.length ? 0 : aw + 1;
+      el += y * tGL[k]; er += y * tGR[k];
+    }
+    let pi = ew - pd; if (pi < 0) pi += ERN;
+    let fin = bqRun(fdnHp, (el + er) * 0.35 + erBuf[pi] * 0.3);   // no sub build-up in the network
+    EW[0] = ew + 1 === ERN ? 0 : ew + 1;
+    for (let k = 0; k < 4; k++) { const a = apIn[k], w = apW[k], y = -a.g * fin + a.buf[w]; a.buf[w] = fin + a.g * y; apW[k] = w + 1 === a.buf.length ? 0 : w + 1; fin = y; }
+    const upd = (i & 15) === 0;
+    for (let j = 0; j < 8; j++) {
+      const ln = lines[j];
+      if (ln.mod && upd) lnOff[j] = (Math.sin(TAU * ln.mod[0] * t + j) * ln.mod[1] * sr) / 1000;
+      const N = ln.buf.length; let rp = lnW[j] - ln.len - lnOff[j]; while (rp < 0) rp += N;
+      let ii = rp | 0; const fr = rp - ii; if (ii >= N) ii -= N; const y = ln.buf[ii] * (1 - fr) + ln.buf[ii + 1 === N ? 0 : ii + 1] * fr; yo[j] = y;
+      // three-band decay: lows ring longest, highs die first
+      const lp = (lnLp[j] = y * (1 - aLow) + lnLp[j] * aLow), hi0 = y - lp;
+      const hp = (lnHp[j] = hi0 * (1 - aHigh) + lnHp[j] * aHigh);
+      v[j] = lp * ln.gLow + hp * ln.gMid + (hi0 - hp) * ln.gHigh;
+    }
+    // Hadamard 8 (fast), scaled to stay lossless
+    for (let h = 1; h < 8; h <<= 1) for (let a = 0; a < 8; a += h << 1) for (let b = a; b < a + h; b++) { const x0 = v[b], x1 = v[b + h]; v[b] = x0 + x1; v[b + h] = x0 - x1; }
+    for (let j = 0; j < 8; j++) { const ln = lines[j], w = lnW[j]; ln.buf[w] = v[j] * 0.35355339 + fin; lnW[j] = w + 1 === ln.buf.length ? 0 : w + 1; }
+    RO[0] = el; RO[1] = er; RO[2] = bqRun(lateHp, (yo[0] + yo[2] - yo[4] + yo[6]) * 0.5); RO[3] = bqRun(lateHpR, (yo[1] - yo[3] + yo[5] + yo[7]) * 0.5);
+  }
   function run(i0, i1) {
-    let e9 = E[0], e25 = E[1], e4 = E[2], e90 = E[3], e220 = E[4], e35 = E[5], e100 = E[6], e300 = E[7], e120 = E[8], lowPh = E[9], e14 = E[10], e35g = E[11], e7 = E[12], e16 = E[13], ew = EW[0];
+    let e9 = E[0], e25 = E[1], e4 = E[2], e90 = E[3], e220 = E[4], e35 = E[5], e100 = E[6], e300 = E[7], e120 = E[8], lowPh = E[9], e14 = E[10], e35g = E[11], e7 = E[12], e16 = E[13];
     for (let i = i0; i < i1; i++) {
       const t = i / sr;
+      if (zo) {   // B2-R7: the electrical discharge alone, into the room below
+        const za = zp(t) * Z.level;
+        erBuf[EW[0]] = Z.send * za;
+        room(t, i);
+        const rmL = RO[0] * X.er + RO[2] * X.late, rmR = RO[1] * X.er + RO[3] * X.late;
+        L[i] = bqRun(dcL, (za + rmL) * X.out); R[i] = bqRun(dcR, (za + rmR) * X.out);
+        if (st) { st.zap[0][i] = bqRun(sdc[0], za * X.out); st.zap[1][i] = bqRun(sdc[1], za * X.out); st.room[0][i] = bqRun(sdc[6], rmL * X.out); st.room[1][i] = bqRun(sdc[7], rmR * X.out); }
+        const az = Math.abs(za), am = Math.abs(rmL) > Math.abs(rmR) ? Math.abs(rmL) : Math.abs(rmR), as = Math.abs(L[i]) > Math.abs(R[i]) ? Math.abs(L[i]) : Math.abs(R[i]);
+        if (az > PK[0]) PK[0] = az; if (am > PK[3]) PK[3] = am; if (as > PK[4]) PK[4] = as;
+        continue;
+      }
       // A: the rush, continuing through the blast (faded in over the hand-over)
       let ra = wr(t) * X.post; if (i < xf) ra *= Math.sin((Math.PI / 2) * (i / xf));
       // B: KRA
@@ -225,33 +346,9 @@ function makeBlast(sr, stems) {
       const dry = ck + grit + md;
       // C: mono send -> early reflections (lowpassed, diffused, panned) -> input diffusion -> FDN
       const send = S.dry * dry + S.body * bqRun(sendLp, body) + S.rush * ra + S.zips * (zl + zr);
-      erBuf[ew] = send;
-      let el = 0, er = 0;
-      for (let k = 0; k < NT; k++) {
-        let ri = ew - tD[k]; if (ri < 0) ri += ERN;
-        const z = (tZ[k] = erBuf[ri] * (1 - tLp[k]) + tZ[k] * tLp[k]);
-        const a = tAp[k], aw = tApW[k], y = -0.5 * z + a[aw]; a[aw] = z + 0.5 * y; tApW[k] = aw + 1 === a.length ? 0 : aw + 1;
-        el += y * tGL[k]; er += y * tGR[k];
-      }
-      let pi = ew - pd; if (pi < 0) pi += ERN;
-      let fin = bqRun(fdnHp, (el + er) * 0.35 + erBuf[pi] * 0.3);   // no sub build-up in the network
-      ew = ew + 1 === ERN ? 0 : ew + 1;
-      for (let k = 0; k < 4; k++) { const a = apIn[k], w = apW[k], y = -a.g * fin + a.buf[w]; a.buf[w] = fin + a.g * y; apW[k] = w + 1 === a.buf.length ? 0 : w + 1; fin = y; }
-      const upd = (i & 15) === 0;
-      for (let j = 0; j < 8; j++) {
-        const ln = lines[j];
-        if (ln.mod && upd) lnOff[j] = (Math.sin(TAU * ln.mod[0] * t + j) * ln.mod[1] * sr) / 1000;
-        const N = ln.buf.length; let rp = lnW[j] - ln.len - lnOff[j]; while (rp < 0) rp += N;
-        let ii = rp | 0; const fr = rp - ii; if (ii >= N) ii -= N; const y = ln.buf[ii] * (1 - fr) + ln.buf[ii + 1 === N ? 0 : ii + 1] * fr; yo[j] = y;
-        // three-band decay: lows ring longest, highs die first
-        const lp = (lnLp[j] = y * (1 - aLow) + lnLp[j] * aLow), hi0 = y - lp;
-        const hp = (lnHp[j] = hi0 * (1 - aHigh) + lnHp[j] * aHigh);
-        v[j] = lp * ln.gLow + hp * ln.gMid + (hi0 - hp) * ln.gHigh;
-      }
-      // Hadamard 8 (fast), scaled to stay lossless
-      for (let h = 1; h < 8; h <<= 1) for (let a = 0; a < 8; a += h << 1) for (let b = a; b < a + h; b++) { const x0 = v[b], x1 = v[b + h]; v[b] = x0 + x1; v[b + h] = x0 - x1; }
-      for (let j = 0; j < 8; j++) { const ln = lines[j], w = lnW[j]; ln.buf[w] = v[j] * 0.35355339 + fin; lnW[j] = w + 1 === ln.buf.length ? 0 : w + 1; }
-      const lateL = bqRun(lateHp, (yo[0] + yo[2] - yo[4] + yo[6]) * 0.5), lateR = bqRun(lateHpR, (yo[1] - yo[3] + yo[5] + yo[7]) * 0.5);
+      erBuf[EW[0]] = send;
+      room(t, i);
+      const el = RO[0], er = RO[1], lateL = RO[2], lateR = RO[3];
       let bl = 0; for (let m = 0; m < 3; m++) bl += resoRun(roomModes[m], punch * 0.02) * roomG[m];
       bl *= X.bloom;
       const roomL = el * X.er + lateL * X.late + bl, roomR = er * X.er + lateR * X.late + bl;
@@ -266,9 +363,9 @@ function makeBlast(sr, stems) {
       if (ar > PK[0]) PK[0] = ar; if (ad > PK[1]) PK[1] = ad; if (ab > PK[2]) PK[2] = ab; if (am > PK[3]) PK[3] = am; if (as > PK[4]) PK[4] = as;
       e9 *= k9; e25 *= k25; e4 *= k4; e90 *= k90; e220 *= k220; e35 *= k35; e100 *= k100; e300 *= k300; e120 *= k120; e14 *= k14; e35g *= k35g; e7 *= k7; e16 *= k16;
     }
-    E[0] = e9; E[1] = e25; E[2] = e4; E[3] = e90; E[4] = e220; E[5] = e35; E[6] = e100; E[7] = e300; E[8] = e120; E[9] = lowPh; E[10] = e14; E[11] = e35g; E[12] = e7; E[13] = e16; EW[0] = ew;
+    E[0] = e9; E[1] = e25; E[2] = e4; E[3] = e90; E[4] = e220; E[5] = e35; E[6] = e100; E[7] = e300; E[8] = e120; E[9] = lowPh; E[10] = e14; E[11] = e35g; E[12] = e7; E[13] = e16;
   }
-  const peaks = () => ({ energy: PK[0], dry: PK[1], body: PK[2], room: PK[3], sum: PK[4] });
+  const peaks = () => (zo ? { zap: PK[0], room: PK[3], sum: PK[4] } : { energy: PK[0], dry: PK[1], body: PK[2], room: PK[3], sum: PK[4] });
   return { n, L, R, st, peaks, run };
 }
 
@@ -303,24 +400,69 @@ function limiterGain(L, R, sr, ceiling, relS = 0.06) {
   return { g: out, grMaxDb: gr };
 }
 
+// B2-R7: the electrical discharge's own gain. It may use only the headroom the finished R6 event
+// leaves under the ceiling, so R6 is never limited harder (R6 is limited first, by its own curve, and
+// is then left alone). Per sample, the largest gain that keeps |R6 + g * zap| <= ceiling on both
+// channels; spread over +-1 ms (a sliding minimum), smoothed (a mean, which can only be lower), and
+// released over `relS`: the gain never exceeds what a sample allows.
+function zapGain(L, R, ZL, ZR, sr, ceiling, relS = 0.03) {
+  const n = L.length, la = Math.max(2, Math.round(0.001 * sr)), a = new Float32Array(n);
+  const allow = (x, z) => { const az = Math.abs(z); if (Math.abs(x + z) <= ceiling || az < 1e-12) return 1; return Math.max(0, Math.min(1, (x * z >= 0 ? ceiling - Math.abs(x) : ceiling + Math.abs(x)) / az)); };
+  for (let i = 0; i < n; i++) { const p = allow(L[i], ZL[i]), q = allow(R[i], ZR[i]); a[i] = p < q ? p : q; }
+  const q = new Int32Array(n), g2 = new Float32Array(n); let h = 0, tl = 0, next = 0;
+  for (let i = 0; i < n; i++) {
+    while (next < Math.min(n, i + la + 1)) { const m = a[next]; while (tl > h && a[q[tl - 1]] >= m) tl--; q[tl++] = next++; }
+    while (q[h] < i - la) h++;
+    g2[i] = a[q[h]];
+  }
+  const half = la >> 1, out = new Float32Array(n), rel = Math.exp(-1 / (relS * sr));
+  let acc = 0, lo = 0, hi = -1, gs = 1, gmin = 1, below = 0;
+  for (let i = 0; i < n; i++) {
+    while (hi < Math.min(n - 1, i + half)) acc += g2[++hi];
+    while (lo < i - half) acc -= g2[lo++];
+    const target = acc / (hi - lo + 1);
+    gs = target < gs ? target : target - (target - gs) * rel; out[i] = gs;
+    if (gs < gmin) gmin = gs; if (gs < 0.999) below++;
+  }
+  return { g: out, minDb: +(20 * Math.log10(Math.max(gmin, 1e-6))).toFixed(2), msBelowUnity: +((below / sr) * 1000).toFixed(1) };
+}
+
 /** The whole Super, as a job: one step renders about `THUNDER.block` samples (run it to the end
- *  for a synchronous render). Returns { sr, pre, L, R, impacts: [Float32Array], stems?, info }. */
-export function* thunderJob(sr, { stems = false } = {}) {
+ *  for a synchronous render). Returns { sr, pre, L, R, impacts: [Float32Array], stems?, info }.
+ *  `variant`: null / 'RT' = B2-R6 Reactor Thunder (the approved impact), 'RZ' = B2-R7 (R6 + ZAP). */
+export function* thunderJob(sr, { stems = false, variant = null, rawStems = false } = {}) {
   const T = THUNDER, X = T.mix, B = T.block;
   // ── the wind-up rush (mono) ──
   const nPre = Math.round(T.preS * sr), pre = new Float32Array(nPre), wp = rush(sr, 0xb26a1001, false);
   for (let i0 = 0; i0 < nPre; i0 += B) { const i1 = Math.min(nPre, i0 + B); for (let i = i0; i < i1; i++) pre[i] = wp(i / sr) * X.pre; yield; }
   // ── the blast (stereo) ──
-  const bl = makeBlast(sr, stems), { n, L, R, st } = bl;
+  const bl = makeBlast(sr, stems), { n, L, R, st } = bl;   // the R6 event, always (the approved impact)
   for (let i0 = 0; i0 < n; i0 += B) { bl.run(i0, Math.min(n, i0 + B)); yield; }
   // ── one peak limiter on the composite; the same gain curve on the stems (they sum to it) ──
   const lim = limiterGain(L, R, sr, T.ceiling); yield;
   const g = lim.g;
+  // (analysis only: the stems before the limiter, and its gain curve)
+  const raw = st && rawStems ? Object.fromEntries(Object.entries(st).map(([k, v]) => [k, v.map((c) => c.slice())])) : null;
   for (let i = 0; i < n; i++) { L[i] *= g[i]; R[i] *= g[i]; }
   if (st) for (const k of Object.keys(st)) for (const ch of st[k]) for (let i = 0; i < n; i++) ch[i] *= g[i];
   // the end of the buffer fades over its last 60 ms (nothing is left there; this guarantees no edge)
   const fe = Math.round(0.06 * sr); for (let i = 0; i < fe; i++) { const f = i / fe; L[n - 1 - i] *= f; R[n - 1 - i] *= f; }
   yield;
+  // ── B2-R7: the electrical discharge, rendered on its own (with its own room instance) and added
+  //    under its own headroom gain; the R6 samples above are final and are not touched again ──
+  let zi = null;
+  if (variant === 'RZ') {
+    const zb = makeBlast(sr, stems, 'ZAP');
+    for (let i0 = 0; i0 < n; i0 += B) { zb.run(i0, Math.min(n, i0 + B)); yield; }
+    const zg = zapGain(L, R, zb.L, zb.R, sr, ZAP.ceiling); yield;
+    const gz = zg.g;
+    for (let i = n - fe; i < n; i++) gz[i] *= (n - 1 - i) / fe;   // the same end fade as the event
+    for (let i = 0; i < n; i++) { L[i] += zb.L[i] * gz[i]; R[i] += zb.R[i] * gz[i]; }
+    if (st) { st.zap = zb.st.zap; st.zapRoom = zb.st.room; for (const ch of [...st.zap, ...st.zapRoom]) for (let i = 0; i < n; i++) ch[i] *= gz[i]; }
+    zi = { variant: 'RZ', zapVersion: ZAP.version, zapPeaks: zb.peaks(), zapGainMinDb: zg.minDb, zapGainMsBelowUnity: zg.msBelowUnity };
+    if (rawStems) zi.zapGain = gz;
+    yield;
+  }
   // ── the impacts: three round-robin variants (mono), each a small pressure thump, a crunch and a spit ──
   const impacts = [];
   for (let k = 0; k < T.impacts; k++) {
@@ -338,7 +480,11 @@ export function* thunderJob(sr, { stems = false } = {}) {
     impacts.push(b);
     yield;
   }
-  return { sr, pre, L, R, impacts, stems: st, info: { peaksBeforeLimiter: bl.peaks(), limiterMaxGrDb: lim.grMaxDb, nPre, n } };
+  const info = { peaksBeforeLimiter: bl.peaks(), limiterMaxGrDb: lim.grMaxDb, nPre, n };
+  if (zi) { const { zapGain: zgArr, ...rest } = zi; Object.assign(info, rest); if (zgArr) info.zapGain = zgArr; }
+  const res = { sr, pre, L, R, impacts, stems: st, info };
+  if (raw) { res.stemsRaw = raw; res.limiterGain = g; }
+  return res;
 }
 
 /** Synchronous render (tests, analysis, the kit's fallback). */
