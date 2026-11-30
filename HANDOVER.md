@@ -516,6 +516,23 @@ command, fix the line.*
     over B2-R4 and compatible with the approved `&b2aura=1`. R5 Heavy Cannon
     (`&b2a=B2HC&b2aura=1`) is the audio control; B2S the legacy reference. NOT
     approved, NOT frozen, NOT a default.**
+    - **HUMAN verdict (2026-11-30), verbatim:** *"I agree with your
+      assessment, just electrical initial release can be more like all at
+      same time with current nice sound it has, just need more WHHHZZYYU. I
+      think impact is very good no problem detected at all. Just one thing
+      that I've seen is super projectiles can disappear after hitting enemy
+      or I've seen them point somewhere else like they interact with enemies
+      in a wrong way. After unloading a super at crowded enemy not all shells
+      of super survive it looks like half complete semi arc. Or weirder I saw
+      one of the shells ricocheted like started moving different direction."*
+      - **R6's physical impact is HUMAN-approved:** the dry transient, bass,
+        pressure body, acoustic size, room response and sound identity. The
+        earlier concern about its lower measured punch is superseded. Do not
+        tune its punch, bass or room further. B2RT stays selectable and
+        unchanged (still opt-in, not a default, not frozen as a whole).
+      - Requested: a more pronounced electrical release ("WHHHZZYYU")
+        embedded in the blast, at the same moment; and an investigation of
+        the reported Super projectile anomalies. That led to B2-R7 below.
     - **Calibrated first:**
       - On R5's own renders, Heavy Cannon keeps 0.6% of its energy after
         300 ms ("dead"). Reactor Detonation has a second onset at 0.0 dB,
@@ -608,7 +625,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound), which awaits the HUMAN verdict (`docs/evidence/b2-r6/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (in progress). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 
