@@ -188,15 +188,27 @@ export function installB2PelletDiag(scene, api, wrap, { overlay = false } = {}) 
   scene.events.on('postupdate', sample);
 
   // ── the overlay (`&b2pd=2` only): ids, launch bearings, paths, contacts, termination reasons ──
-  let g = null, labels = [], hud = null;
+  // THE OVERLAY MUST NOT DRAW GAMEPLAY RANDOMNESS. A Phaser Text makes its canvas texture under a UUID
+  // key, and Phaser's UUID draws `Math.random` 31 times: the overlay's 41 labels drew 1,271 values from
+  // the stream the AI rolls from, and a seeded fight diverged (measured: at tick 51 when built at
+  // install, at the first blast when built lazily). So the labels are built under a private stream,
+  // and only when there is something to show (the first cast).
+  let g = null, labels = [], hud = null, built = false;
+  const priv = (() => { let s = 0x2b7d0001; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
   const COL = { slot: 0x7fe0ff, directed: 0xc58cff, path: 0xffffff, contact: 0xffb040, end: { range: 0x9aa4b0, wall: 0xd8d8d8, 'vader-absorb': 0x80ff80, 'room-clear': 0x6060ff, unexplained: 0xff2020, 'unexplained-diff': 0xff2020 } };
   const LETTER = { range: 'R', wall: 'W', 'vader-absorb': 'V', 'room-clear': 'C', unexplained: '?', 'unexplained-diff': '?!' };
-  if (overlay) {
+  function build() {
+    built = true;
+    const mr = Math.random; Math.random = priv;
+    try { buildObjects(); } finally { Math.random = mr; }
+  }
+  function buildObjects() {
     g = scene.add.graphics().setDepth(9600);
     for (let i = 0; i < 40; i++) labels.push(scene.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '13px', color: '#ffffff', stroke: '#000000', strokeThickness: 3 }).setDepth(9601).setVisible(false));
     hud = scene.add.text(8, 92, '', { fontFamily: 'monospace', fontSize: '13px', color: '#ffffff', stroke: '#000000', strokeThickness: 3, backgroundColor: '#00000088' }).setScrollFactor(0).setDepth(9602);
   }
   function draw() {
+    if (!built) { if (!casts.length) return; build(); }
     g.clear(); let li = 0;
     const recent = recs.filter((r) => !r.end || tick - r.end.tick < 90).slice(-25);
     for (const r of recent) {
