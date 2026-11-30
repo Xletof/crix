@@ -366,6 +366,11 @@ Options, each a gameplay change:
   - captain-rifle and deflect pass standalone;
   - readability is intermittent on both builds.
 
+## Deploy
+
+`FRIX` was fast-forwarded to `47a286c`, and Pages run #318 succeeded. This record followed as a docs-only
+deploy.
+
 ## Scope
 
 - **Changed in `src` since `398de56`:**

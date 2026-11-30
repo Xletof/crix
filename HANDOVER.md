@@ -677,7 +677,7 @@ command, fix the line.*
         - readability is intermittent: it failed 1 of 3 runs here and 3 of 3 on `398de56`, on different
           checks;
         - `docs/evidence/b2-r7/run-all-reruns/`.
-      - Deployed: [DEPLOY].
+      - Deployed: `FRIX` at `47a286c` (Pages #318, success), then this record.
     - `docs/evidence/b2-r7/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
