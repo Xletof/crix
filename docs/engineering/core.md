@@ -218,6 +218,21 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   (`1 + 0.25 * s`, never `*= 1.25`); a bare multiplier compounds, and that is how
   player damage reached 1240x by Vader #6.
 
+- **A cancel does not release the HUD Super button** (B2-R8). Focus loss (`blur`) cancels the B2-C targeting but
+  does not pause the HUD, so the button keeps its finger.
+  - Without `&b2fc=1`, `systems/b2Super.js` begins targeting from idle on any `setSuperAimInput` or
+    `releaseSuperAim`, so that finger's next move or its lift casts a fresh Super.
+  - Phaser also delivers a `touchcancel` to the button as a `pointerup`; only `pointer.wasCanceled` tells them
+    apart.
+  - Every pause (menu, draft, dialogue) pauses the HUD too, and its resume resets the button without a callback,
+    so the pause flows were always safe.
+  - `&b2fc=1` remembers the cancelled press by its pointer id and touch-down time.
+
+- **Bounded targeting (`&b2tb=1`) changes who is served, not where the fan points** (B2-R8).
+  - The fan's centre on an un-aimed hold is still the first lock (or the nearest enemy).
+  - Locks a move-stick pivot gains more than `sectorDeg` (22°) from it are remembered, not served.
+  - Widening the sector does not bring pivots back; only a change to the heading rule would.
+
 ### P1 combat visual polish (`?visualPilot=v2c&polish=p1`, a candidate — not approved)
 
 Seams, not edits: `HUD.create` calls `installBannerPolish(this)` (instance

@@ -1,0 +1,6 @@
+PASS Control: {"name":"Control","ok":true,"sampleRate":44100,"eventsStarted":1,"nullsDb":[{"own":-184.5,"other":-7.3}],"playedItsOwnRender":true,"playedTheOther":false,"workerRenders":[{"variant":"RZ","sr":44100,"ms":566.4000000003725}],"errors":[]}
+PASS A: {"name":"A","ok":true,"sampleRate":44100,"eventsStarted":1,"nullsDb":[{"own":-184.4,"other":-7.1}],"playedItsOwnRender":true,"playedTheOther":false,"workerRenders":[{"variant":"RE","sr":44100,"ms":426.5}],"errors":[]}
+PASS B: {"name":"B","ok":true,"sampleRate":44100,"eventsStarted":1,"nullsDb":[{"own":-184.5,"other":-7.3}],"playedItsOwnRender":true,"playedTheOther":false,"workerRenders":[{"variant":"RZ","sr":44100,"ms":489.90000000037253}],"errors":[]}
+PASS C: {"name":"C","ok":true,"sampleRate":44100,"eventsStarted":1,"nullsDb":[{"own":-184.4,"other":-7.1}],"playedItsOwnRender":true,"playedTheOther":false,"workerRenders":[{"variant":"RE","sr":44100,"ms":548.6000000005588}],"errors":[]}
+PASS Diagnostic: {"name":"Diagnostic","ok":true,"sampleRate":44100,"eventsStarted":1,"nullsDb":[{"own":-184.4,"other":-7.1}],"playedItsOwnRender":true,"playedTheOther":false,"workerRenders":[{"variant":"RE","sr":44100,"ms":654}],"errors":[]}
+5/5 links verified on the production bundle

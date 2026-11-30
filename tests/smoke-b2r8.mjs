@@ -457,38 +457,35 @@ if (on(3)) {
     const oo = { ...o, god }; const a2 = await runFight(M.R7C, q, oo), r = await runFight(M.DIAG, q, oo); const d = firstDiff(a2.hashes, r.hashes);
     check(`the diagnostic link, ${label}: = the R7 link tick for tick`, d < 0 && r.supers === 4, d < 0 ? `${r.shots} rounds, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
   }
-  // R7 vs R8 on the kit path: each kit on its own OfflineAudioContext, the same seeded randomness and the same cue
+  // R7 vs R8 on the kit path: each kit on its own OfflineAudioContext in a fresh page, the same seed and the same cue
   // sequence (shots, impacts, the four charge stages, the ready confirmation, lock ticks, the wind-up, the release,
-  // Super hits); the two renders must be sample-identical until R7's opening ends (blast + 12 ms) and differ after.
-  // (The whole game's audio is not sample-deterministic run to run in this harness, even for one build: the
-  // in-fight comparison is the R5 film rig's, in the evidence README.)
-  const q3 = await boot(B);
-  const kp = await q3.evaluate(async () => {
-    const mod = await window.__mod(/systems\/b2Audio\.js/), SR = 44100, out = {};
-    for (const kind of ['B2RZ', 'B2RE']) {
-      window.__seed(777); const ctx = new OfflineAudioContext(1, SR * 4, SR), dest = ctx.createGain(); dest.connect(ctx.destination);
-      const a = mod.createB2Audio(kind, { ctx, dest, now: () => window.__T });
-      for (let i = 0; i < 400 && !a.stats.super?.render?.readyAtMs && !/job|sync/.test(a.stats.super?.render?.mode || ''); i++) await new Promise((r) => setTimeout(r, 25));
-      window.__T = 0; const tW = 150, tR = 157, log = [];
-      for (let t = 0; t < 230; t++) {
-        window.__T = t / 60; const heat = Math.min(1, t / 120), firing = t < 120;
-        if (firing && t % 6 === 0) a.shot({ heat });
-        if (t % 9 === 4 && t < 120) a.hitTick(heat);
-        if (t === 121) a.primed();
-        if (t === 130 || t === 137 || t === 144) a.lockTick((t - 123) / 7);
-        if (t === tW) a.windup(); if (t === tR) { a.release(); log.push(window.__T); }
-        if (t === tR + 12 || t === tR + 16) a.superHit();
-        a.update(1000 / 60, { heat, firing, suppressed: false, dead: false, sup: false });
-      }
-      const b = await ctx.startRendering(); out[kind] = { x: Array.from(b.getChannelData(0)), rel: log[0], design: a.stats.super.design, sr: SR };
+  // Super hits). The kit path is not bit-reproducible between pages even for one kit (float-level residue, about
+  // -130 dB), so R7 vs R8 is held to R7 vs R7: the same residue until R7's opening ends, then the new layer.
+  // (The whole game's audio is not sample-deterministic run to run in this harness; see tests/README.md.)
+  const kitRun = async (kind) => { const q3 = await boot(B); const r = await q3.evaluate(async (kind) => {
+    const mod = await window.__mod(/systems\/b2Audio\.js/), SR = 44100;
+    window.__seed(777); const ctx = new OfflineAudioContext(1, SR * 4, SR), dest = ctx.createGain(); dest.connect(ctx.destination);
+    const a = mod.createB2Audio(kind, { ctx, dest, now: () => window.__T });
+    window.__T = 0; let rel = null;
+    for (let t = 0; t < 230; t++) {
+      window.__T = t / 60; const heat = Math.min(1, t / 120), firing = t < 120;
+      if (firing && t % 6 === 0) a.shot({ heat });
+      if (t % 9 === 4 && t < 120) a.hitTick(heat);
+      if (t === 121) a.primed();
+      if (t === 130 || t === 137 || t === 144) a.lockTick((t - 123) / 7);
+      if (t === 150) a.windup(); if (t === 157) { a.release(); rel = window.__T; }
+      if (t === 169 || t === 173) a.superHit();
+      a.update(1000 / 60, { heat, firing, suppressed: false, dead: false, sup: false });
     }
-    return out;
-  });
-  await q3.close();
-  let d3 = -1; const X = kp.B2RZ.x, Y = kp.B2RE.x; for (let i = 0; i < Math.min(X.length, Y.length); i++) if (X[i] !== Y[i]) { d3 = i; break; }
-  let pre = 0; for (let i = 0; i < Math.round(kp.B2RZ.rel * kp.B2RZ.sr); i++) pre += X[i] * X[i];
-  const dS = d3 / kp.B2RZ.sr, rel = kp.B2RZ.rel;
-  check(`R7 vs R8 kits (each on its own context, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirmation, lock ticks, wind-up, release, Super hits): sample-identical from the start until ${((dS - rel) * 1000).toFixed(1)} ms after the release (the blast and R7's 12 ms opening), different after; the pre-release audio is not silent`, d3 > 0 && dS >= rel + 0.011 && dS < rel + 0.2 && pre > 1e-6 && kp.B2RZ.design === 'RZ' && kp.B2RE.design === 'RE', JSON.stringify({ firstDiffS: +dS.toFixed(4), releaseS: +rel.toFixed(4), preEnergy: +pre.toExponential(2) }));
+    const b = await ctx.startRendering(); return { x: Array.from(b.getChannelData(0)), rel, design: a.stats.super.design, sr: SR };
+  }, kind); await q3.close(); return r; };
+  const z1 = await kitRun('B2RZ'), z2 = await kitRun('B2RZ'), e1 = await kitRun('B2RE');
+  const resid = (x, y, t0, t1) => { let a2 = 0, b2 = 0; for (let i = Math.round(t0 * 44100); i < Math.round(t1 * 44100); i++) { a2 += (x[i] - y[i]) ** 2; b2 += x[i] * x[i]; } return +(10 * Math.log10(a2 / b2 + 1e-30)).toFixed(1); };
+  const rl = z1.rel, W = [['before the release', 0, rl], ['the blast\'s first 11 ms', rl, rl + 0.011], ['12-300 ms after', rl + 0.012, rl + 0.3]];
+  const tab = W.map(([lab, t0, t1]) => ({ window: lab, R7vsR7: resid(z1.x, z2.x, t0, t1), R7vsR8: resid(z1.x, e1.x, t0, t1) }));
+  const same = tab.slice(0, 2).every((r) => r.R7vsR8 <= -100 && r.R7vsR8 <= r.R7vsR7 + 3), apart = tab[2].R7vsR8 > tab[2].R7vsR7 + 60 && tab[2].R7vsR8 > -20;
+  let pre = 0; for (let i = 0; i < Math.round(rl * 44100); i++) pre += z1.x[i] * z1.x[i];
+  check('R7 vs R8 kits (fresh pages, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirmation, lock ticks, wind-up, release, Super hits): before the release and through R7\'s opening they differ no more than R7 differs from itself (float residue, under -100 dB); after it the new layer stands 60 dB or more above that residue; the pre-release audio is not silent', same && apart && pre > 1e-3 && z1.design === 'RZ' && e1.design === 'RE', JSON.stringify(tab));
 }
 
 // ── 4. CANCELLATION (real touch) ──────────────────────────────────────────

@@ -1,0 +1,48 @@
+== iso-R8-electric-ascension: sr 44100, sample peak 0.255, 5 ms RMS peak at +26.4 ms (-19.5 dBFS)
+  5 ms RMS re its peak at ms after the blast: 1:-9.9, 3:-8.4, 8:-13.5, 15:-12.6, 25:-0.7, 40:-4.0, 60:-3.4, 100:-6.8, 150:-8.7, 200:-6.5, 300:-11.1, 450:-16.4, 600:-19.1, 800:-32.8, 1000:-39.5, 1300:-33.5
+  pre-rush re blast peak: at windup+50 ms -27.2, +90 ms -24.1, 5 ms before the blast -16.7; min over the last 40 ms -28.1 dB
+  energy after 150 ms 35.1% | after 300 ms 13.4% | after 600 ms 4.24%
+     40-125   Hz: share  15.1% | Schroeder -10/-20/-30 dB at   203/  449/ 1599 ms | after 150 ms  18.9%
+    125-500   Hz: share  31.7% | Schroeder -10/-20/-30 dB at   372/ 1304/ 1501 ms | after 150 ms  50.6%
+    500-2000  Hz: share  25.4% | Schroeder -10/-20/-30 dB at   640/ 1492/ 1507 ms | after 150 ms  47.0%
+   2000-8000  Hz: share  19.5% | Schroeder -10/-20/-30 dB at   225/ 1306/ 1496 ms | after 150 ms  19.4%
+  onsets (s re blast, dB re max): [(-0.097, np.float64(-15.9)), (-0.012, np.float64(-18.0)), (0.028, np.float64(0.0)), (0.203, np.float64(-3.9)), (0.408, np.float64(-9.2)), (0.593, np.float64(-9.3)), (0.643, np.float64(-10.3)), (0.688, np.float64(-24.4)), (0.728, np.float64(-26.5)), (0.788, np.float64(-28.6))]
+  longest falling glide (0, 0); longest rising glide (pre-rush + blast) (0, 0)
+  stereo: side/mid energy -12.6 dB; L/R correlation (0-1.5 s) 0.84
+
+== iso-R7-final-discharge: sr 44100, sample peak 0.255, 5 ms RMS peak at +26.4 ms (-19.5 dBFS)
+  5 ms RMS re its peak at ms after the blast: 1:-9.9, 3:-8.4, 8:-13.5, 15:-12.6, 25:-0.7, 40:-4.4, 60:-3.6, 100:-6.6, 150:-8.2, 200:-6.5, 300:-11.1, 450:-16.5, 600:-19.2, 800:-32.3, 1000:-39.4, 1300:-33.5
+  pre-rush re blast peak: at windup+50 ms -27.2, +90 ms -24.1, 5 ms before the blast -16.7; min over the last 40 ms -28.1 dB
+  energy after 150 ms 33.7% | after 300 ms 12.9% | after 600 ms 4.11%
+     40-125   Hz: share  14.7% | Schroeder -10/-20/-30 dB at   203/  449/ 1599 ms | after 150 ms  18.8%
+    125-500   Hz: share  32.1% | Schroeder -10/-20/-30 dB at   361/ 1304/ 1547 ms | after 150 ms  47.7%
+    500-2000  Hz: share  26.9% | Schroeder -10/-20/-30 dB at   608/ 1492/ 1534 ms | after 150 ms  43.6%
+   2000-8000  Hz: share  18.6% | Schroeder -10/-20/-30 dB at   225/ 1307/ 1496 ms | after 150 ms  19.1%
+  onsets (s re blast, dB re max): [(-0.097, np.float64(-15.9)), (-0.012, np.float64(-18.0)), (0.028, np.float64(0.0)), (0.203, np.float64(-4.2)), (0.408, np.float64(-9.3)), (0.593, np.float64(-9.3)), (0.643, np.float64(-10.2)), (0.728, np.float64(-26.5)), (0.773, np.float64(-29.7))]
+  longest falling glide (0, 0); longest rising glide (pre-rush + blast) (0, 0)
+  stereo: side/mid energy -12.5 dB; L/R correlation (0-1.5 s) 0.84
+
+== fight-R8-electric-ascension: sr 44100, sample peak 0.646, 5 ms RMS peak at +30.1 ms (-18.2 dBFS)
+  5 ms RMS re its peak at ms after the blast: 1:-11.7, 3:-9.1, 8:-4.7, 15:-5.5, 25:-1.4, 40:-3.9, 60:-4.1, 100:-7.2, 150:-9.7, 200:-5.1, 300:-5.4, 450:-14.5, 600:-25.1, 800:-16.6, 1000:-11.7, 1300:-15.4
+  pre-rush re blast peak: at windup+50 ms -8.0, +90 ms -16.4, 5 ms before the blast -13.6; min over the last 40 ms -21.0 dB
+  energy after 150 ms 66.7% | after 300 ms 53.8% | after 600 ms 41.27%
+     40-125   Hz: share  16.4% | Schroeder -10/-20/-30 dB at  1311/ 1578/ 1599 ms | after 150 ms  51.8%
+    125-500   Hz: share  41.0% | Schroeder -10/-20/-30 dB at  1286/ 1571/ 1600 ms | after 150 ms  80.9%
+    500-2000  Hz: share  29.4% | Schroeder -10/-20/-30 dB at  1330/ 1557/ 1594 ms | after 150 ms  74.3%
+   2000-8000  Hz: share   8.8% | Schroeder -10/-20/-30 dB at   420/ 1432/ 1572 ms | after 150 ms  26.3%
+  onsets (s re blast, dB re max): [(-0.097, np.float64(-9.2)), (-0.047, np.float64(-13.3)), (0.013, np.float64(-3.0)), (0.273, np.float64(-7.4)), (0.313, np.float64(-5.7)), (0.418, np.float64(-9.6)), (0.508, np.float64(-14.5)), (0.568, np.float64(-16.4)), (0.633, np.float64(-4.3)), (0.678, np.float64(-13.9)), (0.738, np.float64(-4.2)), (0.833, np.float64(-5.3)), (0.878, np.float64(-10.1))]
+  longest falling glide (0, 0); longest rising glide (pre-rush + blast) (0.11, np.float64(37.71549544610452))
+  stereo: side/mid energy -18.0 dB; L/R correlation (0-1.5 s) 0.93
+
+== fight-R7-final-discharge: sr 44100, sample peak 0.646, 5 ms RMS peak at +30.1 ms (-18.2 dBFS)
+  5 ms RMS re its peak at ms after the blast: 1:-11.7, 3:-9.1, 8:-4.7, 15:-5.5, 25:-1.4, 40:-4.0, 60:-4.3, 100:-6.6, 150:-9.1, 200:-5.0, 300:-5.4, 450:-14.6, 600:-25.3, 800:-16.5, 1000:-11.7, 1300:-15.4
+  pre-rush re blast peak: at windup+50 ms -8.0, +90 ms -16.4, 5 ms before the blast -13.6; min over the last 40 ms -21.0 dB
+  energy after 150 ms 65.8% | after 300 ms 53.0% | after 600 ms 40.68%
+     40-125   Hz: share  16.2% | Schroeder -10/-20/-30 dB at  1311/ 1578/ 1599 ms | after 150 ms  51.5%
+    125-500   Hz: share  40.9% | Schroeder -10/-20/-30 dB at  1282/ 1570/ 1600 ms | after 150 ms  79.9%
+    500-2000  Hz: share  30.1% | Schroeder -10/-20/-30 dB at  1330/ 1554/ 1594 ms | after 150 ms  71.8%
+   2000-8000  Hz: share   8.5% | Schroeder -10/-20/-30 dB at   422/ 1435/ 1572 ms | after 150 ms  26.0%
+  onsets (s re blast, dB re max): [(-0.097, np.float64(-9.2)), (-0.047, np.float64(-13.3)), (0.013, np.float64(-3.0)), (0.273, np.float64(-7.1)), (0.313, np.float64(-5.7)), (0.418, np.float64(-9.5)), (0.488, np.float64(-16.6)), (0.533, np.float64(-7.1)), (0.578, np.float64(-16.0)), (0.633, np.float64(-4.3)), (0.703, np.float64(-4.2)), (0.758, np.float64(-7.3)), (0.833, np.float64(-5.3)), (0.878, np.float64(-10.1))]
+  longest falling glide (0, 0); longest rising glide (pre-rush + blast) (0.12, np.float64(37.71549544610452))
+  stereo: side/mid energy -17.8 dB; L/R correlation (0-1.5 s) 0.93
+

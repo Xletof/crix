@@ -2520,6 +2520,57 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
   Cannon's: K-weighting counts its 2–8 kHz energy heavily.
 
 
+## The B2-R8 rig (`&b2a=B2RE`, `&b2tb=1`, `&b2fc=1`)
+
+- `smoke-b2r8.mjs [--only=1,4]` (standalone, :5173; Chromium with
+  `--autoplay-policy=no-user-gesture-required`). The conditions are in `M`:
+  - `R7C`: the historical R7 C link;
+  - `CTL`, `A`, `B`, `C`, `DIAG`: the R8 links, all with `b2fc=1` and `b2pf=1`.
+
+  Sections:
+  - §0 flags;
+  - §1 Node renders:
+    - R6 and R7 pinned bit for bit at 44.1 and 48 kHz;
+    - R8 keeps R6 inside it, and R7's opening for 12 ms;
+    - a tonal guard (periodicity, prominence) that catches R7 and passes R8;
+    - brightness held vs R7's fall;
+    - no falling glide, no second attack, loudness at or under R7's;
+  - §2 live audio: three kits on one context, each nulling only against its own render;
+  - §3 parity of every R8 link against the R7 link, plus the R7 vs R8 kits sample-identical until R7's opening
+    ends;
+  - §4 cancellation with real touch events, without and with the flag;
+  - §5 bounded targeting (staged, killable; original vs bounded; the launch re-check);
+  - §6 the R7 depth sort; §7 restarts; §8 voices; §9 cost; §10 scope.
+- **Real touch:**
+  - Use a context with `hasTouch: true` and CDP `Input.dispatchTouchEvent` (`touchStart`, `touchMove`,
+    `touchEnd`, `touchCancel`) at the Super button's page position: `canvas rect + button / displayScale`.
+  - Phaser processes the DOM events at once, even with the loop asleep and stepped.
+  - A `touchCancel` reaches the HUD button as a `pointerup` (Phaser routes `TOUCH_CANCEL` through
+    `processUpEvents`). Check `pointer.wasCanceled` to tell it apart.
+- **Focus and visibility:**
+  - `window.dispatchEvent(new Event('blur'))` is what the browser fires on focus loss.
+  - For hidden, redefine `document.hidden` and dispatch `visibilitychange`; delete the override afterwards.
+- **The game's whole audio is not sample-deterministic run to run.** This holds in the virtual-context rigs and in
+  the R5 film rig's fight captures, with or without music, even for one build captured twice. Likely cause: FX
+  noise buffers filled before the rig seeds `Math.random`.
+  - Prove "unchanged until the blast" at the kit level instead: each kit in a fresh page on its own
+    `OfflineAudioContext`, with the same `__seed` and the same cue sequence.
+  - Even then a kit is not bit-reproducible between pages: a float residue of about −130 dB remains. Hold R7 vs
+    R8 to R7 vs R7.
+  - One page cannot host two kits for this: the audio module keeps state between them.
+  - The R5 rig's isolated Super capture (`target`, `--nomusic`) is deterministic.
+- **Heavy parallel load moves the seeded MIXED fight at tick 741.**
+  - It happened twice: R8's link C, and `smoke-b2r7`'s C, which carries no R8 flag.
+  - Both matched standalone.
+  - A likely cause, not verified: `systems/juice.js` ends hitstop with a real-time `setTimeout`, which a busy
+    machine stretches across a different number of stepped ticks.
+  - Rerun parity failures standalone before believing them.
+- **Pivot scenarios need lanes clear both ways** (`__lane2`): with a one-way lane, the grunts behind the hero
+  stood behind a wall in both modes.
+- R8's tools are in `docs/evidence/b2-r8/tools`: `fc.mjs` (the real-touch matrix), `tb.mjs` (balance and sector
+  sweep), `rre.mjs`, `lmet.py`, `zanal2.py`, `ctrack2.py` (renders and measurements), `stems8.*` (the −1 dBTP
+  exports), `ev8.py`, `r8film.mjs`, `p8film.mjs`.
+
 ## The B2-R7 rig (`&b2a=B2RZ`, `&b2pd=1|2`, `&b2pf=1`)
 
 - `smoke-b2r7.mjs [--only=1,5]` (standalone, :5173; Chromium with

@@ -71,6 +71,11 @@ never weaken a check to make it pass.
    1,271 draws, a seeded fight diverged at tick 51). Build debug labels under a
    private stream (`systems/b2Pellets.js` `build()`), and prove the overlay is
    tick-for-tick identical to flag-off.
+   **Game audio is not sample-deterministic run to run, even when the frames are**
+   (B2-R8). This holds in the virtual-context rigs and in the R5 film rig's fight captures, with or without music;
+   one build captured twice differs before any Super. A claim that a sound is "unchanged until X" therefore needs a
+   kit-level comparison (each kit on its own OfflineAudioContext, the same seed, the same cues) or the R5 rig's
+   isolated capture, never a whole-game diff.
 9. **Config from a rig:** reading via dynamic `import('/src/config.js')` is safe;
    mutating it is not (second module instance). Mutate through the game's own
    entry points (`director.cfg`, `?camdbg=1`, DEBUG scene).
