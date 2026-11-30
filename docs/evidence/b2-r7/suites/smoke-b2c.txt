@@ -1,0 +1,9 @@
+
+== 0. flags
+PASS  "b2c=1": candidate off  — {"cand":false,"b2":false,"sup":false,"press":null}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B": candidate off; F press casts 1, after the release 1  — {"cand":false,"b2":true,"sup":false,"press":[1,1]}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2c=1": candidate ON; F press casts 0, after the release 1  — {"cand":true,"b2":true,"sup":true,"press":[0,1]}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=A&b2c=1": candidate ON; F press casts 0, after the release 1  — {"cand":true,"b2":true,"sup":true,"press":[0,1]}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2c=0": candidate off; F press casts 1, after the release 1  — {"cand":false,"b2":true,"sup":false,"press":[1,1]}
+
+== 1. B2-B unchanged
