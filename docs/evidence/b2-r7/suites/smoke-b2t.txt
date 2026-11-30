@@ -1,0 +1,9 @@
+
+== 0. flags
+PASS  "b2t=1": TEMPER off  — {"flag":false,"b2":false,"skin":false,"atlas":false}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B": TEMPER off  — {"flag":false,"b2":true,"skin":false,"atlas":false}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2t=1": TEMPER ON  — {"flag":true,"b2":true,"skin":true,"atlas":true}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=A&b2t=1": TEMPER ON  — {"flag":true,"b2":true,"skin":true,"atlas":true}
+PASS  "visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2t=0": TEMPER off  — {"flag":false,"b2":true,"skin":false,"atlas":false}
+
+== 1. pixels only: the same fight
