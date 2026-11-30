@@ -656,6 +656,14 @@ command, fix the line.*
       - **Options for the HUMAN, not built** (they change the approved targeting): cap a lock's pull from the
         fan's centre; launch a directed pellet from the barrel on its own bearing; spread pellets that share a
         bearing; a range-end fade (new art).
+      - **`b2pf=1` fixes only "disappear after hitting enemy".** "Half arc", "point somewhere else" and
+        "ricochet" are the hold targeting, unchanged in every link. A quick tap (under 160 ms) is always the
+        plain fan; a longer press locks and re-aims.
+      - **CONFIRMED lead, not fixed:** a touch hold cancelled by window blur leaves the HUD button holding
+        its finger (blur does not pause the HUD). Lifting it commits a fresh tap Super, breaking B2-C's
+        "focus loss: no cast" contract.
+        - Narrowest fix: in `b2Super.js`, ignore the release of a press that was cancelled.
+        - It changes the targeting input, so it is the HUMAN's call. Recorded in the evidence README.
       - **Found while building:** the overlay's 41 Phaser Text labels drew 1,271 gameplay `Math.random` values
         (a UUID per canvas texture) and moved a seeded fight. They are now built under a private stream, on the
         first cast. The trap is in `docs/engineering/testing.md` rule 8.

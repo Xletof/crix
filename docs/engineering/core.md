@@ -396,9 +396,11 @@ Traps found building it:
   shadow is), never its rendered y — otherwise draw order drifts as it climbs.
   Ordinary bullets and shared emitters are still on the flat constants; that is a
   known open issue, not something to fix in passing.
-  What it costs, measured (B2-R7): a Super pellet piercing a crowd is drawn under
-  every enemy sprite for 40–51% of its life, so it reads as gone after the first
-  hit (the HUMAN's report). The opt-in `&b2pf=1` (`systems/b2PelletDepth.js`) puts
+  What it costs, measured (B2-R7, by pixels: the scene rendered with and without
+  the pellets): only 0.38–0.45 of a Super pellet is seen while it crosses a crowd
+  that dies. It sits under the enemies ahead and under the death explosions, hit
+  flashes and numbers, so it reads as gone after the first hit (the HUMAN's
+  report). With the flag, 0.79–0.96 is seen. The opt-in `&b2pf=1` (`systems/b2PelletDepth.js`) puts
   live Super pellets on the B2 rifle streaks' rule (depth = y + 3) each frame;
   other bullets are unchanged.
 

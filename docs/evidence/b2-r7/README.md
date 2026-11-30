@@ -256,9 +256,17 @@ A line at the top summarises the last cast. The overlay never appears without `&
 - **"Errors in flight"** is the worst heading, speed and rotation error against the launch, over every live
   tick. It was 0° / ≤2e-16 / 0° in every scenario: **no pellet ever changed direction or speed.** None was ever
   hidden or body-less while alive.
-- **Row 17 lead:** the harness's first attempt released the button after a pause-cancel, and a fresh tap fired.
-  The real flow cannot do that: every pause (menu, upgrade draft, dialogue) also pauses the HUD, so a release
-  cannot reach the button, and resume resets it without a callback.
+- **Row 17, pauses:** the harness's first attempt released the button after a pause-cancel, and a fresh tap
+  fired. The real flow cannot do that: every pause (menu, upgrade draft, dialogue) also pauses the HUD, so a
+  release cannot reach the button, and resume resets it without a callback.
+- **Row 17, focus loss: a CONFIRMED lead, outside the reported symptoms, NOT fixed.**
+  - A touch hold cancelled by window blur (focus loss) leaves the HUD Super button holding its finger,
+    because blur does not pause the HUD.
+  - Lifting that finger then calls `releaseSuperAim`, which begins and commits a fresh tap: the Super fires
+    and the meter is spent (`tools/pblur.mjs`).
+  - That breaks B2-C's own cancel contract ("focus loss ... no cast").
+  - **Narrowest fix** (in `b2Super.js`, the targeting the brief preserves, so for the HUMAN to authorise):
+    after a cancel, ignore the release of the same touch press.
 
 ### Root cause per reported symptom
 
@@ -351,6 +359,28 @@ Options, each a gameplay change:
   muzzle (removes the cross-behind-the-hero look and the up-to-36 px offset).
 - **(c)** Spread pellets whose locks share a bearing.
 - **(d)** A short range-end fade for the Super, like the rifle's approved range dissipation. This is new art.
+
+## Recommendation for B2 closure
+
+- **Audio:** play A (`B2RZ`) against the control. If the electrical release now reads as part of one blast,
+  B2's sound is done. If it reads as "just louder", lower `ZAP.level`; if not electrical enough, raise it.
+  R6's impact underneath is untouched either way.
+- **What `b2pf=1` fixes, and what it does not:**
+  - It fixes **only "disappear after hitting enemy"**: the shells stay visible as they cross a crowd.
+  - **It does not change "half arc", "point somewhere else" or "ricochet".** Those are hold targeting working
+    as written, and they are unchanged in every link.
+  - If C still shows them, the fix has not failed; they are the targeting decision below.
+- **How to tell them apart on a handset:**
+  - A **quick tap** of the Super button (under 160 ms) is always the plain 30° fan at the nearest enemy.
+  - A **press of 160 ms or more** is a hold: it locks and re-aims shells, which makes the collapsed or split
+    fans.
+  - The diagnostic link shows which shells were re-aimed (`*`) and why each one ended.
+- **What would close B2:**
+  - your verdict on A against the control, and on C (or B) for the shells' visibility;
+  - a decision on options (a)–(d) above for the hold-targeting fan, or keeping it as it is;
+  - whether to authorise the focus-loss release fix.
+- **Not built and not needed:** a correction for the muzzle offset (it cannot cause a miss) or for the
+  pellets' physics (no defect found).
 
 ## Verification
 
