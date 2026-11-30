@@ -1,0 +1,35 @@
+{
+ "exportGainDb": -3.54,
+ "truePeakRawDbtp": {
+  "render-R6-event": -0.84,
+  "render-R7-event": 2.54,
+  "render-R8-event": 2.54,
+  "render-windup-rush-R6-R7-R8": -13.06,
+  "stem-R6-body": -5.46,
+  "stem-R6-dry": -3.74,
+  "stem-R6-energy": -13.08,
+  "stem-R6-room": -8.31,
+  "stem-R7-electrical-discharge-direct": -2.33,
+  "stem-R7-electrical-discharge-room": -13.66,
+  "stem-R8-electric-ascension-direct": -2.33,
+  "stem-R8-electric-ascension-room": -14.31
+ },
+ "truePeakExportDbtp": {
+  "render-R6-event": -4.38,
+  "render-R7-event": -1.0,
+  "render-R8-event": -1.0,
+  "render-windup-rush-R6-R7-R8": -16.6,
+  "stem-R6-body": -9.0,
+  "stem-R6-dry": -7.28,
+  "stem-R6-energy": -16.62,
+  "stem-R6-room": -11.85,
+  "stem-R7-electrical-discharge-direct": -5.87,
+  "stem-R7-electrical-discharge-room": -17.2,
+  "stem-R8-electric-ascension-direct": -5.87,
+  "stem-R8-electric-ascension-room": -17.85
+ },
+ "stemsResidualVsEventPeakDb": {
+  "R7": -125.4,
+  "R8": -128.9
+ }
+}

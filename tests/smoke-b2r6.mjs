@@ -533,7 +533,8 @@ if (on(10)) {
   const cp = await import('child_process');
   const files = cp.execSync('git diff --name-only d3ecad6 -- src', { cwd: new URL('..', import.meta.url).pathname }).toString().trim().split('\n').filter(Boolean);
   // (+ the two B2-R7 pellet modules, added after R6 by its own authorized brief; the frozen files stay guarded by b0Scope above)
-  const allowed = ['src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/debug.js', 'src/systems/b2Flagship.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js'];
+  // (+ B2-R8's targeting and cancellation in b2Super.js, its own authorized brief)
+  const allowed = ['src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/debug.js', 'src/systems/b2Flagship.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js', 'src/systems/b2Super.js'];
   const untracked = cp.execSync('git ls-files --others --exclude-standard -- src', { cwd: new URL('..', import.meta.url).pathname }).toString().trim().split('\n').filter(Boolean);
   check('R6 (and R7) touch only the B2 pilot: src changes since d3ecad6 are b2Audio.js, b2Thunder.js, b2ThunderWorker.js, the flag lines in debug.js / b2Flagship.js and (B2-R7) b2Pellets.js / b2PelletDepth.js', [...files, ...untracked].every((f) => allowed.includes(f)), JSON.stringify([...new Set([...files, ...untracked])]));
 }

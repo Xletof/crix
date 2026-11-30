@@ -577,11 +577,13 @@ if (on(10)) {
   const cp = await import('child_process');
   const files = cp.execSync('git diff --name-only 398de56 -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
   const untracked = cp.execSync('git ls-files --others --exclude-standard -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
-  const allowed = ['src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/debug.js', 'src/systems/b2Flagship.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js'];
+  // (+ B2-R8's targeting and cancellation in b2Super.js, its own authorized brief; smoke-b2r8 §10 guards R8's scope)
+  const allowed = ['src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/debug.js', 'src/systems/b2Flagship.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js', 'src/systems/b2Super.js'];
   check('R7 touches only the B2 pilot: src changes since 398de56 (B2-R6 final) are the audio files, the two new pellet modules and the flag lines in debug.js / b2Flagship.js', [...files, ...untracked].every((f) => allowed.includes(f)), JSON.stringify([...new Set([...files, ...untracked])]));
-  const frozen = ['src/systems/b2Reactor.js', 'src/systems/b2Feel.js', 'src/systems/b2Super.js', 'src/entities/Bullet.js', 'src/scenes/GameScene.js', 'src/systems/FX.js', 'src/config.js'];
+  // (b2Super.js left this list with B2-R8, which the HUMAN authorized to change the targeting and the cancellation)
+  const frozen = ['src/systems/b2Reactor.js', 'src/systems/b2Feel.js', 'src/entities/Bullet.js', 'src/scenes/GameScene.js', 'src/systems/FX.js', 'src/config.js'];
   const changed = frozen.filter((f) => cp.execSync(`git diff --name-only 398de56 -- ${f}`, { cwd: ROOT }).toString().trim());
-  check('the approved shield and Super art (b2Reactor.js), the rifle presentation (b2Feel.js), the targeting (b2Super.js), Bullet.js, GameScene.js, FX.js and config.js are byte-identical to 398de56', changed.length === 0, JSON.stringify(changed));
+  check('the approved shield and Super art (b2Reactor.js), the rifle presentation (b2Feel.js), Bullet.js, GameScene.js, FX.js and config.js are byte-identical to 398de56', changed.length === 0, JSON.stringify(changed));
 }
 
 await browser.close();
