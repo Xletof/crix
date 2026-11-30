@@ -41,7 +41,7 @@
 //  No `Math.random` anywhere in B2 code.
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
-import { getB2Variant, getB2Knobs, isB2Range, isB2Candidate, isB2Temper, isB2Reactor, getB2Audio, isB2AudioIso, isB2Aura } from './debug.js';
+import { getB2Variant, getB2Knobs, isB2Range, isB2Candidate, isB2Temper, isB2Reactor, getB2Audio, isB2AudioIso, isB2Aura, getB2PelletDiag, isB2PelletFix } from './debug.js';
 import { mulberry32 } from './rng.js';
 import { SFX, duckMusic } from './FX.js';
 import { BulletGroup } from '../entities/Bullet.js';
@@ -50,6 +50,8 @@ import { createB2Voice } from './b2Voice.js';
 import { createB2Audio } from './b2Audio.js';
 import { installB2Range } from './b2Range.js';
 import { installB2Super } from './b2Super.js';
+import { installB2PelletDiag } from './b2Pellets.js';
+import { installB2PelletDepth } from './b2PelletDepth.js';
 
 /** Starting hypotheses. `&b2x.<key>=<number>` overrides one for a session. */
 export const B2_DEFAULTS = {
@@ -618,11 +620,20 @@ export function installB2(scene) {
   api.superInput = superInput;
   stats.candidate = api.candidate;
   stats.superInput = superInput ? superInput.stats : null;
+  // B2-R7 `&b2pd=1|2` (debug only): the Super pellet lifecycle diagnostic, installed last so its
+  // `_superBlast` wrapper is the outermost (it reads the hold's plan before the candidate does)
+  // B2-R7 `&b2pf=1`: Super pellets in the actors' depth sort (before the diagnostic, so its sampler sees the sorted depth)
+  const pelletDepth = isB2PelletFix() ? installB2PelletDepth(scene) : null;
+  api.pelletDepth = pelletDepth;
+  const pelletDiag = getB2PelletDiag() ? installB2PelletDiag(scene, api, wrap, { overlay: getB2PelletDiag() === 2 }) : null;
+  api.pelletDiag = pelletDiag;
 
   const teardown = () => {
     scene.events.off('postupdate', onPost);
     bound.splice(0).forEach(([ev, fn]) => scene.events.off(ev, fn));
     restores.splice(0).reverse().forEach((f) => { try { f(); } catch (_) { /* */ } });
+    try { pelletDiag?.destroy(); } catch (_) { /* */ }
+    try { pelletDepth?.destroy(); } catch (_) { /* */ }
     try { range?.destroy(); } catch (_) { /* */ }
     try { superInput?.destroy(); } catch (_) { /* */ }
     try { feel?.destroy(); } catch (_) { /* */ }

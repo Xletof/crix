@@ -307,6 +307,8 @@ let b2Reactor = false;
 let b2Audio = null;
 let b2AudioIso = false;
 let b2Aura = false;
+let b2PelletDiag = 0;
+let b2PelletFix = false;
 export function getB2Variant() { return b2Variant; }
 export function isB2Range() { return b2Range; }
 export function getB2Knobs() { return b2Knobs; }
@@ -333,10 +335,18 @@ export function getB2Audio() { return b2Audio; }
 export function isB2AudioIso() { return b2AudioIso; }
 /** `&b2aura=1` (B2-R5, with `&b2r=4` only): the enchanted aura on the armour shield at full. */
 export function isB2Aura() { return b2Aura; }
+/** `&b2pd=1` (B2-R7, debug only): the Super pellet lifecycle diagnostic records every cast, pellet,
+ *  contact and termination (systems/b2Pellets.js); `&b2pd=2` also draws its overlay (pellet ids,
+ *  launch bearings, paths, contacts, termination reasons). Never on in ordinary play. */
+export function getB2PelletDiag() { return b2PelletDiag; }
+/** `&b2pf=1` (B2-R7, opt-in, not approved): Super pellets drawn in the actors' y-sort (depth = y + 3,
+ *  the approved B2 rifle streaks' rule) instead of the shared bullet depth 26, under every enemy
+ *  (systems/b2PelletDepth.js). Presentation only. */
+export function isB2PelletFix() { return b2PelletFix; }
 export function setB2(v, params = null) {
   const s = v == null ? '' : String(v).trim().toUpperCase();
   b2Variant = (s === 'A' || s === 'B') && !b1Variant ? s : null;
-  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false;
+  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false;
   if (!b2Variant || !params) return;
   b2Range = params.get('b2range') === '1';
   b2Debug = params.get('b2dbg') === '1';
@@ -349,6 +359,8 @@ export function setB2(v, params = null) {
   { const a = String(params.get('b2a') || '').toUpperCase(); b2Audio = a === 'A' || a === 'B' || a === 'B2' || a === 'B2S' || a === 'B2HC' || a === 'B2RD' || a === 'B2RT' || a === 'B2RZ' ? a : null; }
   b2AudioIso = params.get('b2iso') === '1';
   b2Aura = params.get('b2aura') === '1' && b2Reactor === 4;
+  { const d = params.get('b2pd'); b2PelletDiag = d === '2' ? 2 : d === '1' ? 1 : 0; }
+  b2PelletFix = params.get('b2pf') === '1';
   for (const [k, val] of params) {
     if (!k.startsWith('b2x.')) continue;
     const n = Number(val);
