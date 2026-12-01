@@ -1,0 +1,11 @@
+# HEAD (this build), standalone
+smoke-champion-placement exit=1
+smoke-captain-state exit=0
+smoke-captain-closeout exit=1
+smoke-deflect exit=0
+smoke-nemesis exit=0
+RR-DONE
+# 1b64c56 (B2-R7 final), standalone, own worktree and Vite cacheDir
+smoke-captain-closeout exit=1
+smoke-champion-placement exit=1
+OLD-DONE

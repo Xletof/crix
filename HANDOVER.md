@@ -776,7 +776,9 @@ command, fix the line.*
       - Held Supers with every R8 flag off are identical to `1b64c56` (21 casts, every field).
       - Production: a local `npm run build` plays each link's own render (5/5: own null −184 dB, the other
         −7 dB). The Pages host is unreachable from the container.
-      - run-all: RUNALL_PENDING.
+      - run-all: **47/52, NOT green, none new.** champion-placement and captain-closeout fail standalone
+        and on `1b64c56` on the same checks (inherited). captain-state, deflect and nemesis pass standalone.
+        None of them sets `?b2=` (`docs/evidence/b2-r8/run-all-reruns/README.md`).
       - Deployed: `FRIX` at `803155a` (Pages #321, success), then the records.
     - `docs/evidence/b2-r8/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**

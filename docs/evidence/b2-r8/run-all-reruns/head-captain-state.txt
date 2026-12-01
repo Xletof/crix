@@ -1,0 +1,30 @@
+  ok    the four punctuation glyphs are authored textures
+  ok    and each is small — punctuation, not a banner
+  ok    they carry a dark surround, so they read on a lit deck and in a blackout alike
+  ok    CHIP FIRE PRODUCES NO REACTION — punctuation cannot become weather
+  ok    a hit one point under the stagger threshold is not a major hit
+  ok    and the major-hit reaction rides THAT threshold, not a second definition of big
+  ok    the armour transition fires exactly once, however many hits follow
+  ok    a hit that leaves him above the low-health line does nothing
+  ok    crossing it DOWNWARD fires once
+  ok    healing back over it fires nothing
+  ok    and crossing again does not re-fire
+  ok    NOTHING REACTS AFTER DEATH
+  ok    and death takes every attached effect and every queued glyph with it
+  ok    a fresh actor starts clean — the thresholds are per-actor, not module state
+  ok    one over-committed hit produces BOTH transitions
+  ok    and they are SEQUENCED, never in the same frame — the SCHEDULED gap is the contract, because the observed one is a frame-rate reading
+  ok    THE REACTION LAYER SCHEDULES NO TIMERS — the queue is data, so there is nothing to cancel on death
+  ok    and the queue drains
+  ok    the sequencing probe survived its own commitment
+  ok    A KILLING BLOW ANNOUNCES NOTHING — a corpse does not say it is hurt
+  ok    and takes the glyph queued by the same hit with it
+  ok    the reaction layer really did attach objects
+  ok    AND A ROOM CHANGE LEAVES NONE OF THEM BEHIND — an ember redrawn every frame from a dead actor is the worst thing this layer could leak
+  ok    the actor lets go of them too
+  ok    both a fresh and a badly damaged Captain actually fired
+  ok    A DAMAGED CAPTAIN IS NOT A PHASE — same speed, same damage
+  ok    and the same burst cadence — this pass did not touch the rifle clock
+  ok    the round still leaves the real weapon muzzle in both states
+  ok    without the flag there is no Champion, so every state trigger is a no-op
+PASS: 29 checks — transitions fire once, the body carries the state, nothing leaks, the baseline is untouched

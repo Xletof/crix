@@ -405,7 +405,12 @@ R7's production check only confirmed that the pages loaded. R8's drives the buil
 | smoke-controls | pass |
 | smoke-restart | pass (16 checks) |
 
-Run-all: RUNALL_PENDING
+Run-all: **47/52, NOT green, none new** (`run-all.txt`, `run-all-reruns/README.md`):
+- champion-placement (6/60) and captain-closeout (1/60) still fail standalone, and fail on `1b64c56` on the
+  same checks. They are inherited; both fail in the R5, R6 and R7 records.
+- captain-state, deflect and nemesis pass standalone (load artefacts; deflect and nemesis are known
+  intermittents).
+- None of the five suites sets `?b2=`, so no R8 code runs in them.
 
 ## Files
 

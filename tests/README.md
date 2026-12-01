@@ -2051,6 +2051,10 @@ only, so its gate is an IDENTITY test, not a behaviour test.
   & PID=$!`, and `--strictPort` makes a held port an error instead of a silent
   move. An old-build server for an identity section: `git worktree add DIR
   <rev>`, symlink `node_modules`, the same command with `--port 5174`.
+  `cd DIR && node … vite.js … &` backgrounds the whole `&&` list in a
+  subshell, so `$!` is that subshell and killing it leaves Vite holding the
+  port (B2-R8). Use `(cd DIR && exec node … vite.js …) & PID=$!`, or pass the
+  directory to Vite, and confirm what the port serves after every swap.
 - **A PRESENTATION-ONLY BACKDROP CHANGE STILL OWES THE RNG ITS DRAWS.**
   `paintBackdrop` runs at every room load, mid-replay included. The pilot drops
   the scorch discs by painting `scorch: 0` and then burning exactly
