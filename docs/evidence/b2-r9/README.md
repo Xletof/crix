@@ -194,6 +194,10 @@ authoritative heading, so the camera's lead follows the cone. The camera code is
 scenarios, 58 casts, are identical on every field to the same casts on `f5f2213` (the R8 build, served from its own
 worktree).
 
+**The matrix is the current code** (`targeting/spot-head.json`). It was recorded before the last src commit
+(`6418671`), which only adds two read-only test lines (`drawView`). T5b, T7b, T9 and T18 were re-run at HEAD on a
+fresh dev server, on original / R8 / R9: all 12 casts are identical to the published ones on every field.
+
 ## Matched films (`films/<id>/sheet.jpg`, tool `tools/r9film.mjs`)
 
 Rendered frames, the same inputs on each condition. Rows: original, R8, R9. Columns: late in the hold (the cone and
@@ -254,7 +258,7 @@ the R8 link and the R9 link.
 | smoke-fx-p2a3 | 84/85 in the covering run (§7 SWARM TIDE production BC vs P2-A2, first divergent tick 1280); §7 standalone: 12/12 (`smoke-fx-p2a3-s7-standalone.txt`) |
 | smoke-controls | PASS |
 | smoke-restart | PASS, 16 checks |
-| run-all | RUN-ALL-PENDING (running at the time of this commit) |
+| run-all | 48/52, NOT green, none new (R8: 47/52). Fails: champion-placement and captain-closeout (inherited, the same on `f5f2213`); deflect and nemesis (pass standalone). `run-all.txt`, `run-all-reruns/README.md` |
 
 **Harness notes:**
 - **Tick 1280 recurred.** The fx-p2a3 SWARM TIDE replay diverged at tick 1280 once, in the covering run. That is

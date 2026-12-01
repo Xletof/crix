@@ -1,0 +1,16 @@
+T5b deliberate 90 deg stick pivot (1 ahead, 3 at +90)
+   ORIG  -        h0 null cone   90 commit  -46 | locks 4 act 4 dir 4 fan 1 sp 5 maxDev 136 | hitLocks 4/4 dmg 1792 kills 4 contacts 4
+   R8    -        h0 null cone   90 commit  -46 | locks 4 act 1 dir 1 fan 4 sp 5 maxDev 15 | hitLocks 1/4 dmg 448 kills 1 contacts 1
+   R9    pivot    h0    0 cone   90 commit   90 | locks 4 act 3 dir 2 fan 3 sp 5 maxDev 15 | hitLocks 3/4 dmg 1344 kills 3 contacts 3 | initial@0ms(0) pivot@167ms(90)
+T7b drag to +90, the drag back to centre, then the stick at -90
+   ORIG  -        h0 null cone  -90 commit  -90 | locks 4 act 4 dir 4 fan 1 sp 5 maxDev 177.6 | hitLocks 4/4 dmg 1792 kills 4 contacts 4
+   R8    -        h0 null cone  -90 commit  -90 | locks 4 act 0 dir 0 fan 5 sp 5 maxDev 15 | hitLocks 0/4 dmg 0 kills 0 contacts 0
+   R9    explicit h0    0 cone   90 commit   90 | locks 4 act 3 dir 3 fan 2 sp 5 maxDev 15 | hitLocks 3/4 dmg 1344 kills 3 contacts 3 | initial@0ms(0) explicit@50ms(90)
+T9 five slots filled ahead (a tight cluster), then a 90 deg pivot to 3 more
+   ORIG  -        h0 null cone   90 commit  -49 | locks 5 act 5 dir 5 fan 0 sp 5 maxDev 20.7 | hitLocks 5/5 dmg 2240 kills 5 contacts 5
+   R8    -        h0 null cone   90 commit  -49 | locks 5 act 5 dir 5 fan 0 sp 5 maxDev 20.7 | hitLocks 5/5 dmg 2240 kills 5 contacts 5
+   R9    pivot    h0   -8 cone   90 commit   90 | locks 5 act 0 dir 0 fan 5 sp 5 maxDev 15 | hitLocks 0/5 dmg 1344 kills 3 contacts 3 | initial@0ms(-8) pivot@667ms(90)
+T18 pivot into a crowd of 12 at +90 (1 grunt ahead, nearest)
+   ORIG  -        h0 null cone   90 commit  -50 | locks 5 act 5 dir 5 fan 0 sp 5 maxDev 160.2 | hitLocks 5/5 dmg 5302 kills 8 contacts 12
+   R8    -        h0 null cone   90 commit  -50 | locks 5 act 1 dir 1 fan 4 sp 5 maxDev 15 | hitLocks 1/5 dmg 448 kills 1 contacts 1
+   R9    pivot    h0    0 cone   90 commit   90 | locks 5 act 1 dir 0 fan 5 sp 5 maxDev 15 | hitLocks 2/5 dmg 6034 kills 10 contacts 16 | initial@0ms(0) pivot@167ms(90)

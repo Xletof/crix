@@ -839,7 +839,7 @@ command, fix the line.*
       - **Covering suites:** all pass, except smoke-b2r6 54/55 and smoke-fx-p2a3 84/85.
         - smoke-b2r6: §4 needs `--old`; against `d3ecad6` it passes 3/3.
         - smoke-fx-p2a3: the tick-1280 flake recurred (register #10); §7 passes 12/12 standalone.
-      - **run-all:** RUN-ALL-PENDING (running at the time of this commit).
+      - **run-all:** **48/52, NOT green, none new** (R8: 47/52). deflect and nemesis pass standalone. captain-closeout fails standalone on the same check as on `f5f2213` (inherited). champion-placement fails standalone, 6/60 twice; `f5f2213` fails 5/60. The extra check (SAME SEED) also failed in R8's run-all on the same game code, and it snapshots a live spawn queue after a real-time wait, so it is timing-dependent (inherited; register #9). None of these suites sets `?b2=` (`docs/evidence/b2-r9/run-all-reruns/README.md`).
       - Films: T5b, T18, T12, T17a, T19, T7b, T2. In T7b the camera frames R9 differently, because it leads
         along the kept drag heading; the hero is on the same spot.
       - Tick 741 (`smoke-b2r7` condition C) was not observed: `smoke-b2r7` passed 58/58 in the covering run.
