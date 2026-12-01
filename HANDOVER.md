@@ -813,6 +813,9 @@ command, fix the line.*
         it. A dead anchor holds its last bearing. A drag back to centre keeps the explicit aim (R8 fell through to
         the stick).
       - Unchanged: the ±22° bound, the fan, damage, economy, wind-up, art, camera code, audio, `b2pf`, `b2fc`.
+      - **Camera consequence:** CameraDirector (frozen, byte-identical) leads along the Super heading during a
+        hold, wired as in R8. Under `b2ti` that heading is the intent heading, so the hold's framing follows the
+        kept or pivoted aim. In the T7b film it sits about 270 px from R8's. The HUMAN's R9 verdict covers this.
     - **Trade:** after a pivot the cone points at an enemy, not at the stick, and stick moves inside the cone don't
       steer it. A pivot toward empty floor does nothing.
     - **Links** (base `https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&` plus):
@@ -839,7 +842,8 @@ command, fix the line.*
       - **run-all:** RUN-ALL-PENDING (running at the time of this commit).
       - Films: T5b, T18, T12, T17a, T19, T7b, T2. In T7b the camera frames R9 differently, because it leads
         along the kept drag heading; the hero is on the same spot.
-      - Tick 741 did not recur. Tick 1280 recurred once (register #10).
+      - Tick 741 (`smoke-b2r7` condition C) was not observed: `smoke-b2r7` passed 58/58 in the covering run.
+        That neither resolves it nor makes it inherited. Tick 1280 recurred once (register #10).
     - **Recommendation:** close B2 on the R9 link if the handset agrees, with R8 as the fallback. Full
       configuration: `docs/evidence/b2-r9/README.md`, "The complete recommended closure configuration". The
       closure, any freeze and any default are HUMAN decisions.

@@ -1,5 +1,5 @@
 T7b: hero position (px, py) and camera scroll (sx, sy) at each filmed moment, the same inputs on each condition.
-Produced by r9film.mjs with the screenshot step swapped for this readout. The hero stands on the same spot in every row.
+Produced by r9film.mjs with the screenshot step swapped for this readout. At the hold the hero stands on the same spot in every row (1102, 417); after the release it drifts a little differently per condition.
 Only the camera differs: CameraDirector (frozen, unchanged) leads along the Super heading, and under b2ti that is the kept drag direction.
 ORIG hold {"px":1102,"py":417,"sx":814,"sy":-71}
 ORIG windup {"px":1115,"py":429,"sx":878,"sy":-97}

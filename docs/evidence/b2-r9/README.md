@@ -261,7 +261,8 @@ the R8 link and the R9 link.
   the same fight and tick as register #10, P2-A3, and it passed 12/12 standalone.
   - The fight sets no `b2` flag, so no R9 code runs in it. The cause is still unknown, and it stays an
     unconfirmed harness flake. This recurrence was not captured with per-tick state.
-- **Tick 741:** no recurrence was seen in this round's runs. It is neither resolved nor shown to be inherited.
+- **Tick 741** (the `b2c=1` fight's banner a tick late, first in REACTOR OVERLOAD; last in R8's covering pass, `smoke-b2r7` condition C, with film captures beside it): not observed this round.
+  `smoke-b2r7` passed 58/58 in the covering run. It is neither resolved nor shown to be inherited.
 
 ## Recommendation for closing B2
 
@@ -277,6 +278,9 @@ the R8 link and the R9 link.
   that group and stay on it when the thumb returns to neutral.
 - Strafe or nudge the stick while holding. The aim should stay on the fight.
 - Drag the Super button toward a group, then drag back to centre. The drag's aim should hold.
+- **The camera (frozen, code unchanged) leads along the Super heading during a hold, as on R8.** Under R9 that
+  heading is the intent heading, so the framing during a hold follows the kept or pivoted aim. In T7b it sits about
+  270 px from where R8 puts it. Your R9 verdict covers that framing too.
 - The trade: after a pivot the cone sits on an enemy, not under the thumb. Small stick moves inside the cone don't
   steer it, and a pivot toward empty floor does nothing.
 
