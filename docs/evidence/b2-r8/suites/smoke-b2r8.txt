@@ -30,7 +30,7 @@ PASS  R8 is deterministic and clean at both rates: two renders identical, every 
 PASS  the rush across the hand-over is R6's exactly in R8, and the electrical part bursts at the blast (+3 dB or more over the first 30 ms)  — {"R6":[-0.8,0.9,0.6,0.1,-4.7],"R8rush":[-0.8,0.9,0.6,0.1,-4.7],"R8electrical":[7.8,4.9,4.2,3.1,-2]}
 
 == 2. in the game (live audio)
-PASS  B2RE in the game: its kit plays the R8 render (design RE), made off the main thread in the worker; each committed cast is one wind-up, one hand-over and one event  — {"kind":"B2RE","design":"RE","windups":2,"blasts":2,"hand":2,"game":2,"render":{"mode":"worker","mainMs":0,"workerMs":466.7,"steps":0,"sync":0,"readyAtMs":814.1}}
+PASS  B2RE in the game: its kit plays the R8 render (design RE), made off the main thread in the worker; each committed cast is one wind-up, one hand-over and one event  — {"kind":"B2RE","design":"RE","windups":2,"blasts":2,"hand":2,"game":2,"render":{"mode":"worker","mainMs":0,"workerMs":311.4,"steps":0,"sync":0,"readyAtMs":522.7}}
 PASS  one AudioContext, B2RT's, B2RZ's and B2RE's kits: each channel nulls against its own design's Node render (under -40 dB) and stays at least 20 dB worse against the other two  — {"nulls":{"RT":{"RT":-55.8,"RZ":-6.2,"RE":-7.1},"RZ":{"RT":-7.1,"RZ":-56.6,"RE":-7.3},"RE":{"RT":-7.8,"RZ":-7.1,"RE":-56.5}},"designs":["RT","RZ","RE"]}
 
 == 3. gameplay parity: every R8 link = the R7 C link tick for tick (F taps), and the audio until the first blast
@@ -41,7 +41,7 @@ PASS  C (B2RE + b2fc + b2tb), MIXED s6, 1500 ticks, four Supers (taps) and a Bro
 PASS  the diagnostic (C + b2pd=2), MIXED s6, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R7 link tick for tick (and the depth sort and the diagnostic ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws
 PASS  the diagnostic link, SWARM TIDE: = the R7 link tick for tick  — 197 rounds, 42 kills, 19183 draws
 PASS  the diagnostic link, MIXED s6, god mode off: = the R7 link tick for tick  — 197 rounds, 36 kills, 19747 draws
-FAIL  R7 vs R8 kits (each on its own context, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirmation, lock ticks, wind-up, release, Super hits): sample-identical from the start until -2606.9 ms after the release (the blast and R7's 12 ms opening), different after; the pre-release audio is not silent  — {"firstDiffS":0.0097,"releaseS":2.6167,"preEnergy":315}
+PASS  R7 vs R8 kits (fresh pages, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirmation, lock ticks, wind-up, release, Super hits): before the release and through R7's opening they differ no more than R7 differs from itself (float residue, under -100 dB); after it the new layer stands 60 dB or more above that residue; the pre-release audio is not silent  — [{"window":"before the release","R7vsR7":-142.3,"R7vsR8":-142.2},{"window":"the blast's first 11 ms","R7vsR7":-300,"R7vsR8":-300},{"window":"12-300 ms after","R7vsR7":-300,"R7vsR8":-7.1}]
 
 == 4. cancellation: real touch events through the HUD Super button, without and with b2fc=1
 PASS  quickTap: a legitimate gesture casts once, with and without b2fc=1  — {"off":{"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0},"fix":{"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}}
@@ -79,14 +79,12 @@ PASS  quit to title: no B2, and the candidate's visibility listener removed  —
 PASS  SWARM TIDE, the rifle held, five Supers into the crowd: B2RE drops nothing, plays an event for every blast, and peaks exactly where B2RZ does  — B2RE peak 28/48, dropped 0, 5 events | B2RZ peak 28/48, dropped 0
 
 == 9. cost
-PASS  the R8 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":271.8,"steps":0,"sync":0,"readyAtMs":453.9}
+PASS  the R8 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":246.6,"steps":0,"sync":0,"readyAtMs":457}
 
 == 10. scope
 PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
 PASS  R8 touches only the B2 pilot: src changes since 1b64c56 (B2-R7 final) are the targeting / cancellation (b2Super.js), the audio files, the diagnostic's record line (b2Pellets.js) and flag lines (debug.js, b2Flagship.js)  — ["src/systems/b2Audio.js","src/systems/b2Flagship.js","src/systems/b2Pellets.js","src/systems/b2Super.js","src/systems/b2Thunder.js","src/systems/b2ThunderWorker.js","src/systems/debug.js"]
 PASS  byte-identical to 1b64c56: the R7 visibility correction (b2PelletDepth.js), the approved shield and Super art (b2Reactor.js), the rifle presentation and voice (b2Feel.js, b2Voice.js), the HUD and its Super button, Player, Bullet, Enemy, GameScene, FX and config  — []
 
-64/65 passed
-FAILED:
-  - R7 vs R8 kits (each on its own context, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirmation, lock ticks, wind-up, release, Super hits): sample-identical from the start until -2606.9 ms after the release (the blast and R7's 12 ms opening), different after; the pre-release audio is not silent
-exit 1
+65/65 passed
+exit 0

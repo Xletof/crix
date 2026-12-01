@@ -1,0 +1,12 @@
+
+== 3. gameplay parity: = B2-B (with the F-release candidate, as the links ship) tick for tick
+PASS  the control (B2RT + aura, the R6 link), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  A (B2RZ + aura), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  B (B2RT + aura + b2pf=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, depth-sorted 570 pellet-frames
+PASS  C (B2RZ + aura + b2pf=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, depth-sorted 570 pellet-frames
+PASS  the diagnostic, recording (b2pd=1), MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, diagnostic 4 casts 20 pellets 3 contacts
+PASS  the diagnostic with its overlay (b2pd=2) and C, MIXED s6, 1500 ticks, four Supers and a Broken Wings chain: = B2-B tick for tick (and it ran)  — 197 rounds, 4 Supers, 35 kills, 18589 draws, diagnostic 4 casts 20 pellets 3 contacts, depth-sorted 570 pellet-frames
+PASS  C + the diagnostic, SWARM TIDE: = B2-B (with b2c) tick for tick  — 197 rounds, 42 kills, 19183 draws
+PASS  C + the diagnostic, MIXED s6, god mode off: = B2-B (with b2c) tick for tick  — 197 rounds, 36 kills, 19747 draws
+
+8/8 passed
