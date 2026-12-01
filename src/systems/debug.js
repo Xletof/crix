@@ -311,6 +311,7 @@ let b2PelletDiag = 0;
 let b2PelletFix = false;
 let b2CancelFix = false;
 let b2TargetBound = false;
+let b2Intent = false;
 export function getB2Variant() { return b2Variant; }
 export function isB2Range() { return b2Range; }
 export function getB2Knobs() { return b2Knobs; }
@@ -357,10 +358,17 @@ export function isB2CancelFix() { return b2CancelFix; }
  *  hero's live position; locks outside it stay remembered and are drawn dim, and their slots keep the
  *  fan's direction. The heading rule, the fan, damage, speed and range are unchanged (systems/b2Super.js). */
 export function isB2TargetBound() { return b2TargetBound; }
+/** `&b2ti=1` (B2-R9, with `&b2tb=1&b2c=1` only; opt-in, not approved): DIRECTIONAL INTENT on a held Super.
+ *  One authoritative heading drives the cone, the acquisition, which locks are actionable, the release and
+ *  the launch: an explicit aim (Super-button drag, a deliberate mouse) owns it; else a DELIBERATE pivot of
+ *  the move stick or keys (out of the cone, held, toward an enemy) takes it and keeps it at neutral; else
+ *  the first lock or nearest enemy, as before. The ±22° bound, the fan, damage and economy are unchanged
+ *  (systems/b2Super.js, "B2-R9"). */
+export function isB2Intent() { return b2Intent; }
 export function setB2(v, params = null) {
   const s = v == null ? '' : String(v).trim().toUpperCase();
   b2Variant = (s === 'A' || s === 'B') && !b1Variant ? s : null;
-  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false; b2TargetBound = false;
+  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false; b2TargetBound = false; b2Intent = false;
   if (!b2Variant || !params) return;
   b2Range = params.get('b2range') === '1';
   b2Debug = params.get('b2dbg') === '1';
@@ -377,6 +385,7 @@ export function setB2(v, params = null) {
   b2PelletFix = params.get('b2pf') === '1';
   b2CancelFix = params.get('b2fc') === '1' && b2Cand;
   b2TargetBound = params.get('b2tb') === '1' && b2Cand;
+  b2Intent = params.get('b2ti') === '1' && b2TargetBound;
   for (const [k, val] of params) {
     if (!k.startsWith('b2x.')) continue;
     const n = Number(val);
