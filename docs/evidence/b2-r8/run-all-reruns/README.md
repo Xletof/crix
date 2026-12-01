@@ -24,7 +24,9 @@
   B2 flag, so `b2fc`, `b2tb` and `B2RE` are never parsed.
 - The R8 source change since `1b64c56` touches only seven files: `b2Super.js`, `b2Thunder.js`,
   `b2Audio.js`, `b2ThunderWorker.js`, `b2Pellets.js`, `b2Flagship.js`, and the flag lines in `debug.js`.
-  - Without `b2=`, every one of them is a module import that defines functions and constants only.
+  - Every line they add at module top level is a declaration: an import, a `const`, a `let` or a
+    `function` (checked with `git diff 1b64c56 HEAD -- src`). Without `b2=`, none of their code runs beyond
+    those declarations.
 
 **Against the R7 baseline:**
 - R7's run-all was 47/52: champion-placement, captain-closeout, captain-rifle, deflect and readability.

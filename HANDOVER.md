@@ -772,7 +772,7 @@ command, fix the line.*
         restart pass.
       - smoke-b2r7: 57/58 in that pass. Its condition C diverged at tick 741 while film captures ran beside it;
         §3 standalone passes 8/8. The same tick moved R8's link C once under load, and it matched standalone
-        twice. Unexplained; not shown on `1b64c56`.
+        twice. Unexplained; not tested on `1b64c56`.
       - Held Supers with every R8 flag off are identical to `1b64c56` (21 casts, every field).
       - Production: a local `npm run build` plays each link's own render (5/5: own null −184 dB, the other
         −7 dB). The Pages host is unreachable from the container.
