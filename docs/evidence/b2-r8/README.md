@@ -26,6 +26,14 @@ Every link starts with
 | C | R8 Electric Ascension | bounded | `b2a=B2RE&b2tb=1&b0=R8C` |
 | Diagnostic | R8 | bounded + the lifecycle overlay | `b2a=B2RE&b2tb=1&b2pd=2&b0=R8DIAG` |
 
+In full:
+
+- Control: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RZ&b0=R8CTL
+- A: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b0=R8A
+- B: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RZ&b2tb=1&b0=R8B
+- C: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b0=R8C
+- Diagnostic: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2pd=2&b0=R8DIAG
+
 The cancellation fix (`b2fc=1`) is in all five, so it does not confound the comparisons. Every historical link
 still means what it meant: without `b2fc`, `b2tb` or `B2RE` nothing of R8 runs (the R7 links are unchanged).
 
@@ -334,6 +342,34 @@ merges, the hero's movement and how each pellet ended.
 
 The refactor of the heading rule into `holdHeading` and the gated touch wrappers change nothing without their
 flags.
+
+## Recommendation for closing B2
+
+**C, the cancellation fix:** keep it in whatever closes B2.
+- It changes no legitimate gesture in the real-touch matrix, and it removes every stale-release cast found.
+- The one behaviour change to listen for: a release after a suppression cancel no longer plays the deny cue.
+
+**A, the audio:** this is an ear test, and only the handset can settle it.
+- The measured cause of the violin is gone: no comb, no falling resonance, periodicity 0.2 against R7's 0.65.
+- Whether the arc reads as electrical and as "Mi–FA" on a phone speaker is not something a measurement shows.
+- The rise is one semitone (Mi to Fa), deliberately faint, under a noise arc.
+- If A is still not right, the next lever is the size and length of that rise, not a new architecture.
+
+**B, the targeting:** decide by feel, knowing the trade.
+- Bounded targeting ends the backward pellets.
+- It also takes 75% of the damage from holds pivoted with the move stick, which are most handset holds.
+- If that loss is felt, the fix is the un-aimed heading option above, as its own flag; a wider sector
+  would not help.
+- If it isn't felt, B can close as it is.
+
+**What would close B2:**
+- The HUMAN picks a link: C if both A and B pass, A or B if only one does.
+- Making that link the B2 configuration (and any default) is then a separate HUMAN decision.
+- No further candidate is needed unless a verdict asks for one.
+- **Known residue, not caused by B2:**
+  - the tick-741 divergence under parallel load (unexplained; it also hit R7's condition C, which carries no
+    R8 flag);
+  - `run-all` is not green on two inherited failures.
 
 ## The R7 visibility correction
 
