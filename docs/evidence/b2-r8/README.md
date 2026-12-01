@@ -342,14 +342,25 @@ and every live pellet, every frame, sits at y + 3 (`smoke-b2r8` §6).
 
 ## Verification
 
-`tests/smoke-b2r8.mjs`: **see `suites/smoke-b2r8.txt`** (filled in at the end of the run).
+**`tests/smoke-b2r8.mjs`: 65/65** on final HEAD, standalone (`suites/smoke-b2r8.txt`).
+
+The real-touch cancellation matrix on final HEAD (`cancel/fc-final.log`) gives the same outcome as the first run
+on every case.
 
 Parity: every R8 link equals the historical R7 C link tick for tick in the seeded MIXED fight with four tap
 Supers and a Broken Wings chain. The diagnostic link also matches in SWARM TIDE and with god mode off. Holds
 differ only as the bounded contract says (§5).
 
-**One divergence, not reproduced:** link C diverged once, at tick 741, while three other browser jobs ran in
-parallel. Standalone it matched the R7 link tick for tick in two runs (`tools/cfight.mjs`).
+**One divergence under heavy parallel load, unexplained:** the seeded MIXED fight diverged at tick 741 twice:
+- R8's link C, while three other browser jobs ran;
+- `smoke-b2r7`'s condition C, which carries no R8 flag, during the covering run while captures ran beside it.
+
+Standalone, both matched:
+- link C against the R7 link, twice (`tools/cfight.mjs`);
+- `smoke-b2r7` §3, **8/8** (`suites/smoke-b2r7-s3-standalone.txt`).
+
+The cause is not known. It is not `juice.js`'s real-time hitstop timer: the trace is one synchronous evaluate,
+and `nofreeze=1` mutes hitstop. It has not been shown on `1b64c56`.
 
 ### The production bundle actually plays R8 (`tools/prod8.mjs`, `suites/prod-bundle-local.txt`)
 
@@ -373,7 +384,28 @@ R7's production check only confirmed that the pages loaded. R8's drives the buil
 - the bundle exposes no game handle, so the `b2fc` and `b2tb` state could not be read there (they are checked
   on the dev build).
 
-Covering suites and run-all: see the end of this file (`suites/`).
+### Covering suites (sequential, standalone; `--old` = `1b64c56` on :5174; `suites/`)
+
+| Suite | Result |
+|---|---|
+| smoke-b2r8 | **65/65** (final HEAD, standalone; 64/65 in the covering pass, whose failing check was then rewritten) |
+| smoke-b2r7 | 57/58 in the covering pass (§3 condition C at tick 741 under parallel load); **§3 standalone 8/8** |
+| smoke-b2r6 | 55/55 |
+| smoke-b2r5 | 63/63 |
+| smoke-b2r4 | 97/97 |
+| smoke-b2r3 | 81/81 |
+| smoke-b2r2 | 62/62 |
+| smoke-b2r | 38/38 |
+| smoke-b2t | 37/37 |
+| smoke-b2c | 46/46 |
+| smoke-b2 | 88/88 |
+| smoke-b1 | 71/71 |
+| smoke-b0 | 46/46 |
+| smoke-fx-p2a3 §10 (scope) | 4/4 |
+| smoke-controls | pass |
+| smoke-restart | pass (16 checks) |
+
+Run-all: RUNALL_PENDING
 
 ## Files
 

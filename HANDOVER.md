@@ -765,7 +765,19 @@ command, fix the line.*
       - B `b2a=B2RZ&b2tb=1&b0=R8B`;
       - C `b2a=B2RE&b2tb=1&b0=R8C`;
       - diagnostic `b2a=B2RE&b2tb=1&b2pd=2&b0=R8DIAG`.
-    - **Proof:** PENDING (filled in at the end of the run).
+    - **Proof:**
+      - `tests/smoke-b2r8.mjs` 65/65 on final HEAD, standalone.
+      - Covering suites, sequential (`--old` = `1b64c56`): smoke-b2r6 55/55, b2r5 63/63, b2r4 97/97, b2r3 81/81,
+        b2r2 62/62, b2r 38/38, b2t 37/37, b2c 46/46, b2 88/88, b1 71/71, b0 46/46; P2-A3 scope 4/4; controls and
+        restart pass.
+      - smoke-b2r7: 57/58 in that pass. Its condition C diverged at tick 741 while film captures ran beside it;
+        §3 standalone passes 8/8. The same tick moved R8's link C once under load, and it matched standalone
+        twice. Unexplained; not shown on `1b64c56`.
+      - Held Supers with every R8 flag off are identical to `1b64c56` (21 casts, every field).
+      - Production: a local `npm run build` plays each link's own render (5/5: own null −184 dB, the other
+        −7 dB). The Pages host is unreachable from the container.
+      - run-all: RUNALL_PENDING.
+      - Deployed: `FRIX` at `803155a` (Pages #321, success), then the records.
     - `docs/evidence/b2-r8/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
