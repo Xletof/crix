@@ -31,7 +31,7 @@ for (const cond of CONDS) {
     const gs = window.__gs, sp = window.__sp, si = gs._b2.superInput, PL = gs.player;
     const stick = (a, f = 1) => (a == null ? PL.setMoveInput({ x: 0, y: 0, force: 0 }) : PL.setMoveInput({ x: Math.cos(a), y: Math.sin(a), force: f }));
     const keys = (a) => (a == null ? window.__move(0, 0) : window.__move(Math.round(Math.cos(a) * 1.4), Math.round(Math.sin(a) * 1.4)));
-    window.__apply = (c) => { if (!c) return; if ('stick' in c) { if (Array.isArray(c.stick)) stick(c.stick[0], c.stick[1]); else stick(c.stick); } if ('keys' in c) keys(c.keys); if (c.drag != null) window.__touchDrag(c.drag); if (c.kill && window.__victim?.active) gs._destroyEnemyFully(window.__victim); };
+    window.__apply = (c) => { if (!c) return; if ('stick' in c) { if (Array.isArray(c.stick)) stick(c.stick[0], c.stick[1]); else stick(c.stick); } if ('keys' in c) keys(c.keys); if (c.drag === null) { const b = window.game.scene.getScene('HUD').superButton; b.handleMove({ id: 7, x: b.x, y: b.y }); } else if (c.drag !== undefined) window.__touchDrag(c.drag); if (c.kill && window.__victim?.active) gs._destroyEnemyFully(window.__victim); };
     for (let k = -(sp.pre || 0); k < 0; k++) { window.__apply(sp.ctl ? sp.ctl(k) : null); window.__adv(1); }
     window.__charge(); if ((sp.src || 'touch') === 'touch') window.__touchDown(); else window.__keyF(true);
     window.__i = 0; window.__si = si;

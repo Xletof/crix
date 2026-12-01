@@ -233,6 +233,23 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   - Locks a move-stick pivot gains more than `sectorDeg` (22°) from it are remembered, not served.
   - Widening the sector does not bring pivots back; only a change to the heading rule would.
 
+- **Directional intent (`&b2ti=1`, over `&b2tb=1`) makes ONE heading the authority** (B2-R9).
+  - `intentHeading()` gives the heading. The cone, the acquisition, the actionable split, the release and the
+    launch all read it.
+  - Owners: explicit (drag / mouse) > a deliberate pivot > initial (the first lock).
+  - A pivot re-anchors the aim to the enemy nearest the stick inside the new cone and tracks it live, like the
+    first lock. It does not follow the stick's raw direction: a thumb a few degrees off while walking drifts the
+    group out of the sector.
+  - The pivot test needs an enemy in the new cone. Without that, retreating or weaving with the stick fired the
+    Super at empty floor.
+  - Spent stick directions can't pivot: the locomotion carried into the press, a direction the cone already
+    covers, and the direction that made the last pivot. Without the last one, a held stick re-pivots by itself
+    as the hero walks and the anchor's bearing drifts.
+  - A dead anchor holds its last bearing. Re-anchoring to a neighbour shifted the whole fan and served fewer
+    locks.
+  - The pellet diagnostic nulls `superInput.state.launch` when it records a cast, so tests read the launch angle
+    from the cast record.
+
 ### P1 combat visual polish (`?visualPilot=v2c&polish=p1`, a candidate — not approved)
 
 Seams, not edits: `HUD.create` calls `installBannerPolish(this)` (instance

@@ -1,0 +1,32 @@
+
+== 0. flags
+PASS  control (historical unbounded): bounded off, intent off, cancel fix on, Super sound B2RE, diagnostic 0  — {"tb":false,"ti":false,"fc":true,"kind":"B2RE","pd":0,"pf":true,"intentStat":false,"view":null}
+PASS  R8 (bounded): bounded on, intent off, cancel fix on, Super sound B2RE, diagnostic 0  — {"tb":true,"ti":false,"fc":true,"kind":"B2RE","pd":0,"pf":true,"intentStat":false,"view":null}
+PASS  R9 (bounded + directional intent): bounded on, intent on, cancel fix on, Super sound B2RE, diagnostic 0  — {"tb":true,"ti":true,"fc":true,"kind":"B2RE","pd":0,"pf":true,"intentStat":true,"view":{"heading":0,"anchor":null,"pend":null,"trans":[],"committed":null}}
+PASS  diagnostic (R9 + the lifecycle overlay): bounded on, intent on, cancel fix on, Super sound B2RE, diagnostic 2  — {"tb":true,"ti":true,"fc":true,"kind":"B2RE","pd":2,"pf":true,"intentStat":true,"view":{"heading":0,"anchor":null,"pend":null,"trans":[],"committed":null}}
+PASS  b2ti=1 without b2tb=1 does nothing: bounded off, intent off, cancel fix on, Super sound B2RE, diagnostic 0  — {"tb":false,"ti":false,"fc":true,"kind":"B2RE","pd":0,"pf":true,"intentStat":false,"view":null}
+PASS  b2ti=1&b2tb=1 without b2c=1 do nothing: bounded off, intent off, cancel fix off, Super sound B2RE, diagnostic 0  — {"tb":false,"ti":false,"fc":false,"kind":"B2RE","pd":0,"pf":false,"intentStat":null,"view":"none"}
+PASS  b2ti=2 and b2ti=yes are ignored: bounded on, intent off, cancel fix on, Super sound B2RE, diagnostic 0  — {"tb":true,"ti":false,"fc":true,"kind":"B2RE","pd":0,"pf":true,"intentStat":false,"view":null}
+
+== 1. the HUMAN-approved Electric Ascension audio, frozen
+PASS  B2RE at 44.1 kHz is the approved render bit for bit (wind-up rush, event L / R, three impacts, the ascension stems)  — all 6 identical
+PASS  B2RE at 48 kHz is the approved render bit for bit (wind-up rush, event L / R, three impacts, the ascension stems)  — all 6 identical
+PASS  every audio module is byte-identical to 803155a, the build the HUMAN approved (the Super kit, its worker, the kit factory, the rifle voice, the rifle presentation, the routing, SFX)  — []
+PASS  the R9 link plays the approved kit: B2RE, rendered by the worker  — {"kind":"B2RE","mode":"worker","design":"RE"}
+PASS  the DIAG link plays the approved kit: B2RE, rendered by the worker  — {"kind":"B2RE","mode":"worker","design":"RE"}
+
+== 2. gameplay parity: the R9 links = the R8 link tick for tick (F taps, movement, Broken Wings)
+PASS  R9, MIXED s6, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  DIAG, MIXED s6, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  R9, SWARM TIDE, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 42 kills, 19183 draws
+PASS  DIAG, SWARM TIDE, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 42 kills, 19183 draws
+PASS  R9, MIXED s6, god mode off, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 36 kills, 19747 draws
+PASS  DIAG, MIXED s6, god mode off, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick  — 197 rounds, 4 Supers, 36 kills, 19747 draws
+
+== 3. the input contract: staged, killable, the real input paths (R8 vs R9)
+PASS  a quick tap: the shipped nearest-enemy fan, identical to R8 (heading, bearings, damage)  — R9 [0,[-15,-7,0,8,15],0,0,0,2240,5,5]
+PASS  a stationary hold: the initial aim, identical to R8 (heading, bearings, locks, damage)  — R9 [0,[-12,-10,0,0,12],5,5,4,6716,10,16]
+PASS  T3a incidental input (stick drift at 0.3 force): no pivot; the heading stays the initial aim and the cone stays on it (R8's cone drifted to 90 deg)  — R9 initial@0ms(0), commit -4, locks 5/1
+PASS  T3b incidental input (100 ms side taps on the keys): no pivot; the heading stays the initial aim and the cone stays on it (R8's cone drifted to 75 deg)  — R9 initial@0ms(0), commit -9, locks 5/1
+PASS  T4a locomotion carried into the press (strafing at +90): not a pivot; the Super fires on the initial aim  — R9 initial@0ms(-31), commit -55
+PASS  T4b locomotion carried into the press (strafing at +90, a second group along it): not a pivot; the Super fires on the initial aim  — R9 initial@0ms(90), commit -90

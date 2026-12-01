@@ -798,6 +798,30 @@ command, fix the line.*
       - **Bounded targeting (`&b2tb=1`): the direction is approved**, and the HUMAN agrees with the proposed
         heading refinement (un-aimed pivots should follow deliberate intent). That is B2-R9 below. Not frozen.
       - `&b2fc=1` (cancellation) and `&b2pf=1` (pellet visibility) stay in every closure candidate.
+  - **B2-R9 (2026-12-01), DIRECTIONAL INTENT: one opt-in refinement of the R8 bounded targeting, `&b2ti=1` (with
+    `&b2tb=1&b2c=1`), the final B2 closure candidate. NOT approved, NOT frozen, NOT a default.**
+    - **The defect:** R8 drew the cone and acquired locks along the move stick, but an un-aimed hold still fired at
+      its first lock, so the bound refused the locks the pivot gained (staged pivots: 1792 → 448).
+    - **The rule (`systems/b2Super.js`, "B2-R9"):** one heading, `intentHeading()`, for the cone, the acquisition,
+      the actionable split, the release and the launch.
+      - Owners: **explicit** (a drag; a deliberate mouse) > a deliberate **pivot** > **initial** (the first lock or
+        nearest, R8's rule).
+      - A pivot is a stick or key move with force ≥ 0.5 of the hero's live speed, more than 22° out of the cone,
+        held 160 ms, toward an enemy inside the new cone, and not a spent direction (the locomotion carried into
+        the press, one the cone covers, or the one that made the last pivot).
+      - The pivot **re-anchors** the aim to the enemy nearest the stick in that cone, tracked live. Neutral keeps
+        it. A dead anchor holds its last bearing. A drag back to centre keeps the explicit aim (R8 fell through to
+        the stick).
+      - Unchanged: the ±22° bound, the fan, damage, economy, wind-up, art, camera code, audio, `b2pf`, `b2fc`.
+    - **Trade:** after a pivot the cone points at an enemy, not at the stick, and stick moves inside the cone don't
+      steer it. A pivot toward empty floor does nothing.
+    - **Links** (base `https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&` plus):
+      - control (historical unbounded) `b0=R9CTL`;
+      - R8 (bounded) `b2tb=1&b0=R9R8`;
+      - R9 (bounded + intent) `b2tb=1&b2ti=1&b0=R9`;
+      - diagnostic `b2tb=1&b2ti=1&b2pd=2&b0=R9DIAG`.
+    - **Proof:** R9_PROOF
+    - `docs/evidence/b2-r9/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as
@@ -827,7 +851,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; `docs/evidence/b2-r8/README.md`), played: the Electric Ascension sound HUMAN-PASS / FROZEN, bounded targeting approved in direction with the heading refinement authorized, and that to B2-R9 (directional intent; in progress). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; `docs/evidence/b2-r8/README.md`), played: the Electric Ascension sound HUMAN-PASS / FROZEN, bounded targeting approved in direction with the heading refinement authorized, and that to B2-R9 (`&b2ti=1` directional intent; awaiting the HUMAN handset verdict; `docs/evidence/b2-r9/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 

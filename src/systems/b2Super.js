@@ -478,6 +478,7 @@ export function installB2Super(scene, api, wrap, voice) {
       // 3 locks + tethers + pips (b2tb: a lock outside the discharge sector of the heading a release
       // would commit to now is REMEMBERED: a dim diamond, no tether, no core, no pip)
       const hh = TB ? holdHeading(p, st.locks.filter((e) => eligible(p, e))) : 0;
+      if (TI) st.drawn = { cone: st.heading, split: hh, t: Date.now() };   // (b2ti, for tests: the two headings this frame drew)
       let nAct = 0;
       st.locks.forEach((e, k0) => {
         if (!live(e)) return;
@@ -515,6 +516,7 @@ export function installB2Super(scene, api, wrap, voice) {
     state: st, stats, begin, commit, cancel, config: C,
     // (b2tb, read-only, for tests) each held lock and whether the discharge would serve it if released now
     // (b2ti, read-only, for tests) who owns the heading now, and the hold's transitions
+    drawView: () => (TI ? st.drawn || null : null),
     intentView: () => (TI ? { intent: st.intent, heading: st.heading, h0: st.h0, pivotH: st.pivotH, anchor: st.anchor || null, pend: st.pend ? { ...st.pend } : null, m0: st.m0, trans: (st.trans || []).slice(), committed: st.committed || null } : null),
     lockView: () => { const p = scene.player; if (!TB || !p || st.phase !== 'targeting') return null; const hh = holdHeading(p, st.locks.filter((e) => eligible(p, e))); return st.locks.filter((e) => live(e)).map((e) => ({ e, actionable: inSector(p, e, hh) })); },
     destroy() {

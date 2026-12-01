@@ -1,0 +1,27 @@
+{
+ "id": "T2",
+ "name": "stationary hold, no adjustment (forward crowd of 12)",
+ "conds": {
+  "ORIG": {
+   "locks": 5,
+   "actionable": 5,
+   "directed": 4,
+   "maxDev": 12.5,
+   "intent": null
+  },
+  "R8": {
+   "locks": 5,
+   "actionable": 5,
+   "directed": 4,
+   "maxDev": 12.5,
+   "intent": null
+  },
+  "R9": {
+   "locks": 5,
+   "actionable": 5,
+   "directed": 4,
+   "maxDev": 12.5,
+   "intent": "initial"
+  }
+ }
+}

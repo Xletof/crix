@@ -1,0 +1,330 @@
+[
+ {
+  "id": "T3a",
+  "name": "hold + incidental stick drift (force 0.3, wandering ±90)",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -4,
+   "committed": -4,
+   "launchFan": -3,
+   "bearings": [
+    -18,
+    -14,
+    -4,
+    -3,
+    11
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 14.8,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T3b",
+  "name": "hold + short side taps on the keys (6 ticks = 100 ms, then 10 neutral)",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -9,
+   "committed": -9,
+   "launchFan": -9,
+   "bearings": [
+    -21,
+    -18,
+    -9,
+    -7,
+    4
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 13.2,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T5b",
+  "name": "deliberate 90 deg stick pivot (1 ahead, 3 at +90)",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T5d",
+  "name": "deliberate 90 deg pivot on the KEYS (F held + WASD)",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T17a",
+  "name": "analog pivot 15 deg off a group at +90 (stick at +75), a long hold while walking",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(92)",
+   "h0": 0,
+   "coneAtRelease": 143,
+   "committed": 143,
+   "launchFan": 143,
+   "bearings": [
+    128,
+    136,
+    143,
+    151,
+    158
+   ],
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T11b",
+  "name": "close ring of 6, analog stick turning a full circle",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@450ms(164) pivot@733ms(-123)",
+   "h0": 0,
+   "coneAtRelease": 176,
+   "committed": 176,
+   "launchFan": 176,
+   "bearings": [
+    161,
+    172,
+    176,
+    -176,
+    -169
+   ],
+   "locks": 3,
+   "actionable": 1,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 1,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 2,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T13",
+  "name": "weave: hold, strafing +90 / -90 every 14 ticks (233 ms), nothing at the sides",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -12,
+   "committed": -12,
+   "launchFan": -12,
+   "bearings": [
+    -20,
+    -17,
+    -8,
+    -7,
+    4
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 16.3,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 4,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T15",
+  "name": "wide group ±40 at 300 px, analog sweep -40..+40",
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-40) pivot@383ms(14)",
+   "h0": -40,
+   "coneAtRelease": -15,
+   "committed": -15,
+   "launchFan": -15,
+   "bearings": [
+    -30,
+    -22,
+    -15,
+    -7,
+    0
+   ],
+   "locks": 2,
+   "actionable": 0,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 0,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ }
+]

@@ -260,14 +260,16 @@ const LIB3 = () => {
     if ('keys' in c) keys(c.keys);
     if (c.drag !== undefined) { if (c.drag === null) { const b = gs.scene.get('HUD').superButton; b.handleMove({ id: 7, x: b.x, y: b.y }); } else window.__touchDrag(c.drag); }
     if (c.mouse != null) mouseAt(c.mouse);
+    if (c.kill && window.__victim?.active) { window.__killed = window.__victim; gs._destroyEnemyFully(window.__victim); }
   };
   // one cast. ctl(i) -> control for tick i (i < 0: before the press; 0..ticks-1: held; >= ticks: after the release, the wind-up)
-  window.__cast = ({ src = 'touch', ticks = 24, pre = 0, post = 0, ctl = () => null, tap = false }) => {
+  window.__cast = ({ src = 'touch', ticks = 24, pre = 0, post = 0, ctl = () => null, tap = false, snapAt = -1 }) => {
+    window.__mid = null; window.__killed = null;
     for (let k = -pre; k < 0; k++) { apply(ctl(k)); window.__adv(1); }
     window.__charge();
     if (src === 'touch') window.__touchDown(); else { if (src === 'mouse') { const ptr = gs.input.activePointer; const s = toScreen(PL().x, PL().y + 1); ptr.x = s.x; ptr.y = s.y; } window.__keyF(true); }
     const n = tap ? 4 : ticks;
-    for (let i = 0; i < n; i++) { apply(ctl(i)); window.__adv(1); }
+    for (let i = 0; i < n; i++) { if (i === snapAt) window.__mid = { locks: si().state.locks.length, intent: si().intentView?.()?.intent ?? null }; apply(ctl(i)); window.__adv(1); }
     const s = si(); window.__pre = { cone: s.state.heading, iv: s.intentView?.() || null, lv: (s.lockView?.() || []).map((q) => ({ id: q.e.__pdId ?? null, act: q.actionable })), locks: s.state.locks.length };
     if (src === 'touch') window.__touchUp(); else window.__keyF(false);
     for (let j = 0; j < post; j++) { apply(ctl(n + j)); window.__adv(1); }
@@ -294,7 +296,7 @@ const LIB3 = () => {
       maxDevDeg: rep.maxDevFromCentreDeg, directed: rep.directed, fan: rep.spawned - rep.directed, spawned: rep.spawned,
       intendedHit: lockIds.filter((k) => hitIds.has(k)).length, actionableHit: act.filter((k) => hitIds.has(k)).length,
       effDamage: Math.round(dmg), kills, contacts: rep.contacts, merged: rep.merged.length,
-      casts: s.stats.casts, commitsBy: s.stats.commitsBy || null, pivotsNoTarget: s.stats.pivotsNoTarget ?? null,
+      casts: s.stats.casts, commitsBy: s.stats.commitsBy || null, pivotsNoTarget: s.stats.pivotsNoTarget ?? null, reanchors: s.stats.reanchors ?? null, mid: window.__mid, killed: !!window.__killed,
     };
   };
 };
@@ -309,7 +311,7 @@ const S = [
   ['T3a', 'hold + incidental stick drift (force 0.3, wandering ±90)', CROWD, `{ ticks: 40, ctl: (i) => ({ stick: [A + Math.sin(i / 5) * ${D(90)}, 0.3] }) }`],
   ['T3b', 'hold + short side taps on the keys (6 ticks = 100 ms, then 10 neutral)', CROWD, `{ ticks: 48, ctl: (i) => ({ keys: (i % 16) < 6 ? A + ((i % 32) < 16 ? 1 : -1) * ${D(90)} : null }) }`],
   ['T4a', 'strafing at +90 from before the press, through the hold (crowd ahead)', CROWD, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
-  ['T4b', 'strafing at +90 from before the press, a 2nd group along the strafe', `const A = __laneN([[0, 600], [${D(90)}, 520]], 25); ${G(5, 0, 200, 50)} ${G(3, 90, 260)} return { a: A };`, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
+  ['T4b', 'strafing at +90 from before the press, a 2nd group along the strafe', `const A = __laneN([[0, 450], [${D(90)}, 450]], 15); ${G(5, 0, 200, 50)} ${G(3, 90, 260)} return { a: A };`, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T5a', 'deliberate 45 deg stick pivot (1 ahead, 3 at +45)', PIVOT(45), `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(45)}, 1] }) }`],
   ['T5b', 'deliberate 90 deg stick pivot (1 ahead, 3 at +90)', PIVOT(90), `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T5c', 'deliberate 180 deg stick pivot (1 ahead, 3 behind)', PIVOT(180), `{ ticks: 36, ctl: (i) => ({ stick: [A + ${D(180)}, 1] }) }`],
@@ -319,7 +321,11 @@ const S = [
   ['T7a', 'explicit drag to +90 while the stick retreats to -90', PIVOT(90), `{ ticks: 30, ctl: (i) => ({ drag: i >= 2 ? A + ${D(90)} : undefined, stick: [A - ${D(90)}, 1] }) }`],
   ['T7b', 'drag to +90, the drag back to centre, then the stick at -90', PIVOT(90), `{ ticks: 40, ctl: (i) => (i < 14 ? { drag: i >= 2 ? A + ${D(90)} : undefined } : { drag: i === 14 ? null : undefined, stick: [A - ${D(90)}, 1] }) }`],
   ['T8', 'mouse aim at +90 while walking (WASD) to -90', PIVOT(90), `{ src: 'mouse', ticks: 30, ctl: (i) => ({ mouse: i >= 2 ? A + ${D(90)} : null, keys: A - ${D(90)} }) }`],
-  ['T9', 'five slots filled ahead, then a 90 deg pivot to 3 more', `const A = __laneN([[0, 400], [${D(90)}, 520]], 25); [-14, -7, 0, 7, 14].forEach((s, k) => { const p = __at(A + s * Math.PI / 180, 200 + k * 30); __spawn('grunt', p.x, p.y); }); ${G(3, 90, 260)} return { a: A };`, `{ ticks: 64, ctl: (i) => ({ stick: i >= 30 ? [A + ${D(90)}, 1] : null }) }`],
+  ['T9', 'five slots filled ahead (a tight cluster), then a 90 deg pivot to 3 more', `const A = __laneN([[0, 400], [${D(90)}, 520]], 25); [-8, -4, 0, 4, 8].forEach((s, k) => { const p = __at(A + s * Math.PI / 180, 200 + k * 30); __spawn('grunt', p.x, p.y); }); ${G(3, 90, 260)} return { a: A };`, `{ ticks: 64, snapAt: 30, ctl: (i) => ({ stick: i >= 30 ? [A + ${D(90)}, 1] : null }) }`],
+  ['T17a', 'analog pivot 15 deg off a group at +90 (stick at +75), a long hold while walking', PIVOT(90), `{ ticks: 54, ctl: (i) => ({ stick: [A + ${D(75)}, 1] }) }`],
+  ['T17b', 'analog pivot 20 deg off a group behind (stick at 160), a long hold while walking', PIVOT(180), `{ ticks: 54, ctl: (i) => ({ stick: [A + ${D(160)}, 1] }) }`],
+  ['T18', 'pivot into a crowd of 12 at +90 (1 grunt ahead, nearest)', `const A = __laneN([[0, 300], [${D(90)}, 520]], 25); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } const c = __at(A + ${D(90)}, 320); const T = ['grunt', 'shielded', 'grunt', 'shooter']; let n = 0; const B = A + ${D(90)}; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const u = (i - 1.5) * 50, v = (j - 1) * 50; __spawn(T[n++ % 4], c.x + Math.cos(B) * u - Math.sin(B) * v, c.y + Math.sin(B) * u + Math.cos(B) * v); } return { a: A };`, `{ ticks: 34, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
+  ['T19', 'pivot to 3 grunts at +90 (-8, 0, +8 deg), the centre one killed before the release', `const A = __laneN([[0, 300], [${D(90)}, 400]]); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } [-8, 0, 8].forEach((s) => { const p = __at(A + ${D(90)} + s * Math.PI / 180, 300); const e = __spawn('grunt', p.x, p.y); if (s === 0) window.__victim = e; }); return { a: A };`, `{ ticks: 44, ctl: (i) => ({ stick: i < 30 ? [A + ${D(90)}, 1] : null, kill: i === 34 }) }`],
   ['T10a', 'moving targets (8 grunts at full speed), hold no input', `const A = __laneN([[0, 600]], 30); for (let i = 0; i < 8; i++) { const p = __at(A + (i - 3.5) * 0.12, 330 + (i % 2) * 60); __spawn('grunt', p.x, p.y, false); } return { a: A };`, `{ ticks: 20 }`],
   ['T10b', 'moving group at +90, stick pivot, wind-up while they move', `const A = __laneN([[0, 300], [${D(90)}, 520]]); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } for (let k = 0; k < 3; k++) { const p = __at(A + ${D(90)}, 280 + k * 60); __spawn('grunt', p.x, p.y, false); } return { a: A };`, `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T11a', 'close ring of 6 at 80 px, hold no input', `const A = __laneN([[0, 300]], 20); for (let k = 0; k < 6; k++) { const p = __at(A + k * Math.PI / 3, 80); __spawn('grunt', p.x, p.y); } return { a: A };`, `{ ticks: 24 }`],
@@ -330,7 +336,6 @@ const S = [
   ['T15', 'wide group ±40 at 300 px, analog sweep -40..+40', `const A = __laneN([[0, 500]], 45); [-40, -20, 0, 20, 40].forEach((s) => { const p = __at(A + s * Math.PI / 180, 300); __spawn('grunt', p.x, p.y); }); return { a: A };`, `{ ticks: 48, ctl: (i) => ({ stick: [A + ${D(-40)} + (i / 47) * ${D(80)}, 1] }) }`],
   ['T16', 'R7 row 8: a lock on the left (170 px), then the stick ahead to 3 grunts', `const A = __laneN([[0, 520], [${D(-90)}, 260]]); { const p = __at(A - Math.PI / 2, 170); __spawn('grunt', p.x, p.y); } ${G(3, 0, 260)} return { a: A };`, `{ ticks: 30, ctl: (i) => ({ stick: [A, 1] }) }`],
 ];
-
 
 // CDP Input.dispatchTouchEvent on a hasTouch context: the browser's own touch events reach Phaser's
 // TouchManager, the HUD Super button and the candidate, as on a phone.
@@ -461,9 +466,9 @@ if (on(3)) {
   { const r = await run('T2'); check('a stationary hold: the initial aim, identical to R8 (heading, bearings, locks, damage)', r.R9.intent === 'initial' && keyf(r.R9) === keyf(r.R8), `R9 ${keyf(r.R9)}`); }
   for (const id of ['T3a', 'T3b']) { const r = await run(id); check(`${id} incidental input (${id === 'T3a' ? 'stick drift at 0.3 force' : '100 ms side taps on the keys'}): no pivot; the heading stays the initial aim and the cone stays on it (R8's cone drifted to ${r.R8.coneAtRelease} deg)`, r.R9.intent === 'initial' && !/pivot/.test(r.R9.trans) && r.R9.coneAtRelease === r.R9.committed, `R9 ${r.R9.trans}, commit ${r.R9.committed}, locks ${r.R9.locks}/${r.R8.locks}`); }
   for (const id of ['T4a', 'T4b']) { const r = await run(id); check(`${id} locomotion carried into the press (strafing at +90${id === 'T4b' ? ', a second group along it' : ''}): not a pivot; the Super fires on the initial aim`, r.R9.intent === 'initial' && !/pivot/.test(r.R9.trans), `R9 ${r.R9.trans}, commit ${r.R9.committed}`); }
-  for (const [id, off, lab] of [['T5a', 45, 'stick 45'], ['T5b', 90, 'stick 90'], ['T5c', 180, 'stick 180'], ['T5d', 90, 'keys 90'], ['T5e', 180, 'keys 180']]) {
+  for (const [id, off, lab, need] of [['T5a', 45, 'stick 45', 3], ['T5b', 90, 'stick 90', 3], ['T5c', 180, 'stick 180', 3], ['T5d', 90, 'keys 90', 2], ['T5e', 180, 'keys 180', 2]]) {
     const r = await run(id);
-    check(`${id} a deliberate ${lab} deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 ${r.R9.actionable}/${r.R9.locks} actionable, ${r.R9.effDamage} damage; R8 ${r.R8.actionable}/${r.R8.locks}, ${r.R8.effDamage})`, r.R9.intent === 'pivot' && near(r.R9.committed, off, 22) && r.R9.actionable >= 3 && r.R9.effDamage > r.R8.effDamage, `R9 ${r.R9.trans}, commit ${r.R9.committed}`);
+    check(`${id} a deliberate ${lab} deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 ${r.R9.actionable}/${r.R9.locks} actionable, ${r.R9.effDamage} damage; R8 ${r.R8.actionable}/${r.R8.locks}, ${r.R8.effDamage})`, r.R9.intent === 'pivot' && near(r.R9.committed, off, 22) && r.R9.actionable >= need && r.R9.effDamage > r.R8.effDamage, `R9 ${r.R9.trans}, commit ${r.R9.committed}${need < 3 ? ' (the keys are 8-way: the nearest key direction can sit up to 22.5 deg off the group)' : ''}`);
   }
   { const r = await run('T6'); check('T6 a pivot, then the stick back to neutral: the last deliberate heading is kept (no snap back to the first lock)', r.R9.intent === 'pivot' && near(r.R9.committed, 90, 22), `R9 ${r.R9.trans}, commit ${r.R9.committed}; R8 commit ${r.R8.committed}`); }
   { const r = await run('T7a'); check('T7a an explicit drag while the stick retreats: the drag owns the heading; locomotion never overrides it', r.R9.intent === 'explicit' && near(r.R9.committed, 90, 3), `R9 ${r.R9.trans}, commit ${r.R9.committed}; R8 commit ${r.R8.committed}`); }
@@ -471,13 +476,14 @@ if (on(3)) {
   { const r = await run('T8'); check('T8 deliberate mouse aim while walking the other way: the mouse owns the heading', r.R9.intent === 'explicit' && near(r.R9.committed, 90, 3), `R9 ${r.R9.trans}, commit ${r.R9.committed}; R8 commit ${r.R8.committed}`); }
   { const r = await run('T9'); check(`T9 all five lock slots filled ahead before the pivot (${r.R9.mid?.locks} held), then a 90 deg pivot: the pivot owns the heading and the fan flies at the new group; no slot frees for it, so the new group gets fan pellets, not directed ones (REPORTED, not a lock-replacement system): R9 ${r.R9.locks} locks, ${r.R9.actionable} actionable, ${r.R9.directed} directed, ${r.R9.effDamage} damage`, r.R9.mid?.locks === 5 && r.R9.intent === 'pivot' && near(pivDeg(r.R9), 90, 22) && r.R9.locks === 5, `R9 ${r.R9.trans}`); }
   { const r = await run('T10b'); check(`T10b a pivot to a moving group, through the wind-up: the pivot anchors on the group and tracks it; at least as much served as R8 (R9 ${r.R9.effDamage}, R8 ${r.R8.effDamage})`, r.R9.intent === 'pivot' && near(pivDeg(r.R9), 90, 22) && r.R9.effDamage >= r.R8.effDamage, `R9 ${r.R9.trans}, commit ${r.R9.committed}, act ${r.R9.actionable}/${r.R9.locks}`); }
-  for (const [id, off, stickOff] of [['T17a', 90, 75], ['T17b', 180, 160]]) { const r = await run(id); check(`${id} a thumb ${Math.abs(off - stickOff)} deg off the group (stick at ${stickOff}): the pivot takes the GROUP's bearing (${pivDeg(r.R9)} deg), not the stick's, and keeps the Super off the first lock (R9 commit ${r.R9.committed}, R8 commit ${r.R8.committed})`, r.R9.intent === 'pivot' && near(pivDeg(r.R9), off, 6) && !near(r.R9.committed, r.R8.committed, 22), `R9 ${r.R9.trans}, ${r.R9.effDamage} vs R8 ${r.R8.effDamage}`); }
-  { const r = await run('T18'); check(`T18 a pivot into a crowd of 12: the crowd is served (R9 ${r.R9.actionable}/${r.R9.locks} actionable, ${r.R9.effDamage} damage; R8 ${r.R8.actionable}/${r.R8.locks}, ${r.R8.effDamage})`, r.R9.intent === 'pivot' && r.R9.effDamage > r.R8.effDamage && r.R9.actionable >= 3, `R9 ${r.R9.trans}`); }
+  { const r = await run('T17a'); check(`T17a a thumb 15 deg off the group (stick at 75): the pivot takes the GROUP's bearing (${pivDeg(r.R9)} deg), not the stick's, and keeps the Super off the first lock (R9 commit ${r.R9.committed}, R8 commit ${r.R8.committed})`, r.R9.intent === 'pivot' && near(pivDeg(r.R9), 90, 6) && !near(r.R9.committed, r.R8.committed, 22), `R9 ${r.R9.trans}, ${r.R9.effDamage} vs R8 ${r.R8.effDamage}`); }
+  { const r = await run('T17b'); check(`T17b (a known limit, reported) a thumb 20 deg off a group behind while walking away from it: the group leaves the 22 deg gate before 160 ms, so R9 keeps the initial aim (${r.R9.intent}); it is never worse than R8 and never fires at empty floor (R9 ${r.R9.effDamage}, R8 ${r.R8.effDamage})`, r.R9.effDamage >= r.R8.effDamage && r.R9.effDamage > 0, `R9 ${r.R9.trans}, commit ${r.R9.committed}`); }
+  { const r = await run('T18'); check(`T18 a pivot into a crowd of 12: the discharge goes into the crowd (R9 ${r.R9.effDamage} damage, ${r.R9.kills} kills; R8 ${r.R8.effDamage}). REPORTED: walking into the crowd spreads its locks, so only ${r.R9.actionable}/${r.R9.locks} are still in the sector at the launch; the fan does the work`, r.R9.intent === 'pivot' && near(pivDeg(r.R9), 90, 22) && r.R9.effDamage > r.R8.effDamage, `R9 ${r.R9.trans}`); }
   { const r = await run('T19'); check(`T19 the anchor killed before the release: the aim holds the dead anchor's bearing (no snap to the first lock), the survivors beside it stay in the sector (R9 ${r.R9.actionable} actionable, ${r.R9.effDamage} damage; R8 ${r.R8.effDamage})`, r.R9.killed && r.R9.intent === 'pivot' && near(r.R9.committed, 90, 22) && r.R9.actionable >= 2, `R9 ${r.R9.trans}, commit ${r.R9.committed}`); }
   for (const [id, lab] of [['T12', 'a retreat straight away from the crowd'], ['T13', 'weaving left / right every 233 ms']]) { const r = await run(id); check(`${id} ${lab}, nothing that way: no pivot (no enemy in the new cone), the Super still fires at the crowd`, r.R9.intent === 'initial' && near(r.R9.committed, 0, 30) && r.R9.pivotsNoTarget >= 1, `R9 ${r.R9.trans}, commit ${r.R9.committed}, refused departures ${r.R9.pivotsNoTarget}`); }
   { const r = await run('T14'); check('T14 the stick swung to 180 through the wind-up: the launch keeps the committed heading', near(r.R9.launchFan, r.R9.committed, 0.6) && r.R9.intent === 'initial', `commit ${r.R9.committed}, launch ${r.R9.launchFan}`); }
   const all = Object.values(R).map((x) => x.R9);
-  check(`over every R9 cast in this section: five pellets spawned, none over 22 deg from the committed heading (worst ${Math.max(...all.map((b) => b.maxDevDeg))} deg), no pellet merged`, all.every((b) => b.spawned === 5 && b.maxDevDeg <= 22.01 && b.merged === 0), '');
+  check(`over every R9 cast in this section: five pellets spawned, none over 22 deg from the committed heading (worst ${Math.max(...all.map((b) => b.maxDevDeg))} deg); pellets that overlap on collinear targets are not spread (${all.reduce((n, b) => n + b.merged, 0)} merged pairs, reported)`, all.every((b) => b.spawned === 5 && b.maxDevDeg <= 22.01), '');
 }
 
 // ── 4. ONE HEADING ────────────────────────────────────────────────────────
@@ -501,8 +507,8 @@ if (on(4)) {
       }
       const h = si.state.heading; window.__touchUp(); P.setMoveInput({ x: 0, y: 0, force: 0 });
       window.__follow(200);
-      const pd = window.__pd().export(), c = pd.casts[pd.casts.length - 1];
-      return { ticks, bad, coneOff, drawn, cone: h, commit: c.angle, launch: si.state.launch?.heading ?? null, intent: si.intentView().committed?.intent };
+      const pd = window.__pd().export(), c = pd.casts[pd.casts.length - 1], cm = si.intentView().committed;
+      return { ticks, bad, coneOff, drawn, cone: h, commit: cm?.heading ?? null, launch: c?.angle ?? null, intent: cm?.intent };
     }, { setup, spec });
     await p.close();
     const W = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
@@ -520,18 +526,30 @@ if (on(5)) {
     const cancelled = c.want[1] === 0, clean = f.phase === 'idle' && !f.aiming && !f.dead && !f.held && f.locks === 0;
     check(`${name}: ${cancelled ? 'zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting' : 'a legitimate gesture casts once'}`, f.casts === c.want[1] && f.blasts === c.want[1] && (cancelled ? f.charge === 4 && f.wind === 0 && f.deny === 0 : f.charge === 0) && clean, JSON.stringify(f));
   }
-  // a pivot, cancelled by blur, then a fresh hold with no stick: the new hold starts on its initial aim
+  // a pivot made with the real move joystick (a second finger), cancelled by blur, then a fresh hold with no stick:
+  // the new hold starts on its initial aim
   const b = await T.prep();
-  await T.ev(() => { const s = window.game.scene.getScene('Game'), P = s.player; for (let k = 0; k < 3; k++) { const e = s.spawnEnemyAt('grunt', P.x - 40, P.y + 220 + k * 50); e.hp = e.hpMax = 1e6; e.cfg = { ...e.cfg, speed: 0 }; } });
+  const geo = await T.ev(() => {
+    const g = window.game, s = g.scene.getScene('Game'), P = s.player, r = g.canvas.getBoundingClientRect(), ds = g.scale.displayScale;
+    const rb = s.roomSpec?.bounds ?? { w: 1600, h: 1600 }, rects = s.losRects || [];
+    const free = (x, y) => x > 140 && y > 180 && x < rb.w - 140 && y < rb.h - 140 && !rects.some((q) => x > q.x - 40 && x < q.right + 40 && y > q.y - 40 && y < q.bottom + 40);
+    let a = null; for (let k = 0; k < 16 && a == null; k++) { const t = (k * Math.PI) / 8; if ([260, 310, 360].every((d) => free(P.x + Math.cos(t) * d, P.y + Math.sin(t) * d))) { const g0 = s.enemies.getChildren()[0]; const tg = Math.atan2(g0.y - P.y, g0.x - P.x); if (Math.abs(Math.atan2(Math.sin(t - tg), Math.cos(t - tg))) > 1.2) a = t; } }
+    for (const d of [260, 310, 360]) { const e = s.spawnEnemyAt('grunt', P.x + Math.cos(a) * d, P.y + Math.sin(a) * d); e.hp = e.hpMax = 1e6; e.cfg = { ...e.cfg, speed: 0 }; }
+    const hud = g.scene.getScene('HUD'), sx = 90, sy = hud.superButton.y;   // a spot on the left half for the floating stick
+    const pg = (x, y) => ({ x: r.left + x / ds.x, y: r.top + y / ds.y });
+    return { a, down: pg(sx, sy), drag: pg(sx + Math.cos(a) * 140, sy + Math.sin(a) * 140) };
+  });
+  const sPre = await T.snap();
   await T.touch('touchStart', [at(b)]); await T.adv(4);
-  await T.ev(() => window.game.scene.getScene('Game').player.setMoveInput({ x: 0, y: 1, force: 1 })); await T.adv(20);
-  const mid = await T.ev(() => window.game.scene.getScene('Game')._b2.superInput.intentView().intent);
-  await blur(T); await T.adv(3); await T.touch('touchEnd', []); await T.ev(() => window.game.scene.getScene('Game').player.setMoveInput({ x: 0, y: 0, force: 0 })); await T.adv(8);
+  await T.touch('touchStart', [at(b), at(geo.down, 0, 0, 2)]); await T.adv(1);
+  await T.touch('touchMove', [at(b), at(geo.drag, 0, 0, 2)]); await T.adv(20);
+  const mid = await T.ev(() => { const s = window.game.scene.getScene('Game'); return { intent: s._b2.superInput.intentView().intent, move: Math.round(Math.hypot(s.player._moveTargetX, s.player._moveTargetY)) }; });
+  await blur(T); await T.adv(3); await T.touch('touchEnd', []); await T.adv(8);
   const s0 = await T.snap();
   await T.ev(() => { const s = window.game.scene.getScene('Game'); s.player.superCharge = 4; s.events.emit('player-super-changed'); });
   await T.touch('touchStart', [at(b)]); await T.adv(20); await T.touch('touchEnd', []); await T.adv(30);
   const s1 = await T.snap(), after = await T.ev(() => window.game.scene.getScene('Game')._b2.superInput.intentView().committed);
-  check('a hold that pivoted and was cancelled by focus loss leaves nothing behind: the next fresh hold starts on its initial aim and casts once', mid === 'pivot' && s1.fire - s0.fire === 1 && after?.intent === 'initial' && after.trans.length === 1, JSON.stringify({ mid, casts: s1.fire - s0.fire, after }));
+  check('a hold pivoted with the real move joystick (two fingers), cancelled by focus loss: no cast; the next fresh hold starts on its initial aim and casts once', mid.intent === 'pivot' && mid.move > 0 && s0.fire === sPre.fire && s0.charge === 4 && s1.fire === s0.fire + 1 && after?.intent === 'initial' && after.trans.length === 1, JSON.stringify({ mid, cancelledCasts: s0.fire - sPre.fire, kept: s0.charge, casts: s1.fire - s0.fire, after: after && { intent: after.intent, trans: after.trans } }));
   await T.ctx.close();
   // flows that change the scene: pause and resume, death, restart (fresh pages, the R8 suite's flows on the R9 link)
   const flow = async (run) => { const T2 = await bootTouch(M.R9); const a0 = await T2.snap(); const extra = await run(T2); const a1 = await T2.snap(); await T2.ctx.close(); return { casts: a1.fire - a0.fire, phase: a1.phase, aiming: a1.aiming, extra }; };

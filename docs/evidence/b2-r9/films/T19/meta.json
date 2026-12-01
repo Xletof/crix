@@ -1,0 +1,27 @@
+{
+ "id": "T19",
+ "name": "pivot to 3 grunts at +90 (-8, 0, +8 deg), the centre one killed before the release",
+ "conds": {
+  "ORIG": {
+   "locks": 3,
+   "actionable": 3,
+   "directed": 2,
+   "maxDev": 158.6,
+   "intent": null
+  },
+  "R8": {
+   "locks": 3,
+   "actionable": 1,
+   "directed": 0,
+   "maxDev": 15,
+   "intent": null
+  },
+  "R9": {
+   "locks": 3,
+   "actionable": 2,
+   "directed": 2,
+   "maxDev": 20.8,
+   "intent": "pivot"
+  }
+ }
+}

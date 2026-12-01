@@ -1,0 +1,27 @@
+{
+ "id": "T7b",
+ "name": "drag to +90, the drag back to centre, then the stick at -90",
+ "conds": {
+  "ORIG": {
+   "locks": 4,
+   "actionable": 4,
+   "directed": 4,
+   "maxDev": 44.2,
+   "intent": null
+  },
+  "R8": {
+   "locks": 4,
+   "actionable": 3,
+   "directed": 3,
+   "maxDev": 15,
+   "intent": null
+  },
+  "R9": {
+   "locks": 4,
+   "actionable": 3,
+   "directed": 3,
+   "maxDev": 15,
+   "intent": "explicit"
+  }
+ }
+}

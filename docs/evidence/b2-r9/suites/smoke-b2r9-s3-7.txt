@@ -1,0 +1,66 @@
+
+== 3. the input contract: staged, killable, the real input paths (R8 vs R9)
+PASS  a quick tap: the shipped nearest-enemy fan, identical to R8 (heading, bearings, damage)  — R9 [0,[-15,-7,0,8,15],0,0,0,2240,5,5]
+PASS  a stationary hold: the initial aim, identical to R8 (heading, bearings, locks, damage)  — R9 [0,[-12,-10,0,0,12],5,5,4,6716,10,16]
+PASS  T3a incidental input (stick drift at 0.3 force): no pivot; the heading stays the initial aim and the cone stays on it (R8's cone drifted to 90 deg)  — R9 initial@0ms(0), commit -4, locks 5/1
+PASS  T3b incidental input (100 ms side taps on the keys): no pivot; the heading stays the initial aim and the cone stays on it (R8's cone drifted to 75 deg)  — R9 initial@0ms(0), commit -9, locks 5/1
+PASS  T4a locomotion carried into the press (strafing at +90): not a pivot; the Super fires on the initial aim  — R9 initial@0ms(-31), commit -55
+PASS  T4b locomotion carried into the press (strafing at +90, a second group along it): not a pivot; the Super fires on the initial aim  — R9 initial@0ms(90), commit -90
+PASS  T5a a deliberate stick 45 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 3/4 actionable, 1344 damage; R8 1/4, 448)  — R9 initial@0ms(0) pivot@167ms(45), commit 45
+PASS  T5b a deliberate stick 90 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 3/4 actionable, 1344 damage; R8 1/4, 448)  — R9 initial@0ms(0) pivot@167ms(90), commit 90
+PASS  T5c a deliberate stick 180 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 3/4 actionable, 1344 damage; R8 1/4, 448)  — R9 initial@0ms(0) pivot@167ms(-180), commit 180
+PASS  T5d a deliberate keys 90 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 3/4 actionable, 1344 damage; R8 1/4, 448)  — R9 initial@0ms(0) pivot@167ms(90), commit 90
+FAIL  T5e a deliberate keys 180 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 2/4 actionable, 1344 damage; R8 1/4, 448)  — R9 initial@0ms(0) pivot@167ms(-178), commit -163
+PASS  T6 a pivot, then the stick back to neutral: the last deliberate heading is kept (no snap back to the first lock)  — R9 initial@0ms(0) pivot@167ms(90), commit 90; R8 commit -41
+PASS  T7a an explicit drag while the stick retreats: the drag owns the heading; locomotion never overrides it  — R9 initial@0ms(0) explicit@50ms(90), commit 90; R8 commit 90
+PASS  T7b a drag, the drag back to centre, then the stick the other way: the explicit aim is kept (R8 fell through to the stick: -90 deg)  — R9 initial@0ms(0) explicit@50ms(90), commit 90
+PASS  T8 deliberate mouse aim while walking the other way: the mouse owns the heading  — R9 initial@0ms(0) explicit@50ms(88), commit 90; R8 commit 90
+PASS  T9 all five lock slots filled ahead before the pivot (5 held), then a 90 deg pivot: the pivot owns the heading and the fan flies at the new group; no slot frees for it, so the new group gets fan pellets, not directed ones (REPORTED, not a lock-replacement system): R9 5 locks, 0 actionable, 0 directed, 1344 damage  — R9 initial@0ms(-8) pivot@667ms(90)
+PASS  T10b a pivot to a moving group, through the wind-up: the pivot anchors on the group and tracks it; at least as much served as R8 (R9 896, R8 896)  — R9 initial@0ms(0) pivot@167ms(90), commit 172, act 0/4
+PASS  T17a a thumb 15 deg off the group (stick at 75): the pivot takes the GROUP's bearing (92 deg), not the stick's, and keeps the Super off the first lock (R9 commit 143, R8 commit -75)  — R9 initial@0ms(0) pivot@167ms(92), 448 vs R8 448
+PASS  T17b (a known limit, reported) a thumb 20 deg off a group behind while walking away from it: the group leaves the 22 deg gate before 160 ms, so R9 keeps the initial aim (initial); it is never worse than R8 and never fires at empty floor (R9 448, R8 448)  — R9 initial@0ms(0), commit -13
+PASS  T18 a pivot into a crowd of 12: the discharge goes into the crowd (R9 6034 damage, 10 kills; R8 448). REPORTED: walking into the crowd spreads its locks, so only 1/5 are still in the sector at the launch; the fan does the work  — R9 initial@0ms(0) pivot@167ms(90)
+PASS  T19 the anchor killed before the release: the aim holds the dead anchor's bearing (no snap to the first lock), the survivors beside it stay in the sector (R9 2 actionable, 1344 damage; R8 896)  — R9 initial@0ms(0) pivot@167ms(90), commit 90
+PASS  T12 a retreat straight away from the crowd, nothing that way: no pivot (no enemy in the new cone), the Super still fires at the crowd  — R9 initial@0ms(0), commit 5, refused departures 1
+PASS  T13 weaving left / right every 233 ms, nothing that way: no pivot (no enemy in the new cone), the Super still fires at the crowd  — R9 initial@0ms(0), commit -12, refused departures 4
+PASS  T14 the stick swung to 180 through the wind-up: the launch keeps the committed heading  — commit 0, launch 0
+FAIL  over every R9 cast in this section: five pellets spawned, none over 22 deg from the committed heading (worst 20.8 deg), no pellet merged
+
+== 4. one heading: the cone, the actionable split, the release and the launch agree
+FAIL  T5b: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (30 ticks, intent pivot)  — {"bad":0,"coneOff":0,"drawn":"25/30","dCommit":0,"dLaunch":null}
+FAIL  T11b: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (60 ticks, intent pivot)  — {"bad":0,"coneOff":0,"drawn":"55/60","dCommit":0,"dLaunch":null}
+FAIL  T15: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (48 ticks, intent pivot)  — {"bad":0,"coneOff":0,"drawn":"43/48","dCommit":0,"dLaunch":null}
+
+== 5. cancellation on the R9 link: real touch events through the HUD Super button
+PASS  quickTap: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  holdRelease: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenMoveAndLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  touchCancel: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  pageHiddenThenLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  suppressedUntilBeforeLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenNewTap: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  resetThenNewPressSameSpot: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+FAIL  a hold that pivoted and was cancelled by focus loss leaves nothing behind: the next fresh hold starts on its initial aim and casts once  — {"mid":"initial","casts":1,"after":{"intent":"initial","h0":2.0496116334376873,"heading":2.0496116334376873,"trans":[{"t":0,"to":"initial","deg":117}]}}
+PASS  pause during a hold, the finger lifts while paused, resume, then a new tap: the paused hold never casts, the new tap casts once  — {"casts":1,"phase":"idle","aiming":false,"extra":{"castsBeforeNewTap":0}}
+PASS  the hero dies during a hold, then the finger lifts: no cast, nothing left targeting  — {"casts":0,"phase":"idle","aiming":false,"extra":null}
+PASS  restart through the pause menu during a hold, the finger lifts in the new run, then a new tap: the stale lift casts nothing, the new tap casts once  — {"casts":1,"phase":"idle","aiming":false,"extra":{"staleCasts":0}}
+
+== 6. restarts
+PASS  restart twice (the diagnostic link): one install each run, intent and bounded on, no intent state carried over, the same listener counts  — [{"ti":true,"tb":true,"idle":true,"post":15,"vis":3},{"ti":true,"tb":true,"idle":true,"post":15,"vis":3},{"ti":true,"tb":true,"idle":true,"post":15,"vis":3}]
+PASS  quit to title: no B2 and no listener left  — {"b2":false,"vis":2}
+
+== 7. scope
+PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
+PASS  R9 touches only the Super input: src changes since f5f2213 (B2-R8 final) are b2Super.js (the intent branch) and debug.js (the flag)  — ["src/systems/b2Super.js","src/systems/debug.js"]
+PASS  byte-identical to f5f2213: the R7 visibility correction, the pellet diagnostic, the approved shield and Super art, the Super button, the joystick, the HUD, the camera, Player, Bullet, Enemy, GameScene and config  — []
+PASS  R8's own lines are kept: the b2Super.js diff removes nothing but the import line and the two-line heading update it now branches around (flag off runs them unchanged)  — ["-import { isB2CancelFix, isB2TargetBound } from './debug.js';","-      const h = headingSource(p);","-      if (h != null) st.heading = h;"]
+
+41/47 passed
+FAILED:
+  - T5e a deliberate keys 180 deg pivot: the pivot owns the heading (within 22 deg of the new group), the new group's locks are actionable and served (R9 2/4 actionable, 1344 damage; R8 1/4, 448)
+  - over every R9 cast in this section: five pellets spawned, none over 22 deg from the committed heading (worst 20.8 deg), no pellet merged
+  - T5b: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (30 ticks, intent pivot)
+  - T11b: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (60 ticks, intent pivot)
+  - T15: every held tick the cone the frame drew and the actionable / remembered split it drew use one heading, the split is exactly that heading's sector, and the release commits that heading and the launch keeps it (48 ticks, intent pivot)
+  - a hold that pivoted and was cancelled by focus loss leaves nothing behind: the next fresh hold starts on its initial aim and casts once

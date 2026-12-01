@@ -32,7 +32,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "tap",
@@ -64,7 +67,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "tap",
@@ -96,7 +102,45 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": {},
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "tap",
+   "intent": "tap",
+   "trans": "",
+   "h0": 0,
+   "coneAtRelease": 0,
+   "committed": 0,
+   "launchFan": 0,
+   "bearings": [
+    -15,
+    -7,
+    0,
+    8,
+    15
+   ],
+   "locks": 0,
+   "actionable": 0,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 2240,
+   "kills": 5,
+   "contacts": 5,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {},
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "tap",
@@ -128,7 +172,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": {},
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -164,7 +211,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -196,7 +246,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -230,7 +283,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": 0,
+   "committed": 0,
+   "launchFan": 0,
+   "bearings": [
+    -12,
+    -10,
+    0,
+    0,
+    12
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 12.5,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -264,7 +357,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -300,7 +396,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -332,7 +431,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -366,7 +468,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -4,
+   "committed": -4,
+   "launchFan": -3,
+   "bearings": [
+    -18,
+    -14,
+    -4,
+    -3,
+    11
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 14.8,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -400,7 +542,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -436,7 +581,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -468,7 +616,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -502,7 +653,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -9,
+   "committed": -9,
+   "launchFan": -9,
+   "bearings": [
+    -21,
+    -18,
+    -9,
+    -7,
+    4
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 13.2,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -536,7 +727,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -572,7 +766,10 @@
    "merged": 1,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -604,7 +801,10 @@
    "merged": 1,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -638,7 +838,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(-31)",
+   "h0": -31,
+   "coneAtRelease": -55,
+   "committed": -55,
+   "launchFan": -55,
+   "bearings": [
+    -59,
+    -56,
+    -54,
+    -57,
+    -62
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 7.5,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 4590,
+   "kills": 7,
+   "contacts": 11,
+   "merged": 6,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -672,23 +912,195 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
   "id": "T4b",
   "name": "strafing at +90 from before the press, a 2nd group along the strafe",
   "ORIG": {
-   "err": "page.evaluate: Error: no lanes\n    at window.__laneN (eval at evaluate (:311:30), <anonymous>:15:11)\n    at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:3:11)\n    at eval (eval "
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -90,
+   "launchFan": -90,
+   "bearings": [
+    -105,
+    -90,
+    -90,
+    -90,
+    -75
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
-   "err": "page.evaluate: Error: no lanes\n    at window.__laneN (eval at evaluate (:311:30), <anonymous>:15:11)\n    at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:3:11)\n    at eval (eval "
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -90,
+   "launchFan": -90,
+   "bearings": [
+    -105,
+    -90,
+    -90,
+    -90,
+    -75
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
-   "err": "page.evaluate: Error: no lanes\n    at window.__laneN (eval at evaluate (:311:30), <anonymous>:15:11)\n    at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:3:11)\n    at eval (eval "
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(90)",
+   "h0": 90,
+   "coneAtRelease": -90,
+   "committed": -90,
+   "launchFan": -90,
+   "bearings": [
+    -105,
+    -90,
+    -90,
+    -90,
+    -75
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(90)",
+   "h0": 90,
+   "coneAtRelease": -90,
+   "committed": -90,
+   "launchFan": -90,
+   "bearings": [
+    -105,
+    -90,
+    -90,
+    -90,
+    -75
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
-   "err": "page.evaluate: Error: no lanes\n    at window.__laneN (eval at evaluate (:311:30), <anonymous>:15:11)\n    at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:3:11)\n    at eval (eval "
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(90)",
+   "h0": 90,
+   "coneAtRelease": -90,
+   "committed": -90,
+   "launchFan": -90,
+   "bearings": [
+    -105,
+    -90,
+    -90,
+    -90,
+    -75
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -724,7 +1136,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -756,7 +1171,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -790,7 +1208,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(45)",
+   "h0": 0,
+   "coneAtRelease": 45,
+   "committed": 45,
+   "launchFan": 45,
+   "bearings": [
+    30,
+    45,
+    45,
+    45,
+    60
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -824,7 +1282,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -860,7 +1321,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -892,7 +1356,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -926,7 +1393,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -960,7 +1467,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -996,7 +1506,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1028,15 +1541,18 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@167ms(-180)",
    "h0": 0,
-   "coneAtRelease": -180,
-   "committed": -180,
+   "coneAtRelease": 180,
+   "committed": 180,
    "launchFan": -180,
    "bearings": [
     165,
@@ -1062,9 +1578,12 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
-  "R9NG": {
+  "R9NA": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@167ms(-180)",
@@ -1096,7 +1615,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(-180)",
+   "h0": 0,
+   "coneAtRelease": 180,
+   "committed": 180,
+   "launchFan": -180,
+   "bearings": [
+    165,
+    -180,
+    -180,
+    -180,
+    -165
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1132,7 +1691,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1164,7 +1726,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -1198,7 +1763,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -1232,7 +1837,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1268,7 +1876,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1300,43 +1911,49 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(0) pivot@167ms(165)",
+   "trans": "initial@0ms(0) pivot@167ms(-178)",
    "h0": 0,
-   "coneAtRelease": 165,
-   "committed": 165,
-   "launchFan": 165,
+   "coneAtRelease": -163,
+   "committed": -163,
+   "launchFan": -163,
    "bearings": [
-    150,
-    158,
-    165,
-    173,
-    -180
+    -178,
+    -171,
+    -161,
+    -156,
+    -151
    ],
    "locks": 4,
-   "actionable": 0,
-   "remembered": 4,
+   "actionable": 2,
+   "remembered": 2,
    "maxDevDeg": 15,
-   "directed": 0,
-   "fan": 5,
+   "directed": 2,
+   "fan": 3,
    "spawned": 5,
-   "intendedHit": 0,
-   "actionableHit": 0,
-   "effDamage": 0,
-   "kills": 0,
-   "contacts": 0,
-   "merged": 0,
+   "intendedHit": 3,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 2,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
-  "R9NG": {
+  "R9NA": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@167ms(165)",
@@ -1368,7 +1985,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(-178)",
+   "h0": 0,
+   "coneAtRelease": -163,
+   "committed": -163,
+   "launchFan": -163,
+   "bearings": [
+    -178,
+    -171,
+    -161,
+    -156,
+    -151
+   ],
+   "locks": 4,
+   "actionable": 2,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1404,7 +2061,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1436,7 +2096,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -1470,7 +2133,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    90,
+    90,
+    90,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -1504,7 +2207,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1540,7 +2246,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1572,7 +2281,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -1606,7 +2318,47 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "explicit",
+   "trans": "initial@0ms(0) explicit@50ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    95,
+    94,
+    95
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "explicit": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -1640,7 +2392,10 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1676,7 +2431,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1708,7 +2466,10 @@
    "merged": 4,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -1742,7 +2503,47 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "explicit",
+   "trans": "initial@0ms(0) explicit@50ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    93,
+    92,
+    93,
+    105
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "explicit": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -1776,7 +2577,10 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -1812,7 +2616,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1844,7 +2651,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -1878,7 +2688,47 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "explicit",
+   "trans": "initial@0ms(0) explicit@50ms(88)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    94,
+    94,
+    95
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "explicit": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -1912,43 +2762,52 @@
    "commitsBy": {
     "explicit": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
   "id": "T9",
-  "name": "five slots filled ahead, then a 90 deg pivot to 3 more",
+  "name": "five slots filled ahead (a tight cluster), then a 90 deg pivot to 3 more",
   "ORIG": {
    "input": "hold-locks",
    "intent": null,
    "trans": null,
    "h0": null,
    "coneAtRelease": 90,
-   "committed": -52,
-   "launchFan": -52,
+   "committed": -49,
+   "launchFan": -49,
    "bearings": [
-    90,
-    -32,
-    -54,
-    -47,
+    -28,
+    -34,
+    -51,
+    -45,
     -40
    ],
    "locks": 5,
    "actionable": 5,
    "remembered": 0,
-   "maxDevDeg": 142.1,
+   "maxDevDeg": 20.7,
    "directed": 5,
    "fan": 0,
    "spawned": 5,
    "intendedHit": 5,
    "actionableHit": 5,
-   "effDamage": 3136,
-   "kills": 7,
-   "contacts": 7,
+   "effDamage": 2240,
+   "kills": 5,
+   "contacts": 5,
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": {
+    "locks": 5,
+    "intent": null
+   },
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -1956,19 +2815,181 @@
    "trans": null,
    "h0": null,
    "coneAtRelease": 90,
-   "committed": -52,
-   "launchFan": -52,
+   "committed": -49,
+   "launchFan": -49,
    "bearings": [
-    -67,
-    -32,
-    -54,
-    -47,
+    -28,
+    -34,
+    -51,
+    -45,
     -40
    ],
    "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 20.7,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 2240,
+   "kills": 5,
+   "contacts": 5,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": {
+    "locks": 5,
+    "intent": null
+   },
+   "killed": false
+  },
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-8) pivot@667ms(90)",
+   "h0": -8,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    90,
+    98,
+    105
+   ],
+   "locks": 5,
+   "actionable": 0,
+   "remembered": 5,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": {
+    "locks": 5,
+    "intent": "initial"
+   },
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-8) pivot@667ms(90)",
+   "h0": -8,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    90,
+    98,
+    105
+   ],
+   "locks": 5,
+   "actionable": 0,
+   "remembered": 5,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": {
+    "locks": 5,
+    "intent": "initial"
+   },
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-8) pivot@667ms(90)",
+   "h0": -8,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    90,
+    98,
+    105
+   ],
+   "locks": 5,
+   "actionable": 0,
+   "remembered": 5,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": {
+    "locks": 5,
+    "intent": "initial"
+   },
+   "killed": false
+  }
+ },
+ {
+  "id": "T17a",
+  "name": "analog pivot 15 deg off a group at +90 (stick at +75), a long hold while walking",
+  "ORIG": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 75,
+   "committed": -75,
+   "launchFan": -75,
+   "bearings": [
+    -141,
+    -173,
+    -76,
+    151,
+    -60
+   ],
+   "locks": 4,
    "actionable": 4,
-   "remembered": 1,
-   "maxDevDeg": 20,
+   "remembered": 0,
+   "maxDevDeg": 133.9,
    "directed": 4,
    "fan": 1,
    "spawned": 5,
@@ -1980,47 +3001,421 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
+  },
+  "R8": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 75,
+   "committed": -75,
+   "launchFan": -75,
+   "bearings": [
+    -90,
+    -82,
+    -76,
+    -67,
+    -60
+   ],
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(-14) pivot@667ms(90)",
-   "h0": -14,
-   "coneAtRelease": 90,
-   "committed": 90,
-   "launchFan": 90,
+   "trans": "initial@0ms(0) pivot@167ms(92)",
+   "h0": 0,
+   "coneAtRelease": 143,
+   "committed": 143,
+   "launchFan": 143,
    "bearings": [
-    75,
-    83,
-    90,
-    98,
-    105
+    128,
+    136,
+    143,
+    151,
+    158
    ],
-   "locks": 5,
+   "locks": 4,
    "actionable": 1,
-   "remembered": 4,
+   "remembered": 3,
    "maxDevDeg": 15,
-   "directed": 0,
-   "fan": 5,
+   "directed": 1,
+   "fan": 4,
    "spawned": 5,
    "intendedHit": 1,
    "actionableHit": 1,
-   "effDamage": 1344,
-   "kills": 3,
-   "contacts": 3,
-   "merged": 2,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(75)",
+   "h0": 0,
+   "coneAtRelease": 75,
+   "committed": 75,
+   "launchFan": 75,
+   "bearings": [
+    60,
+    68,
+    75,
+    83,
+    90
+   ],
+   "locks": 3,
+   "actionable": 0,
+   "remembered": 3,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 0,
+   "kills": 0,
+   "contacts": 0,
+   "merged": 1,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(-14) pivot@667ms(90)",
-   "h0": -14,
+   "trans": "initial@0ms(0) pivot@167ms(92)",
+   "h0": 0,
+   "coneAtRelease": 143,
+   "committed": 143,
+   "launchFan": 143,
+   "bearings": [
+    128,
+    136,
+    143,
+    151,
+    158
+   ],
+   "locks": 4,
+   "actionable": 1,
+   "remembered": 3,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T17b",
+  "name": "analog pivot 20 deg off a group behind (stick at 160), a long hold while walking",
+  "ORIG": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 160,
+   "committed": -13,
+   "launchFan": -13,
+   "bearings": [
+    -116,
+    -21,
+    -13,
+    -6,
+    2
+   ],
+   "locks": 2,
+   "actionable": 2,
+   "remembered": 0,
+   "maxDevDeg": 103.1,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
+  },
+  "R8": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 160,
+   "committed": -13,
+   "launchFan": -13,
+   "bearings": [
+    -28,
+    -21,
+    -13,
+    -6,
+    2
+   ],
+   "locks": 2,
+   "actionable": 1,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
+  },
+  "R9": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -13,
+   "committed": -13,
+   "launchFan": -13,
+   "bearings": [
+    -28,
+    -21,
+    -13,
+    -6,
+    2
+   ],
+   "locks": 1,
+   "actionable": 1,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 1,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -13,
+   "committed": -13,
+   "launchFan": -13,
+   "bearings": [
+    -28,
+    -21,
+    -13,
+    -6,
+    2
+   ],
+   "locks": 1,
+   "actionable": 1,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 1,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(160)",
+   "h0": 0,
+   "coneAtRelease": 160,
+   "committed": 160,
+   "launchFan": 160,
+   "bearings": [
+    145,
+    153,
+    160,
+    168,
+    175
+   ],
+   "locks": 1,
+   "actionable": 0,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 0,
+   "actionableHit": 0,
+   "effDamage": 0,
+   "kills": 0,
+   "contacts": 0,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T18",
+  "name": "pivot into a crowd of 12 at +90 (1 grunt ahead, nearest)",
+  "ORIG": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -50,
+   "launchFan": -50,
+   "bearings": [
+    150,
+    90,
+    -52,
+    58,
+    30
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 160.2,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 5302,
+   "kills": 8,
+   "contacts": 12,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
+  },
+  "R8": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -50,
+   "launchFan": -50,
+   "bearings": [
+    -65,
+    -57,
+    -52,
+    -42,
+    -35
+   ],
+   "locks": 5,
+   "actionable": 1,
+   "remembered": 4,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
+  },
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
    "coneAtRelease": 90,
    "committed": 90,
    "launchFan": 90,
@@ -2038,17 +3433,279 @@
    "directed": 0,
    "fan": 5,
    "spawned": 5,
-   "intendedHit": 1,
+   "intendedHit": 2,
    "actionableHit": 1,
-   "effDamage": 1344,
-   "kills": 3,
-   "contacts": 3,
-   "merged": 2,
+   "effDamage": 6034,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 3,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    90,
+    98,
+    105
+   ],
+   "locks": 5,
+   "actionable": 1,
+   "remembered": 4,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 1,
+   "effDamage": 6034,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    75,
+    83,
+    90,
+    98,
+    105
+   ],
+   "locks": 5,
+   "actionable": 1,
+   "remembered": 4,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 1,
+   "effDamage": 6034,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  }
+ },
+ {
+  "id": "T19",
+  "name": "pivot to 3 grunts at +90 (-8, 0, +8 deg), the centre one killed before the release",
+  "ORIG": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -48,
+   "launchFan": -48,
+   "bearings": [
+    -63,
+    -55,
+    -48,
+    111,
+    69
+   ],
+   "locks": 3,
+   "actionable": 3,
+   "remembered": 0,
+   "maxDevDeg": 158.6,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1792,
+   "kills": 4,
+   "contacts": 3,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": true
+  },
+  "R8": {
+   "input": "hold-locks",
+   "intent": null,
+   "trans": null,
+   "h0": null,
+   "coneAtRelease": 90,
+   "committed": -48,
+   "launchFan": -48,
+   "bearings": [
+    -63,
+    -55,
+    -48,
+    -40,
+    -33
+   ],
+   "locks": 3,
+   "actionable": 1,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 896,
+   "kills": 2,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": null,
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": true
+  },
+  "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    69,
+    83,
+    90,
+    98,
+    111
+   ],
+   "locks": 3,
+   "actionable": 2,
+   "remembered": 1,
+   "maxDevDeg": 20.8,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 2,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": true
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    69,
+    83,
+    90,
+    98,
+    111
+   ],
+   "locks": 3,
+   "actionable": 2,
+   "remembered": 1,
+   "maxDevDeg": 20.8,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 2,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": true
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 90,
+   "committed": 90,
+   "launchFan": 90,
+   "bearings": [
+    69,
+    83,
+    90,
+    98,
+    111
+   ],
+   "locks": 3,
+   "actionable": 2,
+   "remembered": 1,
+   "maxDevDeg": 20.8,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 2,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 2,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": true
   }
  },
  {
@@ -2084,7 +3741,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2116,7 +3776,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -2150,7 +3813,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(-10)",
+   "h0": -10,
+   "coneAtRelease": -10,
+   "committed": -10,
+   "launchFan": -10,
+   "bearings": [
+    -25,
+    -13,
+    -10,
+    -6,
+    7
+   ],
+   "locks": 5,
+   "actionable": 4,
+   "remembered": 1,
+   "maxDevDeg": 17.6,
+   "directed": 3,
+   "fan": 2,
+   "spawned": 5,
+   "intendedHit": 4,
+   "actionableHit": 4,
+   "effDamage": 2240,
+   "kills": 5,
+   "contacts": 5,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -2184,7 +3887,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2220,7 +3926,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2252,22 +3961,25 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@167ms(90)",
    "h0": 0,
-   "coneAtRelease": 90,
-   "committed": 90,
-   "launchFan": 90,
+   "coneAtRelease": 172,
+   "committed": 172,
+   "launchFan": 172,
    "bearings": [
-    75,
-    83,
-    90,
-    98,
-    105
+    157,
+    165,
+    172,
+    180,
+    -173
    ],
    "locks": 4,
    "actionable": 0,
@@ -2276,19 +3988,22 @@
    "directed": 0,
    "fan": 5,
    "spawned": 5,
-   "intendedHit": 1,
+   "intendedHit": 2,
    "actionableHit": 0,
-   "effDamage": 448,
-   "kills": 1,
-   "contacts": 1,
-   "merged": 0,
+   "effDamage": 896,
+   "kills": 2,
+   "contacts": 2,
+   "merged": 8,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
-  "R9NG": {
+  "R9NA": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@167ms(90)",
@@ -2320,7 +4035,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NG": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "h0": 0,
+   "coneAtRelease": 172,
+   "committed": 172,
+   "launchFan": 172,
+   "bearings": [
+    157,
+    165,
+    172,
+    180,
+    -173
+   ],
+   "locks": 4,
+   "actionable": 0,
+   "remembered": 4,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 2,
+   "actionableHit": 0,
+   "effDamage": 896,
+   "kills": 2,
+   "contacts": 2,
+   "merged": 8,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2356,7 +4111,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2388,7 +4146,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -2422,7 +4183,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": 0,
+   "committed": 0,
+   "launchFan": 0,
+   "bearings": [
+    -15,
+    -7,
+    0,
+    8,
+    15
+   ],
+   "locks": 1,
+   "actionable": 1,
+   "remembered": 0,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 0,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -2456,7 +4257,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2492,7 +4296,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2524,9 +4331,49 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(0) pivot@450ms(164) pivot@733ms(-123)",
+   "h0": 0,
+   "coneAtRelease": 176,
+   "committed": 176,
+   "launchFan": 176,
+   "bearings": [
+    161,
+    172,
+    176,
+    -176,
+    -169
+   ],
+   "locks": 3,
+   "actionable": 1,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 1,
+   "fan": 4,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 1,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 1,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 2,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
    "input": "hold-locks",
    "intent": "pivot",
    "trans": "initial@0ms(0) pivot@450ms(145)",
@@ -2558,22 +4405,25 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 1
+   "pivotsNoTarget": 1,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(0) pivot@233ms(73)",
+   "trans": "initial@0ms(0) pivot@233ms(73) pivot@450ms(164) pivot@733ms(-123) pivot@950ms(-47)",
    "h0": 0,
-   "coneAtRelease": -30,
-   "committed": -30,
-   "launchFan": -30,
+   "coneAtRelease": -47,
+   "committed": -47,
+   "launchFan": -47,
    "bearings": [
-    -45,
-    -37,
-    -30,
-    -22,
-    -15
+    -62,
+    -54,
+    -47,
+    -39,
+    -32
    ],
    "locks": 3,
    "actionable": 0,
@@ -2587,12 +4437,15 @@
    "effDamage": 0,
    "kills": 0,
    "contacts": 0,
-   "merged": 3,
+   "merged": 10,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2628,7 +4481,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2660,7 +4516,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -2694,7 +4553,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 1
+   "pivotsNoTarget": 1,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": 5,
+   "committed": 5,
+   "launchFan": 5,
+   "bearings": [
+    -4,
+    4,
+    5,
+    14,
+    -4
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 9.1,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6930,
+   "kills": 12,
+   "contacts": 18,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 1,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -2728,7 +4627,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2764,7 +4666,10 @@
    "merged": 1,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2796,7 +4701,10 @@
    "merged": 1,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -2830,12 +4738,52 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 4
+   "pivotsNoTarget": 4,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": -12,
+   "committed": -12,
+   "launchFan": -12,
+   "bearings": [
+    -20,
+    -17,
+    -8,
+    -7,
+    4
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 16.3,
+   "directed": 5,
+   "fan": 0,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 4,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(0) pivot@167ms(90)",
+   "trans": "initial@0ms(0) pivot@167ms(90) pivot@400ms(-90) pivot@633ms(90) pivot@867ms(-90)",
    "h0": 0,
    "coneAtRelease": -90,
    "committed": -90,
@@ -2864,7 +4812,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -2900,7 +4851,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -2932,7 +4886,10 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -2966,7 +4923,47 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "initial",
+   "trans": "initial@0ms(0)",
+   "h0": 0,
+   "coneAtRelease": 0,
+   "committed": 0,
+   "launchFan": 0,
+   "bearings": [
+    -11,
+    -9,
+    0,
+    0,
+    11
+   ],
+   "locks": 5,
+   "actionable": 5,
+   "remembered": 0,
+   "maxDevDeg": 11,
+   "directed": 4,
+   "fan": 1,
+   "spawned": 5,
+   "intendedHit": 5,
+   "actionableHit": 5,
+   "effDamage": 6716,
+   "kills": 10,
+   "contacts": 16,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "initial": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -3000,7 +4997,10 @@
    "commitsBy": {
     "initial": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -3036,7 +5036,10 @@
    "merged": 1,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -3068,12 +5071,52 @@
    "merged": 2,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(-40) pivot@367ms(-4)",
+   "trans": "initial@0ms(-40) pivot@383ms(14)",
+   "h0": -40,
+   "coneAtRelease": -15,
+   "committed": -15,
+   "launchFan": -15,
+   "bearings": [
+    -30,
+    -22,
+    -15,
+    -7,
+    0
+   ],
+   "locks": 2,
+   "actionable": 0,
+   "remembered": 2,
+   "maxDevDeg": 15,
+   "directed": 0,
+   "fan": 5,
+   "spawned": 5,
+   "intendedHit": 1,
+   "actionableHit": 0,
+   "effDamage": 448,
+   "kills": 1,
+   "contacts": 1,
+   "merged": 2,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-40) pivot@383ms(-3)",
    "h0": -40,
    "coneAtRelease": 40,
    "committed": 40,
@@ -3102,22 +5145,25 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
    "intent": "pivot",
-   "trans": "initial@0ms(-40) pivot@367ms(-4)",
+   "trans": "initial@0ms(-40) pivot@383ms(14)",
    "h0": -40,
-   "coneAtRelease": 40,
-   "committed": 40,
-   "launchFan": 40,
+   "coneAtRelease": -15,
+   "committed": -15,
+   "launchFan": -15,
    "bearings": [
-    25,
-    33,
-    40,
-    48,
-    55
+    -30,
+    -22,
+    -15,
+    -7,
+    0
    ],
    "locks": 2,
    "actionable": 0,
@@ -3131,12 +5177,15 @@
    "effDamage": 448,
    "kills": 1,
    "contacts": 1,
-   "merged": 0,
+   "merged": 2,
    "casts": 1,
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  },
  {
@@ -3172,7 +5221,10 @@
    "merged": 3,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R8": {
    "input": "hold-locks",
@@ -3204,7 +5256,10 @@
    "merged": 0,
    "casts": 1,
    "commitsBy": null,
-   "pivotsNoTarget": null
+   "pivotsNoTarget": null,
+   "reanchors": null,
+   "mid": null,
+   "killed": false
   },
   "R9": {
    "input": "hold-locks",
@@ -3238,7 +5293,47 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
+  },
+  "R9NA": {
+   "input": "hold-locks",
+   "intent": "pivot",
+   "trans": "initial@0ms(-90) pivot@167ms(0)",
+   "h0": -90,
+   "coneAtRelease": 0,
+   "committed": 0,
+   "launchFan": 0,
+   "bearings": [
+    -15,
+    0,
+    0,
+    0,
+    15
+   ],
+   "locks": 4,
+   "actionable": 3,
+   "remembered": 1,
+   "maxDevDeg": 15,
+   "directed": 2,
+   "fan": 3,
+   "spawned": 5,
+   "intendedHit": 3,
+   "actionableHit": 3,
+   "effDamage": 1344,
+   "kills": 3,
+   "contacts": 3,
+   "merged": 3,
+   "casts": 1,
+   "commitsBy": {
+    "pivot": 1
+   },
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   },
   "R9NG": {
    "input": "hold-locks",
@@ -3272,7 +5367,10 @@
    "commitsBy": {
     "pivot": 1
    },
-   "pivotsNoTarget": 0
+   "pivotsNoTarget": 0,
+   "reanchors": 0,
+   "mid": null,
+   "killed": false
   }
  }
 ]

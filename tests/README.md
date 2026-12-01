@@ -2524,6 +2524,39 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
   Cannon's: K-weighting counts its 2–8 kHz energy heavily.
 
 
+## The B2-R9 rig (`&b2ti=1`, directional intent)
+
+- `smoke-b2r9.mjs [--only=3,5]` (standalone, :5173). The conditions are in `M`, all on the closure base
+  (`b2a=B2RE`, `b2aura`, `b2pf`, `b2fc`): `CTL` (historical unbounded), `R8` (`b2tb=1`), `R9` (`b2tb=1&b2ti=1`),
+  `DIAG` (R9 + `b2pd=2`).
+
+  Sections:
+  - §0 flags (`b2ti` needs `b2tb=1` and `b2c=1`);
+  - §1 the frozen audio: B2RE pinned bit for bit at 44.1 and 48 kHz, every audio module byte-identical to `803155a`,
+    and the R9 links play B2RE from the worker;
+  - §2 parity: the R9 links = the R8 link tick for tick (F taps, movement, Broken Wings; three fights);
+  - §3 the input contract: staged, killable scenarios (`S`, the same code as
+    `docs/evidence/b2-r9/tools/ti-lib.mjs`), each on R8 and R9 in a fresh page;
+  - §4 one heading: every held tick, the cone the frame drew (`drawView`) and the actionable split use one heading,
+    and the release commits it and the launch keeps it;
+  - §5 cancellation with real touch on the R9 link (the R8 matrix and flows), plus a two-finger pivot (the HUD move
+    joystick driven by a second CDP touch) cancelled by blur;
+  - §6 restarts; §7 scope (only `b2Super.js` and `debug.js` change since `f5f2213`).
+- **The analog stick:** `Player.setMoveInput({ x, y, force })` called directly is a real analog vector, and it
+  persists (GameScene's keyboard path only zeroes it after keys were down). The rig's `__move` keys are 8-way:
+  their direction can sit up to 22.5° off a target.
+- **In a touch context, drive the stick with a real second finger** on the left half (the floating joystick) instead
+  of calling `setMoveInput`: a direct call there did not move the hero in the cancellation section.
+- **The pellet diagnostic consumes `superInput.state.launch`** (it nulls it when it records the cast). Read the
+  launch angle from the cast record (`pelletDiag.export().casts[...].angle`), the commit from
+  `intentView().committed`.
+- **Collinear targets merge pellets by design:** a directed pellet and the fan slot at the same bearing overlap, and
+  the brief forbids spreading them. Report `merged`, don't fail on it.
+- **A long stick-held hold walks the hero:** bearings to the group change as the hero approaches it, so locks
+  acquired early can leave the ±22° sector by the release. T17 and T18 in the matrix show it.
+- R9's tools are in `docs/evidence/b2-r9/tools`: `ti.mjs` (the matrix, with `--conds=ORIG,R8,R9,R9NA,R9NG` and
+  `--knob=pivotMs:240`), `ti-lib.mjs`, `balance.py`, `r9film.mjs` + `tile.py`.
+
 ## The B2-R8 rig (`&b2a=B2RE`, `&b2tb=1`, `&b2fc=1`)
 
 - `smoke-b2r8.mjs [--only=1,4]` (standalone, :5173; Chromium with
