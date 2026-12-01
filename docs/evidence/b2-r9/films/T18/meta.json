@@ -1,0 +1,27 @@
+{
+ "id": "T18",
+ "name": "pivot into a crowd of 12 at +90 (1 grunt ahead, nearest)",
+ "conds": {
+  "ORIG": {
+   "locks": 5,
+   "actionable": 5,
+   "directed": 5,
+   "maxDev": 153.1,
+   "intent": null
+  },
+  "R8": {
+   "locks": 5,
+   "actionable": 1,
+   "directed": 1,
+   "maxDev": 15,
+   "intent": null
+  },
+  "R9": {
+   "locks": 5,
+   "actionable": 1,
+   "directed": 0,
+   "maxDev": 15,
+   "intent": "pivot"
+  }
+ }
+}

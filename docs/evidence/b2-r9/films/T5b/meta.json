@@ -1,0 +1,27 @@
+{
+ "id": "T5b",
+ "name": "deliberate 90 deg stick pivot (1 ahead, 3 at +90)",
+ "conds": {
+  "ORIG": {
+   "locks": 4,
+   "actionable": 4,
+   "directed": 4,
+   "maxDev": 136,
+   "intent": null
+  },
+  "R8": {
+   "locks": 4,
+   "actionable": 1,
+   "directed": 1,
+   "maxDev": 15,
+   "intent": null
+  },
+  "R9": {
+   "locks": 4,
+   "actionable": 3,
+   "directed": 2,
+   "maxDev": 15,
+   "intent": "pivot"
+  }
+ }
+}
