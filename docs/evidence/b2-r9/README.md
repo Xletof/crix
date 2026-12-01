@@ -200,8 +200,122 @@ Rendered frames, the same inputs on each condition. Rows: original, R8, R9. Colu
 the locks), the wind-up, and the pellets in flight.
 - `T5b` (90° stick pivot): the original and R8 fire right, at the first lock. R9 fires into the cone.
 - `T18` (pivot into a crowd): R8 fires at the lone grunt. R9 fires into the crowd (a ×10 combo).
-- `T12` (retreat), `T17a` (15° off), `T19` (dead anchor), `T7b` (drag back to centre), `T2` (plain hold, all three
-  identical).
+- `T12` (retreat), `T17a` (15° off), `T19` (dead anchor), `T2` (plain hold, all three identical).
+- `T7b` (drag to +90, back to centre, then the stick at -90): the original fires everywhere (176.6°). R8 follows
+  the stick and serves 0 of 4. R9 keeps the drag (explicit) and serves 3 of 4.
+  - The R9 row is framed on another part of the arena. The hero stands on the same spot in all three rows
+    (`films/T7b/positions.txt`: 1102, 417 at the hold).
+  - Only the camera scroll differs (547 against 814). CameraDirector is frozen and unchanged: it leads along the
+    Super heading, as it did in R8, and under `b2ti` that heading is the kept drag direction.
+
+## The frozen audio (`smoke-b2r9` §1, §2)
+
+R9 touches no audio. Electric Ascension is HUMAN-PASS / FROZEN.
+- `B2RE` renders bit for bit as approved, at 44.1 kHz and at 48 kHz: the wind-up rush, event L / R, the three
+  impacts and the ascension stems, 6 of 6 identical at each rate.
+- Every audio module is byte-identical to `803155a`, the build the HUMAN approved: the Super kit, its worker, the
+  kit factory, the rifle voice, the rifle presentation, the routing and SFX.
+- The R9 and DIAG links play `B2RE`, rendered by the worker.
+- Three 1500-tick fights (MIXED s6, SWARM TIDE, MIXED s6 with god mode off), each with four Super taps and a
+  Broken Wings chain: the R9 and DIAG links match the R8 link tick for tick (rounds, Supers, kills, draws, events).
+  A tap owns no heading, so a tap fight cannot differ.
+
+## Cancellation (`cancel/fc9.*`, tool `tools/fc9.mjs`)
+
+R8's 22-flow cancellation matrix (real touch, focus and visibility events through the HUD Super button), run on
+the R8 link and the R9 link.
+- **All 22 flows are identical on every field:** casts, blasts, denials, the charge after, phase, locks, aiming,
+  dead press, button held, cancel reasons, stale releases, voice counts and page errors (none).
+- Every stale release still never casts: blur, blur + move, blur + drag, hidden page, touchcancel, suppression,
+  death and blur with a move-stick finger each give 0 casts with the charge kept (4).
+- A new tap or hold after a cancel casts once. Pause / resume, restart and quit-to-title during a hold behave as
+  on R8.
+- `smoke-b2r9` §5 repeats this on the R9 link with a deliberate two-finger joystick pivot cancelled by a blur.
+  The intent state clears on every cancel.
+
+## Regression suites (`suites/`)
+
+| suite | result |
+|---|---|
+| smoke-b2r9 (this rig) | 65/65 (re-run at HEAD on a freshly started dev server) |
+| smoke-b2r8 | 65/65 |
+| smoke-b2r7 | 58/58 |
+| smoke-b2r6 | 54/55 in the covering run; the one failure is §4 run without `--old`. §4 against the `d3ecad6` build: 3/3 (`smoke-b2r6-s4-vs-d3ecad6.txt`) |
+| smoke-b2r5 | 63/63 |
+| smoke-b2r4 | 97/97 |
+| smoke-b2r3 | 81/81 |
+| smoke-b2r2 | 62/62 |
+| smoke-b2r | 38/38 |
+| smoke-b2t | 37/37 |
+| smoke-b2c | 42/42 |
+| smoke-b2 | 76/76 |
+| smoke-b1 | 63/63 |
+| smoke-b0 | 37/37 |
+| smoke-fx-p2a3 | 84/85 in the covering run (§7 SWARM TIDE production BC vs P2-A2, first divergent tick 1280); §7 standalone: 12/12 (`smoke-fx-p2a3-s7-standalone.txt`) |
+| smoke-controls | PASS |
+| smoke-restart | PASS, 16 checks |
+| run-all | RUN-ALL-PENDING (running at the time of this commit) |
+
+**Harness notes:**
+- **Tick 1280 recurred.** The fx-p2a3 SWARM TIDE replay diverged at tick 1280 once, in the covering run. That is
+  the same fight and tick as register #10, P2-A3, and it passed 12/12 standalone.
+  - The fight sets no `b2` flag, so no R9 code runs in it. The cause is still unknown, and it stays an
+    unconfirmed harness flake. This recurrence was not captured with per-tick state.
+- **Tick 741:** no recurrence was seen in this round's runs. It is neither resolved nor shown to be inherited.
+
+## Recommendation for closing B2
+
+**Close B2 on the R9 link,** if the HUMAN's handset play agrees.
+- It keeps everything R8 got right: the ±22° bound, no backward or wide pellets, five pellets, the lock feedback,
+  the cancellation fix and the frozen audio.
+- It restores what R8's bound took from deliberate pivots. Staged pivots go from 448 to 1344, a pivot into a
+  crowd from 448 to 6034, and a drag back to centre from 0 to 1344.
+- Incidental input and strafing keep the aim.
+
+**What to feel for on the handset:**
+- Hold the Super, turn the stick firmly toward another group for a moment, and release. The cone should swing to
+  that group and stay on it when the thumb returns to neutral.
+- Strafe or nudge the stick while holding. The aim should stay on the fight.
+- Drag the Super button toward a group, then drag back to centre. The drag's aim should hold.
+- The trade: after a pivot the cone sits on an enemy, not under the thumb. Small stick moves inside the cone don't
+  steer it, and a pivot toward empty floor does nothing.
+
+**If R9's anchoring feels sticky** (the walking sweep in T15 is the weak case), R8 is the fallback: bounded, with
+the first-lock heading. The control link is historical only.
+
+**Known, not fixed:** five old locks fill every slot before a pivot, so the new group gets only the plain fan (T9).
+The matrix reproduces it. A lock-replacement rule is a design question for the HUMAN, and no system was added.
+
+## The complete recommended closure configuration
+
+```
+?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1
+```
+
+| flag | what it is | status |
+|---|---|---|
+| `visualPilot=v2c` | Visual Identity V2C | HUMAN-frozen |
+| `polish=p1` | P1 combat polish | HUMAN-frozen |
+| `fxPilot=p2a3` | P2-A3 weapon presentation | HUMAN-frozen |
+| `b2=B` | the B2-B weapon and economy | B2 package |
+| `b2r=4` | the B2-R4 wind-up hold, red fireball, armour shield | B2 package |
+| `b2iso=1` | audio-RNG isolation | B2 package |
+| `b2c=1` | hold-to-acquire Super on release | B2 package |
+| `b2aura=1` | B2-R5 enchanted shield aura | HUMAN-frozen |
+| `b2pf=1` | R7 pellet visibility (depth) | in every candidate |
+| `b2fc=1` | R8 cancellation fix | in every candidate |
+| `b2a=B2RE` | Electric Ascension Super audio | HUMAN-frozen |
+| `b2tb=1` | R8 bounded targeting | direction HUMAN-approved |
+| `b2ti=1` | R9 directional intent | awaiting the HUMAN verdict |
+
+`b0=` is only a telemetry label, and `b2pd=` is the diagnostic overlay; neither belongs in the closure.
+- Nothing here is frozen by this round or made a default.
+- Promoting the package to the default is a separate HUMAN decision. So is the B2 closure itself.
+
+**For the explosive shotgun:**
+- `systems/b2Super.js` now exposes one heading (`intentHeading`, `intentView()`). A next weapon can aim from it
+  instead of re-deriving direction.
+- The slot-saturation question above should be settled before another lock-based weapon builds on the same slots.
 
 ## Files
 

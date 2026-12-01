@@ -820,7 +820,29 @@ command, fix the line.*
       - R8 (bounded) `b2tb=1&b0=R9R8`;
       - R9 (bounded + intent) `b2tb=1&b2ti=1&b0=R9`;
       - diagnostic `b2tb=1&b2ti=1&b2pd=2&b0=R9DIAG`.
-    - **Proof:** R9_PROOF
+    - **Proof** (`docs/evidence/b2-r9/`):
+      - **Matrix** (29 staged, killable scenarios on the real input paths; original / R8 / R9):
+        - damage 90110 / 67336 / 77118 and kills 166 / 119 / 137;
+        - widest pellet 180° / 20.7° / 20.8°.
+        - Pivots (T5a–e, T6, T16): 448 → 1344. A pivot into a crowd (T18): 448 → 6034. A drag back to centre
+          (T7b): 0 → 1344. A dead anchor (T19): 896 → 1344. Incidental input and strafing keep the aim.
+        - **Not better:** slots full before a pivot (T9): 2240 → 1344, reproduced and reported, no replacement
+          system added. Walking sweep (T15): 1344 → 448. 15–20° off (T17a/b): equal at 448. Kept-aim holds (T3a,
+          T3b, T4a, T13) slightly lower, because locks concentrate the pellets.
+        - Without `b2ti`, 58 casts are identical to `f5f2213`.
+      - **`smoke-b2r9`:** 65/65 (re-run at HEAD on a freshly started dev server). Its audio checks: `B2RE` bit for bit at 44.1 and 48 kHz, and every audio module
+        byte-identical to `803155a`. R9 / DIAG = R8 tick for tick in 3 fights.
+      - **Cancellation:** R8's 22-flow matrix is identical on the R8 and R9 links.
+      - **Covering suites:** all pass, except smoke-b2r6 54/55 and smoke-fx-p2a3 84/85.
+        - smoke-b2r6: §4 needs `--old`; against `d3ecad6` it passes 3/3.
+        - smoke-fx-p2a3: the tick-1280 flake recurred (register #10); §7 passes 12/12 standalone.
+      - **run-all:** RUN-ALL-PENDING (running at the time of this commit).
+      - Films: T5b, T18, T12, T17a, T19, T7b, T2. In T7b the camera frames R9 differently, because it leads
+        along the kept drag heading; the hero is on the same spot.
+      - Tick 741 did not recur. Tick 1280 recurred once (register #10).
+    - **Recommendation:** close B2 on the R9 link if the handset agrees, with R8 as the fallback. Full
+      configuration: `docs/evidence/b2-r9/README.md`, "The complete recommended closure configuration". The
+      closure, any freeze and any default are HUMAN decisions.
     - `docs/evidence/b2-r9/README.md`. Awaiting the HUMAN handset verdict.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
@@ -2008,7 +2030,7 @@ approved behaviour needs its own human gate).
 | 7 | Cover's bush registration can never hide a colliding player (56.5px reachable vs a 48.4px radius) | confirmed defect | DEFERRED | 3C-B; `tactical-engagement-audit/` |
 | 8 | `NavGrid.findPath` returns a one-node path AT THE TARGET when no route exists, so a caller following it walks straight at the target (its own comment: it "reads as broken AI"); T1/T2's `route()` treats that fallback as no route; and NavGrid's fixed 23px clearance routes large bodies through gaps they cannot enter | engine debt | DEFERRED | `src/systems/NavGrid.js`; "open technical debt" above |
 | 9 | Full `run-all` 47/52 at T2 (camera, deflect, vanguard-front, vanguard-screen, captain), 49/52 at T1 (nemesis, music-tiers, champion-placement); all frame-rate-sensitive, each T2 failure reproduced on `b1ab701`. R0 (standalone, new container): the four T2 failures other than deflect pass; deflect passes on re-run; `smoke-champion-placement` fails 5/60 twice and identically on `b1ab701` — it reads `_spawnQueue` 600ms after `_wave`, by which time the first lead spawn has been dequeued (`_waveSpawned` 1), so the Captain reads one slot early; in-game order is authored. R1 (new default): `run-all` 46/52 — camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect, readability; standalone A/B against `baseline=legacy` shows none is the rollout (camera and champion-placement fail identically under legacy; the screen settles at 114px in either baseline; the rest pass standalone) | test flakiness under a slow runner; a snapshot-timing read | TEST INFRASTRUCTURE DEBT | T2 / T1 sections; R0 notes §11a |
-| 10 | Two unexplained evidence-film divergences under concurrent load (T1 cover-hop panel, tick 479); only films verified tick for tick were published. R0: it also happens in PLAIN HEADLESS replays on an idle machine — `mixed:circle` seed 16839 (C / `t1bw`) takes 48 extra draws at tick 956 in 2 of 16 replays; cause not found (no real clock, load, render or in-loop asynchrony). P2-A3 (2026-11-09): one `smoke-fx-p2a3` section-11 R1 SWARM TIDE replay diverged at tick 1280 (98/99; re-run 15/15). B0 investigation (2026-11-09): 270 replays of that fight (30 idle, 240 at 4x concurrency) on 356b5df / dc7d9ea / HEAD gave one outcome per build, identical across builds; not reproduced; kept as an unconfirmed harness flake (`docs/evidence/b0-combat-baseline/README.md`; `tests/diag-replay-determinism.mjs` keeps per-tick state for the next occurrence) | renderer/harness | TEST INFRASTRUCTURE DEBT — INVESTIGATION REQUIRED | `tests/README.md` (T1 and R0 sections); R0 notes §12 |
+| 10 | Two unexplained evidence-film divergences under concurrent load (T1 cover-hop panel, tick 479); only films verified tick for tick were published. R0: it also happens in PLAIN HEADLESS replays on an idle machine — `mixed:circle` seed 16839 (C / `t1bw`) takes 48 extra draws at tick 956 in 2 of 16 replays; cause not found (no real clock, load, render or in-loop asynchrony). P2-A3 (2026-11-09): one `smoke-fx-p2a3` section-11 R1 SWARM TIDE replay diverged at tick 1280 (98/99; re-run 15/15). B0 investigation (2026-11-09): 270 replays of that fight (30 idle, 240 at 4x concurrency) on 356b5df / dc7d9ea / HEAD gave one outcome per build, identical across builds; not reproduced; kept as an unconfirmed harness flake (`docs/evidence/b0-combat-baseline/README.md`; `tests/diag-replay-determinism.mjs` keeps per-tick state for the next occurrence). B2-R9 (2026-12-01): recurred once, in the covering run: `smoke-fx-p2a3` §7, SWARM TIDE production BC vs P2-A2, first divergent tick 1280 (84/85). §7 standalone: 12/12. The fight sets no `b2` flag. Not captured with per-tick state (`docs/evidence/b2-r9/README.md`, harness notes) | renderer/harness | TEST INFRASTRUCTURE DEBT — INVESTIGATION REQUIRED | `tests/README.md` (T1 and R0 sections); R0 notes §12 |
 | 11 | A long-running Vite dev server with HMR edits serves a module twice (`smoke-encdbg` 31/33 → 33/33 after restart) | harness trap | TEST INFRASTRUCTURE DEBT | caveats below |
 | 12 | Shared stuck detection: both false classes (first check, hold → resume) remain for every role except the Bulwark (3B) and the Marksman (stuck-B, both in the R1 default) | shared defect in frozen `Enemy.js` | SEPARATE APPROVAL REQUIRED | `shared-stuck-audit/` |
 | 13 | Gunner / Rifleman / Marksman v1 Elite-death RNG mismatch (smaller kill juice → fewer draws) | confirmed divergence | DEFERRED | "open technical debt" above |
