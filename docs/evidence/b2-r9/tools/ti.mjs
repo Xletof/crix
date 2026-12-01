@@ -13,7 +13,7 @@ const KNOB = arg('knob') ? Object.fromEntries(arg('knob').split(',').map((kv) =>
 const LIBSRC = fs.readFileSync('/home/user/crix/docs/evidence/b2-r7/tools/pmatrix.mjs', 'utf8');
 const LIB = eval('(' + LIBSRC.slice(LIBSRC.indexOf('const LIB = () => {') + 'const LIB = '.length, LIBSRC.indexOf('\n};\n', LIBSRC.indexOf('const LIB = () => {')) + 2) + ')');
 const BASE = 'visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2a=B2RE&b2aura=1&b2pf=1&b2fc=1&b2pd=1';
-const FLAGS = { ORIG: '', R8: '&b2tb=1', R9: '&b2tb=1&b2ti=1', R9NG: '&b2tb=1&b2ti=1' };   // R9NG: R9 with pivotNeedsTarget = 0
+const FLAGS = { ORIG: '', R8: '&b2tb=1', R9: '&b2tb=1&b2ti=1', R9NG: '&b2tb=1&b2ti=1', R9NA: '&b2tb=1&b2ti=1' };   // R9NG: R9 with pivotNeedsTarget = 0; R9NA: R9 with pivotAnchor = 0 (the stick steers)
 const browser = await launch();
 
 const LIB3 = () => {
@@ -45,14 +45,16 @@ const LIB3 = () => {
     if ('keys' in c) keys(c.keys);
     if (c.drag !== undefined) { if (c.drag === null) { const b = gs.scene.get('HUD').superButton; b.handleMove({ id: 7, x: b.x, y: b.y }); } else window.__touchDrag(c.drag); }
     if (c.mouse != null) mouseAt(c.mouse);
+    if (c.kill && window.__victim?.active) { window.__killed = window.__victim; gs._destroyEnemyFully(window.__victim); }
   };
   // one cast. ctl(i) -> control for tick i (i < 0: before the press; 0..ticks-1: held; >= ticks: after the release, the wind-up)
-  window.__cast = ({ src = 'touch', ticks = 24, pre = 0, post = 0, ctl = () => null, tap = false }) => {
+  window.__cast = ({ src = 'touch', ticks = 24, pre = 0, post = 0, ctl = () => null, tap = false, snapAt = -1 }) => {
+    window.__mid = null; window.__killed = null;
     for (let k = -pre; k < 0; k++) { apply(ctl(k)); window.__adv(1); }
     window.__charge();
     if (src === 'touch') window.__touchDown(); else { if (src === 'mouse') { const ptr = gs.input.activePointer; const s = toScreen(PL().x, PL().y + 1); ptr.x = s.x; ptr.y = s.y; } window.__keyF(true); }
     const n = tap ? 4 : ticks;
-    for (let i = 0; i < n; i++) { apply(ctl(i)); window.__adv(1); }
+    for (let i = 0; i < n; i++) { if (i === snapAt) window.__mid = { locks: si().state.locks.length, intent: si().intentView?.()?.intent ?? null }; apply(ctl(i)); window.__adv(1); }
     const s = si(); window.__pre = { cone: s.state.heading, iv: s.intentView?.() || null, lv: (s.lockView?.() || []).map((q) => ({ id: q.e.__pdId ?? null, act: q.actionable })), locks: s.state.locks.length };
     if (src === 'touch') window.__touchUp(); else window.__keyF(false);
     for (let j = 0; j < post; j++) { apply(ctl(n + j)); window.__adv(1); }
@@ -79,7 +81,7 @@ const LIB3 = () => {
       maxDevDeg: rep.maxDevFromCentreDeg, directed: rep.directed, fan: rep.spawned - rep.directed, spawned: rep.spawned,
       intendedHit: lockIds.filter((k) => hitIds.has(k)).length, actionableHit: act.filter((k) => hitIds.has(k)).length,
       effDamage: Math.round(dmg), kills, contacts: rep.contacts, merged: rep.merged.length,
-      casts: s.stats.casts, commitsBy: s.stats.commitsBy || null, pivotsNoTarget: s.stats.pivotsNoTarget ?? null,
+      casts: s.stats.casts, commitsBy: s.stats.commitsBy || null, pivotsNoTarget: s.stats.pivotsNoTarget ?? null, reanchors: s.stats.reanchors ?? null, mid: window.__mid, killed: !!window.__killed,
     };
   };
 };
@@ -94,7 +96,7 @@ const S = [
   ['T3a', 'hold + incidental stick drift (force 0.3, wandering ±90)', CROWD, `{ ticks: 40, ctl: (i) => ({ stick: [A + Math.sin(i / 5) * ${D(90)}, 0.3] }) }`],
   ['T3b', 'hold + short side taps on the keys (6 ticks = 100 ms, then 10 neutral)', CROWD, `{ ticks: 48, ctl: (i) => ({ keys: (i % 16) < 6 ? A + ((i % 32) < 16 ? 1 : -1) * ${D(90)} : null }) }`],
   ['T4a', 'strafing at +90 from before the press, through the hold (crowd ahead)', CROWD, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
-  ['T4b', 'strafing at +90 from before the press, a 2nd group along the strafe', `const A = __laneN([[0, 600], [${D(90)}, 520]], 25); ${G(5, 0, 200, 50)} ${G(3, 90, 260)} return { a: A };`, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
+  ['T4b', 'strafing at +90 from before the press, a 2nd group along the strafe', `const A = __laneN([[0, 450], [${D(90)}, 450]], 15); ${G(5, 0, 200, 50)} ${G(3, 90, 260)} return { a: A };`, `{ pre: 40, ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T5a', 'deliberate 45 deg stick pivot (1 ahead, 3 at +45)', PIVOT(45), `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(45)}, 1] }) }`],
   ['T5b', 'deliberate 90 deg stick pivot (1 ahead, 3 at +90)', PIVOT(90), `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T5c', 'deliberate 180 deg stick pivot (1 ahead, 3 behind)', PIVOT(180), `{ ticks: 36, ctl: (i) => ({ stick: [A + ${D(180)}, 1] }) }`],
@@ -104,7 +106,11 @@ const S = [
   ['T7a', 'explicit drag to +90 while the stick retreats to -90', PIVOT(90), `{ ticks: 30, ctl: (i) => ({ drag: i >= 2 ? A + ${D(90)} : undefined, stick: [A - ${D(90)}, 1] }) }`],
   ['T7b', 'drag to +90, the drag back to centre, then the stick at -90', PIVOT(90), `{ ticks: 40, ctl: (i) => (i < 14 ? { drag: i >= 2 ? A + ${D(90)} : undefined } : { drag: i === 14 ? null : undefined, stick: [A - ${D(90)}, 1] }) }`],
   ['T8', 'mouse aim at +90 while walking (WASD) to -90', PIVOT(90), `{ src: 'mouse', ticks: 30, ctl: (i) => ({ mouse: i >= 2 ? A + ${D(90)} : null, keys: A - ${D(90)} }) }`],
-  ['T9', 'five slots filled ahead, then a 90 deg pivot to 3 more', `const A = __laneN([[0, 400], [${D(90)}, 520]], 25); [-14, -7, 0, 7, 14].forEach((s, k) => { const p = __at(A + s * Math.PI / 180, 200 + k * 30); __spawn('grunt', p.x, p.y); }); ${G(3, 90, 260)} return { a: A };`, `{ ticks: 64, ctl: (i) => ({ stick: i >= 30 ? [A + ${D(90)}, 1] : null }) }`],
+  ['T9', 'five slots filled ahead (a tight cluster), then a 90 deg pivot to 3 more', `const A = __laneN([[0, 400], [${D(90)}, 520]], 25); [-8, -4, 0, 4, 8].forEach((s, k) => { const p = __at(A + s * Math.PI / 180, 200 + k * 30); __spawn('grunt', p.x, p.y); }); ${G(3, 90, 260)} return { a: A };`, `{ ticks: 64, snapAt: 30, ctl: (i) => ({ stick: i >= 30 ? [A + ${D(90)}, 1] : null }) }`],
+  ['T17a', 'analog pivot 15 deg off a group at +90 (stick at +75), a long hold while walking', PIVOT(90), `{ ticks: 54, ctl: (i) => ({ stick: [A + ${D(75)}, 1] }) }`],
+  ['T17b', 'analog pivot 20 deg off a group behind (stick at 160), a long hold while walking', PIVOT(180), `{ ticks: 54, ctl: (i) => ({ stick: [A + ${D(160)}, 1] }) }`],
+  ['T18', 'pivot into a crowd of 12 at +90 (1 grunt ahead, nearest)', `const A = __laneN([[0, 300], [${D(90)}, 520]], 25); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } const c = __at(A + ${D(90)}, 320); const T = ['grunt', 'shielded', 'grunt', 'shooter']; let n = 0; const B = A + ${D(90)}; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const u = (i - 1.5) * 50, v = (j - 1) * 50; __spawn(T[n++ % 4], c.x + Math.cos(B) * u - Math.sin(B) * v, c.y + Math.sin(B) * u + Math.cos(B) * v); } return { a: A };`, `{ ticks: 34, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
+  ['T19', 'pivot to 3 grunts at +90 (-8, 0, +8 deg), the centre one killed before the release', `const A = __laneN([[0, 300], [${D(90)}, 400]]); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } [-8, 0, 8].forEach((s) => { const p = __at(A + ${D(90)} + s * Math.PI / 180, 300); const e = __spawn('grunt', p.x, p.y); if (s === 0) window.__victim = e; }); return { a: A };`, `{ ticks: 44, ctl: (i) => ({ stick: i < 30 ? [A + ${D(90)}, 1] : null, kill: i === 34 }) }`],
   ['T10a', 'moving targets (8 grunts at full speed), hold no input', `const A = __laneN([[0, 600]], 30); for (let i = 0; i < 8; i++) { const p = __at(A + (i - 3.5) * 0.12, 330 + (i % 2) * 60); __spawn('grunt', p.x, p.y, false); } return { a: A };`, `{ ticks: 20 }`],
   ['T10b', 'moving group at +90, stick pivot, wind-up while they move', `const A = __laneN([[0, 300], [${D(90)}, 520]]); { const n = __at(A, 170); __spawn('grunt', n.x, n.y); } for (let k = 0; k < 3; k++) { const p = __at(A + ${D(90)}, 280 + k * 60); __spawn('grunt', p.x, p.y, false); } return { a: A };`, `{ ticks: 30, ctl: (i) => ({ stick: [A + ${D(90)}, 1] }) }`],
   ['T11a', 'close ring of 6 at 80 px, hold no input', `const A = __laneN([[0, 300]], 20); for (let k = 0; k < 6; k++) { const p = __at(A + k * Math.PI / 3, 80); __spawn('grunt', p.x, p.y); } return { a: A };`, `{ ticks: 24 }`],
@@ -127,6 +133,7 @@ for (const [id, name, setup, spec] of S) {
         const gs = window.__gs; window.__stage(800, 900); gs.arenaActive = false; gs._spawnQueue = [];
         const C = gs._b2.superInput.config;
         if (cond === 'R9NG') C.pivotNeedsTarget = 0;
+        if (cond === 'R9NA') C.pivotAnchor = 0;
         if (knob) Object.assign(C, knob);
         const info = new Function('P', 'gs', setup)(gs.player, gs); window.__adv(2);
         const A = info.a;

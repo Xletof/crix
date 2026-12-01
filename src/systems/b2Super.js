@@ -59,6 +59,8 @@ export const B2C_SUPER = {
   pivotMs: 160,     // a move that leaves the cone must hold its direction this long to take the heading (= tapMs)
   pivotForce: 0.5,  // ...at this share of full stick (of the hero's live speed); less is incidental drift
   pivotNeedsTarget: 1, // ...and only toward an eligible enemy inside the cone at the new direction (presence, not a lock)
+  pivotAnchor: 1,   // ...and the heading then tracks that enemy (the one nearest the stick inside the cone), like R8's first lock
+  pivotReanchor: 0, // ...if it dies, its last bearing holds (1: the enemy nearest that bearing inside the cone takes over; measured worse)
 };
 const ICE = 0xeef8ff, VIOLET = 0x8c9cff, KEY = 0x10142c;   // KEY: the dark keyline that keeps a mark legible on white armour
 const TAU = Math.PI * 2;
@@ -136,19 +138,25 @@ export function installB2Super(scene, api, wrap, voice) {
   //               own direction, kept when the drag returns to centre. Movement never takes it back.
   //   'pivot'     a DELIBERATE move: full enough (pivotForce), out of the current cone (> coneDeg), held
   //               in one direction for pivotMs, toward an eligible enemy in the cone there (pivotNeedsTarget),
-  //               and not just the locomotion that was already running when the press began. Then small
-  //               moves inside the cone steer it; neutral keeps the last pivot; another departure needs
-  //               the same test again.
+  //               and not a stick direction already spent (the locomotion running when the press began, one
+  //               the cone already covered, or the one that made the last pivot). The pivot RE-ANCHORS the
+  //               aim (pivotAnchor): the heading tracks the enemy nearest the stick inside that cone, live, as
+  //               R8's rule tracks the first lock, so walking or a thumb a few degrees off keeps the group in
+  //               the sector. Stick moves inside the cone do not steer it; neutral keeps it; if the anchor dies
+  //               its last bearing holds (never the first lock; re-anchoring to a neighbour shifted the
+  //               whole fan and measured worse, pivotReanchor). Another departure needs the same test again.
   //   'initial'   otherwise: the first lock, else the nearest enemy (R8's un-aimed rule), so a hold that only
   //               moves, dodges or drifts fires where it was pressed.
   const TI = TB && isB2Intent();
   const moveOf = (p) => { const mx = p._moveTargetX || 0, my = p._moveTargetY || 0, full = PLAYER.speed * (p.moveMult || 1); return { a: Math.atan2(my, mx), f: full > 0 ? Math.hypot(mx, my) / full : 0 }; };
-  const targetIn = (p, a) => { const half = Phaser.Math.DegToRad(C.coneDeg); for (const e of candidates()) if (eligible(p, e) && Math.abs(wrapAng(Math.atan2(e.y - p.y, e.x - p.x) - a)) <= half) return true; return false; };
+  // the eligible enemy nearest in angle to direction a, inside the cone around it (null when none)
+  const enemyNear = (p, a) => { const half = Phaser.Math.DegToRad(C.coneDeg); let best = null, bd = Infinity; for (const e of candidates()) { if (!eligible(p, e)) continue; const d = Math.abs(wrapAng(Math.atan2(e.y - p.y, e.x - p.x) - a)); if (d <= half && d < bd) { bd = d; best = e; } } return best; };
+  const bearing = (p, e) => Math.atan2(e.y - p.y, e.x - p.x);
   function intentHeading(p, locks) {
     if (st.aimed) return st.heading;
-    if (st.intent === 'pivot' && st.pivotH != null) return st.pivotH;
+    if (st.intent === 'pivot') return st.anchor && eligible(p, st.anchor) ? bearing(p, st.anchor) : st.pivotH;
     const first = locks[0] || nearest(p);
-    return first ? Math.atan2(first.y - p.y, first.x - p.x) : (st.h0 ?? st.heading);
+    return first ? bearing(p, first) : (st.h0 ?? st.heading);
   }
   const mark = (to, h) => { if (st.intent === to) return; st.intent = to; st.trans.push({ t: Math.round(clock - st.downAt), to, deg: Math.round(h * 180 / Math.PI) }); stats.transitions[to] = (stats.transitions[to] || 0) + 1; };
   function intentStep(p, dt) {
@@ -160,24 +168,35 @@ export function installB2Super(scene, api, wrap, voice) {
     }
     if (st.aimed) { st.pend = null; mark('explicit', st.heading); return; }
     const half = Phaser.Math.DegToRad(C.coneDeg);
+    // an anchored pivot whose enemy died or left reach re-anchors inside the cone it was aiming, else holds that bearing
+    if (st.intent === 'pivot' && st.anchor && !eligible(p, st.anchor)) { st.anchor = C.pivotAnchor && C.pivotReanchor ? enemyNear(p, st.pivotH) : null; if (st.anchor) stats.reanchors++; }
+    if (st.intent === 'pivot' && st.anchor) st.pivotH = bearing(p, st.anchor);
     const cur = intentHeading(p, st.locks.filter((e) => eligible(p, e)));
     const m = moveOf(p);
     st.heading = cur;
-    if (m.f < C.pivotForce) { st.pend = null; if (m.f < 0.05) st.m0 = null; return; }   // neutral ends the carried locomotion
+    if (m.f < C.pivotForce) { st.pend = null; if (m.f < 0.05) st.m0 = null; return; }   // neutral ends a consumed stick direction
+    // a stick direction already spent (carried in from before the press, absorbed by the cone, or the one that made
+    // the current pivot) changes nothing until the stick itself turns more than the cone's half-angle away from it
     if (st.m0 != null) { if (Math.abs(wrapAng(m.a - st.m0)) <= half) { st.pend = null; return; } st.m0 = null; }
-    if (Math.abs(wrapAng(m.a - cur)) <= half) {   // inside the cone: a pivot steers, the initial aim stays on its lock
+    if (Math.abs(wrapAng(m.a - cur)) <= half) {   // inside the cone
       st.pend = null;
-      if (st.intent === 'pivot') { st.pivotH = m.a; st.heading = m.a; }
+      if (st.intent === 'pivot' && !C.pivotAnchor) { st.pivotH = m.a; st.heading = m.a; }   // (unanchored variant: the stick steers)
+      else st.m0 = m.a;                                                                        // anchored: the cone already covers it
       return;
     }
     if (!st.pend || Math.abs(wrapAng(m.a - st.pend.a)) > half) st.pend = { a: m.a, t: 0 }; else st.pend.a = m.a;
     st.pend.t += dt;
     if (st.pend.t >= C.pivotMs) {
-      if (!C.pivotNeedsTarget || targetIn(p, m.a)) { st.pivotH = m.a; st.heading = m.a; st.pend = null; mark('pivot', m.a); }
-      else if (!st.pend.noTarget) { st.pend.noTarget = true; stats.pivotsNoTarget++; }   // counted once per departure
+      const e = enemyNear(p, m.a);
+      if (!C.pivotNeedsTarget || e) {
+        st.anchor = C.pivotAnchor ? e : null;
+        st.pivotH = st.anchor ? bearing(p, st.anchor) : m.a; st.heading = st.pivotH; st.pend = null;
+        if (C.pivotAnchor) st.m0 = m.a;   // this stick direction is spent: the hero walking it does not re-pivot
+        st.intent = null; mark('pivot', st.pivotH); stats.pivots++;
+      } else if (!st.pend.noTarget) { st.pend.noTarget = true; stats.pivotsNoTarget++; }   // counted once per departure
     }
   }
-  if (TI) Object.assign(stats, { intent: true, transitions: {}, pivotsNoTarget: 0, commitsBy: {} });
+  if (TI) Object.assign(stats, { intent: true, transitions: {}, pivots: 0, pivotsNoTarget: 0, reanchors: 0, commitsBy: {} });
 
   function begin(src) {
     const p = scene.player;
@@ -192,7 +211,7 @@ export function installB2Super(scene, api, wrap, voice) {
     st.mouse0 = ptr ? { x: ptr.x, y: ptr.y } : null; st.mouseOn = false; st.aimed = false;
     st.touchVec = null;
     if (TI) {
-      st.intent = 'initial'; st.pivotH = null; st.pend = null; st.h0 = st.heading; st.trans = [{ t: 0, to: 'initial', deg: Math.round(st.heading * 180 / Math.PI) }];
+      st.intent = 'initial'; st.pivotH = null; st.anchor = null; st.pend = null; st.h0 = st.heading; st.trans = [{ t: 0, to: 'initial', deg: Math.round(st.heading * 180 / Math.PI) }];
       const m = moveOf(p); st.m0 = m.f >= C.pivotForce ? m.a : null;   // locomotion already running at the press
     }
     if (n) stats.locks++;
@@ -201,7 +220,7 @@ export function installB2Super(scene, api, wrap, voice) {
     if (st.phase === 'idle') return;
     if (FC) st.deadPress = st.src === 'touch' ? st.press : null;
     st.phase = 'idle'; st.locks = []; st.dwell.clear(); st.touchVec = null; touchLead(false);
-    if (TI) { st.intent = null; st.pivotH = null; st.pend = null; st.m0 = null; }
+    if (TI) { st.intent = null; st.pivotH = null; st.anchor = null; st.pend = null; st.m0 = null; }
     stats.cancels[reason] = (stats.cancels[reason] || 0) + 1;
   }
   function commit() {
@@ -234,7 +253,7 @@ export function installB2Super(scene, api, wrap, voice) {
     const plan = tap ? null : { locks: locks.slice(0, MAX_LOCKS) };
     st.plan = plan;
     const ok = p.tryFireSuper(heading);
-    if (TI) { st.intent = null; st.pend = null; st.m0 = null; if (tap) st.committed = { intent: 'tap', h0: st.h0, heading, trans: [] }; }
+    if (TI) { st.intent = null; st.anchor = null; st.pend = null; st.m0 = null; if (tap) st.committed = { intent: 'tap', h0: st.h0, heading, trans: [] }; }
     if (!ok) { st.plan = null; st.locks = []; return false; }
     stats.casts++;
     if (plan && plan.locks.length > stats.maxLocks) stats.maxLocks = plan.locks.length;
@@ -496,7 +515,7 @@ export function installB2Super(scene, api, wrap, voice) {
     state: st, stats, begin, commit, cancel, config: C,
     // (b2tb, read-only, for tests) each held lock and whether the discharge would serve it if released now
     // (b2ti, read-only, for tests) who owns the heading now, and the hold's transitions
-    intentView: () => (TI ? { intent: st.intent, heading: st.heading, h0: st.h0, pivotH: st.pivotH, pend: st.pend ? { ...st.pend } : null, m0: st.m0, trans: (st.trans || []).slice(), committed: st.committed || null } : null),
+    intentView: () => (TI ? { intent: st.intent, heading: st.heading, h0: st.h0, pivotH: st.pivotH, anchor: st.anchor || null, pend: st.pend ? { ...st.pend } : null, m0: st.m0, trans: (st.trans || []).slice(), committed: st.committed || null } : null),
     lockView: () => { const p = scene.player; if (!TB || !p || st.phase !== 'targeting') return null; const hh = holdHeading(p, st.locks.filter((e) => eligible(p, e))); return st.locks.filter((e) => live(e)).map((e) => ({ e, actionable: inSector(p, e, hh) })); },
     destroy() {
       scene.events.off('postupdate', onPost);
