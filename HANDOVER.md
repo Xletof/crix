@@ -786,7 +786,18 @@ command, fix the line.*
       - judge B by feel against its 75% un-aimed-pivot cost, with the un-aimed heading option as the next
         step if that loss is felt;
       - choosing a link, and any default, are HUMAN decisions.
-    - `docs/evidence/b2-r8/README.md`. Awaiting the HUMAN handset verdict.
+    - `docs/evidence/b2-r8/README.md`.
+    - **HUMAN verdict on R8 (2026-12-01), verbatim:** "I approve the sound it is very good. Violin has
+      definitely fully disappeared. I'm happy my interpretation and mimicking was helpful :D. Bounded targeting
+      is good but I approve your take."
+      - **ELECTRIC ASCENSION (`&b2a=B2RE`) — HUMAN-PASS / FROZEN 🔒 (2026-12-01).** Frozen as built at
+        `803155a`: `ASCEND` and `ascend()` in `systems/b2Thunder.js`, its buffers, gain staging, electrical
+        contour, R6's physical impact and room response inside it, R7's opening, and the idle buzz, charge,
+        ready and lock cues. **The Super audio refinement cycle is CLOSED: no further audio changes.** The
+        R6 / R7 kits (`B2RT`, `B2RZ`) stay as historical comparison flags, unchanged.
+      - **Bounded targeting (`&b2tb=1`): the direction is approved**, and the HUMAN agrees with the proposed
+        heading refinement (un-aimed pivots should follow deliberate intent). That is B2-R9 below. Not frozen.
+      - `&b2fc=1` (cancellation) and `&b2pf=1` (pellet visibility) stay in every closure candidate.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as
@@ -816,7 +827,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; awaiting the HUMAN handset verdict; `docs/evidence/b2-r8/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; `docs/evidence/b2-r8/README.md`), played: the Electric Ascension sound HUMAN-PASS / FROZEN, bounded targeting approved in direction with the heading refinement authorized, and that to B2-R9 (directional intent; in progress). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 

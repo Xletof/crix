@@ -61,8 +61,11 @@ gates below still apply.
   opt-in over V2C) and the P2-A3 weapon presentation (`&fxPilot=p2a3`, opt-in
   over P1, sharp STANDARD discharge; `p2a` / `p2a2` / `muzzle=current` are
   comparison flags), the B2-R5 enchanted shield aura (`&b2aura=1`, opt-in
-  over `&b2r=4`; 2026-11-20), and the B2-R6 Reactor Thunder physical impact
-  (`&b2a=B2RT`: its dry transient, bass, pressure body and room; 2026-11-30). None of these is the default: R1 is. Reopen a
+  over `&b2r=4`; 2026-11-20), the B2-R6 Reactor Thunder physical impact
+  (`&b2a=B2RT`: its dry transient, bass, pressure body and room; 2026-11-30), and
+  the B2-R8 Electric Ascension Super audio (`&b2a=B2RE`, as built at `803155a`:
+  the whole kit, its gain staging and every cue; 2026-12-01; the Super audio
+  cycle is closed). None of these is the default: R1 is. Reopen a
   frozen system's behaviour or tuning only on an explicit human instruction
   naming it. Notes about a frozen system explain it; they don't invite changes
   to it.
