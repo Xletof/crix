@@ -76,3 +76,14 @@ PASS  restart twice (the diagnostic link): one install each run (the same postup
 PASS  quit to title: no B2, and the candidate's visibility listener removed  — {"b2":false,"vis":1}
 
 == 8. dense fights: voices on the game clock
+PASS  SWARM TIDE, the rifle held, five Supers into the crowd: B2RE drops nothing, plays an event for every blast, and peaks exactly where B2RZ does  — B2RE peak 28/48, dropped 0, 5 events | B2RZ peak 28/48, dropped 0
+
+== 9. cost
+PASS  the R8 render arrives off the main thread (worker; main-thread render time 0, nothing on the spot); its worker time reported  — {"mode":"worker","mainMs":0,"workerMs":326.8,"steps":0,"sync":0,"readyAtMs":511.9}
+
+== 10. scope
+PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
+PASS  R8 touches only the B2 pilot: src changes since 1b64c56 (B2-R7 final) are the targeting / cancellation (b2Super.js), the audio files, the diagnostic's record line (b2Pellets.js) and flag lines (debug.js, b2Flagship.js)  — ["src/systems/b2Audio.js","src/systems/b2Flagship.js","src/systems/b2Pellets.js","src/systems/b2Super.js","src/systems/b2Thunder.js","src/systems/b2ThunderWorker.js","src/systems/debug.js"]
+PASS  byte-identical to 1b64c56: the R7 visibility correction (b2PelletDepth.js), the approved shield and Super art (b2Reactor.js), the rifle presentation and voice (b2Feel.js, b2Voice.js), the HUD and its Super button, Player, Bullet, Enemy, GameScene, FX and config  — []
+
+65/65 passed

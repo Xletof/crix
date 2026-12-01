@@ -6,13 +6,13 @@
    "locks": 4,
    "actionable": 4,
    "directed": 4,
-   "maxDev": 44.2,
+   "maxDev": 176.6,
    "intent": null
   },
   "R8": {
    "locks": 4,
-   "actionable": 3,
-   "directed": 3,
+   "actionable": 0,
+   "directed": 0,
    "maxDev": 15,
    "intent": null
   },

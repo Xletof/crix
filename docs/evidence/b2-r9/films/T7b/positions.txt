@@ -1,0 +1,15 @@
+T7b: hero position (px, py) and camera scroll (sx, sy) at each filmed moment, the same inputs on each condition.
+Produced by r9film.mjs with the screenshot step swapped for this readout. The hero stands on the same spot in every row.
+Only the camera differs: CameraDirector (frozen, unchanged) leads along the Super heading, and under b2ti that is the kept drag direction.
+ORIG hold {"px":1102,"py":417,"sx":814,"sy":-71}
+ORIG windup {"px":1115,"py":429,"sx":878,"sy":-97}
+ORIG flight1 {"px":1103,"py":440,"sx":894,"sy":-102}
+ORIG flight2 {"px":1103,"py":441,"sx":901,"sy":-100}
+R8 hold {"px":1102,"py":417,"sx":814,"sy":-71}
+R8 windup {"px":1115,"py":429,"sx":878,"sy":-97}
+R8 flight1 {"px":1103,"py":440,"sx":894,"sy":-102}
+R8 flight2 {"px":1103,"py":441,"sx":901,"sy":-100}
+R9 hold {"px":1102,"py":417,"sx":547,"sy":71}
+R9 windup {"px":1132,"py":421,"sx":547,"sy":71}
+R9 flight1 {"px":1144,"py":421,"sx":553,"sy":71}
+R9 flight2 {"px":1144,"py":421,"sx":561,"sy":71}

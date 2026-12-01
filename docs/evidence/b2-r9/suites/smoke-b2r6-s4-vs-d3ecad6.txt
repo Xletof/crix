@@ -1,0 +1,7 @@
+
+== 4. the approved shield (R5 aura) unchanged
+PASS  src/systems/b2Reactor.js (the aura) and b2Feel.js are byte-identical to d3ecad6
+PASS  a rendered fight (MIXED s6, god mode off, the shield topped to 400 every 120 ticks, two Supers, a Broken Wings chain, moving): every object on screen, the aura's drawing commands included, identical per tick between the R6 link and the R5 Heavy Cannon link  — 600 ticks; aura drawn on 329 ticks
+PASS  the same fight on the d3ecad6 build (R5 final, Heavy Cannon + aura) and on this build (R6 + aura): every object on screen, the aura's drawing included, identical per tick  — 600 ticks; aura drawn on 329 ticks on both
+
+3/3 passed
