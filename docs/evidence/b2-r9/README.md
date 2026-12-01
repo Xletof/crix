@@ -27,6 +27,7 @@ visibility correction (`b2pf=1`), the R8 cancellation fix (`b2fc=1`) and the app
 | R9 | bounded + directional intent | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b0=R9 |
 | Diagnostic | R9 + the pellet lifecycle overlay | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2pd=2&b0=R9DIAG |
 
+Deployed: `FRIX` at `a08a7c0`, Pages run #325, success. The Pages host can't be reached from the container.
 `smoke-b2r9` §0 boots these exact query strings and reads the modes they select. Every historical link still means
 what it meant: without `b2ti` nothing of R9 runs.
 

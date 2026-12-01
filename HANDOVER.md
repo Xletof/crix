@@ -842,6 +842,8 @@ command, fix the line.*
       - **run-all:** **48/52, NOT green, none new** (R8: 47/52). deflect and nemesis pass standalone. captain-closeout fails standalone on the same check as on `f5f2213` (inherited). champion-placement fails standalone, 6/60 twice; `f5f2213` fails 5/60. The extra check (SAME SEED) also failed in R8's run-all on the same game code, and it snapshots a live spawn queue after a real-time wait, so it is timing-dependent (inherited; register #9). None of these suites sets `?b2=` (`docs/evidence/b2-r9/run-all-reruns/README.md`).
       - Films: T5b, T18, T12, T17a, T19, T7b, T2. In T7b the camera frames R9 differently, because it leads
         along the kept drag heading; the hero is on the same spot.
+      - Deployed: `FRIX` at `a08a7c0` (Pages #325, success), then this record. The Pages host is unreachable
+        from the container, so the four URLs were checked by `smoke-b2r9` §0 against the dev server.
       - Tick 741 (`smoke-b2r7` condition C) was not observed: `smoke-b2r7` passed 58/58 in the covering run.
         That neither resolves it nor makes it inherited. Tick 1280 recurred once (register #10).
     - **Recommendation:** close B2 on the R9 link if the handset agrees, with R8 as the fallback. Full
