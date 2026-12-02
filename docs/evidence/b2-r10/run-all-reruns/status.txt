@@ -8,3 +8,16 @@ d3925da smoke-vanguard-front exit=0 149s PASS: 30 checks — the VANGUARD front 
 d3925da smoke-nemesis exit=1 34s FAIL: 1 of 20 checks failed: VOLATILE damages the player who killed it up close
 d3925da smoke-readability exit=0 103s PASS: 19 checks — the attacks can be seen coming
 OLD-DONE
+rep head smoke-vanguard-front#1 exit=0 142s   pair at hold: laned {"da":127,"db":129,"lateral":93,"apart PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+rep d3925da smoke-vanguard-front#1 exit=0 148s   pair at hold: laned {"da":132,"db":137,"lateral":74,"apart PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+rep head smoke-readability#1 exit=1 102s  FAIL: 1 of 19 checks failed: he is PLANTED through his wind-up, not walking through it
+rep d3925da smoke-readability#1 exit=1 102s  FAIL: 1 of 19 checks failed: he is PLANTED through his wind-up, not walking through it
+rep head smoke-vanguard-front#2 exit=0 155s   pair at hold: laned {"da":132,"db":126,"lateral":110,"apar PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+rep d3925da smoke-vanguard-front#2 exit=0 148s   pair at hold: laned {"da":139,"db":138,"lateral":90,"apart PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+rep head smoke-readability#2 exit=0 103s  PASS: 19 checks — the attacks can be seen coming
+rep d3925da smoke-readability#2 exit=1 102s  FAIL: 2 of 19 checks failed: he is PLANTED through his wind-up, not walking through it; he SETTLES a
+rep head smoke-vanguard-front#3 exit=0 158s   pair at hold: laned {"da":125,"db":131,"lateral":94,"apart PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+rep d3925da smoke-vanguard-front#3 exit=1 152s   pair at hold: laned {"da":128,"db":132,"lateral":33,"apart FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair
+rep head smoke-readability#3 exit=0 102s  PASS: 19 checks — the attacks can be seen coming
+rep d3925da smoke-readability#3 exit=0 102s  PASS: 19 checks — the attacks can be seen coming
+REP-DONE

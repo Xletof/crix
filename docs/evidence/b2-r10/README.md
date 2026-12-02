@@ -30,7 +30,7 @@ All three carry V2C, P1, P2-A3, B2-R4 (`b2=B&b2r=4&b2iso=1&b2c=1`), the aura, `b
 | R9 (historical) | R9's intent + directed pellets | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b0=R10R9 |
 | Diagnostic | R10 + the pellet trajectory overlay | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&b2pd=2&b0=R10DIAG |
 
-@@DEPLOY@@ `smoke-b2r10` §0 boots these query strings and reads the modes they select.
+Deployed from `FRIX`; the game code is `feaca08` (the run is recorded in HANDOVER §0). `smoke-b2r10` §0 boots these query strings and reads the modes they select.
 
 ## What R10 changes (`source.diff`: 2 files, +30 / -6)
 
@@ -152,7 +152,7 @@ moments. The labels list each pellet's launch offset. `-ov` sheets add the diagn
 |---|---|
 | smoke-b2r10 | 57/57 |
 | smoke-b2r9 | 65/65 |
-| smoke-b2r8 | 64/65 in the chain: the float-residue check (`R7 vs R8 kits`, first 11 ms: −204.3 dB vs the R7-vs-R7 reference −217.3 dB; the check requires ≤ reference + 3 dB). @@B2R8@@ |
+| smoke-b2r8 | 64/65 in the chain: the float-residue check (`R7 vs R8 kits`, first 11 ms: −204.3 dB vs the R7-vs-R7 reference −217.3 dB; the check requires ≤ reference + 3 dB). Standalone rerun: **65/65** (`run-all-reruns/smoke-b2r8.txt`). Audio modules are byte-identical to `803155a` (`smoke-b2r10` §1). |
 | smoke-b2r7 | 58/58 |
 | smoke-b2r6 | 54/55: §4 needs `--old=<d3ecad6 build>`, not given in the chain (known; passed 3/3 against `d3ecad6` in R9) |
 | smoke-b2r5 | 63/63 |
@@ -168,7 +168,29 @@ moments. The labels list each pellet's launch offset. `-ov` sheets add the diagn
 | smoke-fx-p2a3 | 85/85 |
 | smoke-controls | PASS |
 | smoke-restart | PASS (16 checks) |
-| run-all | @@RUNALL@@ |
+| run-all | see below |
+
+**46/52** under the R1 default (`run-all.txt`; R9 recorded 48/52). The R10 code runs only inside
+`installB2Super`, which `b2Flagship` installs behind the B2 flags, so no run-all suite reaches it. Each failure was
+re-run standalone and, where it failed again, on `d3925da` (the R9 deploy) from a worktree on :5174
+(`run-all-reruns/`, `status.txt`):
+- champion-placement, captain-closeout: inherited (R9's record; register #9).
+- captain-step: **passes standalone** (24/24).
+- nemesis: fails standalone **and on `d3925da`**, the same check ("VOLATILE damages the player who killed it up
+  close"), failing in eleven earlier logs on older builds too.
+- vanguard-front: failed standalone once, then passed 3/3 on HEAD. On `d3925da` it passed once, then failed 1 of 3
+  with the same check (the opening lanes separating the pair). Intermittent on both builds.
+- readability: HEAD failed 2 of 4 runs (standalone plus 3 repeats), `d3925da` 2 of 4, with different checks each time
+  (two zones, planted wind-up, settle distance). Intermittent on both builds.
+- deflect passed this time (it failed in R9's run).
+
+## Harness timings (for the testing-infrastructure audit, HANDOVER register #30)
+
+- The covering chain (17 suites plus the films, sequential): 08:49–10:32 by log times, about 1h43m. Slowest: smoke-b2r4 16m11s, smoke-b2r3 12m25s,
+  smoke-b2r5 6m50s, smoke-b2r6 6m45s.
+- `run-all`: 71m52s summed over 52 suites (R9: 68m48s). Slowest: champion-placement 462s, captain 248s, captain-state
+  229s, harrower 216s, encdbg 207s, vanguard-screen 205s.
+- Classification: about 45 min of standalone reruns and HEAD vs `d3925da` repeats for three intermittent suites.
 
 ## What R10 does not change
 
