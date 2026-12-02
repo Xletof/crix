@@ -151,7 +151,23 @@ moments. The labels list each pellet's launch offset. `-ov` sheets add the diagn
 | suite | result |
 |---|---|
 | smoke-b2r10 | 57/57 |
-@@COVER@@
+| smoke-b2r9 | 65/65 |
+| smoke-b2r8 | 64/65 in the chain: the float-residue check (`R7 vs R8 kits`, first 11 ms: −204.3 dB vs the R7-vs-R7 reference −217.3 dB; the check requires ≤ reference + 3 dB). @@B2R8@@ |
+| smoke-b2r7 | 58/58 |
+| smoke-b2r6 | 54/55: §4 needs `--old=<d3ecad6 build>`, not given in the chain (known; passed 3/3 against `d3ecad6` in R9) |
+| smoke-b2r5 | 63/63 |
+| smoke-b2r4 | 97/97 |
+| smoke-b2r3 | 81/81 |
+| smoke-b2r2 | 62/62 |
+| smoke-b2r | 38/38 |
+| smoke-b2t | 37/37 |
+| smoke-b2c | 42/42 |
+| smoke-b2 | 76/76 |
+| smoke-b1 | 63/63 |
+| smoke-b0 | 37/37 |
+| smoke-fx-p2a3 | 85/85 |
+| smoke-controls | PASS |
+| smoke-restart | PASS (16 checks) |
 | run-all | @@RUNALL@@ |
 
 ## What R10 does not change
