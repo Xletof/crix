@@ -312,6 +312,7 @@ let b2PelletFix = false;
 let b2CancelFix = false;
 let b2TargetBound = false;
 let b2Intent = false;
+let b2Unified = false;
 export function getB2Variant() { return b2Variant; }
 export function isB2Range() { return b2Range; }
 export function getB2Knobs() { return b2Knobs; }
@@ -365,10 +366,16 @@ export function isB2TargetBound() { return b2TargetBound; }
  *  the first lock or nearest enemy, as before. The ±22° bound, the fan, damage and economy are unchanged
  *  (systems/b2Super.js, "B2-R9"). */
 export function isB2Intent() { return b2Intent; }
+/** `&b2ud=1` (B2-R10, with `&b2c=1` only; opt-in, not approved): UNIFIED DISCHARGE. Every Super, tap or
+ *  hold, is the shipped symmetrical five-pellet fan (-15, -7.5, 0, +7.5, +15 degrees) around ONE committed
+ *  heading, through the shipped `_superBlast` path: no lock re-aims a pellet. Whatever heading rule is on
+ *  (R9's intent with `&b2tb=1&b2ti=1`) aims the whole fan. Locks only mark targets in the discharge area: no
+ *  hero-to-target tethers, no per-lock pips (systems/b2Super.js, "B2-R10"). */
+export function isB2Unified() { return b2Unified; }
 export function setB2(v, params = null) {
   const s = v == null ? '' : String(v).trim().toUpperCase();
   b2Variant = (s === 'A' || s === 'B') && !b1Variant ? s : null;
-  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false; b2TargetBound = false; b2Intent = false;
+  b2Range = false; b2Knobs = {}; b2Debug = false; b2Cand = false; b2Temper = false; b2Reactor = false; b2Audio = null; b2AudioIso = false; b2Aura = false; b2PelletDiag = 0; b2PelletFix = false; b2CancelFix = false; b2TargetBound = false; b2Intent = false; b2Unified = false;
   if (!b2Variant || !params) return;
   b2Range = params.get('b2range') === '1';
   b2Debug = params.get('b2dbg') === '1';
@@ -386,6 +393,7 @@ export function setB2(v, params = null) {
   b2CancelFix = params.get('b2fc') === '1' && b2Cand;
   b2TargetBound = params.get('b2tb') === '1' && b2Cand;
   b2Intent = params.get('b2ti') === '1' && b2TargetBound;
+  b2Unified = params.get('b2ud') === '1' && b2Cand;
   for (const [k, val] of params) {
     if (!k.startsWith('b2x.')) continue;
     const n = Number(val);

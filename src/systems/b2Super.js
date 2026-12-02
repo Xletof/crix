@@ -40,13 +40,21 @@
 //   4 release      every lock pops, the tethers flash and retract
 //   5 impact       a locked target hit by its pellet throws one violet ring;
 //                  the mark is gone
+//
+// B2-R10 `&b2ud=1` (UNIFIED DISCHARGE; HUMAN-directed 2026-12-02): the HUMAN never wanted
+//   individually directed pellets. With it, NO lock re-aims a pellet: every Super, tap or hold,
+//   leaves through the shipped `_superBlast` as the symmetrical 5-pellet fan (-15, -7.5, 0, +7.5,
+//   +15 deg) around the ONE committed heading (R9's intent under `&b2tb=1&b2ti=1`), and the fan
+//   turns as a unit. Locks still feed the heading rule and mark targets inside the discharge area
+//   (brackets, diamond, core, pops, impact ring, the lock sounds), but nothing drawn ties a lock to
+//   a pellet: no hero-to-target tether, no per-lock pip, no tether on the release.
 // No camera movement and no slow-motion are added; `superAiming` (the red
 // cone and the camera's ability lead) is never set by a KEYBOARD hold; a
 // TOUCH hold sets it as the shipped touch hold did, for the frozen camera's
 // lead, with the red cone hidden.
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
-import { isB2CancelFix, isB2TargetBound, isB2Intent } from './debug.js';
+import { isB2CancelFix, isB2TargetBound, isB2Intent, isB2Unified } from './debug.js';
 
 export const B2C_SUPER = {
   tapMs: 160,       // released before this: a tap
@@ -148,6 +156,9 @@ export function installB2Super(scene, api, wrap, voice) {
   //   'initial'   otherwise: the first lock, else the nearest enemy (R8's un-aimed rule), so a hold that only
   //               moves, dodges or drifts fires where it was pressed.
   const TI = TB && isB2Intent();
+  // B2-R10 `&b2ud=1`: one fan, no per-pellet bearings (see the header); stats.unified counts the held casts it kept whole
+  const UD = isB2Unified();
+  if (UD) Object.assign(stats, { unifiedFan: true, unified: 0 });
   const moveOf = (p) => { const mx = p._moveTargetX || 0, my = p._moveTargetY || 0, full = PLAYER.speed * (p.moveMult || 1); return { a: Math.atan2(my, mx), f: full > 0 ? Math.hypot(mx, my) / full : 0 }; };
   // the eligible enemy nearest in angle to direction a, inside the cone around it (null when none)
   const enemyNear = (p, a) => { const half = Phaser.Math.DegToRad(C.coneDeg); let best = null, bd = Infinity; for (const e of candidates()) { if (!eligible(p, e)) continue; const d = Math.abs(wrapAng(Math.atan2(e.y - p.y, e.x - p.x) - a)); if (d <= half && d < bd) { bd = d; best = e; } } return best; };
@@ -290,7 +301,12 @@ export function installB2Super(scene, api, wrap, voice) {
       stats.actionableAtLaunch += locks.length; stats.rememberedAtLaunch += st.launch.remembered.length;
     }
     // a tap (no plan) is the shipped fan; on a hold EVERY lock takes a pellet, a lone one too
-    if (!p || !plan || locks.length === 0) return coolFlash(() => prev.call(this, angle));
+    // (b2ud) a hold is the shipped fan too: the locks never touch a pellet's bearing
+    if (UD && p && plan) {
+      stats.unified++;
+      if (TB) { const d = PLAYER.superSpreadDeg / 2; if (d > stats.maxLaunchDevDeg) stats.maxLaunchDevDeg = d; }
+    }
+    if (!p || !plan || locks.length === 0 || UD) return coolFlash(() => prev.call(this, angle));
     const n = PLAYER.superPellets, half = (n - 1) / 2;
     const step = Phaser.Math.DegToRad(PLAYER.superSpreadDeg) / Math.max(1, n - 1);
     const slots = Array.from({ length: n }, (_, i) => angle + (i - half) * step);
@@ -485,10 +501,10 @@ export function installB2Super(scene, api, wrap, voice) {
         const r = (e.cfg?.radius ?? 22) * 1.15;
         if (TB && !inSector(p, e, hh)) { diamond(e.x, e.y, r, ICE, 0.55, 2); return; }
         const k = TB ? nAct++ : k0;
-        g.lineStyle(2, VIOLET, 0.45); g.lineBetween(p.x, p.y, e.x, e.y);
+        if (!UD) { g.lineStyle(2, VIOLET, 0.45); g.lineBetween(p.x, p.y, e.x, e.y); }
         diamond(e.x, e.y, r, ICE, 0.95, 3);
         g.fillStyle(KEY, 0.7); g.fillCircle(e.x, e.y, 5); g.fillStyle(VIOLET, 1); g.fillCircle(e.x, e.y, 3.5);
-        for (let i = 0; i <= k; i++) { g.fillStyle(KEY, 0.7); g.fillRect(e.x - r + i * 7 - 1, e.y - r - 11, 6, 6); g.fillStyle(ICE, 1); g.fillRect(e.x - r + i * 7, e.y - r - 10, 4, 4); }
+        if (!UD) for (let i = 0; i <= k; i++) { g.fillStyle(KEY, 0.7); g.fillRect(e.x - r + i * 7 - 1, e.y - r - 11, 6, 6); g.fillStyle(ICE, 1); g.fillRect(e.x - r + i * 7, e.y - r - 10, 4, 4); }
       });
     }
     // 4 release / 5 impact / lock pops (independent of the phase)
@@ -502,7 +518,7 @@ export function installB2Super(scene, api, wrap, voice) {
       else if (f.kind === 'drop') diamond(x, y, R0 * 1.15, ICE, 0.55 * (1 - u), 2);
       else if (f.kind === 'release') {
         diamond(x, y, R0 * (1.15 + 0.6 * u), ICE, 1 - u, 3);
-        if (p?.alive) { g.lineStyle(2.5, VIOLET, 0.7 * (1 - u)); g.lineBetween(p.x + (x - p.x) * u, p.y + (y - p.y) * u, x, y); }
+        if (p?.alive && !UD) { g.lineStyle(2.5, VIOLET, 0.7 * (1 - u)); g.lineBetween(p.x + (x - p.x) * u, p.y + (y - p.y) * u, x, y); }
       } else if (f.kind === 'impact') {
         g.lineStyle(3, VIOLET, 0.85 * (1 - u)); g.strokeCircle(x, y, 14 + 46 * u);
         g.lineStyle(1.5, ICE, 0.7 * (1 - u)); g.strokeCircle(x, y, 8 + 30 * u);
