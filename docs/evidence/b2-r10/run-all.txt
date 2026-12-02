@@ -59,4 +59,193 @@ FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close ho
 
 smoke-vanguard-reinforce … PASS  38s
 smoke-harrower   … PASS  216s
-smoke-captain    … 
+smoke-captain    … PASS  248s
+smoke-captain-state … PASS  229s
+smoke-captain-damage … PASS  63s
+smoke-arcgrenade … PASS  96s
+smoke-captel     … PASS  159s
+smoke-captain-step … FAIL  136s
+  ok    the live actor carries exactly the authored pools
+  ok    total durability is inside the S1 band
+  ok    and most of the increase went into the BODY, so the break stays reachable
+  ok    armour still absorbs at exactly `armourTake` — the ratio is unchanged
+  ok    and overkill still spills at exactly `armourSpill`
+  ok    NO SUPER RESISTANCE — the same raw damage removes the same durability whatever fired it
+  ok    the critical threshold moved with the pool and is still 30%
+  ok    he steps in a real fight
+  FAIL  SIX REAL SUPERS FIRED AT HIM AND NOT ONE STEP FOLLOWED A CAST — he is not dodging the button — 6 casts, 1 steps within 400ms
+  ok    crowding him is a reason he acts on
+  ok    no step leaves the arena or ends inside a wall
+  ok    every completed step travels a real, bounded distance
+  ok    the cooldown is respected — this is footwork, not skating
+  ok    dying mid-step leaves no stuck state and no standing velocity
+  ok    the telemetry counts exactly the steps that happened
+  ok    a hit on intact armour produces an absorption
+  ok    a five-pellet volley is capped, so a Super is several paths and not soup
+  ok    the break fires exactly once
+  ok    and it BEGINS as the absorption overloading, not as a separate event
+  ok    POST-BREAK HITS SPEAK A DIFFERENT LANGUAGE — no intact-armour absorption survives the layer
+  ok    and nothing it owned outlives it
+  ok    normal Endless still has no Captain
+  ok    Phase A is untouched
+FAIL: 1 of 24 checks failed: SIX REAL SUPERS FIRED AT HIM AND NOT ONE STEP FOLLOWED A CAST — he is not dodging the button
+
+smoke-captain-rifle … PASS  133s
+smoke-captain-visual … PASS  61s
+smoke-captain-closeout … FAIL  129s
+  ok    the stock threat ring is never hidden, redrawn or deformed by the step
+  ok    exactly three traces per step, never more than three at once, none moving or growing
+  ok    every trace stands on a position the body really occupied — sampled, never placed
+  ok    the traces run along the travel in order, oldest faintest
+  ok    the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step
+  ok    the catch contour is gone on the frame the step ends — it never outlines the next pose
+  ok    a Captain killed mid-travel with three traces up leaves no trace image behind
+  ok    after the step no step FX is left, and his body and speed are untouched
+  ok    the staged field reached its live phase
+  ok    the gameplay radius is the authored one — this pass moved no number
+  ok    a fraction inside is dangerous, the edge is dangerous, a fraction outside is safe — unchanged
+  ok    shutdown steps back DOWN the device's own ladder — armed, charging, inert — rather than fading out
+  ok    the device speaks twice: inert on landing, BLIP to charging, SILENT again, BLIP to armed, and holds
+  ok    and not one instant of the activation makes the centre dangerous — `contains` still waits for the field
+  ok    the source life creates no objects per frame — a destroyed grenade takes exactly its five Graphics and its device
+  ok    the source core is drawing at every sampled instant of the live field — alive between ticks, not only on them
+  ok    a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence
+  ok    after `fieldMs` the device is SPENT: not live, `contains` false, and a player standing on it takes nothing
+  ok    the power-down is drawn on the device alone — no ring survives the danger
+  ok    it powers down for `spentMs` and is then gone — a visible shutdown, then a clean removal
+  ok    durability is 3400 + 1900 = 5300 with armourTake 0.85 and armourSpill 0.55 — untouched
+  ok    the step is 200px / 90 / 215 / 120 / 2800 — untouched
+  ok    the Arc Grenade's radius, timings, damage, tick, drag and cooldown are untouched
+FAIL: 1 of 60 checks failed: it never entered the punctuation queue, which would have delayed it past its own moment
+
+smoke-boost      … PASS  11s
+smoke-cluster    … PASS  15s
+smoke-controls   … PASS  30s
+smoke-debug      … PASS  35s
+smoke-deflect    … PASS  51s
+smoke-depth      … PASS  14s
+smoke-dialogue   … PASS  32s
+smoke-duel       … PASS  68s
+smoke-encdbg     … PASS  207s
+smoke-encounters … PASS  31s
+smoke-endless    … PASS  52s
+smoke-flight     … PASS  16s
+smoke-hangar     … PASS  15s
+smoke-hum        … PASS  10s
+smoke-junction   … PASS  17s
+smoke-detention  … PASS  42s
+smoke-leak       … PASS  18s
+smoke-march      … PASS  41s
+smoke-moves      … PASS  112s
+smoke-music-tiers … PASS  191s
+smoke-nemesis    … FAIL  33s
+  ok    names do not repeat in practice
+  ok    the loadout space is genuinely large
+  ok    more than one base archetype is used
+  ok    every trait can actually be rolled
+  ok    a nemesis never rolls the same trait twice
+  ok    deeper sectors stack more traits
+  ok    but the stack is capped so the loadout stays readable
+  ok    and a real roll reflects that
+  ok    the same loadout is tougher deeper in the climb
+  ok    ARMORED adds health
+  ok    SWIFT trades health for speed
+  ok    COLOSSAL is bigger
+  ok    REGENERATOR carries a heal rate
+  ok    SUMMONER carries a summon interval
+  ok    VOLATILE carries a real blast
+  ok    two traits compose — both apply, not just the last
+  ok    the mini-boss spawns as a named nemesis
+  ok    carrying at least one trait
+  ok    REGENERATOR heals in play
+  FAIL  VOLATILE damages the player who killed it up close — player 1000 -> 1000 — this is what makes melee-spam a choice
+FAIL: 1 of 20 checks failed: VOLATILE damages the player who killed it up close
+
+smoke-nemesis-fx … PASS  85s
+smoke-nemesis-kit … PASS  39s
+smoke-nemesis-memory … PASS  33s
+smoke-pathing    … PASS  14s
+smoke-progress   … PASS  18s
+smoke-readability … FAIL  102s
+  ok    EVERY move puts a zone on the floor before it hurts you
+  ok    and never more than ONE zone per attack
+  ok    every move under test actually RAN
+  ok    he is PLANTED through his wind-up, not walking through it
+  ok    and his BODY visibly winds up
+  ok      sabercombo: 0px/s during anticipate, body change 0.32
+  ok      saberthrow: 0px/s during anticipate, body change 0.44
+  ok      forcepull: 0px/s during anticipate, body change 0.4
+  ok      vanishslash: 0px/s during anticipate, body change 1
+  ok      forcepush: 0px/s during anticipate, body change 0.48
+  ok    a zone follows the actor that will hit you
+  ok    with NOTHING silenced, he never has two zones out at once
+  ok    and his own state machine never attacks underneath a scripted move
+  ok    no exception across the run
+  FAIL  he SETTLES at saber range instead of standing on you — resting distance 57px across 36 samples — he used to drive at the player every frame with no arrival condition, grinding on their collision box
+  ok    a super does NOT shove him, even mid-move
+  ok    the thrown saber really leaves his hand
+  ok    and comes back to his hand EVEN AFTER HE MOVES
+  ok    and FLIES home rather than teleporting
+FAIL: 1 of 19 checks failed: he SETTLES at saber range instead of standing on you
+
+smoke-rng        … PASS  34s
+smoke-restart    … PASS  139s
+smoke-score      … PASS  21s
+smoke-title      … PASS  15s
+smoke-vader      … PASS  95s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-arc        PASS: pop above the burst, then cascade onto the pack
+  ok   smoke-arena      PASS: the arena pilot is art — geometry, collision, the darkness owner
+  ok   smoke-boss       PASS: phases fire once each at the configured thresholds and never rev
+  ok   smoke-boss-moves PASS: 18 checks — Vader performs his own moves, and his copies bite
+  ok   smoke-camera     smoke-camera OK
+  ok   smoke-champion   PASS: 36 checks — the Champion is authored, placed, cleaned up, and de
+ FAIL  smoke-champion-placement FAIL: 5 of 60 checks failed: EXACTLY ONE Captain token, in his authore
+  ok   smoke-vanguard-screen PASS: 22 checks — VANGUARD shields close to a screen; nothing else mov
+ FAIL  smoke-vanguard-front FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at th
+  ok   smoke-vanguard-reinforce PASS: 26 checks — one more guaranteed shield, same budget, and the sur
+  ok   smoke-harrower   PASS: 28 checks — the Harrower moves, carves only by moving, cleans up
+  ok   smoke-captain    PASS: 38 checks — the Shock Captain moves, fights, breaks once, and st
+  ok   smoke-captain-state PASS: 29 checks — transitions fire once, the body carries the state, n
+  ok   smoke-captain-damage PASS: 9 checks — the number the player reads is the durability actuall
+  ok   smoke-arcgrenade PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+  ok   smoke-captel     PASS: 22 checks — the instrument observes, reconciles, and changes not
+ FAIL  smoke-captain-step FAIL: 1 of 24 checks failed: SIX REAL SUPERS FIRED AT HIM AND NOT ONE 
+  ok   smoke-captain-rifle PASS: 21 checks — one plan per commitment, drawn once, executed whole,
+  ok   smoke-captain-visual PASS: 17 checks — the damage is the model, the boundary is the radius
+ FAIL  smoke-captain-closeout FAIL: 1 of 60 checks failed: it never entered the punctuation queue, w
+  ok   smoke-boost      PASS: the burn sustains through the dive and stops after
+  ok   smoke-cluster    PASS: distinct locks, flat scale, no ground phase, lines clean up
+  ok   smoke-controls   PASS: the editor moves the real controls, persists, and resets
+  ok   smoke-debug      PASS: debug menu works and the HUD stays in sync
+  ok   smoke-deflect    PASS: 73 checks — he bats your fire back and keeps your power
+  ok   smoke-depth      PASS: draws over the room, no tumble
+  ok   smoke-dialogue   PASS: 22 checks — they speak, they do not repeat, and a stranger stays
+  ok   smoke-duel       PASS: 20 checks — a nemesis encounter is a duel, and the bomber surviv
+  ok   smoke-encdbg     PASS: 33 checks — the harness is debug-only, real-runtime, and cannot 
+  ok   smoke-encounters PASS: 25 checks — the encounter table is well-formed, wired, and not r
+  ok   smoke-endless    PASS: 20 checks — the climb reaches Vader, scales him, and carries on 
+  ok   smoke-flight     PASS: curved attack run, arrives under power, exhaust lit
+  ok   smoke-hangar     PASS: the hangar is art — its geometry, its collision, the chamber and
+  ok   smoke-hum        PASS: hum carries in the phone-audible band and stops cleanly
+  ok   smoke-junction   smoke-junction OK
+  ok   smoke-detention  49 passed, 0 failed
+  ok   smoke-leak       PASS: primary fire is isolated from the cluster
+  ok   smoke-march      PASS  full 8-bar Imperial March phrase
+  ok   smoke-moves      PASS: 34 checks — the enemy performs the move, and beating it pays
+  ok   smoke-music-tiers PASS  tiers change the bed and the director tracks the situation
+ FAIL  smoke-nemesis    FAIL: 1 of 20 checks failed: VOLATILE damages the player who killed it
+  ok   smoke-nemesis-fx PASS: 8 checks — the nemeses perform their moves, in their own colours
+  ok   smoke-nemesis-kit PASS: 25 checks — a nemesis looks and fights like its own enemy
+  ok   smoke-nemesis-memory PASS: 33 checks — the nemesis remembers, scars, dies once, and is repl
+  ok   smoke-pathing    PASS (diagnostic): mean efficiency 0.84, 0 max reversals, 67% funnel
+  ok   smoke-progress   PASS: 43 checks — upgrades apply and stack, rooms tear down, stats per
+ FAIL  smoke-readability FAIL: 1 of 19 checks failed: he SETTLES at saber range instead of stan
+  ok   smoke-rng        PASS: 17 checks — runs are reproducible and the streams do not couple
+  ok   smoke-restart    PASS: 16 checks — restarts leave no duplicate handlers and no stale ar
+  ok   smoke-score      PASS: 41 checks — kills, chain multiplier and wave bonuses all score
+  ok   smoke-title      PASS: 15 checks — endless leads, and its record is the first thing you
+  ok   smoke-vader      PASS: 116 checks — the ladder is mechanics, not multipliers
+────────────────────────────────────────────────────────────
+46/52 passed
