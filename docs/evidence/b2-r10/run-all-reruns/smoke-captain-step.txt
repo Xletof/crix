@@ -1,0 +1,25 @@
+  ok    the Captain names NO player Super state anywhere in its code — it cannot branch on one
+  ok    the live actor carries exactly the authored pools
+  ok    total durability is inside the S1 band
+  ok    and most of the increase went into the BODY, so the break stays reachable
+  ok    armour still absorbs at exactly `armourTake` — the ratio is unchanged
+  ok    and overkill still spills at exactly `armourSpill`
+  ok    NO SUPER RESISTANCE — the same raw damage removes the same durability whatever fired it
+  ok    the critical threshold moved with the pool and is still 30%
+  ok    he steps in a real fight
+  ok    SIX REAL SUPERS FIRED AT HIM AND NOT ONE STEP FOLLOWED A CAST — he is not dodging the button
+  ok    crowding him is a reason he acts on
+  ok    no step leaves the arena or ends inside a wall
+  ok    every completed step travels a real, bounded distance
+  ok    the cooldown is respected — this is footwork, not skating
+  ok    dying mid-step leaves no stuck state and no standing velocity
+  ok    the telemetry counts exactly the steps that happened
+  ok    a hit on intact armour produces an absorption
+  ok    a five-pellet volley is capped, so a Super is several paths and not soup
+  ok    the break fires exactly once
+  ok    and it BEGINS as the absorption overloading, not as a separate event
+  ok    POST-BREAK HITS SPEAK A DIFFERENT LANGUAGE — no intact-armour absorption survives the layer
+  ok    and nothing it owned outlives it
+  ok    normal Endless still has no Captain
+  ok    Phase A is untouched
+PASS: 24 checks — pools authored, arithmetic unchanged, the step is honest, the armour speaks

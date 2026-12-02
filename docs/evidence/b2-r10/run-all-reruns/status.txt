@@ -1,0 +1,6 @@
+smoke-vanguard-front exit=1 148s FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+smoke-captain-step exit=0 135s PASS: 24 checks — pools authored, arithmetic unchanged, the step is honest, the armour speaks
+smoke-nemesis exit=1 34s FAIL: 1 of 20 checks failed: VOLATILE damages the player who killed it up close
+smoke-readability exit=1 102s FAIL: 1 of 19 checks failed: with NOTHING silenced, he never has two zones out at once
+smoke-b2r8 exit=0 156s 65/65 passed
+DONE
