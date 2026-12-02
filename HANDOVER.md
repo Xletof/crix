@@ -927,6 +927,8 @@ command, fix the line.*
       **46/52**: champion-placement and captain-closeout inherited; captain-step passes standalone; nemesis,
       vanguard-front and readability fail intermittently on HEAD **and on `d3925da`** (A/B repeats in
       `docs/evidence/b2-r10/run-all-reruns/`). R10's code is reachable only behind the B2 flags.
+    - **Deployed:** `FRIX` at `5b7461b`, Pages #327, success (game code `feaca08`). The Pages host can't be reached
+      from the container.
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as

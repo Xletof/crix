@@ -30,7 +30,7 @@ All three carry V2C, P1, P2-A3, B2-R4 (`b2=B&b2r=4&b2iso=1&b2c=1`), the aura, `b
 | R9 (historical) | R9's intent + directed pellets | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b0=R10R9 |
 | Diagnostic | R10 + the pellet trajectory overlay | https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&b2pd=2&b0=R10DIAG |
 
-Deployed from `FRIX`; the game code is `feaca08` (the run is recorded in HANDOVER §0). `smoke-b2r10` §0 boots these query strings and reads the modes they select.
+Deployed: `FRIX` at `5b7461b`, Pages run #327, success; the game code is `feaca08`. The Pages host can't be reached from the container. `smoke-b2r10` §0 boots these query strings and reads the modes they select.
 
 ## What R10 changes (`source.diff`: 2 files, +30 / -6)
 
