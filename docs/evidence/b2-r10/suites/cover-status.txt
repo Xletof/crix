@@ -1,0 +1,6 @@
+smoke-b2r9 exit=0 65/65 passed
+smoke-b2r8 exit=1   - R7 vs R8 kits (fresh pages, the same seed and cues: rifle shots, impacts, the four charge stages, the ready confirma
+smoke-b2r7 exit=0 58/58 passed
+smoke-b2r6 exit=1   - the d3ecad6 comparison needs --old=<url of the d3ecad6 build> (not given)
+smoke-b2r5 exit=0 63/63 passed
+smoke-b2r4 exit=0 97/97 passed

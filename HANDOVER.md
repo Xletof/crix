@@ -53,6 +53,9 @@ command, fix the line.*
     approved 2026-12-02 above).
   - Performance work that changes how an approved system looks, sounds or plays needs the HUMAN's say.
 - **B3 (the explosive shotgun) is DEFERRED** until mobile performance is recovered.
+- **Supporting engineering task:** the testing-infrastructure audit (UNRESOLVED-WORK REGISTER #30). Test iteration is
+  too expensive (R9's `run-all` took 68m48s). Audit only: no assertion, frozen contract or historical evidence may be
+  weakened, and it is not a gameplay milestone.
 - **Outstanding verdict:** B2-R10 (`&b2ud=1`, the unified fan) is awaiting the HUMAN handset verdict (B2 history
   below).
 
@@ -2126,6 +2129,7 @@ approved behaviour needs its own human gate).
 | 27 | Shield-bearers WITHOUT the roster-v1 field (a nemesis Bulwark, legacy art) answer a block with the `healingSparkle` (blue bubbles rising) — the healing language for a block | effects | addressed in the P2-A candidate only (a shield contact); shipped unchanged | `combat-vfx-p2a/` |
 | 28 | The HUD's secondary readout never refreshes the rifle's round count while firing (`secondary-ammo-changed` is emitted on equip / empty and per cluster throw, not per burst bolt): it shows 27 until the rifle empties | HUD | shipped behaviour kept under R1 / P1 / P2-A / P2-A2; **RESOLVED in the HUMAN-APPROVED P2-A3 configuration (2026-11-09, `fxPilot=p2a3`, opt-in)** — the count and bar follow every round by reading `secondaryAmmo`, no event added | `combat-vfx-p2a3/` |
 | 29 | P2-A pistol muzzle flash too subtle and obstructed by the shield bubble (rim at the barrel's radius, drawn at y + 3) and the Super-ready ring (HUMAN playtest 2026-11-06) | effects | addressed in P2-A2; **RESOLVED in the HUMAN-APPROVED P2-A3 configuration (2026-11-09, sharp STANDARD discharge, P2-A2's depth solution)** (rifle barrel face, keylined core over the shield in front of the body); P2-A unchanged | `combat-vfx-p2a2/` |
+| 30 | **Testing-infrastructure audit (pending; HUMAN-requested 2026-12-02).** Iteration cycles are too expensive: R9's `run-all` alone took 68m48s, and each B2 round adds a sequential covering pass of 16–17 suites before it (B2-R9: about 1h38m, 10:40–12:18 by its log times). To investigate, without weakening any assertion, frozen contract or historical evidence: overlap between historical suites (many B2 suites re-prove the same flag-off parity and frozen-file scope); browser start-up cost (most suites boot a fresh Chromium context or page per check); real-time waits (`waitForTimeout`, wall-clock snapshots such as champion-placement's live spawn queue, the source of its SAME SEED flake); deterministic stepping (`__adv`) as the default; lightweight unit or contract tests for pure modules (audio renders, flag parsing, registries) in Node without a browser; dependency-based suite selection (map `src` files to the suites that exercise them, from `tests/README.md`); and safe isolation (parallel runs with separate dev servers or contexts, given the 6–20 fps harness's load sensitivity). A supporting engineering task, not a gameplay milestone: mobile performance stays the primary focus. Nothing implemented in B2-R10 | harness | TEST INFRASTRUCTURE DEBT — INVESTIGATION REQUIRED | `tests/README.md`; `docs/engineering/testing.md`; B2-R10 timings in `docs/evidence/b2-r10/README.md` |
 
 ### Process and evidence caveats the next session needs
 
