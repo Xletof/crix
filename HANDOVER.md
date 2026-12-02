@@ -913,7 +913,10 @@ command, fix the line.*
       read as one pellet per enemy. The lock cap no longer affects anything the fan does.
     - Unchanged: R9's heading rule and camera response, damage, speed, range, pierce, knockback, pellet count,
       art, flash, audio, economy, `b2pf`, `b2fc`.
-    - R10_LINKS
+    - **Links** (base `https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&` plus):
+      - **R10** `b2tb=1&b2ti=1&b2ud=1&b0=R10`;
+      - historical R9 `b2tb=1&b2ti=1&b0=R10R9`;
+      - diagnostic (trajectory overlay) `b2tb=1&b2ti=1&b2ud=1&b2pd=2&b0=R10DIAG`.
     - **Proof:** R10_PROOF
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
