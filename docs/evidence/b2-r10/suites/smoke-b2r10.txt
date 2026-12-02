@@ -1,0 +1,78 @@
+
+== 0. flags
+PASS  historical R9 (directed pellets): unified fan off, bounded on, intent on, Super sound B2RE, diagnostic 0  — {"ud":false,"tb":true,"ti":true,"kind":"B2RE","pd":0,"stat":false}
+PASS  R10 (R9 intent + the unified fan): unified fan on, bounded on, intent on, Super sound B2RE, diagnostic 0  — {"ud":true,"tb":true,"ti":true,"kind":"B2RE","pd":0,"stat":true}
+PASS  diagnostic (R10 + the lifecycle overlay): unified fan on, bounded on, intent on, Super sound B2RE, diagnostic 2  — {"ud":true,"tb":true,"ti":true,"kind":"B2RE","pd":2,"stat":true}
+PASS  b2ud=1 over the plain closure base (no b2tb / b2ti): unified fan on, bounded off, intent off, Super sound B2RE, diagnostic 0  — {"ud":true,"tb":false,"ti":false,"kind":"B2RE","pd":0,"stat":true}
+PASS  b2ud=1 without b2c=1 does nothing: unified fan off, bounded off, intent off, Super sound B2RE, diagnostic 0  — {"ud":false,"tb":false,"ti":false,"kind":"B2RE","pd":0,"stat":null}
+PASS  b2ud=2 is ignored: unified fan off, bounded on, intent on, Super sound B2RE, diagnostic 0  — {"ud":false,"tb":true,"ti":true,"kind":"B2RE","pd":0,"stat":false}
+
+== 1. the HUMAN-approved Electric Ascension audio, frozen
+PASS  B2RE at 44.1 kHz is the approved render bit for bit (wind-up rush, event L / R, three impacts, the ascension stems)  — all 6 identical
+PASS  B2RE at 48 kHz is the approved render bit for bit (wind-up rush, event L / R, three impacts, the ascension stems)  — all 6 identical
+PASS  every audio module is byte-identical to 803155a, the build the HUMAN approved (the Super kit, its worker, the kit factory, the rifle voice, the rifle presentation, the routing, SFX)  — []
+PASS  the R10 link plays the approved kit: B2RE, rendered by the worker  — {"kind":"B2RE","mode":"worker","design":"RE"}
+PASS  the DIAG link plays the approved kit: B2RE, rendered by the worker  — {"kind":"B2RE","mode":"worker","design":"RE"}
+
+== 2. gameplay parity: the R10 links = the R9 link tick for tick (F taps, movement, Broken Wings)
+PASS  R10, MIXED s6, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  DIAG, MIXED s6, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 35 kills, 18589 draws
+PASS  R10, SWARM TIDE, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 42 kills, 19183 draws
+PASS  DIAG, SWARM TIDE, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 42 kills, 19183 draws
+PASS  R10, MIXED s6, god mode off, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 36 kills, 19747 draws
+PASS  DIAG, MIXED s6, god mode off, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick  — 197 rounds, 4 Supers, 36 kills, 19747 draws
+
+== 3. one fan: R9 vs R10, staged, killable, the real input paths
+PASS  T1 a quick tap (aligned line): R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (tap, 0 deg) — R9 offsets [-15,-7.5,0,7.5,15] with 0 directed; damage R9 2240 / R10 2240  — R10 [-15,-7.5,0,7.5,15], locks 0, trans 
+PASS  T2 a stationary hold (crowd of 12): R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (initial, 0 deg) — R9 offsets [-12.5,-10.3,0,0,12.5] with 4 directed; damage R9 6716 / R10 6930  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(0)
+PASS  T3a a hold with incidental stick drift: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (initial, -4 deg) — R9 offsets [-14.6,-11,-0.2,0.6,14.8] with 5 directed; damage R9 6716 / R10 6930  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(0)
+PASS  T4a a hold strafing from before the press: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (initial, -55 deg) — R9 offsets [-4.6,-1.2,0.3,-2.8,-7.5] with 5 directed; damage R9 4590 / R10 6716  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(-31)
+PASS  T5b a deliberate 90 deg stick pivot: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-15,0,0,0,15] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) pivot@167ms(90)
+PASS  T5c a deliberate 180 deg stick pivot: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 180 deg) — R9 offsets [-15,0,0,0,15] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) pivot@167ms(-180)
+PASS  T5d a deliberate 90 deg key pivot: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-15,0,0,0,15] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) pivot@167ms(90)
+PASS  T5e a deliberate 180 deg key pivot: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, -163 deg) — R9 offsets [-15,-7.5,2.5,7.5,12] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) pivot@167ms(-178)
+PASS  T6 a pivot, then neutral: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-15,0,0,0,15] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) pivot@167ms(90)
+PASS  T7a an explicit drag while retreating: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (explicit, 90 deg) — R9 offsets [-15,-7.5,4.7,4.2,5.4] with 3 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) explicit@50ms(90)
+PASS  T7b a drag, back to centre, then the stick the other way: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (explicit, 90 deg) — R9 offsets [-15,3.1,2.4,2.7,15] with 3 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) explicit@50ms(90)
+PASS  T8 deliberate mouse aim while walking away: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (explicit, 90 deg) — R9 offsets [-15,-7.5,3.5,3.9,4.5] with 3 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 4, trans initial@0ms(0) explicit@50ms(88)
+PASS  T9 all five lock slots full, then a 90 deg pivot: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-15,-7.5,0,7.5,15] with 0 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(-8) pivot@667ms(90)
+PASS  T14 the stick swung through the wind-up: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (initial, 0 deg) — R9 offsets [-11,-9.2,0,0,11] with 4 directed; damage R9 6716 / R10 6900  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(0)
+PASS  T18 a pivot into a crowd: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-15,-7.5,0,7.5,15] with 0 directed; damage R9 6034 / R10 6034  — R10 [-15,-7.5,0,7.5,15], locks 5, trans initial@0ms(0) pivot@167ms(90)
+PASS  T19 a pivot whose anchor dies: R10 fires five pellets at exactly -15 / -7.5 / 0 / +7.5 / +15 deg from the committed heading, no pellet directed; R9's intent picks the same heading (pivot, 90 deg) — R9 offsets [-20.8,-7.5,0,7.5,20.8] with 2 directed; damage R9 1344 / R10 1344  — R10 [-15,-7.5,0,7.5,15], locks 3, trans initial@0ms(0) pivot@167ms(90)
+PASS  a tap and a held cast produce the same fan geometry  — tap [-15,-7.5,0,7.5,15], hold [-15,-7.5,0,7.5,15]
+PASS  acquired targets never move a pellet: 15 R10 holds with locks (up to 5), every one the fixed fan; the same holds on R9 directed 39 pellets
+  (reported) damage over these 16 casts: R9 46452, R10 49190; kills R9 82, R10 90
+
+== 4. ballistics on held R10 casts: pierce, straight flight, range, walls, Vader
+PASS  pierce and straight flight: a held cast down a line of 5 (locked 5) — the fan is fixed, a pellet passes through several enemies (most contacts by one pellet 5), and every pellet flies straight (worst bend 0.00 deg over 5)  — {"offs":[-15,-7.5,0,7.5,15],"contacts":17,"ends":{"range":5}}
+PASS  range: a held cast (one lock) in an open lane: all five pellets go through and end by `range` after 620 px, the fan fixed  — {"ends":{"range":5},"traveled":[630,630,630,630,630],"offs":[-15,-7.5,0,7.5,15]}
+PASS  wall: a held cast at an enemy in front of cover: pellets end by `wall`, the fan fixed  — {"ends":{"range":2,"wall":3},"offs":[-15,-7.5,0,7.5,15]}
+PASS  Vader with the saber up, locked by a hold: every pellet ends by `vader-absorb`, the fan fixed  — {"ends":{"vader-absorb":5},"offs":[-15,-7.5,0,7.5,15],"locks":1}
+
+== 5. indicators: targets marked, not assigned
+PASS  R9 draws a tether from the hero to each held lock (121 tether draws), per-lock pips (361) and tethers on the release (45); R10 draws none of them  — {"R9":{"maxLocks":5,"tethers":121,"pips":361,"relTethers":45,"lockSounds":4,"coneLines":158,"impacts":5,"casts":1,"angle":1.8325957145940457},"R10":{"maxLocks":5,"tethers":0,"pips":0,"relTethers":0,"lockSounds":4,"coneLines":158,"impacts":5,"casts":1,"angle":1.8325957145940457}}
+PASS  R10 still acquires and marks targets exactly as R9 does: the same locks (5), the same lock sounds (4), the cone drawn (158 cone lines; R9 158), one cast
+
+== 6. cancellation on the R10 link: real touch events through the HUD Super button
+PASS  quickTap: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  holdRelease: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenMoveAndLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  touchCancel: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  pageHiddenThenLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  suppressedUntilBeforeLift: zero casts, zero blasts, the meter kept, no Super sound, nothing left targeting  — {"casts":0,"blasts":0,"deny":0,"wind":0,"charge":4,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  blurThenNewTap: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  resetThenNewPressSameSpot: a legitimate gesture casts once  — {"casts":1,"blasts":1,"deny":0,"wind":1,"charge":0,"phase":"idle","aiming":false,"dead":false,"held":false,"locks":0}
+PASS  pause during a hold, the finger lifts while paused, resume, then a new tap: the paused hold never casts, the new tap casts once  — {"casts":1,"phase":"idle","aiming":false,"extra":null}
+PASS  the hero dies during a hold, then the finger lifts: no cast, nothing left targeting  — {"casts":0,"phase":"idle","aiming":false,"extra":null}
+
+== 7. restarts
+PASS  restart twice (the diagnostic link): one install each run, the unified fan and intent on, counters fresh, the same listener counts  — [{"ud":true,"unified":0,"ti":true,"idle":true,"post":15},{"ud":true,"unified":0,"ti":true,"idle":true,"post":15},{"ud":true,"unified":0,"ti":true,"idle":true,"post":15}]
+
+== 8. scope
+PASS  the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)  — B0 (dc7d9ea..a3866f2): 5 files, GameScene +13 tag/install lines; B1 (a3866f2..266b1ac): 6 files, GameScene +5 install/branch lines; B2 (266b1ac..): 18 files, GameScene +4 install/branch lines
+PASS  R10 touches only the Super input: src changes since d3925da (B2-R9 final) are b2Super.js and debug.js (the flag)  — ["src/systems/b2Super.js","src/systems/debug.js"]
+PASS  byte-identical to d3925da: the R7 visibility fix, the pellet diagnostic, the shield and Super art, the Super audio and voice, the Super button, the joystick, the HUD, the camera, FX, Player, Bullet, Enemy, GameScene (and its _superBlast) and config  — []
+PASS  R9's lines are kept: the b2Super.js diff only gates the per-pellet substitution, the tethers and the pips behind b2ud (with it off they run unchanged)  — ["-import { isB2CancelFix, isB2TargetBound, isB2Intent } from './debug.js';","-    if (!p || !plan || locks.length === 0) return coolFlash(() => prev.call(this, angle));","-        g.lineStyle(2, VIOLET, 0.45); g.lineBetween(p.x, p.y, e.x, e.y);","-        for (let i = 0; i <= k; i++) { g.fillStyle(KEY, 0.7); g.fillRect(e.x - r + i * 7 - 1, e.y - r - 11, 6, 6); g.fillStyle(ICE, 1); g.fillRect(e.x - r + i * 7, e.y - r - 10, 4, 4); }","-        if (p?.alive) { g.lineStyle(2.5, VIOLET, 0.7 * (1 - u)); g.lineBetween(p.x + (x - p.x) * u, p.y + (y - p.y) * u, x, y); }"]
+
+57/57 passed
