@@ -1,0 +1,32 @@
+{
+ "id": "T5c",
+ "name": "deliberate 180 deg stick pivot (1 ahead, 3 behind)",
+ "conds": {
+  "R9": {
+   "locks": 4,
+   "directed": 2,
+   "offsets": [
+    -15,
+    0,
+    0,
+    0,
+    15
+   ],
+   "contacts": 3,
+   "intent": "pivot"
+  },
+  "R10": {
+   "locks": 4,
+   "directed": 0,
+   "offsets": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+   ],
+   "contacts": 3,
+   "intent": "pivot"
+  }
+ }
+}

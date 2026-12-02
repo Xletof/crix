@@ -1,0 +1,32 @@
+{
+ "id": "T7a",
+ "name": "explicit drag to +90 while the stick retreats to -90",
+ "conds": {
+  "R9": {
+   "locks": 4,
+   "directed": 3,
+   "offsets": [
+    -15,
+    -7.5,
+    5.2,
+    4.6,
+    5.9
+   ],
+   "contacts": 1,
+   "intent": "explicit"
+  },
+  "R10": {
+   "locks": 4,
+   "directed": 0,
+   "offsets": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+   ],
+   "contacts": 1,
+   "intent": "explicit"
+  }
+ }
+}

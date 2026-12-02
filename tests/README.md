@@ -2524,6 +2524,30 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
   Cannon's: K-weighting counts its 2–8 kHz energy heavily.
 
 
+## The B2-R10 rig (`&b2ud=1`, the unified fan)
+
+- `smoke-b2r10.mjs [--only=3,5]` (standalone, :5173). Its boot, libraries, scenarios and touch rig are copied from
+  `smoke-b2r9.mjs`. The conditions are in `M`, all on the closure base: `R9` (historical, directed pellets), `R10`
+  (`b2tb=1&b2ti=1&b2ud=1`) and `DIAG` (R10 + `b2pd=2`).
+
+  Sections:
+  - §0 flags (`b2ud` needs `b2c=1`);
+  - §1 the frozen audio;
+  - §2 parity: R10 = R9 tick for tick with Super taps;
+  - §3 one fan: staged R9 vs R10 casts. Every R10 cast must launch at -15 / -7.5 / 0 / +7.5 / +15° from the cast
+    angle, with R9's intent, transitions and heading;
+  - §4 ballistics on held casts (pierce, straight flight, range, wall, Vader);
+  - §5 indicators;
+  - §6 cancellation with real touch;
+  - §7 restarts;
+  - §8 scope (only `b2Super.js` and `debug.js` change since `d3925da`).
+- **Launch offsets come from the diagnostic's per-pellet `angDeg`, which is rounded to 0.1°.** Compare within
+  0.11°. The matrix's `bearings` are rounded to whole degrees and read -8 / 7 for ±7.5.
+- **Indicators are checked by spying on b2Super's Graphics** (depth 8800): it looks for `lineBetween` calls ending on
+  an enemy (tethers) and 4×4 `fillRect` calls (pips). R9 draws both, so the check discriminates.
+- Tools: `docs/evidence/b2-r10/tools/ud.mjs` (the R9 matrix with R10 added and exact offsets) and `r10film.mjs` +
+  `tile.py` (matched R9 / R10 frames; `--ov` adds the trajectory overlay; extra scenario `A1`, a held aligned line).
+
 ## The B2-R9 rig (`&b2ti=1`, directional intent)
 
 - `smoke-b2r9.mjs [--only=3,5]` (standalone, :5173). The conditions are in `M`, all on the closure base

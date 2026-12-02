@@ -1,0 +1,32 @@
+{
+ "id": "T19",
+ "name": "pivot to 3 grunts at +90 (-8, 0, +8 deg), the centre one killed before the release",
+ "conds": {
+  "R9": {
+   "locks": 3,
+   "directed": 2,
+   "offsets": [
+    -20.8,
+    -7.5,
+    0,
+    7.5,
+    20.8
+   ],
+   "contacts": 2,
+   "intent": "pivot"
+  },
+  "R10": {
+   "locks": 3,
+   "directed": 0,
+   "offsets": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+   ],
+   "contacts": 2,
+   "intent": "pivot"
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "id": "T2",
+ "name": "stationary hold, no adjustment (forward crowd of 12)",
+ "conds": {
+  "R9": {
+   "locks": 5,
+   "directed": 4,
+   "offsets": [
+    -12.5,
+    -10.3,
+    0,
+    0,
+    12.5
+   ],
+   "contacts": 12,
+   "intent": "initial"
+  },
+  "R10": {
+   "locks": 5,
+   "directed": 0,
+   "offsets": [
+    -15,
+    -7.5,
+    0,
+    7.5,
+    15
+   ],
+   "contacts": 12,
+   "intent": "initial"
+  }
+ }
+}
