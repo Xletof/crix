@@ -595,7 +595,9 @@ if (on(7)) {
   const changed = frozen.filter((f) => cp.execSync(`git diff --name-only f5f2213 -- ${f}`, { cwd: ROOT }).toString().trim());
   check('byte-identical to f5f2213: the R7 visibility correction, the pellet diagnostic, the approved shield and Super art, the Super button, the joystick, the HUD, the camera, Player, Bullet, Enemy, GameScene and config', changed.length === 0, JSON.stringify(changed));
   const d = cp.execSync('git diff -U0 f5f2213 -- src/systems/b2Super.js', { cwd: ROOT }).toString().split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---') && l.slice(1).trim() && !l.slice(1).trim().startsWith('//'));
-  const okRemoved = d.every((l) => /import \{ isB2CancelFix, isB2TargetBound \} from|const h = headingSource\(p\);|if \(h != null\) st\.heading = h;/.test(l));
+  // (B2-R10 gates four more lines behind &b2ud: the per-pellet substitution's early return, the hold tether, the
+  // per-lock pips and the release tether; with b2ud off they run unchanged, which tests/smoke-b2r10.mjs §8 pins)
+  const okRemoved = d.every((l) => /import \{ isB2CancelFix, isB2TargetBound \} from|const h = headingSource\(p\);|if \(h != null\) st\.heading = h;|if \(!p \|\| !plan \|\| locks\.length === 0\) return coolFlash|g\.lineStyle\(2, VIOLET, 0\.45\); g\.lineBetween\(p\.x, p\.y, e\.x, e\.y\);|for \(let i = 0; i <= k; i\+\+\)|if \(p\?\.alive\) \{ g\.lineStyle\(2\.5, VIOLET/.test(l));
   check('R8\'s own lines are kept: the b2Super.js diff removes nothing but the import line and the two-line heading update it now branches around (flag off runs them unchanged)', okRemoved, JSON.stringify(d));
 }
 

@@ -15,11 +15,46 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-11-02. Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-02 (the next focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
+
+### NEXT SESSION FOCUS — MOBILE PERFORMANCE (HUMAN, 2026-12-02)
+
+- **The HUMAN's report, verbatim:** "our next target is optimizing performance because on my iPhone 12 and my
+  Samsung Galaxy A08 the performance is not good like earlier builds."
+- **Handsets:** Apple iPhone 12 and Samsung Galaxy A08. Both are HUMAN-observed. No figure was given and none has
+  been measured.
+- **What is known:** performance on both handsets is worse than on earlier builds, as the HUMAN plays it. Which
+  build or link, which scenes and how much are NOT known.
+- **What is NOT known:** there is no measured handset baseline for the latest configuration (the B2 closure links
+  or R1), no FPS figure, no regression commit and no root cause. None may be assumed.
+- **Instruments already in the repository:**
+  - The B0 recorder (`?b0=<label>`, on in every B2 playtest link) logs real frame times on the handset: a
+    `frameMs` histogram, long frames over 100 ms, the user agent and DPR. On game over its report offers Share
+    JSON (`docs/evidence/b0-combat-baseline/README.md`, handset instructions). This is the cheapest real
+    measurement.
+  - Container rigs: `tests/diag-arena-perf.mjs`, `diag-vader-perf.mjs`, `diag-b2-perf.mjs`,
+    `diag-fx-p2a-perf.mjs`, `diag-polish-p1-perf.mjs`, `diag-visual-pilot-perf.mjs`.
+  - Earlier relative captures: `docs/evidence/b2-flagship/` (B2 vs the approved presentation, software GL with a
+    4x CPU throttle), `combat-vfx-p2a3/perf.txt`, `combat-visual-polish-p1/perf.txt`,
+    `visual-identity-v2c/perf.txt`, and the aura's per-frame cost in `b2-r5/`.
+  - Each of those says the same thing: a container comparison, not a phone measurement. The B2 flagship README
+    says outright that a handset has not been measured.
+- **Harness limits** (`tests/README.md`, `docs/engineering/testing.md`):
+  - Headless Chromium on a software rasteriser runs at 6–20 fps and is load-sensitive.
+  - Two runs of an identical build differ by about 6.5% in frame time (`diag-vader-perf`). Read object, display-list
+    and tween counts, not absolute frame times.
+  - A container cannot reproduce an A08's GPU or an iPhone's thermal behaviour.
+- **Boundaries:**
+  - Optimization must preserve every approved or frozen system (CLAUDE.md "Human gates"; the B2 package as
+    approved 2026-12-02 above).
+  - Performance work that changes how an approved system looks, sounds or plays needs the HUMAN's say.
+- **B3 (the explosive shotgun) is DEFERRED** until mobile performance is recovered.
+- **Outstanding verdict:** B2-R10 (`&b2ud=1`, the unified fan) is awaiting the HUMAN handset verdict (B2 history
+  below).
 
 ### CURRENT STATUS — 2026-11-03 — READ BEFORE TOUCHING ANY CODE
 
@@ -2017,6 +2052,8 @@ activation is authorized. The cross-session continuity record for this whole
 tactical-AI sequence is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md`.
 
 ### The recommended next area of work
+
+**Superseded 2026-12-02:** the next focus is MOBILE PERFORMANCE ("NEXT SESSION FOCUS" at the top of §0); B3 is deferred.
 
 **Superseded 2026-11-05:** the HUMAN authorized **P1 — Combat Visual Polish**
 (CURRENT STATUS, Visual Identity bullet). The list below is the older menu.
