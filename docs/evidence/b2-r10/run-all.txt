@@ -58,4 +58,5 @@ smoke-vanguard-front … FAIL  147s
 FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
 
 smoke-vanguard-reinforce … PASS  38s
-smoke-harrower   … 
+smoke-harrower   … PASS  216s
+smoke-captain    … 
