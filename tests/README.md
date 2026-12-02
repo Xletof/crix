@@ -2618,6 +2618,10 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
     `OfflineAudioContext`, with the same `__seed` and the same cue sequence.
   - Even then a kit is not bit-reproducible between pages: a float residue of about −130 dB remains. Hold R7 vs
     R8 to R7 vs R7.
+  - That relative criterion (R7 vs R8 at most 3 dB above R7 vs R7) can trip when both residues are near the float
+    floor. B2-R10's chain: the first 11 ms measured −204.3 dB against a −217.3 dB reference, so 64/65; standalone
+    65/65 with no audio module changed. Cause not identified; the check is unchanged
+    (`docs/evidence/b2-r10/run-all-reruns/smoke-b2r8.txt`).
   - One page cannot host two kits for this: the audio module keeps state between them.
   - The R5 rig's isolated Super capture (`target`, `--nomusic`) is deterministic.
 - **Heavy parallel load moves the seeded MIXED fight at tick 741.**
