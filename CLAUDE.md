@@ -65,7 +65,12 @@ gates below still apply.
   (`&b2a=B2RT`: its dry transient, bass, pressure body and room; 2026-11-30), and
   the B2-R8 Electric Ascension Super audio (`&b2a=B2RE`, as built at `803155a`:
   the whole kit, its gain staging and every cue; 2026-12-01; the Super audio
-  cycle is closed). None of these is the default: R1 is. Reopen a
+  cycle is closed), and, per the 2026-12-02 verdict, R9's directional intent
+  (`&b2tb=1&b2ti=1`: the heading rule and camera response), the R8
+  cancellation fix (`&b2fc=1`) and the R7 pellet visibility fix (`&b2pf=1`).
+  REJECTED 2026-12-02: individually directed Super pellets. The Super is one aim
+  and one symmetrical five-pellet fan (B2-R10 `&b2ud=1` restores it, awaiting
+  its verdict). None of these is the default: R1 is. Reopen a
   frozen system's behaviour or tuning only on an explicit human instruction
   naming it. Notes about a frozen system explain it; they don't invite changes
   to it.

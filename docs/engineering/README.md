@@ -16,6 +16,7 @@ touches matching code; otherwise open what the task needs.
 | [`encounters.md`](encounters.md) | wave composition, Champion placement, VANGUARD, `?encdbg` harness | `encounters.js`, `GameScene._resolveEncounter` |
 | [`environment.md`](environment.md) | the four frozen arenas, EnvLight, colour rules, pixel shape language; the opt-in Visual Identity V2 Hangar pass | `rooms.js`, `EnvLight.js`, `consoleKit.js`, `pixelArt.js`, `vpHangar.js` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |
+| [`design-doctrine.md`](design-doctrine.md) | deciding changes: HUMAN requirements vs interpretations, authorizing new mechanics, signature geometry | — |
 
 ## Where else knowledge lives
 

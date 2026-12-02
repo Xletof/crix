@@ -250,6 +250,18 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   - The pellet diagnostic nulls `superInput.state.launch` when it records a cast, so tests read the launch angle
     from the cast record.
 
+- **The Super is ONE fan. Individually directed pellets are HUMAN-REJECTED** (2026-12-02; B2-R10 `&b2ud=1`).
+  - The signature is the geometry: five pellets at -15 / -7.5 / 0 / +7.5 / +15° around one heading, from the
+    shipped `_superBlast`. Any rule that moves one pellet off that fan changes the weapon, even when the art is
+    untouched.
+  - Locks may choose the heading (R9) and mark targets, but must never reach `playerSuperBullets.fire`. In
+    `b2Super.js` the per-pellet substitution is the `group.fire` override inside the `_superBlast` wrapper. `b2ud`
+    returns before it.
+  - Lock indicators must not imply one pellet per enemy: no tethers from the hero and no per-lock pips under
+    `b2ud`.
+  - Tests check launch offsets from the diagnostic's per-pellet `angDeg` against the cast angle; `angDeg` is
+    recorded to 0.1°.
+
 ### P1 combat visual polish (`?visualPilot=v2c&polish=p1`, a candidate — not approved)
 
 Seams, not edits: `HUD.create` calls `installBannerPolish(this)` (instance

@@ -849,7 +849,37 @@ command, fix the line.*
     - **Recommendation:** close B2 on the R9 link if the handset agrees, with R8 as the fallback. Full
       configuration: `docs/evidence/b2-r9/README.md`, "The complete recommended closure configuration". The
       closure, any freeze and any default are HUMAN decisions.
-    - `docs/evidence/b2-r9/README.md`. Awaiting the HUMAN handset verdict.
+    - `docs/evidence/b2-r9/README.md`.
+    - **HUMAN verdict on R9 (2026-12-02), verbatim:** "Bro I never wanted individually directed pellets this is so
+      much waste and actually looks bad everytime I just couldn't notice in gameplay. I don't even like that it
+      breaks the visuality of the super making it all different. I like everything else I approve."
+      - **INDIVIDUALLY DIRECTED SUPER PELLETS — HUMAN-REJECTED (2026-12-02).** This supersedes every earlier
+        instruction about directed Super projectiles: per-pellet target assignment, lock-driven pellet bearings,
+        the R8 bound on them and any replacement of lock slots. The Super is ONE aim, ONE symmetrical
+        five-pellet fan.
+      - **Where the error came from:** a design-direction error in the briefs supplied by ChatGPT, accepted
+        into the iterative review. It is not an implementation failure: Claude built the mechanic as specified.
+        R7–R9 then spent rounds on its consequences (asymmetric trajectories, overlapping pellets, extreme
+        angular redirection, lock-slot limits). The correction restores the unified fan; it does not improve
+        per-pellet targeting.
+      - **Approved by the same verdict ("I like everything else I approve"; recorded per the B2-R10 brief):**
+        R9's directional intent (tap = nearest; hold = targeting; deliberate pivot, drag and mouse aim; incidental
+        protection; neutral retention; anchoring; the camera's response; commit on release), R8's cancellation fix
+        (`b2fc`), R7's pellet visibility correction (`b2pf`), alongside the already-frozen Electric Ascension
+        (`B2RE`), the R5 aura and the rest of the B2 package. Directed pellets are excluded from that approval.
+  - **B2-R10 (2026-12-02), UNIFIED DISCHARGE: `&b2ud=1` (with `&b2c=1`; the candidate runs it over
+    `&b2tb=1&b2ti=1`). The final B2 correction candidate. NOT approved, NOT frozen, NOT a default.**
+    - **The rule (`systems/b2Super.js`, "B2-R10"):** no lock touches a pellet's bearing. Every Super, tap or hold,
+      leaves through the shipped `_superBlast` as the symmetrical fan, -15 / -7.5 / 0 / +7.5 / +15° around the
+      one committed heading (R9's intent heading), turning as a unit. The `playerSuperBullets.fire` substitution
+      is bypassed; the ice-violet release flash (`coolFlash`) stays.
+    - **Indicators:** brackets, diamonds with the violet core, the lock / release / drop pops, the impact ring
+      and every lock sound stay. The hero-to-target tethers and the per-lock pips are not drawn, because they
+      read as one pellet per enemy. The lock cap no longer affects anything the fan does.
+    - Unchanged: R9's heading rule and camera response, damage, speed, range, pierce, knockback, pellet count,
+      art, flash, audio, economy, `b2pf`, `b2fc`.
+    - R10_LINKS
+    - **Proof:** R10_PROOF
 - **The full suite is NOT green:** `run-all` **46/52 under the R1 default**
   (camera, champion-placement, vanguard-screen, vanguard-reinforce, deflect,
   readability). None is caused by the rollout: each was re-run standalone as
@@ -879,7 +909,7 @@ command, fix the line.*
   `&b2a=A|B`); its playtest led to B2-R3 (`&b2r=3`, audio `&b2a=B2`), and the
   HUMAN's R3 verdict to the finishing pass B2-R4 (`&b2r=4`, audio `&b2a=B2S`,
   `&b2iso=1`; played, best so far), and that to B2-R5 (`&b2a=B2HC|B2RD`,
-  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; `docs/evidence/b2-r8/README.md`), played: the Electric Ascension sound HUMAN-PASS / FROZEN, bounded targeting approved in direction with the heading refinement authorized, and that to B2-R9 (`&b2ti=1` directional intent; awaiting the HUMAN handset verdict; `docs/evidence/b2-r9/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
+  `&b2aura=1`; the aura HUMAN-APPROVED / FROZEN, both Super sounds rejected; `docs/evidence/b2-r5/README.md`), and that to B2-R6 (`&b2a=B2RT`, Reactor Thunder Super sound; its physical impact HUMAN-approved, more electrical release requested and Super projectile anomalies reported; `docs/evidence/b2-r6/README.md`), and that to B2-R7 (`&b2a=B2RZ` electrical refinement; `&b2pf=1` Super pellet depth correction; `&b2pd=2` diagnostic), played: its opening and the idle buzz approved, its release rejected as a violin, the visibility correction and the targeting and focus-loss assessment agreed (`docs/evidence/b2-r7/README.md`), and that to B2-R8 (`&b2a=B2RE` Electric Ascension, `&b2tb=1` bounded targeting, `&b2fc=1` cancellation fix; `docs/evidence/b2-r8/README.md`), played: the Electric Ascension sound HUMAN-PASS / FROZEN, bounded targeting approved in direction with the heading refinement authorized, and that to B2-R9 (`&b2ti=1` directional intent; `docs/evidence/b2-r9/README.md`), played: individually directed Super pellets HUMAN-REJECTED, everything else approved, and that to B2-R10 (`&b2ud=1` unified discharge, the one symmetrical fan; awaiting the HUMAN handset verdict; `docs/evidence/b2-r10/README.md`). The latest closure is `docs/handover/CRIX-SESSION-HANDOVER-2026-11-09.md`. `docs/handover/CRIX-SESSION-HANDOVER-2026-11-02.md` holds the approval ledger
   (§3), the Marksman and Bulwark histories (§4–§5), the source map (§6), the
   evidence index (§8) and bootstrap prompts — open the section a task needs.
 
