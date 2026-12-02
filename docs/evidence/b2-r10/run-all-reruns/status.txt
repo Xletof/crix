@@ -4,3 +4,7 @@ smoke-nemesis exit=1 34s FAIL: 1 of 20 checks failed: VOLATILE damages the playe
 smoke-readability exit=1 102s FAIL: 1 of 19 checks failed: with NOTHING silenced, he never has two zones out at once
 smoke-b2r8 exit=0 156s 65/65 passed
 DONE
+d3925da smoke-vanguard-front exit=0 149s PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+d3925da smoke-nemesis exit=1 34s FAIL: 1 of 20 checks failed: VOLATILE damages the player who killed it up close
+d3925da smoke-readability exit=0 103s PASS: 19 checks — the attacks can be seen coming
+OLD-DONE
