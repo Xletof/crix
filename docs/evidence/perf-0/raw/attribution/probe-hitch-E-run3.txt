@@ -1,0 +1,5 @@
+hitch frames: 156:1263ms
+
+== tick 156 update 1263ms
+ self: texImage2D :0 1240ms | save :0 7ms | measureText :0 7ms | createGain :0 1ms | play deps/phaser.js:46018 1ms | syncFont deps/phaser.js:47739 1ms | createBiquadFilter :0 1ms | updateText deps/phaser.js:47306 0ms
+ game-code inclusive: showBannerP1 src/systems/p1Banner.js:188 1254ms | hud.showBanner src/systems/p1Banner.js:67 1254ms | (anon) src/systems/HUD.js:509 1254ms | (anon) src/scenes/GameScene.js:913 1254ms | applyPlan src/systems/p1Banner.js:140 1246ms | spawnEnemyAt src/scenes/GameScene.js:2049 4ms | _spawnSwarmlingPack src/scenes/GameScene.js:2172 4ms | onComplete src/scenes/GameScene.js:7105 4ms | EnemyShooter src/entities/Enemy.js:971 3ms | EnemyGrunt src/entities/Enemy.js:1706 3ms

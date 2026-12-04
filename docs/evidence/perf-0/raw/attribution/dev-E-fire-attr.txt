@@ -1,0 +1,45 @@
+PERF-0 http://localhost:5173/ | STEPPED | ticks 300 | vp 390x844@3 | cpu x1 | 2026-12-04T13:07:54.923Z
+env: {"renderer":"WEBGL","glRenderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","canvas":[720,1280],"css":[390,693],"dpr":3,"build":null,"ua":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36"}
+E fire    r1 | step 32.9 p50 4.9 p95 15.9 p99 912.2 max 1431 | CPU 10.03 (upd 6.71 p95 6.1 + ren 3.32) stall 70% | draw 10.2 tex 1.5 (55KB) blend 14.3 aNode 3.13 | alloc 1541KB/f gc 80 | objs 225 vis 155 hud 52 add 64 gfx 44 parts 39 tw 8 en 9 bul 4 | kills 4 rounds 40 peakEn 16
+   graphics (site, ms/tick, objects, cmds/render, renders/tick):
+     new Enemy (entities/Enemy.js:138:33) | 0.594 | 18 | 34 | 8.96
+     GameScene.spawnHealthOrb (scenes/GameScene.js:2668:24) | 0.584 | 1 | 392 | 0.72
+     HUDScene.create (systems/HUD.js:85:28) | 0.361 | 1 | 104 | 1
+     HUDScene.create (systems/HUD.js:86:29) | 0.175 | 1 | 100 | 1
+     HUDScene._buildPauseButton (systems/HUD.js:724:24) | 0.12 | 1 | 60 | 1
+     new WeaponPickup (entities/WeaponPickup.js:30:30) | 0.118 | 1 | 47 | 1
+     new SuperButton (systems/SuperButton.js:45:28) | 0.104 | 1 | 37 | 1
+     GameScene.spawnAtGate (scenes/GameScene.js:7096:25) | 0.09 | 3 | 34 | 0.92
+     new MeleeButton (systems/MeleeButton.js:39:28) | 0.082 | 1 | 39 | 1
+     new DashButton (systems/DashButton.js:15:28) | 0.075 | 1 | 28 | 1
+     new Player (entities/Player.js:133:31) | 0.067 | 1 | 34 | 1
+     new Terminal (entities/Terminal.js:32:26) | 0.063 | 1 | 28 | 1
+     new SuperButton (systems/SuperButton.js:37:32) | 0.045 | 1 | 40 | 0.45
+     GameScene._spawnDeathGlow (scenes/GameScene.js:1515:24) | 0.041 | 4 | 34 | 0.57
+     HUDScene.create (systems/HUD.js:30:31) | 0.025 | 1 | 13 | 1
+     new WeaponPickup (entities/WeaponPickup.js:23:32) | 0.016 | 1 | 111 | 1
+     HUDScene.create (systems/HUD.js:69:26) | 0.014 | 1 | 44 | 1
+     GameScene.create (scenes/GameScene.js:409:29) | 0.007 | 1 | 32 | 1
+     installB2Feel (systems/b2Feel.js:458:28) | 0.006 | 1 | 34 | 1
+     GameScene.spawnBloodSplatter (scenes/GameScene.js:1495:24) | 0.006 | 4 | 121 | 0.01
+     HUDScene.create (systems/HUD.js:146:30) | 0.005 | 1 | 96 | 1
+     HUDScene.create (systems/HUD.js:37:32) | 0.005 | 1 | 104 | 1
+     Object.impactRing (systems/FX.js:2217:27) | 0.005 | 3 | 21 | 0.22
+     GameScene.spawnScorch (scenes/GameScene.js:1650:24) | 0.003 | 3 | 85 | 0.01
+     SuperButton._onBecameReady (systems/SuperButton.js:256:33) | 0.003 | 1 | 21 | 0.13
+   texture refresh (key <site>, per tick, px):
+     Text <HUDScene.update (systems/HUD.js:1103:19)> | 1 | 0
+     Text <EventEmitter2._onMultChanged (systems/HUD.js:477:25)> | 0.06 | 0
+     Text <EventEmitter2._onMultChanged (systems/HUD.js:474:23)> | 0.05 | 0
+     Text <Object._dmgAcquire (systems/FX.js:3786:29)> | 0.04 | 0
+     Text <Object.damageNumber (systems/FX.js:3814:9)> | 0.04 | 0
+     Text <Object.damageNumber (systems/FX.js:3815:9)> | 0.04 | 0
+     Text <new Enemy (entities/Enemy.js:150:32)> | 0.04 | 0
+     Text <EventEmitter2._onMultChanged (systems/HUD.js:487:25)> | 0.02 | 0
+     Text <HUDScene.refreshWaveRemaining (systems/HUD.js:1523:20)> | 0.02 | 0
+     Text <HUDScene.refreshWaveRemaining (systems/HUD.js:1528:22)> | 0.02 | 0
+     Text <applyPlan (systems/p1Banner.js:143:5)> | 0.01 | 0
+     Text <showBannerP1 (systems/p1Banner.js:219:5)> | 0.01 | 0
+     Text <HUDScene.refreshScore (systems/HUD.js:1508:20)> | 0.01 | 0
+     Text <HUDScene.showScorePopup (systems/HUD.js:1688:24)> | 0.01 | 0
+     Text <showComboP1 (systems/p1Banner.js:291:5)> | 0.01 | 0
