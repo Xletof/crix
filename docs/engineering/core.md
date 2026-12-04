@@ -250,7 +250,8 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   - The pellet diagnostic nulls `superInput.state.launch` when it records a cast, so tests read the launch angle
     from the cast record.
 
-- **The Super is ONE fan. Individually directed pellets are HUMAN-REJECTED** (2026-12-02; B2-R10 `&b2ud=1`).
+- **The Super is ONE fan. Individually directed pellets are HUMAN-REJECTED** (2026-12-02); B2-R10 `&b2ud=1` is
+  HUMAN-APPROVED / FROZEN 🔒 (2026-12-04) as the final Super targeting design.
   - The signature is the geometry: five pellets at -15 / -7.5 / 0 / +7.5 / +15° around one heading, from the
     shipped `_superBlast`. Any rule that moves one pellet off that fan changes the weapon, even when the art is
     untouched.

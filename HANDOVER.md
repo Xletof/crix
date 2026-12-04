@@ -15,7 +15,7 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-02 (the next focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-04 (B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the next focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
@@ -56,8 +56,9 @@ command, fix the line.*
 - **Supporting engineering task:** the testing-infrastructure audit (UNRESOLVED-WORK REGISTER #30). Test iteration is
   too expensive (R9's `run-all` took 68m48s). Audit only: no assertion, frozen contract or historical evidence may be
   weakened, and it is not a gameplay milestone.
-- **Outstanding verdict:** B2-R10 (`&b2ud=1`, the unified fan) is awaiting the HUMAN handset verdict (B2 history
-  below).
+- **B2 is CLOSED (HUMAN, 2026-12-04):** B2-R10 (`&b2ud=1`, the unified five-pellet fan) is HUMAN-APPROVED / FROZEN 🔒
+  as the final accepted Super targeting design. No B2 verdict is outstanding and no further targeting refinement is
+  to be proposed (B2 history below).
 
 ### CURRENT STATUS — 2026-11-03 — READ BEFORE TOUCHING ANY CODE
 
@@ -905,8 +906,19 @@ command, fix the line.*
         protection; neutral retention; anchoring; the camera's response; commit on release), R8's cancellation fix
         (`b2fc`), R7's pellet visibility correction (`b2pf`), alongside the already-frozen Electric Ascension
         (`B2RE`), the R5 aura and the rest of the B2 package. Directed pellets are excluded from that approval.
-  - **B2-R10 (2026-12-02), UNIFIED DISCHARGE: `&b2ud=1` (with `&b2c=1`; the candidate runs it over
-    `&b2tb=1&b2ti=1`). The final B2 correction candidate. NOT approved, NOT frozen, NOT a default.**
+  - **B2-R10 (2026-12-02), UNIFIED DISCHARGE: `&b2ud=1` (with `&b2c=1`; runs over `&b2tb=1&b2ti=1`).
+    HUMAN-APPROVED / FROZEN 🔒 (2026-12-04). NOT the default.**
+    - **HUMAN verdict, verbatim (2026-12-04):** "B2-R10 is APPROVED / FROZEN. The unified five-pellet discharge is
+      the final accepted Super targeting design. Individually directed pellets remain permanently rejected." and
+      "Preserve the entire approved B2 package. Approval does not authorize promotion to the production default.
+      This closes B2 development. Do not propose further targeting refinements".
+    - **What is frozen:** R10 as built at game code `feaca08` (deployed `5b7461b`, Pages #327): the rule,
+      indicators and exclusions below, over R9's frozen intent. Together with the R5 aura, the R6 physical impact,
+      B2RE, `b2pf`, `b2fc` and R9's intent it forms the approved B2 package
+      (`&b2aura=1&b2a=B2RE&b2pf=1&b2fc=1&b2tb=1&b2ti=1&b2ud=1` on the closure base). Directed pellets stay
+      permanently REJECTED. Promoting any of it to the default is a separate HUMAN decision.
+    - **B2 development is CLOSED.** The verdict was recorded as documentation only: no code changed and no suite
+      was re-run for it (the proof below stands at `feaca08`).
     - **The rule (`systems/b2Super.js`, "B2-R10"):** no lock touches a pellet's bearing. Every Super, tap or hold,
       leaves through the shipped `_superBlast` as the symmetrical fan, -15 / -7.5 / 0 / +7.5 / +15° around the
       one committed heading (R9's intent heading), turning as a unit. The `playerSuperBullets.fire` substitution

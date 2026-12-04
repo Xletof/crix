@@ -1,8 +1,19 @@
 # B2-R10 — UNIFIED DISCHARGE & SESSION CLOSURE
 
-**Status:** HUMAN-authorized final B2 correction, 2026-12-02. One opt-in flag, `&b2ud=1` (with `&b2c=1`), run here over
-R9's `&b2tb=1&b2ti=1`. **Not approved, not frozen, not a default.** Baseline: FRIX `d3925da` (Pages #326; R9 code
+**Status:** **HUMAN-APPROVED / FROZEN 🔒 (2026-12-04)**, not a default. One opt-in flag, `&b2ud=1` (with `&b2c=1`), run
+over R9's `&b2tb=1&b2ti=1`; frozen as built at game code `feaca08`. Baseline: FRIX `d3925da` (Pages #326; R9 code
 `a08a7c0`).
+
+## The HUMAN verdict on R10 (verbatim, 2026-12-04)
+
+> B2-R10 is APPROVED / FROZEN. The unified five-pellet discharge is the final accepted Super targeting design.
+> Individually directed pellets remain permanently rejected. […] Preserve the entire approved B2 package. Approval
+> does not authorize promotion to the production default. This closes B2 development. Do not propose further
+> targeting refinements […].
+
+- **B2 development is closed.** The approved B2 package: the R5 aura, the R6 physical impact, B2RE, `b2pf`, `b2fc`,
+  R9's intent and R10's unified fan (`&b2aura=1&b2a=B2RE&b2pf=1&b2fc=1&b2tb=1&b2ti=1&b2ud=1` on the closure base).
+- The verdict was recorded as documentation only; no suite was re-run for it. The evidence below stands at `feaca08`.
 
 ## The HUMAN verdict on R9 (verbatim)
 

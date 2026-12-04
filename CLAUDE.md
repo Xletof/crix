@@ -69,8 +69,9 @@ gates below still apply.
   (`&b2tb=1&b2ti=1`: the heading rule and camera response), the R8
   cancellation fix (`&b2fc=1`) and the R7 pellet visibility fix (`&b2pf=1`).
   REJECTED 2026-12-02: individually directed Super pellets. The Super is one aim
-  and one symmetrical five-pellet fan (B2-R10 `&b2ud=1` restores it, awaiting
-  its verdict). None of these is the default: R1 is. Reopen a
+  and one symmetrical five-pellet fan: B2-R10 (`&b2ud=1`, as built at
+  `feaca08`) is APPROVED / FROZEN 2026-12-04 as the final Super targeting
+  design, and B2 development is closed. None of these is the default: R1 is. Reopen a
   frozen system's behaviour or tuning only on an explicit human instruction
   naming it. Notes about a frozen system explain it; they don't invite changes
   to it.

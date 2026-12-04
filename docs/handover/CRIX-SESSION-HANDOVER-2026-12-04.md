@@ -6,6 +6,10 @@ Galaxy A08; preserve approved B2; testing-infrastructure audit (register #30) as
 `HANDOVER.md` §0 stays the single source of truth for status; this file records the closure and the next
 session's boundaries. Trust `git` over any hash here.
 
+> **Addendum (2026-12-04, next session):** the HUMAN approved B2-R10. `&b2ud=1` is HUMAN-APPROVED / FROZEN 🔒 as the
+> final Super targeting design; B2 development is closed; promotion to the default is not authorized. §0 records it.
+> The "CANDIDATE — AWAITING HUMAN" rows below are historical.
+
 ## 1. Repository state (verified 2026-12-04T11:39Z)
 
 | ref | commit | note |
