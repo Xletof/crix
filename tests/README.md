@@ -2822,3 +2822,33 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
   different pooled images changes `addedtoscene` counts; leave them out of a
   replay's event hash when the claim is about the fight.
 
+
+## PERF-0 rigs (`diag-perf0.mjs`, `perf0-report.mjs`) — measurement only
+
+- `diag-perf0.mjs` measures one or more configuration × workload cells (ladder `CFG` A–E, workloads `WORK`)
+  against a served build. The default target is a **production** bundle on :4173 (`npm run build`, then
+  `npx vite preview --port 4173 --strictPort`). Pass `--base=http://localhost:5173/` for the dev server.
+- **Harness-only hooks, so the shipped bundle is measured unmodified.** An init script:
+  - seeds `Math.random` from page start;
+  - captures the `Phaser.Game` through the `window.Phaser` global (production has no `window.game`);
+  - counts WebGL calls and Web Audio nodes.
+- **Two clocks:**
+  - STEPPED (default) times `update` and `render` per `game.step`;
+  - `--rt` lets rAF run and records the frame interval.
+- Options:
+  - `--cpu=N` throttles the CPU;
+  - `--hide=add|hud|gfx|particles|world` hides a category for the render pass only, then restores it, so the
+    fight is unchanged;
+  - `--attr` (dev only) gives per-Graphics render time by creation site, and texture refreshes by site;
+  - `--profile` / `--heapprof` add CDP CPU / heap sampling;
+  - `--out=dir` writes per-cell JSON.
+- **The software-rasteriser trap.** In stepped mode SwiftShader lags in the GPU process, and about once per 15
+  frames a GL call blocks the main thread for 0.3–1.1 s. That blocking is ~85% of stepped wall time.
+  - Read CPU as medians or trimmed means (`perf0-report.mjs`), never as means.
+  - Hitches are frames whose update alone exceeds 50 ms.
+  - `--finish` (`gl.finish()` per frame) does not separate the two; it smears the wait over every frame.
+- **Not determinism-grade.** With live audio, even the same cell differs run to run (peak enemies 17 vs 21). Each
+  cell records its own workload.
+- Production has no god mode. The rig refills hp each tick instead.
+- `perf0-report.mjs <dirs>` re-reads the JSON and prints robust markdown tables. It needs no browser.
+- Results and limits: `docs/evidence/perf-0/README.md`.
