@@ -1,0 +1,21 @@
+judges required: state,gl,px
+VERIFY candidate  @ http://localhost:4175/ vs baseline @ http://localhost:4174/ | ticks 600 | pixels
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  B restart: state = gl = px = | gl calls/frame 167 → 167, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  B fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.45 → 1.45 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+DIFFERENT   A super: state = gl ≠@529 px ≠@531 | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at run (/home/user/crix/tests/lab/lab.mjs:225:15)
+    at arm (/home/user/crix/tests/lab/verify-candidate.mjs:36:19)
+    at async file:///home/user/crix/tests/lab/verify-candidate.mjs:50:16 {
+  log: []
+}
+
+Node.js v22.23.5

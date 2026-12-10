@@ -1,0 +1,6 @@
+judges required: state,px
+VERIFY candidate  flag eng=lc31,hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  E restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.82 → 0.82 |  | errs 0/0
+EQUIVALENT  E regen: state = gl ≠@0 px = | gl calls/frame 137 → 125, tex uploads/frame 1.21 → 0.22 |  | errs 0/0
+
+all cells EQUIVALENT

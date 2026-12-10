@@ -1,0 +1,10 @@
+judges required: state,px
+VERIFY candidate  flag eng=hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 900 | pixels
+DIFFERENT   A regen: state = gl ≠@0 px ≠@528 | gl calls/frame 139 → 127, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  E regen: state = gl ≠@0 px = | gl calls/frame 139 → 127, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  A fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.45 → 0.45 |  | errs 0/0
+EQUIVALENT  E fire: state = gl ≠@0 px = | gl calls/frame 180 → 168, tex uploads/frame 1.41 → 0.41 |  | errs 0/0
+EQUIVALENT  A restart: state = gl ≠@0 px = | gl calls/frame 164 → 152, tex uploads/frame 1.58 → 0.58 |  | errs 0/0
+EQUIVALENT  E restart: state = gl ≠@0 px = | gl calls/frame 163 → 151, tex uploads/frame 1.58 → 0.58 |  | errs 0/0
+
+1 cell(s) DIFFERENT

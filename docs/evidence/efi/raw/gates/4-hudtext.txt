@@ -1,0 +1,84 @@
+judges required: state,px
+VERIFY candidate  flag eng=hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 137 → 125, tex uploads/frame 1.21 → 0.22 |  | errs 0/0
+EQUIVALENT  B regen: state = gl ≠@0 px = | gl calls/frame 138 → 126, tex uploads/frame 1.22 → 0.23 |  | errs 0/0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --autoplay-policy=no-user-gesture-required --enable-precise-memory-info --user-data-dir=/tmp/playwright_chromiumdev_profile-OvwCln --remote-debugging-pipe --no-startup-window
+<launched> pid=7034
+[pid=7034][err] [1210/090929.336767:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=7034][err] [1210/090929.336820:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=7034][err] [1210/090929.339258:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=7034][err] [1210/090929.339367:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[pid=7034][err] [1210/090929.340913:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=7034][err] [1210/090929.340949:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[pid=7034][err] [1210/090929.340960:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=7034][err] [1210/090929.340969:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=7034][err] [1210/090929.354569:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=7034][err] [1210/090929.354652:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[pid=7034][err] [1210/090929.356669:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[pid=7034][err] [1210/090929.363349:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[pid=7034][err] [1210/090929.374940:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1652] drmGetDevices2() has not found any devices
+[pid=7034][err] [1210/090929.377081:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[pid=7034][err] [1210/090929.445792:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/090929.758596:WARNING:media/audio/linux/audio_manager_linux.cc:53] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[pid=7034][err] [1210/090929.783205:INFO:CONSOLE:462] "%c %c %c %c %c Phaser v3.90.0 (WebGL | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent", source: http://localhost:4173/assets/index-CzTPVa3j.js (462)
+[pid=7034][err] [1210/090929.790966:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=7034][err] [1210/090930.968328:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=7034][err] [1210/090931.145388:INFO:CONSOLE:0] "[.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://localhost:4173/?nodlg=1&nofreeze=1 (0)
+[pid=7034][err] [1210/090931.145568:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/090931.146465:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/090931.158886:INFO:CONSOLE:0] "[.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://localhost:4173/?nodlg=1&nofreeze=1 (0)
+[pid=7034][err] [1210/090931.172965:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[pid=7034][err] [1210/090931.219650:INFO:CONSOLE:0] "[.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://localhost:4173/?nodlg=1&nofreeze=1 (0)
+[pid=7034][err] [1210/090931.226646:ERROR:gpu/command_buffer/service/gl_utils.cc:431] [.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[pid=7034][err] [1210/090931.285345:INFO:CONSOLE:0] "[.WebGL-0x19e4003a5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://localhost:4173/?nodlg=1&nofreeze=1 (0)
+[pid=7034][err] [1210/091009.025509:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091009.316384:INFO:CONSOLE:462] "%c %c %c %c %c Phaser v3.90.0 (WebGL | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent", source: http://localhost:4173/assets/index-CzTPVa3j.js (462)
+[pid=7034][err] [1210/091010.558251:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091010.559049:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091048.718774:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091049.026873:INFO:CONSOLE:462] "%c %c %c %c %c Phaser v3.90.0 (WebGL | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent", source: http://localhost:4173/assets/index-CzTPVa3j.js (462)
+[pid=7034][err] [1210/091050.372580:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091050.374316:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091107.404609:WARNING:services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10
+[pid=7034][err] [1210/091128.591948:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091128.895777:INFO:CONSOLE:462] "%c %c %c %c %c Phaser v3.90.0 (WebGL | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent", source: http://localhost:4173/assets/index-CzTPVa3j.js (462)
+[pid=7034][err] [1210/091130.193988:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091130.194222:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091208.592416:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091208.873391:INFO:CONSOLE:462] "%c %c %c %c %c Phaser v3.90.0 (WebGL | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent", source: http://localhost:4173/assets/index-CzTPVa3j.js (462)
+[pid=7034][err] [1210/091210.080159:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091210.080484:ERROR:net/socket/socket_posix.cc:121] CreatePlatformSocket() failed: Address family not supported by protocol (97)
+[pid=7034][err] [1210/091210.402676:INFO:CONSOLE:5329] "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently", source: http://localhost:4173/assets/index-CzTPVa3j.js (5329)
+[pid=7034][err] [1210/091210.403560:INFO:CONSOLE:5329] "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently", source: http://localhost:4173/assets/index-CzTPVa3j.js (5329)
+[pid=7034] <gracefully close start>
+[pid=7034] <forcefully close>
+[pid=7034] <kill>
+[pid=7034] <will force kill>
+    at run (/home/user/crix/tests/lab/lab.mjs:233:15)
+    at arm (/home/user/crix/tests/lab/verify-candidate.mjs:36:19)
+    at async file:///home/user/crix/tests/lab/verify-candidate.mjs:49:16 {
+  log: []
+}
+
+Node.js v22.23.5
+judges required: state,px
+VERIFY candidate  flag eng=hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  B regen: state = gl ≠@0 px = | gl calls/frame 138 → 126, tex uploads/frame 1.22 → 0.23 |  | errs 0/0
+EQUIVALENT  E regen: state = gl ≠@0 px = | gl calls/frame 137 → 125, tex uploads/frame 1.21 → 0.22 |  | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,px
+VERIFY candidate  flag eng=hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.53 → 0.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 |  | errs 0/0
+EQUIVALENT  A restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.78 → 0.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.82 → 0.82 |  | errs 0/0
+
+all cells EQUIVALENT

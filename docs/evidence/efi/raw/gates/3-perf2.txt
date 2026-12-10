@@ -1,0 +1,6 @@
+judges required: state,gl,px
+VERIFY candidate  flag perf=2 @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+
+all cells EQUIVALENT

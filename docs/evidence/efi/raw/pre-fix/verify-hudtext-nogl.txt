@@ -1,0 +1,16 @@
+judges required: state,px
+VERIFY candidate  flag eng=hudtext @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 900 | pixels
+EQUIVALENT  A regen: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  B regen: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.29 → 0.30 |  | errs 0/0
+DIFFERENT   E regen: state = gl = px ≠@530 | gl calls/frame 0 → 0, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.45 → 0.45 |  | errs 0/0
+EQUIVALENT  B fire: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.49 → 0.49 |  | errs 0/0
+DIFFERENT   E fire: state = gl = px ≠@530 | gl calls/frame 0 → 0, tex uploads/frame 1.41 → 0.41 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.58 → 0.58 |  | errs 0/0
+EQUIVALENT  B restart: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.57 → 0.57 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.58 → 0.58 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.44 → 0.44 |  | errs 0/0
+EQUIVALENT  B super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.51 → 0.51 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.48 → 0.48 |  | errs 0/0
+
+2 cell(s) DIFFERENT

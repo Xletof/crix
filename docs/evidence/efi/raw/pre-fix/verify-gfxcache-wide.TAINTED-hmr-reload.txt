@@ -1,0 +1,17 @@
+EQUIVALENT  A idle: state = gl = px = | gl calls/frame 158 | cache hit 89.1% (9032/10141), compiled 48 | errs 0/0
+EQUIVALENT  B idle: state = gl = px = | gl calls/frame 158 | cache hit 89.1% (9032/10141), compiled 48 | errs 0/0
+EQUIVALENT  E idle: state = gl = px = | gl calls/frame 160 | cache hit 87.9% (8006/9112), compiled 45 | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 196 | cache hit 83.9% (9355/11151), compiled 244 | errs 0/0
+EQUIVALENT  B super: state = gl = px = | gl calls/frame 200 | cache hit 85.0% (9627/11331), compiled 238 | errs 0/0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at run (/home/user/crix/tests/lab/lab.mjs:214:15)
+    at arm (/home/user/crix/tests/lab/verify-candidate.mjs:27:19)
+    at async file:///home/user/crix/tests/lab/verify-candidate.mjs:39:16 {
+  log: []
+}
+
+Node.js v22.23.5

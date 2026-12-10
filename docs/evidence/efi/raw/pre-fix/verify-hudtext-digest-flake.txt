@@ -1,0 +1,3 @@
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 139 → 127, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 139 → 127, tex uploads/frame 1.29 → 0.29 |  | errs 0/0
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 139 → 127, tex uploads/frame 1.29 → 0.29 |  | errs 0/0

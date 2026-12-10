@@ -1,0 +1,16 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=lc31 @ http://localhost:4175/ vs baseline @ http://localhost:4175/ | ticks 600 | pixels
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  B restart: state = gl = px = | gl calls/frame 167 → 167, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  B fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.45 → 1.45 |  | errs 0/0
+DIFFERENT   E fire: state = gl ≠@527 px ≠@527 | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  B super: state = gl = px = | gl calls/frame 196 → 196, tex uploads/frame 1.60 → 1.60 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A regen: state = gl = px = | gl calls/frame 137 → 137, tex uploads/frame 1.21 → 1.21 |  | errs 0/0
+EQUIVALENT  B regen: state = gl = px = | gl calls/frame 138 → 138, tex uploads/frame 1.22 → 1.22 |  | errs 0/0
+EQUIVALENT  E regen: state = gl = px = | gl calls/frame 137 → 137, tex uploads/frame 1.21 → 1.21 |  | errs 0/0
+
+1 cell(s) DIFFERENT
