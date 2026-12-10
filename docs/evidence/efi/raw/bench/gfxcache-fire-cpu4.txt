@@ -1,0 +1,9 @@
+BENCH http://localhost:4173/ | proto gfxCache vs baseline | ticks 600 (+60 warm) | reps 2 | cpu x4 | 2026-12-10T12:45:28.941Z
+
+E fire — workload identical across all 4 runs: YES
+  render p50      13.600 → 6.100 ms (-55.1%)   reps base 13.7 13.5 | cand 6.4 5.9
+  render trim90   13.110 → 6.125 ms (-53.3%)
+  update p50      4.900 → 4.200 ms (-14.3%)
+  alloc MB/frame  2.431 → 0.651 (-73.2%)   reps base 2.431 2.431 | cand 0.644 0.657
+  minor GC /1k frames 303.3 → 82.5; minor GC pause ms /1k frames 696.7 → 243.5; major GCs/run 0.0 → 0.0
+  cache hit rate per run: 0.89 0.89
