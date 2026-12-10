@@ -1,0 +1,15 @@
+rsprobe-tw.mjs E fire 530 w0,w4000 524 529   (arms differ ONLY in how long the title ran in real time; lab BEFORE the game.loop fix)
+state variants: 0:w0 1:w4000            (state digest identical)
+render-state variants: 0:w0 || 1:w4000
+pixel variants: 0:w0 || 1:w4000
+arm0 vs arm1(w4000): px first≠ 527, rs first≠ 527
+   only arm0 (title 0 ms):
+  Game:Graphics|||600.213|369.2966|...|17|...|g51b1f732          (pickup shadow)
+  Game:Graphics|||600.213|337.2966|...|18|...|gcd22afa4          (pickup glow)
+  Game:Image|p2a2-pickup-override|__BASE|600.213|337.2966|0.72|0.72|-0.1571|1|19   (pickup icon)
+  Game:Text|...|600.213|389.2966|...|20|...|tOVERRIDE 3-SHOT BURST|#ffb020|85x36   (pickup label)
+   only arm1 (title 4000 ms):
+  Game:Graphics|||600.2367|369.2185|...   Game:Graphics|||600.2367|337.2185|...
+  Game:Image|p2a2-pickup-override|__BASE|600.2367|337.2185|...   Game:Text|...|600.2367|389.2185|...
+=> the weapon pickup's position differs by (0.024, -0.078) px: WeaponPickup.checkPickup's magnet moves it by
+   game.loop.delta, which the stepped harness never advanced (frozen at the title screen's last real frame).

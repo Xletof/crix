@@ -1,0 +1,15 @@
+run 0: state = run0, GL first≠ run0 @ -1
+run 1: state = run0, GL first≠ run0 @ -1
+run 2: state = run0, GL first≠ run0 @ -1
+run 3: state = run0, GL first≠ run0 @ -1
+run 4: state = run0, GL first≠ run0 @ -1
+run 5: state = run0, GL first≠ run0 @ -1
+run 6: state = run0, GL first≠ run0 @ -1
+run 7: state = run0, GL first≠ run0 @ -1
+
+page.evaluate: Target page, context or browser has been closed
+
+  log: []
+}
+
+Node.js v22.23.5

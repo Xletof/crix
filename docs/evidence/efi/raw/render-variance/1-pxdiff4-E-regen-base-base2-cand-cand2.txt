@@ -1,0 +1,6 @@
+base vs base2: state first≠ -1; px frames differing: 0 []; frame 530: 0 px, maxd 0
+base vs cand: state first≠ -1; px frames differing: 31 [528,529,530,531,532,533,535,536,537,538,539,540]; frame 530: 8 px, maxd 178, bbox x 199-253, canvas y 487-558
+base vs cand2: state first≠ -1; px frames differing: 0 []; frame 530: 0 px, maxd 0
+base2 vs cand: state first≠ -1; px frames differing: 31 [528,529,530,531,532,533,535,536,537,538,539,540]; frame 530: 8 px, maxd 178, bbox x 199-253, canvas y 487-558
+base2 vs cand2: state first≠ -1; px frames differing: 0 []; frame 530: 0 px, maxd 0
+cand vs cand2: state first≠ -1; px frames differing: 31 [528,529,530,531,532,533,535,536,537,538,539,540]; frame 530: 8 px, maxd 178, bbox x 199-253, canvas y 487-558

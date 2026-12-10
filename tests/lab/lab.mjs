@@ -160,7 +160,7 @@ export async function addProto(ctx, installer, opts = {}) {
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // Returns { ctx, page }. The game is in the Game scene, stepped (rAF asleep), 30 ticks after the room is built.
-export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {} } = {}) {
+export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0 } = {}) {
   const [VW, VH, DPR] = vp;
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true });
   await ctx.addInitScript(LAB_INIT, { seed, glDigest, ...init });
@@ -172,6 +172,9 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
   page.__url = url;
   await page.goto(url);
   await page.waitForFunction(() => { const g = window.__g || window.game; return g?.scene?.getScene('Title')?.sys?.isActive(); }, null, { timeout: 120000 });
+  // titleWaitMs: let the title screen run on the real rAF loop this long before the loop is put to sleep (default 0:
+  // as soon as it is active). Used to test whether pre-fight wall-clock time leaks into the stepped run.
+  if (titleWaitMs > 0) await page.waitForTimeout(titleWaitMs);
   await page.evaluate(({ runSeed, audio }) => {
     const g = window.__g || window.game; window.__G = g;
     if (audio) window.dispatchEvent(new Event('pointerdown'));
@@ -207,7 +210,15 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
       g.scene.isProcessing = false;
       ev.emit('postrender', g.renderer, time, delta);
     };
-    window.__step = (mode = true) => { t += 1000 / 60; if (mode === true || mode === 'render') g.step(t, 1000 / 60); else if (mode === 'headless') g.headlessStep(t, 1000 / 60); else simStep(t, 1000 / 60); };
+    // game.loop is NOT advanced by game.step(): with the rAF loop asleep, loop.delta / rawDelta / now / time keep the
+    // values of the title screen's last REAL frame (TimeStep smooths delta over real frames, so it depends on how
+    // long the title ran: 15 after 4 frames, the machine's real frame interval after ~80). Game code reads
+    // loop.delta (WeaponPickup's magnet, Enemy.js's Demolisher swipe cooldown, B1's fallback), so an unadvanced
+    // loop leaked wall-clock time into the stepped run (measured: pickup position at frame 527 differed with the
+    // title held 0 vs 4000 ms; GL stream and pixels differed, the state digest did not). Advance it as TimeStep.step
+    // does, at a steady 60 fps: the shipped game's values at that frame rate.
+    const advanceLoop = (time, dt) => { const L = g.loop; L.now = time; L.rawDelta = dt; L.time += dt; L.delta = dt; L.lastTime = time; L.frame++; };
+    window.__step = (mode = true) => { t += 1000 / 60; advanceLoop(t, 1000 / 60); if (mode === true || mode === 'render') g.step(t, 1000 / 60); else if (mode === 'headless') g.headlessStep(t, 1000 / 60); else simStep(t, 1000 / 60); };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: runSeed });
     for (let i = 0; i < 600 && !(g.scene.getScene('Game')?.roomSpec && g.scene.getScene('Game')?.player); i++) window.__step();
     for (let i = 0; i < 30; i++) window.__step();
@@ -274,9 +285,11 @@ export async function run(page, o) {
     for (let i = 0; i < ticks; i++) {
       input(i);
       const before = pc0();
-      if (D) { D.h1 = 0x811c9dc5; D.h2 = 0x9747b28c; D.calls = 0; D.log = (glLogAt !== null && i === glLogAt) ? [] : null; }
+      // glLogAt: one frame (number) or an inclusive range [from, to]; a range returns out.glLogs = { frame: [calls] }
+      const logThis = glLogAt !== null && (Array.isArray(glLogAt) ? i >= glLogAt[0] && i <= glLogAt[1] : i === glLogAt);
+      if (D) { D.h1 = 0x811c9dc5; D.h2 = 0x9747b28c; D.calls = 0; D.log = logThis ? [] : null; }
       window.__step(render);
-      if (D) { out.gl.push(D.h1.toString(16) + D.h2.toString(16)); out.glCalls.push(D.calls); if (D.log) out.glLog = D.log; D.log = null; }
+      if (D) { out.gl.push(D.h1.toString(16) + D.h2.toString(16)); out.glCalls.push(D.calls); if (D.log) { if (Array.isArray(glLogAt)) (out.glLogs = out.glLogs || {})[i] = D.log; else out.glLog = D.log; } D.log = null; }
       if (pixels && (render === true || render === 'render') && glc) {
         const w = glc.drawingBufferWidth, h = glc.drawingBufferHeight;
         if (!pixBuf || pixBuf.length !== w * h * 4) pixBuf = new Uint8Array(w * h * 4);

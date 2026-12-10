@@ -1,0 +1,6 @@
+arm titleWait=0ms (title ran 47 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 131 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=0ms (title ran 47 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 131 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=0ms (title ran 48 real frames, 156 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 129 real frames, 156 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1

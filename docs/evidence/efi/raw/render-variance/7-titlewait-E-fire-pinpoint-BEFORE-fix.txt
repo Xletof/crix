@@ -1,0 +1,19 @@
+arm titleWait=0ms (title ran 5 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 82 real frames, 243 textures at end): vs arm0 state = GL first≠ 527 px first≠ 527
+   frame 527: 168 vs 168 calls; first differing call #46
+        arm0: enable(3042)
+        this: enable(3042)
+        arm0: blendEquation(32774)
+        this: blendEquation(32774)
+        arm0: blendFunc(1,771)
+        this: blendFunc(1,771)
+     >> arm0: bufferSubData(34962,0,Uint8Array[587496])
+        this: bufferSubData(34962,0,Uint8Array[587496])
+        arm0: activeTexture(33984)
+        this: activeTexture(33984)
+        arm0: bindTexture(3553,WebGLTexture#833)
+        this: bindTexture(3553,WebGLTexture#833)
+        arm0: activeTexture(33985)
+        this: activeTexture(33985)
+        arm0: bindTexture(3553,WebGLTexture#854)
+        this: bindTexture(3553,WebGLTexture#854)

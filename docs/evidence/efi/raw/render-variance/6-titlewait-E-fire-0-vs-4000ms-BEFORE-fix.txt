@@ -1,0 +1,38 @@
+arm titleWait=0ms (title ran 4 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 81 real frames, 243 textures at end): vs arm0 state = GL first≠ 527 px first≠ 527
+   frame 527: 168 vs 168 calls; first differing call #76
+        arm0: bindTexture(3553,WebGLTexture#827)
+        this: bindTexture(3553,WebGLTexture#827)
+        arm0: activeTexture(33985)
+        this: activeTexture(33985)
+        arm0: bindTexture(3553,WebGLTexture#826)
+        this: bindTexture(3553,WebGLTexture#826)
+     >> arm0: ctiveTexture(33986)
+        this: activeTexture(33986)
+        arm0: bindTexture(3553,WebGLTexture#963)
+        this: bindTexture(3553,WebGLTexture#963)
+        arm0: ctiveTexture(33987)
+        this: activeTexture(33987)
+        arm0: bindTexture(3553,WebGLTexture#831)
+        this: bindTexture(3553,WebGLTexture#831)
+        arm0: drawArrays(4,20958,24)
+        this: drawArrays(4,20958,24)
+arm titleWait=0ms (title ran 5 real frames, 243 textures at end): vs arm0 state = GL first≠ -1 px first≠ -1
+arm titleWait=4000ms (title ran 83 real frames, 243 textures at end): vs arm0 state = GL first≠ 527 px first≠ 527
+   frame 527: 168 vs 168 calls; first differing call #76
+        arm0: bindTexture(3553,WebGLTexture#827)
+        this: bindTexture(3553,WebGLTexture#827)
+        arm0: activeTexture(33985)
+        this: activeTexture(33985)
+        arm0: bindTexture(3553,WebGLTexture#826)
+        this: bindTexture(3553,WebGLTexture#826)
+     >> arm0: ctiveTexture(33986)
+        this: activeTexture(33986)
+        arm0: bindTexture(3553,WebGLTexture#963)
+        this: bindTexture(3553,WebGLTexture#963)
+        arm0: ctiveTexture(33987)
+        this: activeTexture(33987)
+        arm0: bindTexture(3553,WebGLTexture#831)
+        this: bindTexture(3553,WebGLTexture#831)
+        arm0: drawArrays(4,20958,24)
+        this: drawArrays(4,20958,24)

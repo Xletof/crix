@@ -1,0 +1,18 @@
+arm 0 base done
+arm 1 cand done
+arm 2 base done
+arm 3 cand done
+arm 4 base done
+arm 5 cand done
+arm 6 base done
+arm 7 cand done
+state variants: 0:base 1:cand 2:base 3:cand 4:base 5:cand 6:base 7:cand
+render-state variants: 0:base 1:cand 2:base 3:cand 4:base 5:cand 6:base 7:cand
+pixel variants: 0:base 1:cand 2:base 3:cand 4:base 5:cand 6:base 7:cand
+arm0 vs arm1(cand): px first≠ -1, rs first≠ -1
+arm0 vs arm2(base): px first≠ -1, rs first≠ -1
+arm0 vs arm3(cand): px first≠ -1, rs first≠ -1
+arm0 vs arm4(base): px first≠ -1, rs first≠ -1
+arm0 vs arm5(cand): px first≠ -1, rs first≠ -1
+arm0 vs arm6(base): px first≠ -1, rs first≠ -1
+arm0 vs arm7(cand): px first≠ -1, rs first≠ -1
