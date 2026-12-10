@@ -1,0 +1,13 @@
+ok    listeners are tracked for removal  (41 tracked on the first run)
+FAIL  enemy-hit has no duplicate handler after 4 restarts  (2 -> 6)
+ok    enemy-died has no duplicate handler after 4 restarts  (1 -> 1)
+ok    player-fire has no duplicate handler after 4 restarts  (2 -> 2)
+ok    player-melee-land has no duplicate handler after 4 restarts  (1 -> 1)
+ok    boss-died has no duplicate handler after 4 restarts  (2 -> 2)
+ok    terminal-hacked has no duplicate handler after 4 restarts  (1 -> 1)
+ok    the tracked-handler list does not grow either  (41 -> 41)
+ok    the game loop is still running after the restarts  ({"advanced":5,"running":true,"contextLost":false})
+ok    the WebGL context is intact  (contextLost=false)
+ok    no exception is thrown across the restarts  ()
+
+FAIL: 10/11 checks — mutant stale-enemy-hit planted — 25.9s
