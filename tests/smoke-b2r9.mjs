@@ -20,6 +20,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { createHash } from 'node:crypto';
 import { CHROME, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { b0Scope } from './b0-scope.mjs';
+import { SCOPE_END } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const NOW = process.env.CRIX_URL || 'http://localhost:5173/';
@@ -588,13 +589,16 @@ if (on(7)) {
   const s = b0Scope(ROOT);
   check('the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)', s.ok, s.detail);
   const cp = await import('child_process');
-  const files = cp.execSync('git diff --name-only f5f2213 -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
-  const untracked = cp.execSync('git ls-files --others --exclude-standard -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+  // SCOPE LEDGER (tests/scope-ledger.mjs): this phase's claim is measured over its own range, closed at SCOPE_END (the
+  // HUMAN-approved B2-R10 build feaca08). Every src line after it, untracked files included, is the open phase, pinned
+  // line by line and checked by b0Scope in this same section.
+  const files = cp.execSync(`git diff --name-only f5f2213 ${SCOPE_END} -- src`, { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+  const untracked = [];
   check('R9 touches only the Super input: src changes since f5f2213 (B2-R8 final) are b2Super.js (the intent branch) and debug.js (the flag)', [...files, ...untracked].every((f) => ['src/systems/b2Super.js', 'src/systems/debug.js'].includes(f)), JSON.stringify([...new Set([...files, ...untracked])]));
   const frozen = ['src/systems/b2PelletDepth.js', 'src/systems/b2Pellets.js', 'src/systems/b2Reactor.js', 'src/systems/SuperButton.js', 'src/systems/Joystick.js', 'src/systems/HUD.js', 'src/systems/CameraDirector.js', 'src/entities/Player.js', 'src/entities/Bullet.js', 'src/entities/Enemy.js', 'src/scenes/GameScene.js', 'src/config.js'];
-  const changed = frozen.filter((f) => cp.execSync(`git diff --name-only f5f2213 -- ${f}`, { cwd: ROOT }).toString().trim());
+  const changed = frozen.filter((f) => cp.execSync(`git diff --name-only f5f2213 ${SCOPE_END} -- ${f}`, { cwd: ROOT }).toString().trim());
   check('byte-identical to f5f2213: the R7 visibility correction, the pellet diagnostic, the approved shield and Super art, the Super button, the joystick, the HUD, the camera, Player, Bullet, Enemy, GameScene and config', changed.length === 0, JSON.stringify(changed));
-  const d = cp.execSync('git diff -U0 f5f2213 -- src/systems/b2Super.js', { cwd: ROOT }).toString().split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---') && l.slice(1).trim() && !l.slice(1).trim().startsWith('//'));
+  const d = cp.execSync(`git diff -U0 f5f2213 ${SCOPE_END} -- src/systems/b2Super.js`, { cwd: ROOT }).toString().split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---') && l.slice(1).trim() && !l.slice(1).trim().startsWith('//'));
   // (B2-R10 gates four more lines behind &b2ud: the per-pellet substitution's early return, the hold tether, the
   // per-lock pips and the release tether; with b2ud off they run unchanged, which tests/smoke-b2r10.mjs §8 pins)
   const okRemoved = d.every((l) => /import \{ isB2CancelFix, isB2TargetBound \} from|const h = headingSource\(p\);|if \(h != null\) st\.heading = h;|if \(!p \|\| !plan \|\| locks\.length === 0\) return coolFlash|g\.lineStyle\(2, VIOLET, 0\.45\); g\.lineBetween\(p\.x, p\.y, e\.x, e\.y\);|for \(let i = 0; i <= k; i\+\+\)|if \(p\?\.alive\) \{ g\.lineStyle\(2\.5, VIOLET/.test(l));

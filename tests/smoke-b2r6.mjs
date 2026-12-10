@@ -26,6 +26,7 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { CHROME, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { b0Scope } from './b0-scope.mjs';
+import { SCOPE_END } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const NOW = process.env.CRIX_URL || 'http://localhost:5173/';
@@ -531,11 +532,14 @@ if (on(10)) {
   const s = b0Scope(new URL('..', import.meta.url).pathname);
   check('the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)', s.ok, s.detail);
   const cp = await import('child_process');
-  const files = cp.execSync('git diff --name-only d3ecad6 -- src', { cwd: new URL('..', import.meta.url).pathname }).toString().trim().split('\n').filter(Boolean);
+  // SCOPE LEDGER (tests/scope-ledger.mjs): this phase's claim is measured over its own range, closed at SCOPE_END (the
+  // HUMAN-approved B2-R10 build feaca08). Every src line after it, untracked files included, is the open phase, pinned
+  // line by line and checked by b0Scope in this same section.
+  const files = cp.execSync(`git diff --name-only d3ecad6 ${SCOPE_END} -- src`, { cwd: new URL('..', import.meta.url).pathname }).toString().trim().split('\n').filter(Boolean);
   // (+ the two B2-R7 pellet modules, added after R6 by its own authorized brief; the frozen files stay guarded by b0Scope above)
   // (+ B2-R8's targeting and cancellation in b2Super.js, its own authorized brief)
   const allowed = ['src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/debug.js', 'src/systems/b2Flagship.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js', 'src/systems/b2Super.js'];
-  const untracked = cp.execSync('git ls-files --others --exclude-standard -- src', { cwd: new URL('..', import.meta.url).pathname }).toString().trim().split('\n').filter(Boolean);
+  const untracked = [];
   check('R6 (and R7) touch only the B2 pilot: src changes since d3ecad6 are b2Audio.js, b2Thunder.js, b2ThunderWorker.js, the flag lines in debug.js / b2Flagship.js and (B2-R7) b2Pellets.js / b2PelletDepth.js', [...files, ...untracked].every((f) => allowed.includes(f)), JSON.stringify([...new Set([...files, ...untracked])]));
 }
 

@@ -27,6 +27,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { createHash } from 'node:crypto';
 import { CHROME, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { b0Scope } from './b0-scope.mjs';
+import { SCOPE_END } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const NOW = process.env.CRIX_URL || 'http://localhost:5173/';
@@ -694,12 +695,15 @@ if (on(10)) {
   const s = b0Scope(ROOT);
   check('the B0 / B1 / B2 scope guard (GameScene and every frozen file untouched)', s.ok, s.detail);
   const cp = await import('child_process');
-  const files = cp.execSync('git diff --name-only 1b64c56 -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
-  const untracked = cp.execSync('git ls-files --others --exclude-standard -- src', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+  // SCOPE LEDGER (tests/scope-ledger.mjs): this phase's claim is measured over its own range, closed at SCOPE_END (the
+  // HUMAN-approved B2-R10 build feaca08). Every src line after it, untracked files included, is the open phase, pinned
+  // line by line and checked by b0Scope in this same section.
+  const files = cp.execSync(`git diff --name-only 1b64c56 ${SCOPE_END} -- src`, { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+  const untracked = [];
   const allowed = ['src/systems/b2Super.js', 'src/systems/debug.js', 'src/systems/b2Pellets.js', 'src/systems/b2Thunder.js', 'src/systems/b2Audio.js', 'src/systems/b2ThunderWorker.js', 'src/systems/b2Flagship.js'];
   check('R8 touches only the B2 pilot: src changes since 1b64c56 (B2-R7 final) are the targeting / cancellation (b2Super.js), the audio files, the diagnostic\'s record line (b2Pellets.js) and flag lines (debug.js, b2Flagship.js)', [...files, ...untracked].every((f) => allowed.includes(f)), JSON.stringify([...new Set([...files, ...untracked])]));
   const frozen = ['src/systems/b2PelletDepth.js', 'src/systems/b2Reactor.js', 'src/systems/b2Feel.js', 'src/systems/b2Voice.js', 'src/systems/SuperButton.js', 'src/systems/HUD.js', 'src/entities/Player.js', 'src/entities/Bullet.js', 'src/entities/Enemy.js', 'src/scenes/GameScene.js', 'src/systems/FX.js', 'src/config.js'];
-  const changed = frozen.filter((f) => cp.execSync(`git diff --name-only 1b64c56 -- ${f}`, { cwd: ROOT }).toString().trim());
+  const changed = frozen.filter((f) => cp.execSync(`git diff --name-only 1b64c56 ${SCOPE_END} -- ${f}`, { cwd: ROOT }).toString().trim());
   check('byte-identical to 1b64c56: the R7 visibility correction (b2PelletDepth.js), the approved shield and Super art (b2Reactor.js), the rifle presentation and voice (b2Feel.js, b2Voice.js), the HUD and its Super button, Player, Bullet, Enemy, GameScene, FX and config', changed.length === 0, JSON.stringify(changed));
 }
 

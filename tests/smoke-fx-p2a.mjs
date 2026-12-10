@@ -53,6 +53,7 @@ import { execSync } from 'node:child_process';
 import { CHROME, bootPage, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { enemyJsGuard } from './enemy-frozen.mjs';
 import { b0Scope, B0_BASE } from './b0-scope.mjs';
+import { SCOPE_END } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const SELF = process.argv.includes('--selftest') || process.argv.includes('--selftest=twin');
@@ -565,7 +566,10 @@ if (on(10)) {
     'src/systems/rosterWeaponFx.js', 'src/systems/gunnerMuzzle.js', 'src/systems/bulwarkSidearm.js', 'src/systems/CameraDirector.js', 'src/systems/EnvLight.js', 'src/systems/bulwarkStuck.js', 'src/systems/bulwarkAngle.js',
     'src/systems/marksmanStuck.js', 'src/systems/marksmanAngle.js', 'src/systems/firingSpot.js', 'src/systems/NavGrid.js', 'src/systems/controlLayout.js', 'src/systems/rng.js', 'src/main.js'];
   let diff = '';
-  try { diff = execSync(`git diff --stat ${BASE_REV} -- ${paths.join(' ')}`, { encoding: 'utf8' }).trim(); } catch (e) { diff = `git failed: ${e.message}`; }
+  // SCOPE LEDGER (tests/scope-ledger.mjs): this phase's claim is measured over its own range, closed at SCOPE_END (the
+  // HUMAN-approved B2-R10 build feaca08). Every src line after it, untracked files included, is the open phase, pinned
+  // line by line and checked by b0Scope in this same section.
+  try { diff = execSync(`git diff --stat ${BASE_REV} ${SCOPE_END} -- ${paths.join(' ')}`, { encoding: 'utf8' }).trim(); } catch (e) { diff = `git failed: ${e.message}`; }
   check(`no change against ${BASE_REV} in entities (Bullet.js, Player.js, Enemy.js), config, data, the painters, P1, FX/juice, HUD, the Bulwark field, roster weapon FX, camera, light, AI seams, nav, rng`, diff === '', diff);
   let seam = '';
   try { seam = execSync(`git diff --stat ${BASE_REV} ${B0_BASE} -- src/scenes/GameScene.js src/scenes/PreloadScene.js`, { encoding: 'utf8' }).trim(); } catch (e) { seam = e.message; }

@@ -40,6 +40,7 @@ import { readFileSync } from 'node:fs';
 import { CHROME, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { enemyJsGuard } from './enemy-frozen.mjs';
 import { b0Scope, b2Scope, B2_BASE } from './b0-scope.mjs';
+import { SCOPE_END } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const OLD = opt('old', null);
@@ -766,7 +767,10 @@ if (on(13)) {
   check(`B2 (${B2_BASE}..): four new modules, the flag, ONE BootScene line, the GameScene install + ONE hit branch, telemetry; no entity, config, data or HUD file`, s2.ok && s2.gsAdded === 4, JSON.stringify(s2.ok ? { files: s2.files, gsAdded: s2.gsAdded } : s2.bad));
   const g = enemyJsGuard(root);
   check('Enemy.js is frozen (the guard)', !!(g.outside && g.bomberOnlyVeto && g.vetoCode), g.detail || '');
-  const moved = execSync(`git diff --name-only ${B2_BASE} -- src/entities src/config.js src/data src/systems/HUD.js src/systems/FX.js src/systems/p2aFx.js src/systems/p2aPaint.js src/systems/p1Player.js src/systems/CameraDirector.js`, { cwd: root, encoding: 'utf8' }).trim();
+  // SCOPE LEDGER (tests/scope-ledger.mjs): this phase's claim is measured over its own range, closed at SCOPE_END (the
+  // HUMAN-approved B2-R10 build feaca08). Every src line after it, untracked files included, is the open phase, pinned
+  // line by line and checked by b0Scope in this same section.
+  const moved = execSync(`git diff --name-only ${B2_BASE} ${SCOPE_END} -- src/entities src/config.js src/data src/systems/HUD.js src/systems/FX.js src/systems/p2aFx.js src/systems/p2aPaint.js src/systems/p1Player.js src/systems/CameraDirector.js`, { cwd: root, encoding: 'utf8' }).trim();
   check('entities, config, data, the HUD, FX.js, the P2-A / P1 modules and the camera are byte-identical to the previous build', moved === '', moved);
 }
 

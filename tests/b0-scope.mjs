@@ -22,6 +22,7 @@
 // The P2-A suites measure their own phase up to `dc7d9ea` and call `b0Scope`
 // for everything after it, which checks all three ranges.
 import { execSync } from 'node:child_process';
+import { SCOPE_END, openPhaseScope } from './scope-ledger.mjs';
 
 export const B0_BASE = 'dc7d9ea';
 export const B1_BASE = 'a3866f2';
@@ -73,10 +74,12 @@ export function b1Scope(root = process.cwd() + '/') {
 }
 
 export function b2Scope(root = process.cwd() + '/') {
-  const range = B2_BASE;
+  // B2 is CLOSED (B2-R10 HUMAN-APPROVED / FROZEN 2026-12-04): its range ends at the ledger's SCOPE_END (feaca08).
+  // Everything after it is the open phase, pinned line by line by tests/scope-ledger.mjs (part of b0Scope below).
+  const range = `${B2_BASE} ${SCOPE_END}`;
   const NEW = ['src/systems/b2Flagship.js', 'src/systems/b2Feel.js', 'src/systems/b2Voice.js', 'src/systems/b2Range.js', 'src/systems/b2Super.js', 'src/systems/b2Temper.js', 'src/systems/b2Reactor.js', 'src/systems/b2R2Art.js', 'src/systems/b2Audio.js', 'src/systems/b2Thunder.js', 'src/systems/b2ThunderWorker.js', 'src/systems/b2Pellets.js', 'src/systems/b2PelletDepth.js'];
   const ALLOWED = [...NEW, 'src/systems/debug.js', 'src/scenes/BootScene.js', 'src/scenes/GameScene.js', 'src/systems/b0Telemetry.js', 'src/systems/b0Report.js'];
-  const files = execSync(`git diff --name-only ${range} -- src/ && git ls-files --others --exclude-standard -- src/`, { cwd: root, encoding: 'utf8' })
+  const files = execSync(`git diff --name-only ${range} -- src/`, { cwd: root, encoding: 'utf8' })
     .split('\n').filter(Boolean).sort();
   const extraFiles = files.filter((f) => !ALLOWED.includes(f));
   const gsOk = (l) => /^(import \{ installB2 \} from '\.\.\/systems\/b2Flagship\.js';$|if \(getB2Variant\(\)\) installB2\(this\);$|else if \(!isSuper && this\._b2\?\.owns\(b\)\) this\._b2\.hit\(e, b, kbVec\);$|isEncDebug, getEncForce, isChampDebug, getChampWhich, isCapTel, isB0, getB1Variant, getB2Variant, isChampPlacementOff, isVanguardScreenOff, isVanguardFrontOff,$)/.test(l);
@@ -97,13 +100,14 @@ export function b2Scope(root = process.cwd() + '/') {
   return { ok, files, gsAdded: gsAdded.length, bad: { extraFiles, gsBad, gsRemoved, bsBad, bsRemoved, dbRemoved, frozenDirs } };
 }
 
-/** Everything under src/ after the P2-A3 build is B0's, B1's or B2's, line by line. */
+/** Everything under src/ after the P2-A3 build is B0's, B1's or B2's, line by line, and after B2 (SCOPE_END) the
+ *  open phase's pinned lines (tests/scope-ledger.mjs, tests/scope-pins.json). */
 export function b0Scope(root = process.cwd() + '/') {
-  const a = b0Range(root), b = b1Scope(root), c = b2Scope(root);
-  const ok = a.ok && b.ok && c.ok;
+  const a = b0Range(root), b = b1Scope(root), c = b2Scope(root), d = openPhaseScope(root);
+  const ok = a.ok && b.ok && c.ok && d.ok;
   return {
-    ok, files: [...new Set([...a.files, ...b.files, ...c.files])].sort(), gsAdded: a.gsAdded + b.gsAdded + c.gsAdded,
-    detail: ok ? `B0 (${B0_BASE}..${B1_BASE}): ${a.files.length} files, GameScene +${a.gsAdded} tag/install lines; B1 (${B1_BASE}..${B2_BASE}): ${b.files.length} files, GameScene +${b.gsAdded} install/branch lines; B2 (${B2_BASE}..): ${c.files.length} files, GameScene +${c.gsAdded} install/branch lines`
-      : JSON.stringify({ b0: a.ok ? 'ok' : a.bad, b1: b.ok ? 'ok' : b.bad, b2: c.ok ? 'ok' : c.bad }),
+    ok, files: [...new Set([...a.files, ...b.files, ...c.files, ...d.files])].sort(), gsAdded: a.gsAdded + b.gsAdded + c.gsAdded,
+    detail: ok ? `B0 (${B0_BASE}..${B1_BASE}): ${a.files.length} files, GameScene +${a.gsAdded} tag/install lines; B1 (${B1_BASE}..${B2_BASE}): ${b.files.length} files, GameScene +${b.gsAdded} install/branch lines; B2 (${B2_BASE}..${SCOPE_END}): ${c.files.length} files, GameScene +${c.gsAdded} install/branch lines; ${d.detail}`
+      : JSON.stringify({ b0: a.ok ? 'ok' : a.bad, b1: b.ok ? 'ok' : b.bad, b2: c.ok ? 'ok' : c.bad, open: d.ok ? 'ok' : d.bad }),
   };
 }
