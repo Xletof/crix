@@ -1,79 +1,31 @@
 {
   "scopeEnd": "feaca08",
+  "version": 2,
   "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext) and ?perf recorder",
   "files": {
     "src/scenes/BootScene.js": {
-      "added": [
-        "if (params.has('eng')) setEng(params.get('eng'));",
-        "if (params.has('perf')) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });",
-        "import { installPerfRecorder } from '../systems/perfRecorder.js';",
-        "import { setEng } from '../systems/engFlags.js';"
-      ],
-      "removed": []
+      "sha256": "c9b6ba350691bdaea412fe8b524f5cd22cb8dcb131fff3badaa6426db9eb83f6",
+      "plus": 7,
+      "minus": 0
     },
     "src/scenes/GameScene.js": {
-      "added": [
-        "if (isEng('lc31')) { this.terminals?.forEach((t) => t.destroy()); this.terminals = []; }",
-        "import { isEng } from '../systems/engFlags.js';"
-      ],
-      "removed": []
+      "sha256": "a268d088647da149157a57e044784a88152a325ffbaaec86b1c5c4b9932b4663",
+      "plus": 6,
+      "minus": 0
     },
     "src/systems/HUD.js": {
-      "added": [
-        "_hpColorDue(color) {",
-        "const due = this.hpText.style.color !== color || fonts !== this._hpFontState;",
-        "const fonts = (typeof document !== 'undefined' && document.fonts?.status) || 'loaded';",
-        "const onHudShutdown = () => {",
-        "else this.events.on('shutdown', onHudShutdown);",
-        "if (!isEng('hudtext')) return true;",
-        "if (isEng('lc31') && this._onPauseResume) { this.events.off('resume', this._onPauseResume); this._onPauseResume = null; }",
-        "if (isEng('lc31')) this.events.once('shutdown', onHudShutdown);",
-        "if (this._hpColorDue('#90d8ff')) this.hpText.setColor('#90d8ff'); // default hpText color",
-        "if (this._hpColorDue('#c0f0ff')) this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback",
-        "import { isEng } from './engFlags.js';",
-        "return due;",
-        "this._hpFontState = fonts;",
-        "this._onPauseResume = () => {",
-        "this.events.on('resume', this._onPauseResume);",
-        "}",
-        "};",
-        "};"
-      ],
-      "removed": [
-        "this.events.on('resume', () => {",
-        "this.events.on('shutdown', () => {",
-        "this.hpText.setColor('#90d8ff'); // default hpText color",
-        "this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback",
-        "});",
-        "});"
-      ]
+      "sha256": "30b10c72148806329c7527dde2d1fe94319147bf6262a69bf01ed21f2b070327",
+      "plus": 27,
+      "minus": 6
     },
     "src/systems/engFlags.js": {
       "new": true,
       "sha256": "38a029022b467d9bafbd8ea92486017043b8294101fd1609af1de6a0df7defb1"
     },
     "src/systems/juice.js": {
-      "added": [
-        "const teardown = () => {",
-        "endHitstop();",
-        "if (isEng('lc31')) {",
-        "import { isEng } from './engFlags.js';",
-        "scene.events.off('destroy', teardown);",
-        "scene.events.off('pause', restoreIfFrozen);",
-        "scene.events.off('resume', restoreIfFrozen);",
-        "scene.events.off('shutdown', teardown);",
-        "scene.events.once('destroy', endHitstop);",
-        "scene.events.once('destroy', teardown);",
-        "scene.events.once('shutdown', endHitstop);",
-        "scene.events.once('shutdown', teardown);",
-        "}",
-        "} else {",
-        "};"
-      ],
-      "removed": [
-        "scene.events.once('destroy', endHitstop);",
-        "scene.events.once('shutdown', endHitstop);"
-      ]
+      "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",
+      "plus": 18,
+      "minus": 2
     },
     "src/systems/perfRecorder.js": {
       "new": true,

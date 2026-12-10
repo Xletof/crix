@@ -57,14 +57,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // every mutant must actually change the tree: an anchor that is not found throws, so a mutant can never pass by
   // silently applying nothing
   const edit = (f, fn) => { const p = path.join(wt, f), a = fs.readFileSync(p, 'utf8'), b = fn(a); if (a === b) throw new Error(`mutant did not apply to ${f}`); fs.writeFileSync(p, b); };
-  // the open phase's own pins, read from the tree under test: removing one pinned line must fail the guard
-  const pinnedLine = () => {
+  // the open phase's own pins, read from the tree under test: any byte added to a pinned file must fail the guard
+  // (pins are whole-content since the EFI review; a trailing comment is the smallest change there is)
+  const pinnedFile = () => {
     const pins = JSON.parse(fs.readFileSync(path.join(wt, 'tests/scope-pins.json'), 'utf8'));
-    for (const [f, p] of Object.entries(pins.files || {})) for (const l of p.added || []) {
-      const src = fs.readFileSync(path.join(wt, f), 'utf8').split('\n'), hits = src.flatMap((x, i) => (x.trim() === l ? [i] : []));
-      if (hits.length === 1) return { f, i: hits[0], l };   // a line that occurs once, so it is the pinned one
-    }
-    return null;
+    return Object.keys(pins.files || {}).find((f) => !pins.files[f].deleted && fs.existsSync(path.join(wt, f))) || null;
   };
   const MUT = [
     ['none (this tree as it is: every section must PASS)', () => {}, true],
@@ -72,7 +69,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     ['unpinned line in GameScene.js', () => edit('src/scenes/GameScene.js', (s) => s.replace('  spawnEnemyAt(type, x, y, spec = {}) {', '  spawnEnemyAt(type, x, y, spec = {}) {\n    this._mutant = 1;'))],
     ['new src file', () => fs.writeFileSync(path.join(wt, 'src/systems/__mutant.js'), 'export const x = 1;\n')],
     // only meaningful when the open phase has pins; with none, the mutant is reported as not applicable
-    ['a pinned open-phase line removed', () => { const q = pinnedLine(); if (!q) return 'n/a'; console.log(`     (removing ${q.f}: ${q.l.slice(0, 70)})`); edit(q.f, (s) => { const L = s.split('\n'); L.splice(q.i, 1); return L.join('\n'); }); }],
+    ['a comment appended to a pinned open-phase file', () => { const f = pinnedFile(); if (!f) return 'n/a'; console.log(`     (appending to ${f})`); edit(f, (s) => s + '\n// mutant\n'); }],
+    // a file the phase suites held byte-identical on the live tree (not a candidate exception): the ledger refuses it
+    ['CameraDirector.js changed (frozen on the live tree)', () => edit('src/systems/CameraDirector.js', (s) => s + '\nexport const __mutant = 1;\n'), 'ledger'],
     // a frozen-file change: the Enemy.js guard and the ledger (NEVER_PIN) must both reject it
     ['Enemy.js changed (frozen)', () => edit('src/entities/Enemy.js', (s) => s.replace('export class EnemyBomber', 'const __mutant = 1;\nexport class EnemyBomber')), 'enemy'],
   ];
@@ -80,13 +79,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     for (const [name, apply, expect] of MUT) {
       sync();
-      if (apply() === 'n/a') { console.log(`n/a  ${name}: the open phase has no pinned line to remove`); continue; }
+      if (apply() === 'n/a') { console.log(`n/a  ${name}: the open phase has no pinned file`); continue; }
       const { res, ledger, enemy } = await runAll(wt);
       const passed = res.filter((r) => r.code === 0).map((r) => r.name);
       // expect: true = everything passes; 'enemy' = the Enemy.js guard and the ledger reject it (phase sections that
       // do not cover entities may pass); default = every phase section and the ledger reject it
       const ok = expect === true ? passed.length === res.length && ledger.code === 0 && enemy.code === 0
         : expect === 'enemy' ? enemy.code !== 0 && ledger.code !== 0
+          : expect === 'ledger' ? ledger.code !== 0
           : passed.length === 0 && ledger.code !== 0 && enemy.code === 0;
       if (!ok) wrong++;
       console.log(`${ok ? 'ok  ' : 'BAD '} ${name}: ${passed.length}/${res.length} sections passed, ledger ${ledger.code === 0 ? 'passed' : 'failed'}, Enemy.js guard ${enemy.code === 0 ? 'passed' : 'failed'}${!expect && passed.length ? ' — ESCAPED in ' + passed.join(', ') : ''}`);

@@ -1,63 +1,82 @@
 // MUTATION SELF-TEST for the scope ledger: the guard must ACCEPT the pinned open phase and REJECT every kind of
-// unpinned change. Runs in a throwaway git worktree (the real tree is never modified): the current src/ and pin file
-// are copied in, then each mutant is applied to a fresh copy and judged by openPhaseScope.
-// usage: node tests/scope-ledger-selftest.mjs        (exit 1 if the pinned tree is rejected or any mutant passes)
+// unpinned change. Runs in a throwaway git worktree (the real tree is never modified): the current src/, pin file and
+// ledger are copied in, then each mutant is applied to a fresh copy and judged by that copy's openPhaseScope.
+// Several mutants are the escapes an independent review found in the first (line-pinned) ledger: a `/**/`-prefixed
+// statement, a block comment switching code off, a pinned line moved to another method, a rename that hid a frozen
+// file's deletion from `--pin`, a frozen-on-the-live-tree file changed and pinned, a coloured diff, a quoted path.
+// usage: node tests/scope-ledger-selftest.mjs              judge the current tree's ledger (exit 1 on a wrong verdict)
+//        node tests/scope-ledger-selftest.mjs --rev=<sha>  A/B: run the same mutants against <sha>'s OWN src, pins and
+//                                                         ledger (e.g. the line-pinned ledger), to show which escape it
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname) + '/';
+const REV = (process.argv.find((a) => a.startsWith('--rev=')) || '').slice(6) || null;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ledger-selftest-'));
 const wt = path.join(tmp, 'wt') + '/';
-execSync(`git worktree add --detach ${wt} HEAD -q`, { cwd: ROOT, stdio: 'ignore' });
+execSync(`git worktree add --detach ${wt} ${REV || 'HEAD'} -q`, { cwd: ROOT, stdio: 'ignore' });
+const git = (c) => execSync(`git ${c}`, { cwd: wt, stdio: 'ignore' });
 const reset = () => {
+  git(`reset -q --hard ${REV || 'HEAD'}`); git('clean -fdq -- src tests');
+  if (REV) return;   // --rev: the commit's own tree, pins and ledger
   fs.rmSync(path.join(wt, 'src'), { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, 'src'), path.join(wt, 'src'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'tests/scope-pins.json'), path.join(wt, 'tests/scope-pins.json'));
-  fs.copyFileSync(path.join(ROOT, 'tests/scope-ledger.mjs'), path.join(wt, 'tests/scope-ledger.mjs'));
+  for (const f of ['tests/scope-pins.json', 'tests/scope-ledger.mjs']) fs.copyFileSync(path.join(ROOT, f), path.join(wt, f));
 };
 // a mutant that does not change the tree throws: no mutant can pass by silently applying nothing
 const edit = (f, fn) => { const p = path.join(wt, f), a = fs.readFileSync(p, 'utf8'), b = fn(a); if (a === b) throw new Error(`mutant did not apply to ${f}`); fs.writeFileSync(p, b); };
-const { openPhaseScope } = await import(path.join(ROOT, 'tests/scope-ledger.mjs'));
+// what a careless or adversarial author would do next: re-pin (the ledger's own --pin may refuse; that is the point)
+const pin = () => { try { execSync('node tests/scope-ledger.mjs --pin', { cwd: wt, stdio: 'ignore' }); return 'pinned'; } catch (_) { return 'pin refused'; } };
 const pins = () => JSON.parse(fs.readFileSync(path.join(wt, 'tests/scope-pins.json'), 'utf8')).files || {};
-// mutants that need an open phase with pins (a pinned line, a pinned new file) report n/a when there is none
-const pinnedLine = () => {
-  for (const [f, p] of Object.entries(pins())) for (const l of p.added || []) {
-    const L = fs.readFileSync(path.join(wt, f), 'utf8').split('\n'), hits = L.flatMap((x, i) => (x.trim() === l ? [i] : []));
-    if (hits.length === 1) return { f, i: hits[0] };
-  }
-  return null;
-};
+const pinnedEdited = () => Object.keys(pins()).find((f) => !pins()[f].new && !pins()[f].deleted && fs.existsSync(path.join(wt, f))) || null;
 const pinnedNew = () => Object.keys(pins()).find((f) => pins()[f].new) || null;
+const HUDTEXT_GUARD = "    if (!isEng('hudtext')) return true;\n";
 const MUTANTS = [
   ['unpinned code line (HUD.js)', () => edit('src/systems/HUD.js', (s) => s.replace('  update(time, delta) {', '  update(time, delta) {\n    this._mutant = 1;'))],
-  ['a pinned line deleted', () => { const q = pinnedLine(); if (!q) return 'n/a'; edit(q.f, (s) => { const L = s.split('\n'); L.splice(q.i, 1); return L.join('\n'); }); }],
+  ['a line deleted in a pinned file', () => { const f = pinnedEdited(); if (!f) return 'n/a'; edit(f, (s) => { const L = s.split('\n'), i = L.findIndex((x) => /[;{}]\s*$/.test(x) && !x.trim().startsWith('//')); L.splice(i, 1); return L.join('\n'); }); }],
   ['code change in an unpinned file (FX.js)', () => edit('src/systems/FX.js', (s) => s + '\nexport const __mutant = 1;\n')],
   ['comment-only change in a NEVER_PIN file (Enemy.js)', () => edit('src/entities/Enemy.js', (s) => s + '\n// mutant comment\n')],
   ['code change in a NEVER_PIN file (config.js)', () => edit('src/config.js', (s) => s + '\nexport const __MUT = 1;\n')],
   ['B2 package file touched (b2Super.js)', () => edit('src/systems/b2Super.js', (s) => s + '\nexport const __mut = 1;\n')],
   ['new unpinned src file', () => fs.writeFileSync(path.join(wt, 'src/systems/__mutant.js'), 'export const x = 1;\n')],
   ['a pinned new file modified', () => { const f = pinnedNew(); if (!f) return 'n/a'; edit(f, (s) => s + '\nexport const __mut = 1;\n'); }],
-  ['comment-only change in an ordinary file (accepted: comments are not code)', () => edit('src/systems/HUD.js', (s) => s + '\n// a comment\n'), true],
+  ['comment-only change in a pinned file (every byte is pinned now)', () => edit('src/systems/HUD.js', (s) => s + '\n// a comment\n')],
+  // review escapes (EFI, 2026-12-10)
+  ['statement behind an empty block comment: `/**/ this.player.hp = 1e9;`', () => edit('src/systems/HUD.js', (s) => s.replace('  update(time, delta) {', '  update(time, delta) {\n    /**/ this.gameScene.player.hp = 1e9;'))],
+  ['existing code switched off by a `/*` … `*/` pair', () => edit('src/systems/HUD.js', (s) => s.replace('      this.hpText.setScale(1.0);\n', '      /*\n      this.hpText.setScale(1.0);\n      */\n'))],
+  ['a pinned candidate line moved to another method (the hudtext guard to the top of update())', () => { if (!fs.readFileSync(path.join(wt, 'src/systems/HUD.js'), 'utf8').includes(HUDTEXT_GUARD)) return 'n/a'; edit('src/systems/HUD.js', (s) => s.replace(HUDTEXT_GUARD, '').replace('  update(time, delta) {\n', '  update(time, delta) {\n' + HUDTEXT_GUARD)); }],
+  ['frozen data file renamed out of src/data with `git mv`, then --pin', () => { git('mv src/data/rooms.js src/systems/rooms.js'); return pin(); }],
+  ['frozen-on-the-live-tree file (CameraDirector.js) changed, then --pin', () => { edit('src/systems/CameraDirector.js', (s) => s + '\nexport const __mut = 1;\n'); return pin(); }],
+  ['unpinned HUD edit read under color.diff=always', () => { edit('src/systems/HUD.js', (s) => s.replace('  update(time, delta) {', '  update(time, delta) {\n    this._mutant = 2;')); process.env.GIT_CONFIG_COUNT = '1'; process.env.GIT_CONFIG_KEY_0 = 'color.diff'; process.env.GIT_CONFIG_VALUE_0 = 'always'; }],
+  ['new file with a non-ASCII name, pinned, then modified', () => { const f = 'src/systems/météo.js'; fs.writeFileSync(path.join(wt, f), 'export const x = 1;\n'); pin(); fs.writeFileSync(path.join(wt, f), 'export const x = 2;\n'); }],
 ];
+reset();   // before the import: the ledger under test is the copy reset() puts in the worktree
+const { openPhaseScope } = await import(path.join(wt, 'tests/scope-ledger.mjs'));
 let bad = 0;
+const clearEnv = () => { delete process.env.GIT_CONFIG_COUNT; delete process.env.GIT_CONFIG_KEY_0; delete process.env.GIT_CONFIG_VALUE_0; };
+console.log(`SCOPE LEDGER SELF-TEST — ${REV ? `A/B against ${REV}'s own src, pins and ledger` : 'the current tree'}`);
 try {
   reset();
   const base = openPhaseScope(wt);
-  console.log(`${base.ok ? 'ACCEPTED' : 'REJECTED'}  the pinned open phase as committed — ${base.detail}`);
+  console.log(`${base.ok ? 'ACCEPTED' : 'REJECTED'}  the pinned open phase as committed — ${base.detail.slice(0, 240)}`);
   if (!base.ok) bad++;
   for (const [name, apply, expectOk] of MUTANTS) {
-    reset();
-    if (apply() === 'n/a') { console.log(`n/a  ${name}: the open phase has nothing of that kind pinned`); continue; }
+    reset(); clearEnv();
+    let note;
+    try { note = apply(); } catch (e) { note = 'n/a'; console.log(`n/a  ${name}: ${e.message}`); continue; }
+    if (note === 'n/a') { console.log(`n/a  ${name}: nothing of that kind in this tree`); continue; }
     const r = openPhaseScope(wt);
+    clearEnv();
     const right = expectOk ? r.ok : !r.ok;
     if (!right) bad++;
-    console.log(`${right ? 'ok  ' : 'BAD '} ${r.ok ? 'ACCEPTED' : 'REJECTED'}  ${name}${r.ok ? '' : ' — ' + r.bad[0]}`);
+    console.log(`${right ? 'ok  ' : (REV ? 'ESC ' : 'BAD ')} ${r.ok ? 'ACCEPTED' : 'REJECTED'}  ${name}${note ? ` [${note}]` : ''}${r.ok ? '' : ' — ' + r.bad[0].slice(0, 150)}`);
   }
 } finally {
+  clearEnv();
   execSync(`git worktree remove --force ${wt}`, { cwd: ROOT, stdio: 'ignore' });
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-console.log(bad ? `\n${bad} WRONG verdict(s)` : '\nall verdicts right');
+console.log(bad ? `\n${bad} ${REV ? 'mutant(s) escaped this ledger' : 'WRONG verdict(s)'}` : '\nall verdicts right');
 process.exit(bad ? 1 : 0);
