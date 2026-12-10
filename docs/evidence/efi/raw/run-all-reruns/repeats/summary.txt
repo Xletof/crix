@@ -1,0 +1,19 @@
+[head] HUD hudtext mentions: 2
+head rep1 smoke-arcgrenade rc=0 94s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+head rep1 smoke-captel rc=1 147s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+[base] HUD hudtext mentions: 0
+base rep1 smoke-arcgrenade rc=1 93s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+base rep1 smoke-captel rc=1 134s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+[base] HUD hudtext mentions: 0
+base rep2 smoke-arcgrenade rc=1 88s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+base rep2 smoke-captel rc=1 135s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+[head] HUD hudtext mentions: 2
+head rep2 smoke-arcgrenade rc=0 91s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+head rep2 smoke-captel rc=1 138s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+[head] HUD hudtext mentions: 2
+head rep3 smoke-arcgrenade rc=0 87s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+head rep3 smoke-captel rc=1 141s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+[base] HUD hudtext mentions: 0
+base rep3 smoke-arcgrenade rc=1 89s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+base rep3 smoke-captel rc=1 136s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not fr
+DONE

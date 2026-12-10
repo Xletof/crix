@@ -791,6 +791,15 @@ not touch, restart the server and re-run *before* investigating the code. Note
 that a second `npm run dev` does not replace the first — it takes the next free
 port and the old server keeps serving 5173.
 
+**Stopping a server by its `npx` PID does not stop it (2026-12-10, EFI).** If
+the server was started as `npx vite … & PID=$!`, `kill $PID` ends `npx` and
+leaves its `node … vite` child serving :5173. A base A/B then measures HEAD.
+Start the server as `node node_modules/vite/bin/vite.js --port 5173
+--strictPort & PID=$!`, so the PID you own is the server. Then confirm what it
+serves before trusting a run. For example, curl a file that exists on only one
+side. Vite answers a missing path with `index.html` and a 200, so check the
+body, not the status.
+
 ## The returned super: 455 is the damage, 620 is the ceiling
 
 `smoke-vader`'s frozen-values block used to assert `superReturnDamageMax === 620`

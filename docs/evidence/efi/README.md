@@ -5,6 +5,7 @@
 - Flag off, the build is proven identical to `feaca08` in every measured cell. No frozen system, approved presentation, audio or gameplay value changed.
 - `FRIX` was not moved, and no handset has measured anything yet.
 - B3 was not started.
+- **Closing `npm run smoke`: 44/52, NOT green, none of the 8 failures caused by EFI** (§4.5). Each failure is either inherited (it fails on `feaca08` too) or passes standalone.
 
 Every claim carries one of these verification levels:
 
@@ -198,6 +199,23 @@ Source: `raw/pilot-restart/`.
 - **The same latent hazard** exists in `diag-perf0` and the stepped B-series parity suites. They are noted in `CORRECTIONS.md` §B and not changed: they are gates, and changing them was not authorized.
 
 Sources: `raw/render-variance/`.
+
+### 4.5 The closing full run
+
+`npm run smoke` at `fada6c4` (`src/` identical to the final commit), alone, 67m03s: **44/52, NOT green.** Under the standing rule a failure is a regression only if it fails standalone and does not fail on the previous build. By that rule none is caused by EFI. No `run-all` suite sets `?eng=` or `?perf=`.
+
+| failure | classification |
+|---|---|
+| pathing | passes standalone (load) |
+| vanguard-front | passes standalone; known intermittent on HEAD and `d3925da` (B2-R10) |
+| champion, captain-visual, captain-closeout, champion-placement | fail standalone **and on `feaca08`**, at the same checks: inherited |
+| arcgrenade | intermittent on both builds (HEAD 3 of 5 runs pass, `feaca08` 1 of 4). A probe shows the check counts every hazard in the room, and the extra live one is always the grenade of the second, `?champdbg=1`-injected Captain, never the dead Captain's own (12 of 12 probes) |
+| captel | fails on both builds (HEAD 0 of 5, `feaca08` 1 of 4), at the same two checks recorded on `2ee948c` and in B2-R3 |
+
+- **Server note.** The full run's dev server predated the 12:02 `src/` review fixes and had not been restarted. That breaks a CLAUDE.md rule. Every rerun used a fresh server, and the same suites failed there.
+- **Proposal, not made.** Scoping `smoke-arcgrenade`'s count to the dead Captain's own grenade would make that check deterministic. Changing a gate is outside this authorization.
+
+Sources: `raw/run-all-closing.txt`, `raw/run-all-reruns/` (HEAD and `feaca08` logs, interleaved repeats, the probe).
 
 ## 5. Performance tooling and handset links
 

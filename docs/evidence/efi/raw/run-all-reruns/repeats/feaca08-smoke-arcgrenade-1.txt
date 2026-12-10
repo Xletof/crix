@@ -1,0 +1,17 @@
+  ok    the real AI chooses to throw once the cooldown is clear
+  ok    the body performs it — a wind-up state and a release state, not a spawn
+  ok    it begins in FLIGHT: a real travelling object before it is ever a field
+  ok    it lands, arms with a tell, and only then goes live
+  ok    nothing is dangerous before the field is live — not the flight, not the arming
+  ok    the hit test never claims ground outside the drawn radius
+  ok    it travels — the landing point is not the hand it left
+  ok    the field announces itself when it opens
+  ok    the movement penalty is restrained — a slow, never a root
+  FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+  ok    tearing it down twice is a no-op, not an error
+  ok    a room change sweeps it — it is on the hazard list, not a private object
+  ok    the room sweep and the object sweep can both run, in any order
+  ok    the movement penalty cannot leak — it is reset every frame by the consumer
+  ok    and it never touches the permanent upgrade multiplier
+  ok    normal Endless still has no Champion, and so no Arc Grenade
+FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it

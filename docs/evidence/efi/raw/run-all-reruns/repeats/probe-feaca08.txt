@@ -1,0 +1,6 @@
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[]}
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[]}
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[{"kind":"ArcGrenade","isC1sNade":false,"ownerIsC1":false,"ownerKind":"champion","ownerAlive":true,"age":430}]}
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[]}
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[]}
+{"champsBefore":1,"champsAfter":1,"hadFlight":true,"c1NadeDead":true,"live":[]}

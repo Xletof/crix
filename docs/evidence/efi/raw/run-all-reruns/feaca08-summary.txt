@@ -1,0 +1,8 @@
+identity: engFlags.js http=200, HUD.js hudtext mentions=0
+smoke-champion rc=1 53s 
+smoke-captain-visual rc=1 54s FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS the pose — the cycle is not restarted
+smoke-arcgrenade rc=0 89s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+smoke-captain-closeout rc=1 124s FAIL: 7 of 60 checks failed: a real step at 60fps draws every beat — plant contour, release jets, trace, catch contour, counter-thrust; exactly three traces per step, never more than three at once, none moving or growing; the traces run along the travel in order, oldest faintest; the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step; a Captain killed mid-travel with three traces up leaves no trace image behind; after the step no step FX is left, and his body and speed are untouched; a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence
+smoke-captel rc=0 150s PASS: 22 checks — the instrument observes, reconciles, and changes nothing
+smoke-champion-placement rc=1 483s FAIL: 6 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, in the same order — no hidden reroll; the shields still lead — VANGUARD opens as VANGUARD; exactly one Captain token there too; THE SAME SEED REPRODUCES THE SAME WAVE, Captain included; and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+DONE
