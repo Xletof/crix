@@ -10,22 +10,30 @@
 //   2. The diff of the change (git diff -U0 <base> [<head>], untracked files included), hunk by hunk.
 //   3. Static imports among tests/*.mjs (a helper change selects every suite that imports it, transitively) and
 //      from tests into src/ (a suite that imports a src module directly is selected when that module changes).
+//   3b. SOURCE-TEXT READERS: a test file that names a src path anywhere in its text — a frozen-file `git diff`
+//      list, a readFileSync of a module, a dynamic import(new URL('../src/…')) run in Node — is selected on ANY
+//      change to that path (comments, renames and deletions included), and so is every suite importing that file;
+//      a directory literal covers its files; a test that reads the whole tree (`-- src`, the scope ledger,
+//      b0-scope) is selected on any src change. Coverage cannot see these: they read text, not run code.
 //   4. CONTRACT OWNERS: each frozen system names its owner suites; any code change in an owned file selects all of
 //      them, whatever coverage says.
 //
 // Rules (a suite is selected when ANY applies; ALL means every suite of the universe):
-//   - a src hunk inside a function: every suite that executed a function whose span contains the hunk (an outer
-//     function counts, so a change inside an inner one also selects suites that ran only the outer: a superset);
+//   - a src hunk inside a function: every suite that executed a function whose span contains the hunk; if the
+//     INNERMOST function containing it has no execution record (an outer one ran, the inner one never did): ALL;
 //   - a src hunk outside every function (imports, top-level code, class bodies, registries, constants): ALL;
 //   - a hunk in a function NO suite executed in the map run: ALL (no evidence of who covers it is not evidence
 //     that nobody does: coverage is one run of nondeterministic suites);
-//   - a file whose committed blob differs from the map's (the map is stale for it), a new or deleted src file, a
-//     non-JS src file, or a src file the map never saw: ALL;
+//   - any src change between the map's commit and the base (the map is stale: new call paths), a file whose blob
+//     differs from the map's, a new, deleted or renamed src file (renames are read as delete + add), a non-JS src
+//     file, or a src file the map never saw: ALL;
 //   - a suite whose coverage collection did not exit 0, or recorded functions it could not locate in a changed
 //     file: always selected for that file;
 //   - index.html, public/, package*.json, vite.config.js, .github/, anything unrecognised: ALL;
 //   - docs, markdown, tests/lab/, tests/impact/, .claude/: nothing to run (they do not reach a suite's run);
-//   - comment-only and blank lines are ignored (only `//` and blank lines: a line starting with `*` counts as code).
+//   - comment-only and blank lines are ignored for COVERAGE selection (only `//` and blank lines: a line starting
+//     with `*` counts as code); source-text readers and contract owners are selected on any change.
+//   git is read with --no-renames, NUL-separated paths and no colour / external diff / textconv.
 //   Tier 1 (tests/scope-sections.mjs, ~10 s) is ALWAYS listed: frozen-file contracts are git checks, cheap and
 //   global.
 //
@@ -81,14 +89,36 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
   const ALL = (why) => { fallbacks.push(why); };
   const bits = (hex) => { const v = BigInt('0x' + (hex || '0')); return U.filter((_, i) => (v >> BigInt(i)) & 1n); };
   const range = head ? `${base} ${head}` : base;
-  const changed = sh(`git diff --name-status ${range}`).split('\n').filter(Boolean).map((l) => { const [st, ...p] = l.split('\t'); return { st: st[0], f: p[p.length - 1], from: p[0] }; });
-  if (!head) for (const f of sh('git ls-files --others --exclude-standard').split('\n').filter(Boolean)) changed.push({ st: 'A', f });
+  const GIT = 'git -c core.quotepath=off -c color.ui=never ', DIFF = 'diff --no-renames --no-color --no-ext-diff --no-textconv';
+  const z = sh(`${GIT}${DIFF} --name-status -z ${range}`).split('\0'); z.pop();
+  const changed = []; for (let i = 0; i + 1 < z.length; i += 2) changed.push({ st: z[i][0], f: z[i + 1] });
+  if (!head) for (const f of sh(`${GIT}ls-files -z --others --exclude-standard`).split('\0').filter(Boolean)) changed.push({ st: 'A', f });
+  // the map must describe the base: any src change between them can add call paths the map has never seen
+  const drift = map.commit === base ? '' : sh(`${GIT}${DIFF} --name-only -z ${map.commit} ${base} -- src`).split('\0').filter(Boolean);
+  if (drift.length) ALL(`coverage map ${map.commit.slice(0, 7)} is stale for base ${String(base).slice(0, 7)}: ${drift.length} src file(s) changed in between (${drift.slice(0, 3).join(', ')}); rebuild the map`);
   const failedCollect = U.filter((s) => map.suites[s] && map.suites[s].exit !== 0);
 
   // static import graph of tests/*.mjs
   const testFiles = fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.mjs'));
   const imports = new Map(testFiles.map((f) => [f, [...fs.readFileSync(path.join(root, 'tests', f), 'utf8').matchAll(/from\s+'(\.\.?\/[^']+)'/g)].map((m) => path.normalize(path.join('tests', m[1])))]));
   const importersOf = (target) => { const seen = new Set(); const q = [target]; while (q.length) { const t = q.shift(); for (const [f, deps] of imports) if (deps.includes(t) && !seen.has(f)) { seen.add(f); q.push(path.join('tests', f)); } } return [...seen].map((f) => f.replace(/\.mjs$/, '')); };
+
+  // source-text readers: src paths named anywhere in a test file's text
+  const SRC_LIT = /(?:\.\.\/)?(src\/[A-Za-z0-9_\-./]*[A-Za-z0-9_\-])/g;
+  const WHOLE = /--\s+src(?=[\s'"`])|['"`]src\/?['"`]|b0-scope\.mjs|scope-ledger\.mjs/;
+  const reads = new Map(testFiles.map((f) => { const t = fs.readFileSync(path.join(root, 'tests', f), 'utf8'); return [f, { paths: [...new Set([...t.matchAll(SRC_LIT)].map((m) => m[1]))], whole: WHOLE.test(t) }]; }));
+  const readersOf = (srcFile) => {
+    const out = new Set();
+    for (const [tf, r] of reads) {
+      const lit = r.paths.find((p) => p === srcFile || srcFile.startsWith(p.replace(/\/$/, '') + '/'));
+      if (!lit && !r.whole) continue;
+      const why = lit ? `reads ${lit} as source text` : 'reads the whole src tree through git (scope check)';
+      const name = tf.replace(/\.mjs$/, '');
+      out.add([name, why]);
+      for (const s of importersOf(path.join('tests', tf))) out.add([s, `${why} (via ${tf})`]);
+    }
+    return [...out];
+  };
 
   for (const { st, f } of changed) {
     if (NOTHING.some((re) => re.test(f))) continue;
@@ -101,20 +131,21 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
     if (ALLPATHS.some((re) => re.test(f))) { ALL(`${f}: application entry / build / dependency change`); continue; }
     if (!f.startsWith('src/')) { ALL(`${f}: unrecognised path`); continue; }
     for (const s of importersOf(f)) if (U.includes(s)) add(s, `imports ${f} directly`);
+    for (const [s, why] of readersOf(f)) if (U.includes(s)) add(s, why);
     for (const o of OWNERS) if (o.files.some((re) => re.test(f))) for (const s of o.suites) add(s, `contract owner: ${o.system} (${f})`);
     if (!f.endsWith('.js')) { ALL(`${f}: non-JS src file`); continue; }
-    if (st === 'A' || st === 'D' || st === 'R' || st === 'C') { ALL(`${f}: ${st === 'A' ? 'new' : st === 'D' ? 'deleted' : 'renamed/copied'} src file`); continue; }
+    if (st !== 'M') { ALL(`${f}: ${st === 'A' ? 'new' : st === 'D' ? 'deleted' : `status ${st}`} src file`); continue; }
     const F = map.files[f];
     if (!F) { ALL(`${f}: no suite loaded it in the map run, or it is new since the map`); continue; }
-    let baseBlob = null; try { baseBlob = sh(`git rev-parse ${base}:${f}`).trim(); } catch (_) { /* absent */ }
+    let baseBlob = null; try { baseBlob = sh(`git rev-parse '${base}:${f.replace(/'/g, `'\\''`)}'`).trim(); } catch (_) { /* absent */ }
     if (F.blob !== baseBlob) { ALL(`${f}: coverage map is stale for this file (changed between map ${map.commit.slice(0, 7)} and base ${String(base).slice(0, 7)}); rebuild the map`); continue; }
     for (const s of bits(F.unmapped)) add(s, `executed functions in ${f} it could not locate (conservative)`);
     for (const s of failedCollect) add(s, 'its coverage collection did not exit 0 (always selected)');
-    const baseText = sh(`git show ${base}:${f}`);
+    const baseText = sh(`${GIT}show '${base}:${f.replace(/'/g, `'\\''`)}'`);
     let fnSpans; try { fnSpans = functionSpans(baseText); } catch (e) { ALL(`${f}: base version does not parse (${e.message})`); continue; }
     const LS = lineStarts(baseText);
     const spans = Object.entries(F.spans).map(([k, m]) => { const [a, b] = k.split(':').map(Number); return { a, b, m }; });
-    const diff = sh(`git diff -U0 ${base} ${head || ''} -- ${f}`).split('\n');
+    const diff = sh(`${GIT}${DIFF} -U0 ${base} ${head || ''} -- '${f.replace(/'/g, `'\\''`)}'`).split('\n');
     for (let i = 0; i < diff.length; i++) {
       const h = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(diff[i]); if (!h) continue;
       const a = +h[1], b = h[2] === undefined ? 1 : +h[2];
@@ -125,9 +156,14 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
       const p0 = b > 0 ? LS[a - 1] : (LS[a] ?? baseText.length) - 1;
       const p1 = b > 0 ? (LS[a - 1 + b] ?? baseText.length) - 1 : p0 + 1;
       const where = `${f}:${a}`;
-      if (!fnSpans.some(([s, e]) => s < p0 && p1 <= e)) { ALL(`${where}: change outside every function (top-level code)`); continue; }
+      const around = fnSpans.filter(([s, e]) => s < p0 && p1 <= e);
+      if (!around.length) { ALL(`${where}: change outside every function (top-level code)`); continue; }
       const hit = spans.filter((sp) => sp.a <= p0 && p1 <= sp.b);
       if (!hit.length) { ALL(`${where}: inside a function no suite executed in the map run`); continue; }
+      // the innermost function must itself have run: an executed span that contains the hunk and ends inside it
+      // (V8 may start a method's range at its name or `async`, so the start is allowed up to 64 chars early)
+      const [is, ie] = around.reduce((m, x) => (x[1] - x[0] < m[1] - m[0] ? x : m));
+      if (!hit.some((sp) => sp.b <= ie && sp.a >= is - 64)) { ALL(`${where}: its innermost function never ran in the map run (only an enclosing one did)`); continue; }
       for (const sp of hit) for (const s of bits(sp.m)) add(s, `executed the function containing ${where}`);
     }
   }

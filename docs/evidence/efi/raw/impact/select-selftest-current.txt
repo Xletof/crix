@@ -1,0 +1,19 @@
+ok   code inside HUD.update → the suite that ran it only: [smoke-title]
+ok   code inside HUD.refreshHp → the suite that ran it only: [smoke-controls]
+ok   comment-only line inside HUD.update → nothing: []
+ok   top-level line in HUD.js → ALL: ALL (src/systems/HUD.js:0: change outside every function (top-level code))
+ok   code in a HUD function no suite ran → ALL: ALL (src/systems/HUD.js:714: inside a function no suite executed in the map run)
+ok   CameraDirector.update (contract owner: camera) → its runner + owner outside the universe: [smoke-debug] + outside [smoke-camera]
+ok   a src file the map never saw → ALL: ALL (src/systems/FX.js: no suite loaded it in the map run, or it is new since the map)
+ok   new src file → ALL: ALL (src/systems/__m.js: new src file)
+ok   index.html → ALL: ALL (index.html: application entry / build / dependency change)
+ok   docs only → nothing: []
+ok   a suite's own test file → that suite: [smoke-title]
+ok   stale map (HUD.js blob differs) → ALL: ALL (src/systems/HUD.js: coverage map is stale for this file (changed between map 61c19f1 and base 61c19f1); rebuild the map)
+ok   (review) comment-only edit in a file a suite reads as SOURCE TEXT → that suite: [smoke-title]
+ok   (review) src file renamed into docs/ with git mv → ALL (a src deletion): ALL (src/systems/HUD.js: deleted src file)
+ok   (review) code in an inner arrow that never ran, inside a method that did → ALL: ALL (src/systems/HUD.js:259: its innermost function never ran in the map run (only an enclosing one did))
+ok   (review) map built at another commit with src changes before the base → ALL: ALL (coverage map feaca08 is stale for base 61c19f1: 6 src file(s) changed in between (src/scenes/BootScene.js, src/scenes/GameScene.js, src/systems/HUD.js); rebuild the map)
+ok   (review) code inside HUD.update read under color.diff=always → its suite: [smoke-title]
+
+all verdicts right
