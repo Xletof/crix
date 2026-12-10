@@ -1,0 +1,323 @@
+// CRIX PERFORMANCE LAB — shared core (harness only; nothing here ships).
+//
+// One library for every lab rig: boots a served build (dev :5173 or a production bundle) in a seeded, STEPPED
+// page and drives fixed workloads. It provides three INDEPENDENT judges a candidate must pass, plus counters:
+//
+//   1. SIM STATE  — a per-tick digest of the fight (player, enemies, bullets, camera, RNG draws, score). Two runs
+//      of one build must agree tick for tick; a lossless candidate must agree with its baseline.
+//   2. GL STREAM  — a per-frame digest of EVERY WebGL call the page makes (name, every argument, the bytes of every
+//      typed-array argument, canvas/ImageData pixels for uploads, WebGL objects by creation order). If two builds
+//      submit a byte-identical command stream, every GPU renders identical pixels. This is the strongest judge for
+//      CPU-side optimizations (caches, allocation removal) and needs no tolerance.
+//   3. PIXELS     — the framebuffer read back after each frame (FNV digest). Used for candidates that legitimately
+//      remove redundant GL work (an identical texture re-upload), where judge 2 must differ by construction.
+//
+// Determinism: Math.random is seeded at page start and counted; the game's AudioContext is NOT created unless
+// `audio: true` (the music scheduler draws Math.random on the audio clock, which is not tick-stable). Gameplay
+// reads no wall clock (grep: only B0/B2 stats code does), so a silent stepped run is reproducible.
+//
+// Measurement mode (no digests): per-frame update / render split (Phaser prestep→poststep→postrender), WebGL
+// submission counters, Web Audio node counters, Graphics census, and optional CDP tracing of V8 GC events.
+// The container renders through SwiftShader; see docs/evidence/perf-0/README.md §2 for what each clock means.
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const DEV = 'http://localhost:5173/';
+export const PROD = 'http://localhost:4173/';
+export const VIS = 'visualPilot=v2c&polish=p1&fxPilot=p2a3';
+export const B2CLOSE = 'b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE';
+// The PERF-0 ladder, unchanged (diag-perf0.mjs CFG).
+export const CFG = {
+  A: { name: 'R1 default (no flags)', q: '' },
+  B: { name: 'R1 + V2C + P1 + P2-A3', q: VIS },
+  C: { name: 'B1-G held trigger', q: `${VIS}&b1=G` },
+  D: { name: 'B2-B flagship (original)', q: `${VIS}&b2=B` },
+  E: { name: 'B2-R10 approved package', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1&b2ud=1` },
+};
+export const WORK = {
+  idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' },
+  dense: { enc: 'encdbg=swarmTide&room=hangar&sector=8' },
+  super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' },
+};
+export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, 'D'], [480, 600, 'S'], [600, 700, ''], [700, 820, 'A'], [820, 940, 'D'], [940, 1040, 'S'], [1040, 1200, ''], [1200, 1320, 'W'], [1320, 1440, 'A'], [1440, 1560, 'D'], [1560, 99999, '']];
+
+export const opt = (k, d) => { const a = process.argv.find((x) => x === `--${k}` || x.startsWith(`--${k}=`)); if (!a) return d; const v = a.split('=').slice(1).join('='); return v === '' ? true : v; };
+
+export async function launch({ precise = true, extra = [] } = {}) {
+  const args = ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(precise ? ['--enable-precise-memory-info'] : []), ...extra];
+  return chromium.launch({ args });
+}
+
+// ── PAGE INIT (runs before any game code) ──────────────────────────────────────────────────────────────────────
+// Everything optional is keyed off `o`. Installers for isolated prototypes are pushed onto window.__labOnPhaser
+// by later init scripts and run the moment Phaser assigns its global, before the Game is constructed.
+export const LAB_INIT = (o) => {
+  let s = o.seed >>> 0; window.__draws = 0;
+  window.__reseed = (n) => { s = (n >>> 0) || 1; };
+  Math.random = () => { window.__draws++; s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const C = window.__pc = { draw: 0, verts: 0, tex: 0, texBytes: 0, buf: 0, bufBytes: 0, blend: 0, prog: 0, bindTex: 0, fb: 0, glCalls: 0, aNodes: 0, aStart: 0, aBuf: 0 };
+  const protos = [window.WebGLRenderingContext?.prototype, window.WebGL2RenderingContext?.prototype].filter(Boolean);
+  const wrap = (proto, name, f) => { const orig = proto[name]; if (typeof orig !== 'function') return; proto[name] = function (...a) { f(a, this); return orig.apply(this, a); }; };
+  if (o.counters !== false) for (const P of protos) {
+    wrap(P, 'drawArrays', (a) => { C.draw++; C.verts += a[2] | 0; });
+    wrap(P, 'drawElements', (a) => { C.draw++; C.verts += a[1] | 0; });
+    wrap(P, 'texImage2D', (a) => { C.tex++; const src = a[a.length - 1]; C.texBytes += (src && src.width && src.height) ? src.width * src.height * 4 : ((a[3] | 0) * (a[4] | 0) * 4); });
+    wrap(P, 'texSubImage2D', (a) => { C.tex++; const src = a[a.length - 1]; C.texBytes += (src && src.width && src.height) ? src.width * src.height * 4 : ((a[4] | 0) * (a[5] | 0) * 4); });
+    wrap(P, 'bufferData', (a) => { C.buf++; C.bufBytes += a[1]?.byteLength ?? (typeof a[1] === 'number' ? a[1] : 0); });
+    wrap(P, 'bufferSubData', (a) => { C.buf++; C.bufBytes += a[2]?.byteLength ?? 0; });
+    for (const n of ['blendFunc', 'blendFuncSeparate', 'blendEquation', 'blendEquationSeparate']) wrap(P, n, () => { C.blend++; });
+    wrap(P, 'useProgram', () => { C.prog++; });
+    wrap(P, 'bindTexture', () => { C.bindTex++; });
+    wrap(P, 'bindFramebuffer', () => { C.fb++; });
+  }
+  const AC = window.BaseAudioContext?.prototype;
+  if (AC) {
+    for (const n of Object.getOwnPropertyNames(AC)) if (/^create(?!Buffer$|PeriodicWave$)/.test(n) && typeof AC[n] === 'function') wrap(AC, n, () => { C.aNodes++; });
+    wrap(AC, 'createBuffer', () => { C.aBuf++; });
+  }
+  if (window.AudioScheduledSourceNode) wrap(window.AudioScheduledSourceNode.prototype, 'start', () => { C.aStart++; });
+
+  // ── JUDGE 2: GL STREAM DIGEST ──
+  if (o.glDigest) {
+    const ids = new WeakMap(); let nextId = 1;
+    const idOf = (x) => { let v = ids.get(x); if (!v) { v = nextId++; ids.set(x, v); } return v; };
+    const f64 = new Float64Array(1), u32 = new Uint32Array(f64.buffer);
+    const D = window.__gld = { h1: 0x811c9dc5, h2: 0x9747b28c, calls: 0, log: null, canvasCache: new WeakMap() };
+    const W = (w) => { D.h1 = Math.imul(D.h1 ^ w, 16777619) >>> 0; D.h2 = Math.imul(D.h2 ^ w, 0x5bd1e995) >>> 0; D.h2 ^= D.h2 >>> 15; };
+    const str = (t) => { for (let i = 0; i < t.length; i++) W(t.charCodeAt(i)); W(0xfffe); };
+    const bytes = (view) => {
+      const b = new Uint8Array(view.buffer, view.byteOffset, view.byteLength), n4 = b.byteLength >> 2;
+      if ((b.byteOffset & 3) === 0) { const w = new Uint32Array(b.buffer, b.byteOffset, n4); for (let i = 0; i < n4; i++) W(w[i]); }
+      else for (let i = 0; i < n4; i++) W(b[i * 4] | (b[i * 4 + 1] << 8) | (b[i * 4 + 2] << 16) | (b[i * 4 + 3] << 24));
+      for (let i = n4 * 4; i < b.byteLength; i++) W(b[i]);
+      W(b.byteLength);
+    };
+    const pix = (src) => {
+      // a canvas / image upload: hash the pixels the GPU will receive
+      try {
+        if (src instanceof ImageData) { bytes(src.data); return; }
+        if (src instanceof HTMLImageElement) { str('img:' + src.src.replace(/^.*\//, '')); W(src.naturalWidth); W(src.naturalHeight); return; }
+        const w = src.width, h = src.height; W(w); W(h);
+        let ctx2 = null;
+        if (src instanceof HTMLCanvasElement || (window.OffscreenCanvas && src instanceof OffscreenCanvas)) ctx2 = src.getContext('2d', { willReadFrequently: true });
+        if (ctx2 && w && h) { bytes(ctx2.getImageData(0, 0, w, h).data); return; }
+        str('src:' + (src.constructor?.name || '?'));
+      } catch (e) { str('srcerr'); }
+    };
+    const arg = (v) => {
+      if (v === null) { W(0xa0); return; }
+      switch (typeof v) {
+        case 'number': f64[0] = v; W(u32[0]); W(u32[1]); return;
+        case 'boolean': W(v ? 0xb1 : 0xb0); return;
+        case 'undefined': W(0xa1); return;
+        case 'string': str(v); return;
+        case 'object':
+          if (ArrayBuffer.isView(v)) { bytes(v); return; }
+          if (v instanceof ArrayBuffer) { bytes(new Uint8Array(v)); return; }
+          if (Array.isArray(v)) { W(0xa2); W(v.length); for (const x of v) arg(x); return; }
+          if (v instanceof ImageData || v instanceof HTMLCanvasElement || v instanceof HTMLImageElement || (window.ImageBitmap && v instanceof ImageBitmap) || (window.OffscreenCanvas && v instanceof OffscreenCanvas)) { pix(v); return; }
+          str(v.constructor?.name || 'obj'); W(idOf(v)); return;
+        default: str(typeof v);
+      }
+    };
+    for (const P of protos) for (const name of Object.getOwnPropertyNames(P)) {
+      const d = Object.getOwnPropertyDescriptor(P, name);
+      if (!d || typeof d.value !== 'function' || name === 'constructor') continue;
+      const orig = d.value;
+      P[name] = function (...a) {
+        D.calls++; str(name); W(a.length); for (const x of a) arg(x);
+        if (D.log) D.log.push((D.h1 >>> 0).toString(16) + ' ' + name + '(' + a.map((x) => (typeof x === 'number' ? +x.toFixed(4) : ArrayBuffer.isView(x) ? `${x.constructor.name}[${x.length}]` : typeof x === 'object' && x ? (x.constructor?.name || 'o') + '#' + idOf(x) : String(x))).join(',') + ')');
+        const r = orig.apply(this, a);
+        if (r && typeof r === 'object' && !ArrayBuffer.isView(r)) idOf(r);   // created objects get ids in call order
+        return r;
+      };
+    }
+  }
+
+  let PH;
+  Object.defineProperty(window, 'Phaser', { configurable: true, get() { return PH; }, set(v) {
+    PH = v;
+    for (const fn of window.__labOnPhaser || []) { try { fn(v); } catch (e) { (window.__labErr = window.__labErr || []).push(String(e && e.stack || e)); } }
+    try { const st = v.Game.prototype.step; v.Game.prototype.step = function (t, d) { if (!window.__g) window.__g = this; return st.call(this, t, d); }; } catch (_) {}
+    try { const hs = v.Game.prototype.headlessStep; v.Game.prototype.headlessStep = function (t, d) { if (!window.__g) window.__g = this; return hs.call(this, t, d); }; } catch (_) {}
+  } });
+};
+
+// Inject an isolated prototype: `installer` is a self-contained function (Phaser, opts) => void; it is serialised
+// and runs inside the page when Phaser loads. Nothing in src/ is touched.
+export async function addProto(ctx, installer, opts = {}) {
+  await ctx.addInitScript({ content: `(window.__labOnPhaser = window.__labOnPhaser || []).push((P) => (${installer.toString()})(P, ${JSON.stringify(opts)}));` });
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────────────────────────────────────
+// Returns { ctx, page }. The game is in the Game scene, stepped (rAF asleep), 30 ticks after the room is built.
+export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {} } = {}) {
+  const [VW, VH, DPR] = vp;
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(LAB_INIT, { seed, glDigest, ...init });
+  for (const [fn, o] of protos) await addProto(ctx, fn, o);
+  const page = await ctx.newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+  page.__errs = errs;
+  const url = `${base}?${['nodlg=1', 'nofreeze=1', q].filter(Boolean).join('&')}`;
+  page.__url = url;
+  await page.goto(url);
+  await page.waitForFunction(() => { const g = window.__g || window.game; return g?.scene?.getScene('Title')?.sys?.isActive(); }, null, { timeout: 120000 });
+  await page.evaluate(({ runSeed, audio }) => {
+    const g = window.__g || window.game; window.__G = g;
+    if (audio) window.dispatchEvent(new Event('pointerdown'));
+    g.loop.sleep();
+    // Phaser >= 3.60 drives EVERY tween from Date.now() (TweenManager.getDelta: wall clock, lagSkip 33 ms,
+    // maxLag 500 ms), not from game.step's delta. Unpinned, tween progress depends on how long each harness step
+    // took in wall time, so render cost changes tween-driven presentation and gameplay. Pin it to step time
+    // BEFORE the Game/HUD scenes start (TweenManager.start reads it). The B2 suites do the same.
+    let t = 1e5; window.__t = () => t; Date.now = () => t;
+    // Three ways to advance one tick:
+    //   true / 'render'  game.step: update + render (WebGL submission, software raster in this container)
+    //   'headless'       game.headlessStep: update only. Camera.preRender never runs, so camera.worldView and the
+    //                    scroll clamp go stale; GameScene reads worldView (motes, nemesis tells) and the tells gate
+    //                    Math.random draws, so the fight can diverge (measured: A boss, player diverges).
+    //   false / 'sim'    game.step minus the renderer: the same events in the same order, and the render-phase
+    //                    STATE effects (depthSort, scene prerender/render events, Camera.preRender), but no
+    //                    renderWebGL and no GL call. Must reproduce 'render' tick for tick (lab proof).
+    const simStep = (time, delta) => {
+      if (g.pendingDestroy || g.isPaused) return g.headlessStep(time, delta);
+      const ev = g.events;
+      ev.emit('prestep', time, delta); ev.emit('step', time, delta);
+      g.scene.update(time, delta);
+      ev.emit('poststep', time, delta);
+      ev.emit('prerender', g.renderer, time, delta);
+      for (const sc of g.scene.scenes) {
+        const sys = sc.sys, st = sys.settings;
+        if (!(st.visible && st.status >= 1 && st.status < 7)) continue;   // SceneManager.render: LOADING <= status < SLEEPING
+        sys.displayList.depthSort();
+        sys.events.emit('prerender', g.renderer);
+        for (const cam of sys.cameras.cameras) if (cam.visible && cam.alpha > 0) cam.preRender();
+        sys.events.emit('render', g.renderer);
+      }
+      g.scene.isProcessing = false;
+      ev.emit('postrender', g.renderer, time, delta);
+    };
+    window.__step = (mode = true) => { t += 1000 / 60; if (mode === true || mode === 'render') g.step(t, 1000 / 60); else if (mode === 'headless') g.headlessStep(t, 1000 / 60); else simStep(t, 1000 / 60); };
+    g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: runSeed });
+    for (let i = 0; i < 600 && !(g.scene.getScene('Game')?.roomSpec && g.scene.getScene('Game')?.player); i++) window.__step();
+    for (let i = 0; i < 30; i++) window.__step();
+  }, { runSeed, audio });
+  return { ctx, page };
+}
+
+// ── IN-PAGE WORKLOAD + JUDGES ────────────────────────────────────────────────────────────────────────────────
+// run(page, { kind, ticks, render, state, gl, pixels, timing, census, sample })
+// Returns per-tick arrays the caller compares or summarises.
+export async function run(page, o) {
+  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null }) => {
+    const g = window.__G, PC = window.__pc, D = window.__gld;
+    const gsOf = () => g.scene.getScene('Game');
+    const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0; return h; };
+    const f = (v) => (Math.round(v * 1000) / 1000).toString();
+    const stateStr = (i) => {
+      const gs = gsOf(); const P = gs?.player; if (!gs || !P) return `${i}|noscene|d${window.__draws}`;
+      const cam = gs.cameras.main;
+      let s2 = `${i}|${f(P.x)},${f(P.y)},${f(P.hp)},${P.shieldHp},${P.alive},${f(P.superCharge)},${f(P.meleeCharge)}|${f(cam.scrollX)},${f(cam.scrollY)}|${f(gs.time.timeScale)}|k${gs.runKills}|s${gs.score ?? ''}|w${gs._wave ?? ''}|q${gs._spawnQueue?.length ?? ''}|`;
+      for (const e of gs.enemies.getChildren()) if (e.active) s2 += `${e.enemyType}:${f(e.x)},${f(e.y)},${Math.round(e.hp)},${e.state};`;
+      for (const g2 of [...(gs.hostileBullets || []), gs.playerBullets, gs.playerRifleBullets, gs.playerSuperBullets]) for (const bb of g2?.getChildren?.() || []) if (bb.active) s2 += `b${f(bb.x)},${f(bb.y)},${bb.damage};`;
+      return s2 + `|d${window.__draws}`;
+    };
+    // ── the workload (identical to diag-perf0.mjs, so PERF-0 cells stay comparable) ──
+    const isB = () => !!(gsOf()._b2 || gsOf()._b1);
+    let superDown = -1;
+    const firing = (i) => (kind === 'idle' || kind === 'move') ? false : (i % 300 < 260);
+    const restarts = [];
+    const input = (i) => {
+      const gs = gsOf(); const P = gs?.player; if (!P) return;
+      const k = gs.keys, cur = kind === 'idle' ? '' : seg.find(([a, b]) => i >= a && i < b)[2];
+      if (k) { k.A.isDown = cur.includes('A'); k.D.isDown = cur.includes('D'); k.W.isDown = cur.includes('W'); k.S.isDown = cur.includes('S'); }
+      const fi = firing(i);
+      if (isB()) { gs.cursors.space.isDown = fi; } else if (fi && i % 7 === 0) P.keyboardFire();
+      const kb = gs.input.keyboard;
+      if ((kind === 'super' || kind === 'boss' || kind === 'soak') && i % 150 === 100) { P.superCharge = 99; kb.emit('keydown-F', { repeat: false }); superDown = i; }
+      if (superDown >= 0 && i === superDown + 24) { kb.emit('keyup-F', {}); superDown = -1; }
+      if ((kind === 'melee' || kind === 'soak') && (i % 160 === 40 || i % 160 === 52 || i % 160 === 64)) { P.meleeCharge = 99; P.tryMeleeCombo(); }
+      if (kind === 'boss' && i === 5 && !gs.boss) gs.spawnBoss(P.x + 300, P.y, { encounter: 1 });
+      if (kind === 'restart' && i > 0 && i % Math.floor(ticks / 6) === 0 && restarts.length < 5) {
+        restarts.push(i); g.scene.stop('HUD'); g.scene.stop('Game'); g.scene.start('Game', { mode: 'endless', seed: 4242 });
+      }
+    };
+    const after = () => { const P = gsOf()?.player; if (P) { P.hp = P.hpMax; if (!P.alive) { P.alive = true; P.setActive(true).setVisible(true).setAlpha(1); } } };
+    // ── per-frame instruments ──
+    let tA = 0, tB = 0, tC = 0;
+    const onPre = () => { tA = performance.now(); };
+    const onPost = () => { tB = performance.now(); };
+    const onRen = () => { tC = performance.now(); };
+    if (timing) { g.events.on('prestep', onPre); g.events.on('poststep', onPost); g.events.on('postrender', onRen); }
+    const glc = g.renderer?.gl;
+    let pixBuf = null;
+    const out = { st: [], gl: [], glCalls: [], px: [], upd: [], ren: [], pc: [], heap: [], census: [], restarts };
+    const pc0 = () => ({ ...PC });
+    for (let i = 0; i < ticks; i++) {
+      input(i);
+      const before = pc0();
+      if (D) { D.h1 = 0x811c9dc5; D.h2 = 0x9747b28c; D.calls = 0; D.log = (glLogAt !== null && i === glLogAt) ? [] : null; }
+      window.__step(render);
+      if (D) { out.gl.push(D.h1.toString(16) + D.h2.toString(16)); out.glCalls.push(D.calls); if (D.log) out.glLog = D.log; D.log = null; }
+      if (pixels && (render === true || render === 'render') && glc) {
+        const w = glc.drawingBufferWidth, h = glc.drawingBufferHeight;
+        if (!pixBuf || pixBuf.length !== w * h * 4) pixBuf = new Uint8Array(w * h * 4);
+        glc.readPixels(0, 0, w, h, glc.RGBA, glc.UNSIGNED_BYTE, pixBuf);
+        const u = new Uint32Array(pixBuf.buffer); let h1 = 0x811c9dc5; for (let k = 0; k < u.length; k++) h1 = Math.imul(h1 ^ u[k], 16777619) >>> 0;
+        out.px.push(h1.toString(16));
+      }
+      after();
+      if (timing) { out.upd.push(+(tB - tA).toFixed(3)); out.ren.push(+(tC - tB).toFixed(3)); out.heap.push(performance.memory?.usedJSHeapSize || 0); }
+      const d = {}; for (const k in PC) d[k] = PC[k] - before[k]; out.pc.push(d);
+      if (state) { const ss = stateStr(i); out.st.push(fnv(ss)); if (rawAt && i >= rawAt[0] && i <= rawAt[1]) (out.raw = out.raw || []).push(ss); }
+      if (census && i % sample === 0) {
+        const gs = gsOf(); const hud = g.scene.getScene('HUD');
+        let gfx = 0, gfxCmds = 0, objs = 0, vis = 0, listeners = 0;
+        const walk = (l) => { for (const x of l) { objs++; if (x.visible) vis++; if (x.type === 'Graphics') { gfx++; gfxCmds += x.commandBuffer?.length || 0; } if (x.list && x.type === 'Container') walk(x.list); } };
+        walk(gs?.children?.list || []); walk(hud?.children?.list || []);
+        const ev = gs?.events; if (ev) for (const n of ev.eventNames()) listeners += ev.listenerCount(n);
+        out.census.push({ i, objs, vis, gfx, gfxCmds, listeners, enemies: gs?.enemies?.getChildren?.().filter((e) => e.active).length || 0, tweens: gs?.tweens?.getTweens?.().length ?? null, textures: Object.keys(g.textures.list).length, heapMB: +((performance.memory?.usedJSHeapSize || 0) / 1048576).toFixed(2) });
+      }
+    }
+    if (timing) { g.events.off('prestep', onPre); g.events.off('poststep', onPost); g.events.off('postrender', onRen); }
+    const gs = gsOf();
+    out.workload = { kills: gs?.runKills ?? null, sector: gs?.sector ?? null, room: gs?.roomSpec?.id ?? null, draws: window.__draws };
+    out.labErr = window.__labErr || null;
+    return out;
+  }, { seg: SEG, ...o });
+}
+
+// ── COMPARISON HELPERS ───────────────────────────────────────────────────────────────────────────────────────
+export const firstDiff = (a, b) => { const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) return i; return -1; };
+export const pct = (arr, p) => { if (!arr.length) return null; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+export const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+export const trimMean = (a, q = 0.9) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y).slice(0, Math.max(1, Math.floor(q * a.length))); return mean(s); };
+export const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+// V8 GC events from a CDP trace: count and total pause, by kind. `events` = Tracing.dataCollected values.
+export function gcFromTrace(events) {
+  const out = { minor: { n: 0, ms: 0 }, major: { n: 0, ms: 0 }, other: { n: 0, ms: 0 } };
+  for (const e of events) {
+    if (e.ph !== 'X' || !e.dur) continue;
+    const nm = e.name;
+    if (nm === 'MinorGC' || nm === 'Scavenger' || nm === 'V8.GC_SCAVENGER' || nm === 'MinorMS') { out.minor.n++; out.minor.ms += e.dur / 1000; }
+    else if (nm === 'MajorGC' || nm === 'V8.GC_MARK_COMPACTOR' || nm === 'V8.GCFinalizeMC') { out.major.n++; out.major.ms += e.dur / 1000; }
+  }
+  return out;
+}
+
+export async function traceStart(page, categories = 'disabled-by-default-devtools.timeline,devtools.timeline,v8,disabled-by-default-v8.gc') {
+  const cdp = await page.context().newCDPSession(page);
+  const events = [];
+  cdp.on('Tracing.dataCollected', (m) => { for (const e of m.value) events.push(e); });
+  await cdp.send('Tracing.start', { categories, transferMode: 'ReportEvents' });
+  return { cdp, events };
+}
+export async function traceStop(t) {
+  const done = new Promise((r) => t.cdp.once('Tracing.tracingComplete', r));
+  await t.cdp.send('Tracing.end'); await done; return t.events;
+}
+
+export function writeJSON(file, obj) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(obj)); }
