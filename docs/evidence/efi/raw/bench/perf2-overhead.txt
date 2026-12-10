@@ -1,0 +1,8 @@
+BENCH http://localhost:4173/ | flag perf=2 vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-10T12:53:29.604Z
+
+E fire — workload identical across all 6 runs: YES
+  render p50      3.400 → 3.400 ms (0.0%)   reps base 3.2 3.5 3.6 | cand 3.3 3.3 3.5
+  render trim90   3.408 → 3.341 ms (-2.0%)
+  update p50      0.900 → 0.900 ms (0.0%)
+  alloc MB/frame  2.415 → 2.422 (0.3%)   reps base 2.419 2.409 2.416 | cand 2.429 2.421 2.416
+  minor GC /1k frames 298.3 → 284.4; minor GC pause ms /1k frames 191.5 → 188.7; major GCs/run 0.0 → 0.3

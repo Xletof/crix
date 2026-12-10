@@ -1,0 +1,57 @@
+ALLOCATION ATTRIBUTION  E fire @ http://localhost:5173/ | 600 ticks after 60 warm-up | sampling every ~16384 B
+sampled total 1498.345 MB = 2557.2 KB/frame (sampled estimate; compare with bench.mjs's GC-trace figure)
+by owner (self frame): phaser 97.5%, game 1.2%, native/runtime 1.2%
+
+top 25 self-allocating functions (KB/frame, share):
+    605.3   23.7%  GraphicsWebGLRenderer phaser.js?v=24d34f13:30285
+    438.6   17.2%  isEarHashed phaser.js?v=24d34f13:55096
+    429.6   16.8%  earcut phaser.js?v=24d34f13:55001
+    339.5   13.3%  batchLine phaser.js?v=24d34f13:104683
+    278.0   10.9%  batchFillPath phaser.js?v=24d34f13:104587
+    208.4    8.1%  earcutLinked phaser.js?v=24d34f13:55054
+    117.2    4.6%  batchStrokePath phaser.js?v=24d34f13:104643
+     14.1    0.6%  batchSprite phaser.js?v=24d34f13:104252
+      8.6    0.3%  sortByDepth phaser.js?v=24d34f13:17608
+      8.3    0.3%  ParticleEmitterWebGLRenderer phaser.js?v=24d34f13:39007
+      6.5    0.3%  search phaser.js?v=24d34f13:118047
+      4.9    0.2%  preUpdate Enemy.js:673
+      4.1    0.2%  push :0
+      4.0    0.2%  sort :0
+      3.4    0.1%  stateStr :6
+      3.3    0.1%  next :0
+      3.3    0.1%  isInsideBush BushSystem.js:18
+      3.0    0.1%  drawChevron HUD.js?t=1796904126170:1245
+      3.0    0.1%  (V8 API) :0
+      2.4    0.1%  emit phaser.js?v=24d34f13:84
+      2.1    0.1%  filter :0
+      2.1    0.1%  min :0
+      1.8    0.1%  pushBatch phaser.js?v=24d34f13:98586
+      1.6    0.1%  area phaser.js?v=24d34f13:55292
+      1.6    0.1%  hypot :0
+
+top 25 nearest game frames on the allocating stack ("via" — broader than exact attribution):
+   2499.2   97.7%  (no src frame)
+     10.4    0.4%  _bakeDecal src/scenes/GameScene.js:1492
+      6.6    0.3%  preUpdate src/entities/Enemy.js:673
+      4.1    0.2%  isInsideBush src/systems/BushSystem.js:18
+      3.9    0.2%  drawChevron src/systems/HUD.js:1245
+      1.7    0.1%  circleOverlap src/scenes/GameScene.js:5122
+      1.7    0.1%  handleBulletWallHits src/scenes/GameScene.js:5024
+      1.6    0.1%  preUpdate src/entities/Player.js:852
+      1.1    0.0%  handleBulletEnemyHits src/scenes/GameScene.js:4492
+      1.0    0.0%  tick src/systems/rosterGait.js:30
+      1.0    0.0%  update src/scenes/GameScene.js:4241
+      1.0    0.0%  _tickNemesis src/scenes/GameScene.js:6696
+      0.8    0.0%  _tickSwarmLegs src/entities/Enemy.js:1410
+      0.7    0.0%  _drawThreatChevrons src/systems/HUD.js:1193
+      0.7    0.0%  _hasLOS src/entities/Enemy.js:341
+      0.7    0.0%  _moveToward src/entities/Enemy.js:435
+      0.6    0.0%  trackVel src/systems/b2Flagship.js:282
+      0.6    0.0%  update src/systems/HUD.js:1108
+      0.6    0.0%  _solveFocus src/systems/CameraDirector.js:230
+      0.5    0.0%  place src/systems/b2Reactor.js:462
+      0.5    0.0%  (anon) src/systems/HUD.js:1223
+      0.5    0.0%  refreshAmmo src/systems/HUD.js:609
+      0.5    0.0%  showScorePopup src/systems/HUD.js:1700
+      0.5    0.0%  _draw src/entities/Terminal.js:87
+      0.5    0.0%  update src/systems/BushSystem.js:28

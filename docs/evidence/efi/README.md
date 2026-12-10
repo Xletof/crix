@@ -30,8 +30,8 @@ Raw evidence lives under `raw/`. Every figure below names the file it comes from
 |---|---|---|---|
 | `?eng=lc31`: listener lifecycle across restarts (register #31) | opt-in candidate in game source | `9befa60` | container-validated; behaviourally equivalent in 5 cells, all three judges; post-restart fights identical over 960 ticks (A, E) |
 | `?eng=hudtext`: the hp readout stops re-rendering and re-uploading an unchanged texture every frame (PERF-0 plan row 1) | opt-in candidate in game source | `10ed63d` + review fix `1c0b582` | container-validated; state and pixels identical in 15 cell runs; the GL stream differs by design (fewer uploads) |
-| `?perf=1` / `?perf=2`: performance recorder for handset measurement | opt-in instrument in game source | `99277c9` + review fix `1c0b582` | container-validated; with `perf=2` on, behaviourally equivalent in 4 cell runs, all three judges; overhead ⟨pending⟩ |
-| Graphics geometry cache (PERF-0 plan row 2) | **isolated prototype, NOT in the game** | `tests/lab/proto/gfxCache.mjs` | container-validated; ⟨pending⟩ |
+| `?perf=1` / `?perf=2`: performance recorder for handset measurement | opt-in instrument in game source | `99277c9` + review fix `1c0b582` | container-validated; with `perf=2` on, behaviourally equivalent in 4 cell runs, all three judges; no measurable overhead (render and update medians unchanged, allocation +0.3%) |
+| Graphics geometry cache (PERF-0 plan row 2) | **isolated prototype, NOT in the game** | `tests/lab/proto/gfxCache.mjs` (`687c2a8`, `5559574`) | container-validated; behaviourally equivalent in 16 cells with the **GL command stream byte-identical**; 4/4 mutants rejected; render −46 to −59%, allocation −58 to −74% |
 | The lab: deterministic stepped harness, three judges, bench, lifecycle, census, allocation and audio tools | test infrastructure | `c59a642` `687c2a8` `519de02` | judge self-checks and mutants (§4) |
 | Scope ledger v2 and tier 1: frozen-scope contracts in about 7 s | test infrastructure | `7167c61`, review fix `c3f5b49` | 16 ledger mutants and 7 tier-1 mutants, all verdicts right; A/B: 7 escape the v1 ledger (§4.1) |
 | Impact selection: coverage map and a conservative selector | test infrastructure (an iteration aid, not a gate) | `0f513e2`, review fix `af19c8e` | rule self-test 17/17; A/B: 5 escape the v1 selector; **coverage map not yet built** (§4.2) |
@@ -41,6 +41,10 @@ Raw evidence lives under `raw/`. Every figure below names the file it comes from
 Two independent review agents, each starting from a fresh context, read the candidates and the test infrastructure. Every finding was either fixed (`c3f5b49`, `1c0b582`, `af19c8e`, and `Object.is` in the prototype) or is recorded in §8 as a risk.
 
 ## 2. Optimizations, prioritised (container figures, not phone figures)
+
+The order is readiness for a handset test first, size second.
+- §2.1 and §2.2 are in the game behind opt-in flags and can be A/B-tested on a phone today.
+- §2.3 is the largest saving, but it is a lab prototype that needs a separate approval before it can enter the game.
 
 ### 2.1 `?eng=hudtext`: one redundant texture upload per frame removed
 
@@ -56,7 +60,9 @@ Two independent review agents, each starting from a fresh context, read the cand
 
 Sources: `raw/gates/4-hudtext.txt`, `5-lc31-hudtext.txt`, `6-review-fixes-hudtext.txt`.
 
-- **CPU per frame:** ⟨pending: bench⟩.
+- **CPU per frame** (`raw/bench/hudtext.txt`, interleaved A/B, 3 reps, workload proven identical):
+  - update p50 0.8 → 0.6 ms (E fire) and 0.4 → 0.3 ms (E regen): the canvas text re-render ran in `update`;
+  - render and allocation unchanged within noise. The GPU upload it removes cannot show on a software rasteriser.
 - **Why it ranks first:** it removes a per-frame main-thread canvas text render (fill and stroke) plus a GPU upload, on every frame of every fight, with identical pixels. A software rasteriser cannot show the GPU half; a phone can.
 
 ### 2.2 `?eng=lc31`: restarts stop accumulating listeners (register #31)
@@ -78,13 +84,54 @@ Source: `raw/lifecycle-lc31.txt`; gates in `raw/gates/2-lc31.txt` and `1-flagoff
 - **The retained-heap slope is barely changed.** The listeners are not what makes the heap grow across restarts. That growth (0.15–0.33 MB per restart in the container) stays **unexplained**: register #31 is closed for listeners and open for heap.
 - No live timer survives a restart in either arm.
 
-### 2.3 Graphics geometry cache: isolated prototype
+### 2.3 Graphics geometry cache: isolated prototype (the largest win; needs separate approval)
 
-⟨pending: wide verify, mutants, bench⟩
+- **Cause** (PERF-0, confirmed by `raw/alloc/E-fire-base.txt`). Phaser re-tessellates every `Graphics` object on every render. In E fire, Phaser accounts for 97.5% of sampled allocation and the Graphics path for 94.6%:
+  - Earcut (`earcut`, `isEarHashed`, `earcutLinked`) 42%;
+  - `GraphicsWebGLRenderer` 24%;
+  - `batchLine` 13%;
+  - `batchFillPath` 11%;
+  - `batchStrokePath` 5%.
+
+  Most of it redraws geometry identical to the previous frame's.
+- **Prototype** (`tests/lab/proto/gfxCache.mjs`, injected by the harness, NOT in the game). It caches the pure part of a Graphics render: path points and Earcut triangle indices. A Graphics gets a compiled op list only after its command buffer has been identical for two renders. Replay calls every pipeline method with the same arguments, in the same order, as Phaser would. Tints, matrices and alpha are computed live.
+- **Equivalence** (`raw/gfxcache/verify-wide-and-mutants.txt`): 16/16 cells EQUIVALENT with all three judges, and the **WebGL command stream byte-identical**, not only pixels. Cells: A and E × fire, super, boss, dense, restart, regen, melee; B fire, super. 81–93% of Graphics renders hit the cache.
+- **Mutants:** four deliberately broken variants (`stale`, `alpha`, `droptri`, `eps`), all rejected. `eps` is a 1e-6 px vertex shift that only the GL-stream judge can see.
+
+| cell (container; 3 reps per arm unless stated) | render p50 | allocation / frame | minor GC per 1k frames (pause ms) |
+|---|---|---|---|
+| E fire | 3.50 → 1.50 ms (−57%) | 2.42 → 0.66 MB (−73%) | 298 → 83 (175 → 71) |
+| A fire | 3.90 → 2.10 ms (−46%) | 3.02 → 1.27 MB (−58%) | 286 → 139 (172 → 94) |
+| E dense | 4.30 → 1.80 ms (−58%) | 3.67 → 0.95 MB (−74%) | 358 → 120 (200 → 89) |
+| E super | 3.40 → 1.40 ms (−59%) | 2.63 → 0.69 MB (−74%) | 286 → 87 (173 → 82) |
+| E fire, CPU throttled 4×, 2 reps | 13.6 → 6.1 ms (−55%) | 2.43 → 0.65 MB (−73%) | 303 → 83 (697 → 244) |
+
+Sources: `raw/bench/gfxcache-*.txt`; allocation by function in `raw/alloc/E-fire-gfxcache.txt`.
+
+- **What remains** with the cache: 0.67 MB/frame, 69% of it stroke batching (`batchLine` and `batchStrokePath`). Their join geometry depends on the live transform matrix, so it is not cacheable without changing the calls Phaser makes. A later stage could cache it in object space, but only with the same byte-identical GL proof.
+- **Why it is a prototype:** integrating it replaces `Phaser.GameObjects.Graphics.prototype.renderWebGL`, a global engine modification. The brief requires separate approval for that (§9, decision 3).
 
 ## 3. Computational budget (container, E fire unless stated)
 
-⟨pending: bench / alloc-profile / audio-census⟩
+Absolute times in this container vary by about 20% between bench sessions; for example, E fire's baseline render p50 read 2.9, 3.4 and 3.5 ms in three sessions. Within a session the arms are interleaved, so the A/B deltas are sound. The absolute rows are orders of magnitude only.
+
+| quantity | baseline (R1-equivalent build, flag off) | source |
+|---|---|---|
+| main thread, update (Phaser prestep → poststep) | p50 0.8–0.9 ms | `raw/bench/*.txt` |
+| main thread, render (poststep → postrender, including SwiftShader) | p50 2.9–3.5 ms; 13.6 ms with the CPU throttled 4× | `raw/bench/*.txt` |
+| allocation (churn, not retention) | 2.42 MB/frame (GC trace); 2.56 MB/frame sampled. 97.5% Phaser, 94.6% the Graphics path, 1.2% game code | `raw/bench/`, `raw/alloc/E-fire-base.txt` |
+| garbage collection | about 300 minor GCs per 1k frames (one every 3.3 frames); 158–192 ms of pause per 1k frames; no major GC in a 600-frame run | `raw/bench/*.txt` |
+| WebGL | 182 calls per frame (A 188, E boss 225); 1.46 texture uploads per frame, about 1.0 of which is the hp readout | `raw/gates/` |
+| Web Audio (per second of game time) | 199.6 nodes (A fire 51.6, E super 237.1); 40.5 sources; 3.9 sounding at once on average; no unstopped source | `raw/audio/census.txt` |
+| restart retention | listener growth +9 (A) / +10 (E) per restart; heap +0.17 (A) / +0.33 (E) MB per restart | `raw/lifecycle-lc31.txt` |
+
+What each candidate takes off that budget (container):
+- **`gfxCache`:** render about −2 ms per frame (−46 to −59%); allocation −1.8 MB per frame (−58 to −74%); minor GCs −70%.
+- **`hudtext`:** update about −0.2 ms per frame; one texture upload per frame.
+- **`lc31`:** listener growth to 0 (A) / +1 (E).
+- **`perf=2`:** adds no measurable cost.
+
+At a 4× CPU throttle, which is an indication and not a phone model, update plus render goes from 18.5 ms to 10.3 ms per frame with `gfxCache`. That is the difference between missing and holding a 16.7 ms frame.
 
 ## 4. Testing infrastructure
 
