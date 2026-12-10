@@ -38,7 +38,7 @@ export const CFG = {
 export const WORK = {
   idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' },
   dense: { enc: 'encdbg=swarmTide&room=hangar&sector=8' },
-  super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' },
+  super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' }, regen: { enc: '' },
 };
 export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, 'D'], [480, 600, 'S'], [600, 700, ''], [700, 820, 'A'], [820, 940, 'D'], [940, 1040, 'S'], [1040, 1200, ''], [1200, 1320, 'W'], [1320, 1440, 'A'], [1440, 1560, 'D'], [1560, 99999, '']];
 
@@ -99,9 +99,17 @@ export const LAB_INIT = (o) => {
         if (src instanceof ImageData) { bytes(src.data); return; }
         if (src instanceof HTMLImageElement) { str('img:' + src.src.replace(/^.*\//, '')); W(src.naturalWidth); W(src.naturalHeight); return; }
         const w = src.width, h = src.height; W(w); W(h);
-        let ctx2 = null;
-        if (src instanceof HTMLCanvasElement || (window.OffscreenCanvas && src instanceof OffscreenCanvas)) ctx2 = src.getContext('2d', { willReadFrequently: true });
-        if (ctx2 && w && h) { bytes(ctx2.getImageData(0, 0, w, h).data); return; }
+        // Never read one of the game's canvases back directly: Chrome may move a 2D canvas that is read back
+        // repeatedly from GPU to software rasterisation, and the instrument would then change what it judges.
+        // Copy it into a private canvas and read that. (This was a suspected cause of the hudtext regen pixel
+        // residual; it is NOT the cause: the residual also occurs with the digest off. See docs/evidence/efi.)
+        if ((src instanceof HTMLCanvasElement || (window.OffscreenCanvas && src instanceof OffscreenCanvas)) && w && h) {
+          const aux = D.aux || (D.aux = document.createElement('canvas'));
+          const actx = D.actx || (D.actx = aux.getContext('2d', { willReadFrequently: true }));
+          if (aux.width !== w || aux.height !== h) { aux.width = w; aux.height = h; }
+          actx.globalCompositeOperation = 'copy'; actx.drawImage(src, 0, 0);
+          bytes(actx.getImageData(0, 0, w, h).data); return;
+        }
         str('src:' + (src.constructor?.name || '?'));
       } catch (e) { str('srcerr'); }
     };
@@ -211,7 +219,7 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
 // run(page, { kind, ticks, render, state, gl, pixels, timing, census, sample })
 // Returns per-tick arrays the caller compares or summarises.
 export async function run(page, o) {
-  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null }) => {
+  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null, pxDumpAt = null }) => {
     const g = window.__G, PC = window.__pc, D = window.__gld;
     const gsOf = () => g.scene.getScene('Game');
     const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0; return h; };
@@ -227,7 +235,7 @@ export async function run(page, o) {
     // ── the workload (identical to diag-perf0.mjs, so PERF-0 cells stay comparable) ──
     const isB = () => !!(gsOf()._b2 || gsOf()._b1);
     let superDown = -1;
-    const firing = (i) => (kind === 'idle' || kind === 'move') ? false : (i % 300 < 260);
+    const firing = (i) => (kind === 'idle' || kind === 'move' || kind === 'regen') ? false : (i % 300 < 260);
     const restarts = [];
     const input = (i) => {
       const gs = gsOf(); const P = gs?.player; if (!P) return;
@@ -240,11 +248,19 @@ export async function run(page, o) {
       if (superDown >= 0 && i === superDown + 24) { kb.emit('keyup-F', {}); superDown = -1; }
       if ((kind === 'melee' || kind === 'soak') && (i % 160 === 40 || i % 160 === 52 || i % 160 === 64)) { P.meleeCharge = 99; P.tryMeleeCombo(); }
       if (kind === 'boss' && i === 5 && !gs.boss) gs.spawnBoss(P.x + 300, P.y, { encounter: 1 });
+      // regen: an empty arena and a wounded player, re-wounded mid-regen, so the HUD hp readout crosses
+      // normal -> regenerating -> normal several times (no per-tick refill in this workload)
+      if (kind === 'regen' && (i === 2 || i % 400 === 330)) {
+        gs.arenaActive = false; gs._spawnQueue = [];
+        gs.enemies.getChildren().slice().forEach((e) => gs._destroyEnemyFully(e));
+        for (const g2 of [...(gs.hostileBullets || []), gs.playerBullets, gs.playerRifleBullets, gs.playerSuperBullets]) for (const bb of g2?.getChildren?.() || []) if (bb.active) bb.kill?.();
+        P.hp = Math.max(1, P.hp - P.hpMax * 0.3); P.lastHurtAt = gs.time.now; gs.events.emit('player-hp-changed');
+      }
       if (kind === 'restart' && i > 0 && i % Math.floor(ticks / 6) === 0 && restarts.length < 5) {
         restarts.push(i); g.scene.stop('HUD'); g.scene.stop('Game'); g.scene.start('Game', { mode: 'endless', seed: 4242 });
       }
     };
-    const after = () => { const P = gsOf()?.player; if (P) { P.hp = P.hpMax; if (!P.alive) { P.alive = true; P.setActive(true).setVisible(true).setAlpha(1); } } };
+    const after = () => { const P = gsOf()?.player; if (kind === 'regen') return; if (P) { P.hp = P.hpMax; if (!P.alive) { P.alive = true; P.setActive(true).setVisible(true).setAlpha(1); } } };
     // ── per-frame instruments ──
     let tA = 0, tB = 0, tC = 0;
     const onPre = () => { tA = performance.now(); };
@@ -267,6 +283,7 @@ export async function run(page, o) {
         glc.readPixels(0, 0, w, h, glc.RGBA, glc.UNSIGNED_BYTE, pixBuf);
         const u = new Uint32Array(pixBuf.buffer); let h1 = 0x811c9dc5; for (let k = 0; k < u.length; k++) h1 = Math.imul(h1 ^ u[k], 16777619) >>> 0;
         out.px.push(h1.toString(16));
+        if (pxDumpAt === i) { out.pxDump = { w, h, data: Array.from(pixBuf) }; }
       }
       after();
       if (timing) { out.upd.push(+(tB - tA).toFixed(3)); out.ren.push(+(tC - tB).toFixed(3)); out.heap.push(performance.memory?.usedJSHeapSize || 0); }
