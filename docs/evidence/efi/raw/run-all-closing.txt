@@ -1,0 +1,261 @@
+smoke-arc        … PASS  14s
+smoke-arena      … PASS  15s
+smoke-boss       … PASS  12s
+smoke-boss-moves … PASS  66s
+smoke-camera     … PASS  60s
+smoke-champion   … FAIL  55s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'phase')
+    at eval (eval at evaluate (:311:30), <anonymous>:21:14)
+    at async <anonymous>:337:30
+    at /home/user/crix/tests/smoke-champion.mjs:98:78
+    at run (/home/user/crix/tests/smoke-champion.mjs:39:21)
+    at async file:///home/user/crix/tests/smoke-champion.mjs:98:14 {
+  log: []
+}
+
+Node.js v22.23.5
+
+smoke-champion-placement … FAIL  485s
+  ok    a Captain was live before the room change
+  ok    ROOM TEARDOWN REMOVES HIM — actor and rifle destroyed, none carried into the next room
+  ok    no Captain: SWARM TIDE forced onto the placement cell
+  ok    no Captain: SNIPER NEST forced onto the placement cell
+  ok    no Captain: BOMBER RUN forced onto the placement cell
+  ok    no Captain: VANGUARD at the same cell before the first Vader (sector 4)
+  ok    no Captain: the other mid-band hangar waves
+  ok    no Captain: late hangar VANGUARD — not every VANGUARD carries him
+  ok    no Captain: the Vader chamber at a boss sector
+  ok    no Captain: the Nemesis duel wave
+  ok    no Captain: the Reactor Junction VANGUARD in the mid band
+  ok    the late CROSSFIRE cell carries its authored placement
+  FAIL  exactly one Captain token there too — shooter
+  ok    the opposed shooters still open CROSSFIRE
+  ok    THE SAME SEED REPRODUCES THE SAME WAVE, Captain included
+  FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+  ok    a fresh production run places no Captain in any sector-1 wave
+
+  placement cells:
+    hangar mid wave 2  vanguard  slot 2  cost 2
+    hangar late wave 3  crossfire  slot 2  cost 2
+  VANGUARD s8 w2: captain,shielded,shooter,shielded,shielded,shielded  (baseline shielded,shooter,shielded,shielded,shielded,grunt)
+  CROSSFIRE s16 w3: shooter
+FAIL: 6 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; and cost fewer ORDINARY bodies; every other event is the SAME event, in the same order — no hidden reroll; the shields still lead — VANGUARD opens as VANGUARD; exactly one Captain token there too; and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+
+smoke-vanguard-screen … PASS  190s
+smoke-vanguard-front … FAIL  135s
+  ok    the wave still clears normally
+  ok    &nofront=1: no staging, no slots, no lanes
+  ok    &nofront=1 leaves the 140px close screen ON
+  ok    &nofront=1: the third event follows on the ordinary cadence
+  ok    THE VANGUARD QUEUE IS IDENTICAL with and without the staging — content and order
+  FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 35px apart vs unlaned 75px
+  ok    the front releases when both opening shields are inside establishPx
+  ok    killing an opening shield BREACHES the front and the backline releases
+  ok    a shield killed before the second even exists still releases (no deadlock)
+  ok    both opening shields destroyed quickly: no deadlock
+  ok    a player kiting away cannot freeze the wave — the timeout releases
+  ok    and the timeout runs from the second shield's MATERIALISATION, on game time
+  ok    a SURGE during the hold neither releases, re-arms nor resets the front
+  ok    surge shields are VANGUARD screens but never opening-pair members
+  ok    an ordinary room start still has the room's authored opening enemies
+  ok    &wave=2 starts WITHOUT them — every living enemy came from this wave's own spawner
+  ok    CROSSFIRE + Captain: no front staging, placement intact
+  ok    a non-VANGUARD wave never arms it
+
+  natural timeline (wall ms from wave start): {"s1":2483,"s2":3083,"second":3083,"release":6033,"gate3":6033,"captain":6716} release=timeout after 3010ms of GAME time from the 2nd shield
+  pair at hold: laned {"da":133,"db":128,"lateral":34,"apart":35,"lanes":[null,null]} vs unlaned 75px apart · lateral at release 145px
+  nofront gap event2->event3: 600ms (spawnRate 616)
+  kite: timeout after 2967ms · establish: 183ms after 2nd shield
+FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+
+smoke-vanguard-reinforce … PASS  38s
+smoke-harrower   … PASS  210s
+smoke-captain    … PASS  253s
+smoke-captain-state … PASS  221s
+smoke-captain-damage … PASS  58s
+smoke-arcgrenade … FAIL  94s
+  ok    the real AI chooses to throw once the cooldown is clear
+  ok    the body performs it — a wind-up state and a release state, not a spawn
+  ok    it begins in FLIGHT: a real travelling object before it is ever a field
+  ok    it lands, arms with a tell, and only then goes live
+  ok    nothing is dangerous before the field is live — not the flight, not the arming
+  ok    the hit test never claims ground outside the drawn radius
+  ok    it travels — the landing point is not the hand it left
+  ok    the field announces itself when it opens
+  ok    the movement penalty is restrained — a slow, never a root
+  FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+  ok    tearing it down twice is a no-op, not an error
+  ok    a room change sweeps it — it is on the hazard list, not a private object
+  ok    the room sweep and the object sweep can both run, in any order
+  ok    the movement penalty cannot leak — it is reset every frame by the consumer
+  ok    and it never touches the permanent upgrade multiplier
+  ok    normal Endless still has no Champion, and so no Arc Grenade
+FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+
+smoke-captel     … FAIL  152s
+  ok    without ?captel=1 the instrument is not constructed at all
+  ok    and nothing is drawn — no panel exists to be hidden
+  ok    and the Captain's telemetry taps are emitted into an empty room
+  ok    CHAMPION.captain is byte-identical with the instrument on
+  ok    and so is every player damage input it measures
+  ok    and a freshly spawned Captain arrives with identical hp, armour and speed
+  ok    a session opens on champion-spawned
+  ok    ATTRIBUTION RECONCILES — the sum of attributed damage is the durability actually lost
+  ok    each source is attributed to itself, not inferred from a magnitude
+  ok    and nothing a tagged path produced fell into OTHER
+  ok    the lethal blow is recorded at what the pool HELD, never at what was asked for
+  ok    and no source can exceed the durability the Captain ever had
+  FAIL  the Super count is the real `player-fire-super` count — 1 casts, 1 timestamps
+  FAIL  pellets come from the blast that really happened, not from the authored number — 5 from 2 casts of 5
+  ok    a hit is counted once per landed hit, per source
+  ok    the milestones are ordered: spawn -> first damage -> armour break
+  ok    Captain actions are counted from his own state machine
+  ok    the session closes on death with a real TTK
+  ok    and the panel renders the record the tests read
+  ok    a new Captain retires the old session and starts clean
+  ok    normal Endless has no Champion and no instrument
+  ok    and the damage source tag is cleared after every hit, never left standing
+FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not from the authored number
+
+smoke-captain-step … PASS  131s
+smoke-captain-rifle … PASS  131s
+smoke-captain-visual … FAIL  59s
+  ok    three authored body sheets exist — intact, broken, critical
+  ok    and all three are DIFFERENT PAINTED SHEETS, not one texture tinted
+  ok    the body state follows the authoritative armour and health transitions
+  ok    THE DAMAGE TURNS WITH HIM — four facings give four different anchor offsets
+  ok    and every anchor sits on the body rather than beside it
+  FAIL  a state change swaps the sheet and KEEPS the pose — the cycle is not restarted — captain-idle-front#1 -> captainbrk-idle-front#1
+  ok    the electrical failure is an EVENT — nothing persistent is drawn over the actor
+  ok    and nothing it owned outlives it
+  ok    the field reached its live phase
+  ok    the gameplay radius is the authored one, untouched by this pass
+  ok    inside, near-edge and EXACTLY ON the boundary are all dangerous, at eight bearings
+  ok    and a fifth of a percent outside is already safe — no invisible dangerous annulus
+  ok    the perimeter is built from deliberate nodes sitting EXACTLY on the real radius
+  ok    and the drawn geometry is DERIVED from that radius — halve it and the nodes move
+  ok    ONE physical device owns the whole lifecycle — it flies, and it stays as the source
+  ok    the device is drawn above the actor band while it is the thing to watch
+  ok    and the device is destroyed with the field — no orphan Image
+FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS the pose — the cycle is not restarted
+
+smoke-captain-closeout … FAIL  120s
+  ok    the stock threat ring is never hidden, redrawn or deformed by the step
+  ok    exactly three traces per step, never more than three at once, none moving or growing
+  ok    every trace stands on a position the body really occupied — sampled, never placed
+  ok    the traces run along the travel in order, oldest faintest
+  ok    the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step
+  ok    the catch contour is gone on the frame the step ends — it never outlines the next pose
+  ok    a Captain killed mid-travel with three traces up leaves no trace image behind
+  ok    after the step no step FX is left, and his body and speed are untouched
+  ok    the staged field reached its live phase
+  ok    the gameplay radius is the authored one — this pass moved no number
+  ok    a fraction inside is dangerous, the edge is dangerous, a fraction outside is safe — unchanged
+  ok    shutdown steps back DOWN the device's own ladder — armed, charging, inert — rather than fading out
+  ok    the device speaks twice: inert on landing, BLIP to charging, SILENT again, BLIP to armed, and holds
+  ok    and not one instant of the activation makes the centre dangerous — `contains` still waits for the field
+  ok    the source life creates no objects per frame — a destroyed grenade takes exactly its five Graphics and its device
+  ok    the source core is drawing at every sampled instant of the live field — alive between ticks, not only on them
+  FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":0,"cool":420}
+  ok    after `fieldMs` the device is SPENT: not live, `contains` false, and a player standing on it takes nothing
+  ok    the power-down is drawn on the device alone — no ring survives the danger
+  ok    it powers down for `spentMs` and is then gone — a visible shutdown, then a clean removal
+  ok    durability is 3400 + 1900 = 5300 with armourTake 0.85 and armourSpill 0.55 — untouched
+  ok    the step is 200px / 90 / 215 / 120 / 2800 — untouched
+  ok    the Arc Grenade's radius, timings, damage, tick, drag and cooldown are untouched
+FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence
+
+smoke-boost      … PASS  10s
+smoke-cluster    … PASS  14s
+smoke-controls   … PASS  28s
+smoke-debug      … PASS  34s
+smoke-deflect    … PASS  46s
+smoke-depth      … PASS  13s
+smoke-dialogue   … PASS  29s
+smoke-duel       … PASS  63s
+smoke-encdbg     … PASS  186s
+smoke-encounters … PASS  26s
+smoke-endless    … PASS  49s
+smoke-flight     … PASS  13s
+smoke-hangar     … PASS  14s
+smoke-hum        … PASS  9s
+smoke-junction   … PASS  17s
+smoke-detention  … PASS  39s
+smoke-leak       … PASS  15s
+smoke-march      … PASS  41s
+smoke-moves      … PASS  107s
+smoke-music-tiers … PASS  190s
+smoke-nemesis    … PASS  29s
+smoke-nemesis-fx … PASS  79s
+smoke-nemesis-kit … PASS  35s
+smoke-nemesis-memory … PASS  29s
+smoke-pathing    … FAIL  13s
+FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+
+smoke-progress   … PASS  17s
+smoke-readability … PASS  93s
+smoke-rng        … PASS  33s
+smoke-restart    … PASS  131s
+smoke-score      … PASS  20s
+smoke-title      … PASS  15s
+smoke-vader      … PASS  87s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-arc        PASS: pop above the burst, then cascade onto the pack
+  ok   smoke-arena      PASS: the arena pilot is art — geometry, collision, the darkness owner
+  ok   smoke-boss       PASS: phases fire once each at the configured thresholds and never rev
+  ok   smoke-boss-moves PASS: 18 checks — Vader performs his own moves, and his copies bite
+  ok   smoke-camera     smoke-camera OK
+ FAIL  smoke-champion   Node.js v22.23.5
+ FAIL  smoke-champion-placement FAIL: 6 of 60 checks failed: EXACTLY ONE Captain token, in his authore
+  ok   smoke-vanguard-screen PASS: 22 checks — VANGUARD shields close to a screen; nothing else mov
+ FAIL  smoke-vanguard-front FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at th
+  ok   smoke-vanguard-reinforce PASS: 26 checks — one more guaranteed shield, same budget, and the sur
+  ok   smoke-harrower   PASS: 28 checks — the Harrower moves, carves only by moving, cleans up
+  ok   smoke-captain    PASS: 38 checks — the Shock Captain moves, fights, breaks once, and st
+  ok   smoke-captain-state PASS: 29 checks — transitions fire once, the body carries the state, n
+  ok   smoke-captain-damage PASS: 9 checks — the number the player reads is the durability actuall
+ FAIL  smoke-arcgrenade FAIL: 1 of 16 checks failed: the Captain's death takes his own field w
+ FAIL  smoke-captel     FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-
+  ok   smoke-captain-step PASS: 24 checks — pools authored, arithmetic unchanged, the step is ho
+  ok   smoke-captain-rifle PASS: 21 checks — one plan per commitment, drawn once, executed whole,
+ FAIL  smoke-captain-visual FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS 
+ FAIL  smoke-captain-closeout FAIL: 1 of 60 checks failed: a damage tick makes the source react — an
+  ok   smoke-boost      PASS: the burn sustains through the dive and stops after
+  ok   smoke-cluster    PASS: distinct locks, flat scale, no ground phase, lines clean up
+  ok   smoke-controls   PASS: the editor moves the real controls, persists, and resets
+  ok   smoke-debug      PASS: debug menu works and the HUD stays in sync
+  ok   smoke-deflect    PASS: 73 checks — he bats your fire back and keeps your power
+  ok   smoke-depth      PASS: draws over the room, no tumble
+  ok   smoke-dialogue   PASS: 22 checks — they speak, they do not repeat, and a stranger stays
+  ok   smoke-duel       PASS: 20 checks — a nemesis encounter is a duel, and the bomber surviv
+  ok   smoke-encdbg     PASS: 33 checks — the harness is debug-only, real-runtime, and cannot 
+  ok   smoke-encounters PASS: 25 checks — the encounter table is well-formed, wired, and not r
+  ok   smoke-endless    PASS: 20 checks — the climb reaches Vader, scales him, and carries on 
+  ok   smoke-flight     PASS: curved attack run, arrives under power, exhaust lit
+  ok   smoke-hangar     PASS: the hangar is art — its geometry, its collision, the chamber and
+  ok   smoke-hum        PASS: hum carries in the phone-audible band and stops cleanly
+  ok   smoke-junction   smoke-junction OK
+  ok   smoke-detention  49 passed, 0 failed
+  ok   smoke-leak       PASS: primary fire is isolated from the cluster
+  ok   smoke-march      PASS  full 8-bar Imperial March phrase
+  ok   smoke-moves      PASS: 34 checks — the enemy performs the move, and beating it pays
+  ok   smoke-music-tiers PASS  tiers change the bed and the director tracks the situation
+  ok   smoke-nemesis    PASS: 20 checks — nemeses are named, composed, escalating and mechanic
+  ok   smoke-nemesis-fx PASS: 8 checks — the nemeses perform their moves, in their own colours
+  ok   smoke-nemesis-kit PASS: 25 checks — a nemesis looks and fights like its own enemy
+  ok   smoke-nemesis-memory PASS: 33 checks — the nemesis remembers, scars, dies once, and is repl
+ FAIL  smoke-pathing    FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, 
+  ok   smoke-progress   PASS: 43 checks — upgrades apply and stack, rooms tear down, stats per
+  ok   smoke-readability PASS: 19 checks — the attacks can be seen coming
+  ok   smoke-rng        PASS: 17 checks — runs are reproducible and the streams do not couple
+  ok   smoke-restart    PASS: 16 checks — restarts leave no duplicate handlers and no stale ar
+  ok   smoke-score      PASS: 41 checks — kills, chain multiplier and wave bonuses all score
+  ok   smoke-title      PASS: 15 checks — endless leads, and its record is the first thing you
+  ok   smoke-vader      PASS: 116 checks — the ladder is mechanics, not multipliers
+────────────────────────────────────────────────────────────
+44/52 passed

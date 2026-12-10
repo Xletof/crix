@@ -1,0 +1,9 @@
+smoke-pathing rc=0 13s PASS (diagnostic): mean efficiency 0.82, 0 max reversals, 67% funnel
+smoke-champion rc=1 57s 
+smoke-captain-visual rc=1 54s FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS the pose — the cycle is not restarted
+smoke-arcgrenade rc=1 90s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+smoke-captain-closeout rc=1 119s FAIL: 2 of 60 checks failed: after the step no step FX is left, and his body and speed are untouched; a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence
+smoke-vanguard-front rc=0 140s PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+smoke-captel rc=1 137s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not from the authored number
+smoke-champion-placement rc=1 504s FAIL: 7 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, in the same order — no hidden reroll; the shields still lead — VANGUARD opens as VANGUARD; exactly one Captain token there too; the opposed shooters still open CROSSFIRE; THE SAME SEED REPRODUCES THE SAME WAVE, Captain included; and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+DONE

@@ -1,0 +1,5 @@
+room=hangar  cohort=5  measured=4  never-arrived=1  dropped-non-alive=0  window=3.4s
+  efficiency  mean 0.82 (min 0.76)  worst 0.74 (reported, too noisy to gate)
+  reversals   max  0                     (max 6)
+  funnelling  67% of 3 crossings through one 160px band  (max 75%)
+PASS (diagnostic): mean efficiency 0.82, 0 max reversals, 67% funnel
