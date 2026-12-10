@@ -1,0 +1,37 @@
+judges required: state,gl,px
+VERIFY candidate proto gfxCache @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 | cache hit 81.4% (18074/22200), compiled 392 | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 | cache hit 88.6% (15971/18026), compiled 230 | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 | cache hit 84.2% (17705/21038), compiled 438 | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 | cache hit 88.2% (15789/17894), compiled 279 | errs 0/0
+EQUIVALENT  A boss: state = gl = px = | gl calls/frame 218 → 218, tex uploads/frame 1.70 → 1.70 | cache hit 82.3% (21402/26017), compiled 613 | errs 0/0
+EQUIVALENT  E boss: state = gl = px = | gl calls/frame 225 → 225, tex uploads/frame 1.84 → 1.84 | cache hit 86.8% (19859/22891), compiled 546 | errs 0/0
+EQUIVALENT  A dense: state = gl = px = | gl calls/frame 195 → 195, tex uploads/frame 1.40 → 1.40 | cache hit 81.4% (21327/26212), compiled 394 | errs 0/0
+EQUIVALENT  E dense: state = gl = px = | gl calls/frame 200 → 200, tex uploads/frame 1.62 → 1.62 | cache hit 89.6% (18366/20489), compiled 245 | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate proto gfxCache @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 | cache hit 84.6% (13689/16180), compiled 440 | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 | cache hit 89.0% (12636/14194), compiled 261 | errs 0/0
+EQUIVALENT  A regen: state = gl = px = | gl calls/frame 137 → 137, tex uploads/frame 1.21 → 1.21 | cache hit 93.0% (10806/11619), compiled 30 | errs 0/0
+EQUIVALENT  E regen: state = gl = px = | gl calls/frame 137 → 137, tex uploads/frame 1.21 → 1.21 | cache hit 91.7% (8881/9690), compiled 26 | errs 0/0
+EQUIVALENT  A melee: state = gl = px = | gl calls/frame 202 → 202, tex uploads/frame 1.65 → 1.65 | cache hit 83.7% (17391/20788), compiled 410 | errs 0/0
+EQUIVALENT  E melee: state = gl = px = | gl calls/frame 205 → 205, tex uploads/frame 1.61 → 1.61 | cache hit 88.0% (17558/19950), compiled 285 | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate proto gfxCache @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  B fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.45 → 1.45 | cache hit 83.4% (18319/21978), compiled 358 | errs 0/0
+EQUIVALENT  B super: state = gl = px = | gl calls/frame 196 → 196, tex uploads/frame 1.60 → 1.60 | cache hit 86.0% (17930/20849), compiled 407 | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate proto gfxCache @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 | cache hit 81.4% (18074/22200), compiled 392 | errs 0/0
+   mutant stale    REJECTED: state = gl ≠@0 px ≠@0
+   mutant alpha    REJECTED: state = gl ≠@19 px ≠@38
+   mutant droptri  REJECTED: state = gl ≠@0 px ≠@0
+   mutant eps      REJECTED: state = gl ≠@0 px =
+
+all cells EQUIVALENT; 0 mutant escape(s)
