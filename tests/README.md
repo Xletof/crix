@@ -2900,15 +2900,22 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
 
 - `scope-ledger.mjs`:
   - Historical phase scope claims are measured over closed ranges ending at `SCOPE_END` (feaca08).
-  - Every src line changed since then must be pinned in `scope-pins.json` (`node tests/scope-ledger.mjs --pin
-    --phase="…"`; review the pin diff).
-  - `NEVER_PIN` files (entities, config, data, main.js, the B2 package) can never be pinned.
+  - Every src file changed since then must be pinned in `scope-pins.json` by the sha256 of its WHOLE content
+    (version 2; `node tests/scope-ledger.mjs --pin --phase="…"`, then review the src diff). Any further byte,
+    comment or moved line fails. v1 pinned sorted non-comment lines and let `/**/ code;`, `/* … */` pairs and
+    moved lines through (independent review, 2026-12-10; `--rev=61c19f1` in the self-test reproduces it).
+  - `NEVER_PIN` files (entities, config, data, main.js, the B2 package) and `FROZEN_LIVE` files (the union of
+    the frozen lists the B2 / P2-A suites enforced on the live tree: camera, HUD, FX, juice, Super button,
+    joystick, AI seams, painters, GameScene …) can never be pinned. `CANDIDATE_EXCEPTIONS` names the formerly
+    frozen files carrying opt-in EFI candidates; every run prints them; accepting them is a HUMAN decision.
+  - git is read with `--no-renames`, NUL-separated paths and no colour / external diff / textconv.
   - `b0Scope` includes the open phase, so every phase suite checks it.
 - `scope-sections.mjs` is tier 1:
   - It runs every phase suite's own scope section (its existing `--only=N`), the ledger and the Enemy.js guard,
-    in parallel, in about 10 s.
+    in parallel, in about 7–10 s.
   - `--mutants` plants unpinned and frozen-file changes in a throwaway worktree and requires them to fail.
-  - `scope-ledger-selftest.mjs` does the same for the ledger alone.
+  - `scope-ledger-selftest.mjs` does the same for the ledger alone (16 mutants); `--rev=<sha>` runs the same
+    mutants against that commit's own src, pins and ledger, to show what an older ledger let through.
   - A mutant that does not apply throws, so a mutant can never pass by doing nothing.
 
 ### Impact selection (`tests/impact/`): an iteration tool, never a release gate
@@ -2921,9 +2928,14 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
   everything for:
   - top-level code;
   - a function no suite executed;
-  - a stale map (the file's blob changed since the map was built);
-  - new or deleted files;
+  - a stale map (any src change between the map's commit and the base, or the file's blob differs);
+  - new, deleted or renamed files (renames read as delete + add);
+  - a hunk whose innermost function never ran (even if an enclosing one did);
   - app entry and build files.
-  Contract owners of frozen systems are always added. Tier 1 is always listed.
-- `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser).
+  Contract owners of frozen systems are always added. A test file that names a src path anywhere in its text
+  (frozen-file `git diff` lists, `readFileSync` greps, Node-side `import(new URL('../src/…'))`) is selected on any
+  change to it, comments included; whole-tree readers (`-- src`, the ledger, b0-scope) on any src change.
+  Tier 1 is always listed.
+- `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser), 17 cases;
+  `--select=<rev>` judges the same cases with an older selector.
 - `npm run smoke`, the phase suites and the HUMAN handset verdict stay the release gates, unchanged.

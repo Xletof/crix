@@ -10,7 +10,7 @@
 //   objects    — display list sizes, tweens, scene timers, textures
 // With --flag (a game flag) or --proto, it runs a baseline arm and a candidate arm and also compares the sim
 // digest of the post-restart fights tick for tick (a lifecycle fix must not change any run).
-// usage: node tests/lab/lifecycle.mjs [--cfg=A,E] [--restarts=8] [--ticks=120] [--flag=lc31=1] [--base=URL]
+// usage: node tests/lab/lifecycle.mjs [--cfg=A,E] [--restarts=8] [--ticks=120] [--flag=eng=lc31] [--base=URL]
 import { launch, boot, run, firstDiff, CFG, DEV, opt } from './lab.mjs';
 
 const BASE = String(opt('base', DEV)), N = +opt('restarts', 8), TICKS = +opt('ticks', 120);
