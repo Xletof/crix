@@ -1090,6 +1090,19 @@ export class HUDScene extends Phaser.Scene {
     this.secText.setPosition(cx, cy + 44);
   }
 
+  // `?eng=hudtext`: Phaser's TextStyle.setColor always re-renders the Text's canvas and re-uploads its texture,
+  // even for the colour it already has; the hp readout called it every frame (one redundant upload per frame,
+  // identical pixels). With the candidate, the colour is set only when it differs from the current one, or when
+  // the document's font loading state has changed since the last set (a webfont that arrives after the first
+  // draw still re-renders the readout, as the per-frame call used to). Without the flag: every frame, as shipped.
+  _hpColorDue(color) {
+    if (!isEng('hudtext')) return true;
+    const fonts = (typeof document !== 'undefined' && document.fonts?.status) || 'loaded';
+    const due = this.hpText.style.color !== color || fonts !== this._hpFontState;
+    this._hpFontState = fonts;
+    return due;
+  }
+
   update(time, delta) {
     // Polled rather than event-driven: the label has to follow a room change, a
     // sector cycled from the debug card and a wave advance, and one read of
@@ -1105,10 +1118,10 @@ export class HUDScene extends Phaser.Scene {
       this.refreshHp();
       const pulse = 1.0 + Math.sin(time * 0.008) * 0.04;
       this.hpText.setScale(pulse);
-      this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback
+      if (this._hpColorDue('#c0f0ff')) this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback
     } else if (this.hpText) {
       this.hpText.setScale(1.0);
-      this.hpText.setColor('#90d8ff'); // default hpText color
+      if (this._hpColorDue('#90d8ff')) this.hpText.setColor('#90d8ff'); // default hpText color
     }
 
     // Tick the timing-puzzle mini-game (no-op when idle)

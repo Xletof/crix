@@ -1,6 +1,6 @@
 {
   "scopeEnd": "feaca08",
-  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31)",
+  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext)",
   "files": {
     "src/scenes/BootScene.js": {
       "added": [
@@ -18,26 +18,37 @@
     },
     "src/systems/HUD.js": {
       "added": [
+        "_hpColorDue(color) {",
+        "const due = this.hpText.style.color !== color || fonts !== this._hpFontState;",
+        "const fonts = (typeof document !== 'undefined' && document.fonts?.status) || 'loaded';",
         "const onHudShutdown = () => {",
         "else this.events.on('shutdown', onHudShutdown);",
+        "if (!isEng('hudtext')) return true;",
         "if (isEng('lc31') && this._onPauseResume) { this.events.off('resume', this._onPauseResume); this._onPauseResume = null; }",
         "if (isEng('lc31')) this.events.once('shutdown', onHudShutdown);",
+        "if (this._hpColorDue('#90d8ff')) this.hpText.setColor('#90d8ff'); // default hpText color",
+        "if (this._hpColorDue('#c0f0ff')) this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback",
         "import { isEng } from './engFlags.js';",
+        "return due;",
+        "this._hpFontState = fonts;",
         "this._onPauseResume = () => {",
         "this.events.on('resume', this._onPauseResume);",
+        "}",
         "};",
         "};"
       ],
       "removed": [
         "this.events.on('resume', () => {",
         "this.events.on('shutdown', () => {",
+        "this.hpText.setColor('#90d8ff'); // default hpText color",
+        "this.hpText.setColor('#c0f0ff'); // bright cyan text for healing feedback",
         "});",
         "});"
       ]
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "5ca4b3860a555647cb733db63a273799c94406c868408a113617d3388a030456"
+      "sha256": "38a029022b467d9bafbd8ea92486017043b8294101fd1609af1de6a0df7defb1"
     },
     "src/systems/juice.js": {
       "added": [

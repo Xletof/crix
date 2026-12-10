@@ -9,9 +9,12 @@
 //   lc31     — restart lifecycle: listeners the previous run added to the reused Game / HUD scene emitters are
 //              removed at shutdown (HANDOVER register #31: Terminal hack-*, juice pause/resume/destroy, HUD
 //              shutdown/resume). Shipped behaviour inside a run is unchanged.
+//   hudtext  — HUD hp readout: Text.setColor only when the colour differs from the current one or the document's
+//              font loading state changed (Phaser's setColor always redraws the canvas and re-uploads the texture:
+//              ~1 upload per frame with identical pixels). setScale is untouched (it does not redraw).
 //
 // Unknown tokens are ignored.
-const KNOWN = new Set(['lc31']);
+const KNOWN = new Set(['lc31', 'hudtext']);
 let eng = new Set();
 
 export function setEng(raw) {
