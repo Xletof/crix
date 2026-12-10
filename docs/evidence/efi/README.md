@@ -295,7 +295,8 @@ These are recommendations; none was implemented beyond the opt-in candidates.
 
 1. **Accept or refuse the candidate exceptions.**
    - What is at stake: `GameScene.js`, `HUD.js` and `juice.js` were held byte-identical by the B2 / P2-A suites on the live tree. They now carry pinned, flag-gated EFI code: `lc31` and `hudtext`. Flag off, they are proven identical to `feaca08`.
-   - To refuse: `git revert 1c0b582 10ed63d 9befa60`, then empty `CANDIDATE_EXCEPTIONS` and re-pin.
+   - To refuse: these three files differ from `feaca08` only by the candidates, so restore them: `git checkout feaca08 -- src/scenes/GameScene.js src/systems/HUD.js src/systems/juice.js`. Then drop `lc31` and `hudtext` from `KNOWN` in `src/systems/engFlags.js`, empty `CANDIDATE_EXCEPTIONS`, and run `node tests/scope-ledger.mjs --pin`.
+   - The recorder (`perfRecorder.js` and its one `BootScene` line) is independent of this decision.
 2. **Handset A/B.** Deploy (fast-forward `FRIX`), then run the §5.2 links on the iPhone 12 and Galaxy A08. Only a handset verdict can make either candidate more than container-validated.
 3. **`gfxCache`.** Integrating it, even behind `?eng=gfx`, patches Phaser's Graphics renderer, which needs separate approval under the brief. The evidence is in §2.3.
 4. **Impact selection.** Build the coverage map (about 80 minutes or more, alone, a full-chain run) and adopt the selector as an iteration aid.
