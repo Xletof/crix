@@ -23,6 +23,7 @@
 
 import Phaser from 'phaser';
 import { isHitstopMuted } from './debug.js';
+import { isEng } from './engFlags.js';
 
 // Hitstop is clamped hard. Past ~90ms it stops reading as impact and starts
 // reading as a hitch, and on a 60fps handset 70ms is already four frames.
@@ -265,8 +266,23 @@ export function attachJuice(scene, fx) {
   const restoreIfFrozen = () => { if (stopTimer) endHitstop(); };
   scene.events.on('pause', restoreIfFrozen);
   scene.events.on('resume', restoreIfFrozen);
-  scene.events.once('shutdown', endHitstop);
-  scene.events.once('destroy', endHitstop);
+  if (isEng('lc31')) {
+    // `?eng=lc31` (register #31): Phaser reuses the scene instance, so everything this attach added to its
+    // emitter would otherwise outlive the run (one pause, one resume and one destroy handler per restart).
+    // Take it all back at shutdown; endHitstop runs exactly as before.
+    const teardown = () => {
+      scene.events.off('pause', restoreIfFrozen);
+      scene.events.off('resume', restoreIfFrozen);
+      scene.events.off('shutdown', teardown);
+      scene.events.off('destroy', teardown);
+      endHitstop();
+    };
+    scene.events.once('shutdown', teardown);
+    scene.events.once('destroy', teardown);
+  } else {
+    scene.events.once('shutdown', endHitstop);
+    scene.events.once('destroy', endHitstop);
+  }
 
   return fx;
 }

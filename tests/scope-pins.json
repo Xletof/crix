@@ -1,5 +1,66 @@
 {
   "scopeEnd": "feaca08",
-  "phase": "no open phase: src/ is identical to feaca08",
-  "files": {}
+  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31)",
+  "files": {
+    "src/scenes/BootScene.js": {
+      "added": [
+        "if (params.has('eng')) setEng(params.get('eng'));",
+        "import { setEng } from '../systems/engFlags.js';"
+      ],
+      "removed": []
+    },
+    "src/scenes/GameScene.js": {
+      "added": [
+        "if (isEng('lc31')) { this.terminals?.forEach((t) => t.destroy()); this.terminals = []; }",
+        "import { isEng } from '../systems/engFlags.js';"
+      ],
+      "removed": []
+    },
+    "src/systems/HUD.js": {
+      "added": [
+        "const onHudShutdown = () => {",
+        "else this.events.on('shutdown', onHudShutdown);",
+        "if (isEng('lc31') && this._onPauseResume) { this.events.off('resume', this._onPauseResume); this._onPauseResume = null; }",
+        "if (isEng('lc31')) this.events.once('shutdown', onHudShutdown);",
+        "import { isEng } from './engFlags.js';",
+        "this._onPauseResume = () => {",
+        "this.events.on('resume', this._onPauseResume);",
+        "};",
+        "};"
+      ],
+      "removed": [
+        "this.events.on('resume', () => {",
+        "this.events.on('shutdown', () => {",
+        "});",
+        "});"
+      ]
+    },
+    "src/systems/engFlags.js": {
+      "new": true,
+      "sha256": "5ca4b3860a555647cb733db63a273799c94406c868408a113617d3388a030456"
+    },
+    "src/systems/juice.js": {
+      "added": [
+        "const teardown = () => {",
+        "endHitstop();",
+        "if (isEng('lc31')) {",
+        "import { isEng } from './engFlags.js';",
+        "scene.events.off('destroy', teardown);",
+        "scene.events.off('pause', restoreIfFrozen);",
+        "scene.events.off('resume', restoreIfFrozen);",
+        "scene.events.off('shutdown', teardown);",
+        "scene.events.once('destroy', endHitstop);",
+        "scene.events.once('destroy', teardown);",
+        "scene.events.once('shutdown', endHitstop);",
+        "scene.events.once('shutdown', teardown);",
+        "}",
+        "} else {",
+        "};"
+      ],
+      "removed": [
+        "scene.events.once('destroy', endHitstop);",
+        "scene.events.once('shutdown', endHitstop);"
+      ]
+    }
+  }
 }

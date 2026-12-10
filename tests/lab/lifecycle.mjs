@@ -77,6 +77,10 @@ for (const c of cfgs) {
     const last = r.rows[r.rows.length - 1], first = r.rows[1];
     console.log(`\n${c} ${k}${arms[k] ? ' (' + arms[k] + ')' : ''} — ${N} restarts, ${TICKS} ticks each | page errors ${r.errs.length}`);
     console.log(`  listener growth per restart (restart 1 → ${N}): ${JSON.stringify(growth(r.rows))}`);
+    // absolute counts after the last restart for the events register #31 names: a fix must leave each handler
+    // registered exactly once for the live run (0 would mean the live run lost its handler)
+    const L = last.listeners, pick = (em, evs) => evs.map((e) => `${em}.${e}=${(L[em] || {})[e] || 0}`).join(' ');
+    console.log(`  after restart ${N}: ${pick('game', ['pause', 'resume', 'shutdown', 'destroy', 'hack-start', 'hack-success', 'hack-fail', 'hack-cancel'])} ${pick('hud', ['shutdown', 'resume'])}`);
     console.log(`  retained heap after forced GC: ${r.rows.map((x) => x.heapMB.toFixed(2)).join(' ')} MB | slope ${slope(r.rows).toFixed(3)} MB/restart`);
     console.log(`  live timers at restart 1 → ${N}: ${JSON.stringify(first.timers)} → ${JSON.stringify(last.timers)}`);
     console.log(`  objects at restart 1 → ${N}: ${JSON.stringify(first.objects)} → ${JSON.stringify(last.objects)}`);

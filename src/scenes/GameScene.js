@@ -158,6 +158,7 @@ import { attachDemolisherPayloads } from '../systems/demolisherPayload.js';
 import { attachBulwarkCurtains } from '../systems/bulwarkCurtain.js';
 import { attachBulwarkSidearms } from '../systems/bulwarkSidearm.js';
 import { projectCurtainContact, curtainRadius } from '../systems/shieldContact.js';
+import { isEng } from '../systems/engFlags.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -537,6 +538,11 @@ export class GameScene extends Phaser.Scene {
       this._darkSnap = null;
       this._darkChain = null;
       this._lightsLog = null;
+      // `?eng=lc31` (register #31): terminals subscribe to this scene's hack-* events and unsubscribe only in
+      // Terminal.destroy(), which runs from _clearRoomEntities (a room change), never on shutdown; create()
+      // then drops the array, so each restart left four handlers (and the dead Terminal) on the reused emitter.
+      // Their display objects are already destroyed by the display list here; destroy() on them is a no-op.
+      if (isEng('lc31')) { this.terminals?.forEach((t) => t.destroy()); this.terminals = []; }
     });
 
     // ── B0 COMBAT-BASELINE TELEMETRY — `?b0=…` ────────────────────────────

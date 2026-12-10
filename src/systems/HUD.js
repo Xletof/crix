@@ -11,6 +11,7 @@ import { ENCOUNTERS } from '../data/encounters.js';
 import { ROOMS } from '../data/rooms.js';
 import { SFX } from './FX.js';
 import { installBannerPolish } from './p1Banner.js';
+import { isEng } from './engFlags.js';
 
 export class HUDScene extends Phaser.Scene {
   constructor() {
@@ -532,7 +533,7 @@ export class HUDScene extends Phaser.Scene {
     // Spin up the slicing mini-game (hidden until hack-start fires)
     this.hackMinigame = new HackMinigame(this);
 
-    this.events.on('shutdown', () => {
+    const onHudShutdown = () => {
       for (const [event, fn, ctx] of bound) ge.off(event, fn, ctx);
       this.comboText = null;
       // THE SCENE INSTANCE OUTLIVES ITS DISPLAY LIST.
@@ -566,7 +567,13 @@ export class HUDScene extends Phaser.Scene {
       this.fireStick?.shutdown();
       this.superButton?.shutdown();
       this.dashButton?.shutdown();
-    });
+      // `?eng=lc31` (register #31): the pause-button resume handler is per run, like this one.
+      if (isEng('lc31') && this._onPauseResume) { this.events.off('resume', this._onPauseResume); this._onPauseResume = null; }
+    };
+    // `?eng=lc31` (register #31): Phaser reuses the scene instance, so `on` stacked one shutdown handler per
+    // restart (each re-ran the whole teardown at every later shutdown). `once` removes itself.
+    if (isEng('lc31')) this.events.once('shutdown', onHudShutdown);
+    else this.events.on('shutdown', onHudShutdown);
 
     this._layoutChrome();
     this.refreshHp();
@@ -738,7 +745,7 @@ export class HUDScene extends Phaser.Scene {
     // On resume, hard-reset the sticks: any pointer held across the pause never
     // delivered its pointerup to the paused scene, so clear state to avoid a
     // stuck joystick, and zero the player's move/aim input.
-    this.events.on('resume', () => {
+    this._onPauseResume = () => {
       this.moveStick?.forceRelease();
       this.fireStick?.forceRelease();
       this.superButton?.forceRelease();
@@ -753,7 +760,8 @@ export class HUDScene extends Phaser.Scene {
         p._kbMeleeHold     = false;
         p.meleeAiming      = false;
       }
-    });
+    };
+    this.events.on('resume', this._onPauseResume);
   }
 
   // ── PHASE A ENCOUNTER TEST HARNESS (debug only) ──────────────────────────

@@ -8,6 +8,7 @@ import { ENCOUNTERS } from '../data/encounters.js';
 import { b0Store } from '../systems/b0Report.js';
 import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
+import { setEng } from '../systems/engFlags.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -89,6 +90,8 @@ export class BootScene extends Phaser.Scene {
     // shared STANDARD tuning is written once here, before any scene reads it.
     if (params.has('b1')) { setB1Variant(params.get('b1')); applyB1Tuning(); }
     if (params.has('b2')) setB2(params.get('b2'), params);
+    // `?eng=<token>[,<token>...]` — engineering candidates (opt-in, NOT a default; systems/engFlags.js).
+    if (params.has('eng')) setEng(params.get('eng'));
 
     this.scene.start('Preload');
   }

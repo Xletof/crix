@@ -1,0 +1,30 @@
+
+A base — 8 restarts, 120 ticks each | page errors 0
+  listener growth per restart (restart 1 → 8): {"game.destroy":1,"game.pause":1,"game.resume":1,"game.hack-success":1,"game.hack-fail":1,"game.hack-start":1,"game.hack-cancel":1,"hud.shutdown":1,"hud.resume":1}
+  after restart 8: game.pause=10 game.resume=9 game.shutdown=22 game.destroy=22 game.hack-start=10 game.hack-success=10 game.hack-fail=10 game.hack-cancel=10 hud.shutdown=22 hud.resume=9
+  retained heap after forced GC: 78.33 78.59 79.19 79.29 79.49 79.61 79.69 79.80 80.00 MB | slope 0.169 MB/restart
+  live timers at restart 1 → 8: {} → {}
+  objects at restart 1 → 8: {"game":180,"hud":65,"tweens":0,"hudTweens":1,"sceneTimers":1,"textures":167} → {"game":186,"hud":65,"tweens":2,"hudTweens":1,"sceneTimers":1,"textures":168}
+
+A cand (eng=lc31) — 8 restarts, 120 ticks each | page errors 0
+  listener growth per restart (restart 1 → 8): {}
+  after restart 8: game.pause=2 game.resume=1 game.shutdown=22 game.destroy=14 game.hack-start=2 game.hack-success=2 game.hack-fail=2 game.hack-cancel=2 hud.shutdown=14 hud.resume=1
+  retained heap after forced GC: 78.32 78.58 79.15 79.23 79.41 79.50 79.56 79.65 79.83 MB | slope 0.148 MB/restart
+  live timers at restart 1 → 8: {} → {}
+  objects at restart 1 → 8: {"game":180,"hud":65,"tweens":0,"hudTweens":1,"sceneTimers":1,"textures":167} → {"game":186,"hud":65,"tweens":2,"hudTweens":1,"sceneTimers":1,"textures":168}
+  post-restart fights, base vs candidate: IDENTICAL over 960 ticks
+
+E base — 8 restarts, 120 ticks each | page errors 0
+  listener growth per restart (restart 1 → 8): {"game.destroy":2,"game.pause":1,"game.resume":1,"game.hack-success":1,"game.hack-fail":1,"game.hack-start":1,"game.hack-cancel":1,"hud.shutdown":1,"hud.resume":1}
+  after restart 8: game.pause=12 game.resume=9 game.shutdown=25 game.destroy=31 game.hack-start=10 game.hack-success=10 game.hack-fail=10 game.hack-cancel=10 hud.shutdown=22 hud.resume=9
+  retained heap after forced GC: 90.29 90.84 91.35 91.70 92.10 92.40 92.55 92.82 93.34 MB | slope 0.329 MB/restart
+  live timers at restart 1 → 8: {} → {}
+  objects at restart 1 → 8: {"game":220,"hud":65,"tweens":0,"hudTweens":1,"sceneTimers":1,"textures":222} → {"game":222,"hud":65,"tweens":0,"hudTweens":3,"sceneTimers":4,"textures":222}
+
+E cand (eng=lc31) — 8 restarts, 120 ticks each | page errors 0
+  listener growth per restart (restart 1 → 8): {"game.destroy":1}
+  after restart 8: game.pause=4 game.resume=1 game.shutdown=25 game.destroy=23 game.hack-start=2 game.hack-success=2 game.hack-fail=2 game.hack-cancel=2 hud.shutdown=14 hud.resume=1
+  retained heap after forced GC: 90.29 90.84 91.31 91.68 92.07 92.37 92.51 92.77 93.31 MB | slope 0.326 MB/restart
+  live timers at restart 1 → 8: {} → {}
+  objects at restart 1 → 8: {"game":220,"hud":65,"tweens":0,"hudTweens":1,"sceneTimers":1,"textures":222} → {"game":222,"hud":65,"tweens":0,"hudTweens":3,"sceneTimers":4,"textures":222}
+  post-restart fights, base vs candidate: IDENTICAL over 960 ticks
