@@ -14,7 +14,8 @@
 // A Graphics' compiled op list is reused while its command buffer is element-for-element identical to the
 // buffer it was compiled from. It is compiled only after the buffer has been identical for two consecutive
 // renders, so geometry that changes every frame never pays for compilation (it renders through Phaser's own
-// renderer, untouched). Every pipeline method is called with the same arguments, in the same order, as Phaser
+// renderer, untouched) — but it does still pay one buffer compare and one buffer copy (slice) per render, which
+// is the prototype's overhead on dynamic Graphics (review correction, EFI). Every pipeline method is called with the same arguments, in the same order, as Phaser
 // would call it, so the WebGL command stream must be byte-identical: the lab's GL-stream judge checks this.
 //
 // Memory: the cache lives on the Graphics object (src.__gc) and dies with it; no global map, no GPU resource,
@@ -215,7 +216,9 @@ export function gfxCacheInstaller(P, opts) {
   //   droptri — skip the last triangle of every cached fill
   //   eps    — shift one cached fill vertex by 1e-6 px (sub-pixel: pixels may not see it, the GL stream must)
   const M = (opts && opts.mutate) || null;
-  const same = M === 'stale' ? (a, b) => true : (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+  // Object.is, not !==: +0 and -0 compare equal under !== but can produce different float bytes downstream
+  // (e.g. Math.sin(-0) in Phaser's arc path), so a sign flip must count as a change (review finding, EFI)
+  const same = M === 'stale' ? (a, b) => true : (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false; return true; };
 
   G.renderWebGL = function (renderer, src, camera, parentMatrix) {
     const cb = src.commandBuffer;
