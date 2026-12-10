@@ -7,3 +7,6 @@ dist/
 # Smoke-test screenshots and captures
 tests/out/*
 !tests/out/.gitkeep
+
+# Impact-selection collector logs (the coverage map itself is committed)
+tests/impact/logs/

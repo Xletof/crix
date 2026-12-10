@@ -1,0 +1,73 @@
+// MUTATION SELF-TEST for impact selection: every rule of tests/impact/select.mjs must give its verdict on a
+// planted change. Runs in a throwaway worktree at HEAD with a SYNTHETIC coverage map (three suites; one executed
+// HUD.update, one HUD.refreshHp, one CameraDirector.update), so it needs no browser and no real map.
+// usage: node tests/impact/select-selftest.mjs     (exit 1 on any wrong verdict)
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseAst } from 'rollup/parseAst';
+import { select } from './select.mjs';
+
+const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'impact-selftest-'));
+const wt = path.join(tmp, 'wt');
+execSync(`git worktree add --detach ${wt} HEAD -q`, { cwd: ROOT, stdio: 'ignore' });
+const sh = (c) => execSync(c, { cwd: wt, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const U = ['smoke-title', 'smoke-controls', 'smoke-debug'];   // real suite files, so test-file rules can be exercised
+const head = sh('git rev-parse HEAD').trim();
+
+// the span of a class method, by name (as V8 reports a method: its whole definition)
+const methodSpan = (f, cls, name) => {
+  const text = fs.readFileSync(path.join(wt, f), 'utf8'); let out = null;
+  const walk = (n) => { if (!n || typeof n.type !== 'string' || out) return; if (n.type === 'ClassDeclaration' && n.id?.name === cls) { for (const m of n.body.body) if (m.type === 'MethodDefinition' && m.key?.name === name) out = [m.start, m.end]; } for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); } };
+  walk(parseAst(text)); if (!out) throw new Error(`no ${cls}.${name} in ${f}`); return out;
+};
+const HUD = 'src/systems/HUD.js', CAM = 'src/systems/CameraDirector.js';
+const camClass = (fs.readFileSync(path.join(wt, CAM), 'utf8').match(/export class (\w+)/) || [])[1];
+const blob = (f) => sh(`git rev-parse HEAD:${f}`).trim();
+const span = ([a, b]) => `${a}:${b}`;
+const mapFor = (over = {}) => ({
+  version: 1, commit: head, built: 'synthetic', universeKind: 'synthetic', universe: U, runs: 1,
+  suites: Object.fromEntries(U.map((s) => [s, { exit: 0 }])),
+  files: {
+    [HUD]: { blob: over.hudBlob ?? blob(HUD), unmapped: '0', spans: { [span(methodSpan(HUD, 'HUDScene', 'update'))]: '1', [span(methodSpan(HUD, 'HUDScene', 'refreshHp'))]: '2' } },
+    [CAM]: { blob: blob(CAM), unmapped: '0', spans: { [span(methodSpan(CAM, camClass, 'update'))]: '4' } },
+  },
+});
+const mapPath = path.join(tmp, 'map.json');
+const reset = () => { sh('git checkout -q -- .'); sh('git clean -fdq'); };
+// insert a code line right after the opening brace of a method body
+const inBody = (f, cls, name, line) => { const p = path.join(wt, f), t = fs.readFileSync(p, 'utf8'), [a] = methodSpan(f, cls, name), brace = t.indexOf('{', t.indexOf(')', a)); fs.writeFileSync(p, t.slice(0, brace + 1) + `\n    ${line}` + t.slice(brace + 1)); };
+const edit = (f, fn) => { const p = path.join(wt, f), a = fs.readFileSync(p, 'utf8'), b = fn(a); if (a === b) throw new Error(`mutant did not apply to ${f}`); fs.writeFileSync(p, b); };
+
+const CASES = [
+  ['code inside HUD.update → the suite that ran it only', () => inBody(HUD, 'HUDScene', 'update', 'this._m = 1;'), { all: false, selected: ['smoke-title'] }],
+  ['code inside HUD.refreshHp → the suite that ran it only', () => inBody(HUD, 'HUDScene', 'refreshHp', 'this._m = 1;'), { all: false, selected: ['smoke-controls'] }],
+  ['comment-only line inside HUD.update → nothing', () => inBody(HUD, 'HUDScene', 'update', '// a note'), { all: false, selected: [] }],
+  ['top-level line in HUD.js → ALL', () => edit(HUD, (s) => 'const __m = 1;\n' + s), { all: true }],
+  ['code in a HUD function no suite ran → ALL', () => inBody(HUD, 'HUDScene', '_layoutChrome', 'this._m = 1;'), { all: true }],
+  ['CameraDirector.update (contract owner: camera) → its runner + owner outside the universe', () => inBody(CAM, camClass, 'update', 'this._m = 1;'), { all: false, selected: ['smoke-debug'], outside: ['smoke-camera'] }],
+  ['a src file the map never saw → ALL', () => edit('src/systems/FX.js', (s) => s.replace(/\n(\s*)return/, '\n$1void 0;\n$1return')), { all: true }],
+  ['new src file → ALL', () => fs.writeFileSync(path.join(wt, 'src/systems/__m.js'), 'export const x = 1;\n'), { all: true }],
+  ['index.html → ALL', () => edit('index.html', (s) => s + '\n<!-- m -->\n'), { all: true }],
+  ['docs only → nothing', () => fs.writeFileSync(path.join(wt, 'docs/__m.md'), '# m\n'), { all: false, selected: [] }],
+  ['a suite\'s own test file → that suite', () => edit('tests/smoke-title.mjs', (s) => s + '\n// m\nconst __m = 1;\n'), { all: false, selected: ['smoke-title'] }],
+  ['stale map (HUD.js blob differs) → ALL', () => inBody(HUD, 'HUDScene', 'update', 'this._m = 1;'), { all: true }, { hudBlob: '0000000' }],
+];
+
+let bad = 0;
+try {
+  for (const [name, apply, want, over] of CASES) {
+    reset(); fs.writeFileSync(mapPath, JSON.stringify(mapFor(over))); apply();
+    const r = select({ base: head, mapPath, root: wt });
+    const ok = r.all === want.all && (want.all || (JSON.stringify([...r.selected].sort()) === JSON.stringify([...want.selected].sort()) && (!want.outside || want.outside.every((s) => r.outside.includes(s)))));
+    if (!ok) bad++;
+    console.log(`${ok ? 'ok  ' : 'BAD '} ${name}: ${r.all ? 'ALL (' + r.fallbacks[0] + ')' : '[' + r.selected.join(', ') + ']'}${r.outside.length ? ' + outside [' + r.outside.join(', ') + ']' : ''}`);
+  }
+} finally {
+  execSync(`git worktree remove --force ${wt}`, { cwd: ROOT, stdio: 'ignore' });
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+console.log(bad ? `\n${bad} WRONG verdict(s)` : '\nall verdicts right');
+process.exit(bad ? 1 : 0);
