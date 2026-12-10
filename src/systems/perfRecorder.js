@@ -16,7 +16,9 @@
 //   3. Bounded: fixed-size typed-array histograms and ring buffers; the long-frame log and the per-second series are
 //      capped. No network, no localStorage. `window.__crixPerf.report()` returns the summary as JSON.
 //   4. `?perf=1` adds a small DOM text overlay OUTSIDE the canvas (pointer-events: none, so it cannot take a touch),
-//      refreshed twice a second. `?perf=2` records without it (for automated runs).
+//      refreshed twice a second from the histograms alone. `?perf=2` records without it (for automated runs).
+//      `?perf=0` / `?perf=off` mean OFF (the recorder is not installed at all).
+//   Audio nodes count live playback only (OfflineAudioContext renders are excluded).
 // It sets NO acceptance threshold: percentiles and counts are reported as measured. It implements the recorder
 // PERF-0 proposed (docs/evidence/perf-0/handset-protocol.md §5): per-second frame-interval percentiles, a ring of
 // every frame over 33 ms with its update / render split, uploads and audio nodes, and the game context nearest it.
@@ -32,6 +34,7 @@ function hPct(h, p) {
   for (let i = 0; i <= h.nb; i++) { c += h.b[i]; if (c >= want) return i >= h.nb ? +h.max.toFixed(2) : +((h.count ? i : i + 1) * h.bin).toFixed(2); }
   return +h.max.toFixed(2);
 }
+function hPcts(h, ps) { return ps.map((p) => hPct(h, p)); }
 const sum = (h) => ({ n: h.n, mean: h.n ? +(h.sum / h.n).toFixed(2) : null, p50: hPct(h, 0.5), p95: hPct(h, 0.95), p99: hPct(h, 0.99), max: +h.max.toFixed(2) });
 
 export function installPerfRecorder(game, mode = '1', meta = {}) {
@@ -51,11 +54,21 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
   const wrapGL = () => {
     const gl = game.renderer?.gl; if (!gl || gl.__perfWrapped) return; gl.__perfWrapped = true;
     for (const m of ['drawArrays', 'drawElements']) { const o = gl[m]; gl[m] = function (...a) { frameDraws++; return o.apply(this, a); }; }
+    // upload size (RGBA estimate): the explicit-size overloads carry width / height as arguments —
+    // texImage2D(target, level, internalformat, WIDTH, HEIGHT, border, format, type, pixels) and
+    // texSubImage2D(target, level, xoffset, yoffset, WIDTH, HEIGHT, format, type, pixels) — the source overloads
+    // (texImage2D with 6 arguments, texSubImage2D with 7) take it from the source (canvas, image, bitmap, video)
+    const dims = (m, a) => {
+      if (m === 'texImage2D' && a.length >= 9) return [a[3], a[4]];
+      if (m === 'texSubImage2D' && a.length >= 9) return [a[4], a[5]];
+      const s = a[a.length - 1];
+      return [s?.videoWidth || s?.naturalWidth || s?.width, s?.videoHeight || s?.naturalHeight || s?.height];
+    };
     for (const m of ['texImage2D', 'texSubImage2D']) {
       const o = gl[m];
       gl[m] = function (...a) {
         frameUploads++;
-        try { const s = a[a.length - 1]; const w = s?.width ?? a[3], h = s?.height ?? a[4]; if (w > 0 && h > 0) R.uploadBytes += w * h * 4; } catch (_) { /* size unknown */ }
+        try { const [w, h] = dims(m, a); if (w > 0 && h > 0) R.uploadBytes += w * h * 4; } catch (_) { /* size unknown */ }
         return o.apply(this, a);
       };
     }
@@ -67,7 +80,8 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     if (!P || P.__perfWrapped) return; P.__perfWrapped = true;
     for (const m of ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper', 'createConvolver', 'createDelay', 'createPanner']) {
       const o = P[m]; if (typeof o !== 'function') continue;
-      P[m] = function (...a) { frameAudio++; return o.apply(this, a); };
+      // live playback only: an OfflineAudioContext render (a kit pre-rendering a buffer) is not counted
+      P[m] = function (...a) { if (!(typeof OfflineAudioContext !== 'undefined' && this instanceof OfflineAudioContext)) frameAudio++; return o.apply(this, a); };
     }
   };
   // read-only context for a slow frame
@@ -127,15 +141,20 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     el.style.cssText = 'position:fixed;right:2px;top:2px;margin:0;padding:3px 5px;z-index:99999;pointer-events:none;'
       + 'font:10px/1.25 monospace;color:#cfe;background:rgba(0,0,0,0.55);white-space:pre;max-width:60vw;';
     document.body.appendChild(el);
+    // The overlay reads only the figures it prints, straight from the histograms: it does NOT build report()
+    // (which copies the slow-frame log and the per-second series), so the recorder adds no measurable garbage
+    // of its own between two refreshes. It is still a DOM layer over the canvas, which a mobile compositor may
+    // treat differently from a bare canvas: compare builds with `?perf=1` in BOTH arms (or `?perf=2` in both).
     setInterval(safe(() => {
-      const r = report(), f = r.frameMs, u = r.updateMs, d = r.renderMs;
-      const last = R.perSecond[R.perSecond.length - 1];
+      const [f50, f95, f99] = hPcts(R.frame, [0.5, 0.95, 0.99]), [u50, u95] = hPcts(R.update, [0.5, 0.95]), [d50, d95] = hPcts(R.render, [0.5, 0.95]);
+      const last = R.perSecond[R.perSecond.length - 1], secs = (now() - secStart0) / 1000;
+      const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null;
       el.textContent = `${meta.build || ''} ${meta.flags || ''}\n`
-        + `fps ${last ? last[1] : '-'} (1s p95 ${last ? last[3] : '-'}ms)  frames ${r.frames}\n`
-        + `frame p50 ${f.p50} p95 ${f.p95} p99 ${f.p99} max ${f.max}\n`
-        + `upd p50 ${u.p50} p95 ${u.p95} | ren p50 ${d.p50} p95 ${d.p95}\n`
-        + `>33ms ${r.framesOver['33.4ms']} >50ms ${r.framesOver['50ms']} >100ms ${r.framesOver['100ms']}\n`
-        + `draws/f ${r.drawsPerFrame.p50} uploads/f ${r.uploadsPerFrame} audio/s ${r.audioNodesPerSecond}${r.heapMB !== null ? ' heap ' + r.heapMB + 'MB' : ''}`;
+        + `fps ${last ? last[1] : '-'} (1s p95 ${last ? last[3] : '-'}ms)  frames ${R.frames}\n`
+        + `frame p50 ${f50} p95 ${f95} p99 ${f99} max ${R.frame.max.toFixed(2)}\n`
+        + `upd p50 ${u50} p95 ${u95} | ren p50 ${d50} p95 ${d95}\n`
+        + `>33ms ${R.over.f33} >50ms ${R.over.f50} >100ms ${R.over.f100}\n`
+        + `draws/f ${hPct(R.draws, 0.5)} uploads/f ${R.frames ? (R.uploads / R.frames).toFixed(3) : '-'} audio/s ${secs > 0 ? (R.audioNodes / secs).toFixed(1) : '-'}${heap !== null ? ' heap ' + heap + 'MB' : ''}`;
     }), 500);
   }
   return api;

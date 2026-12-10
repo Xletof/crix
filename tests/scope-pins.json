@@ -4,7 +4,7 @@
   "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext) and ?perf recorder",
   "files": {
     "src/scenes/BootScene.js": {
-      "sha256": "c9b6ba350691bdaea412fe8b524f5cd22cb8dcb131fff3badaa6426db9eb83f6",
+      "sha256": "10cd9fbdefdec694613cfceeb9f25a7d19701ff9ecd160cebc513b815e359196",
       "plus": 7,
       "minus": 0
     },
@@ -14,8 +14,8 @@
       "minus": 0
     },
     "src/systems/HUD.js": {
-      "sha256": "30b10c72148806329c7527dde2d1fe94319147bf6262a69bf01ed21f2b070327",
-      "plus": 27,
+      "sha256": "81c9deecc15a4a5aa8a6caf18195b96670eb352b48cf04cee0e60947ea5eb655",
+      "plus": 29,
       "minus": 6
     },
     "src/systems/engFlags.js": {
@@ -29,7 +29,7 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "dfa88123d4ef344a817ec42e133fa0f071722af74e4a7e3c7961e73029bdf084"
+      "sha256": "368826482572977c63e5a76984dc15f31f43dd19924c1160799990e9e051b4cf"
     }
   }
 }

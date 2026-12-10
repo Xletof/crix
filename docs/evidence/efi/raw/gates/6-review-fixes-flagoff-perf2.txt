@@ -1,0 +1,21 @@
+judges required: state,gl,px
+VERIFY candidate  @ http://localhost:4173/ vs baseline @ http://localhost:4174/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate  @ http://localhost:4173/ vs baseline @ http://localhost:4174/ | ticks 600 | pixels
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate  @ http://localhost:4173/ vs baseline @ http://localhost:4174/ | ticks 600 | pixels
+EQUIVALENT  B restart: state = gl = px = | gl calls/frame 167 → 167, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+
+all cells EQUIVALENT
+judges required: state,gl,px
+VERIFY candidate  flag perf=2 @ http://localhost:4173/ vs baseline @ http://localhost:4173/ | ticks 600 | pixels
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+
+all cells EQUIVALENT

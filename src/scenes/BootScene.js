@@ -95,7 +95,7 @@ export class BootScene extends Phaser.Scene {
     if (params.has('eng')) setEng(params.get('eng'));
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
-    if (params.has('perf')) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
+    if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
 
     this.scene.start('Preload');
   }

@@ -1,0 +1,20 @@
+SCOPE LEDGER SELF-TEST — the current tree
+ACCEPTED  the pinned open phase as committed — open phase since feaca08 (EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext) and ?perf recorder): 6 files, 68 changed lines, all pinned byte for byte; 3 formerly frozen file(s) carry pinned candidates (HUMAN de
+ok   REJECTED  unpinned code line (HUD.js) — src/systems/HUD.js: content differs from its pin (now +30 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  a line deleted in a pinned file — src/scenes/BootScene.js: content differs from its pin (now +7 -1 vs feaca08, pinned +7 -0)
+ok   REJECTED  code change in an unpinned file (FX.js) — src/systems/FX.js: frozen file (FROZEN_LIVE (held byte-identical by the phase suites)) changed since feaca08
+ok   REJECTED  comment-only change in a NEVER_PIN file (Enemy.js) — src/entities/Enemy.js: frozen file (NEVER_PIN) changed since feaca08
+ok   REJECTED  code change in a NEVER_PIN file (config.js) — src/config.js: frozen file (NEVER_PIN) changed since feaca08
+ok   REJECTED  B2 package file touched (b2Super.js) — src/systems/b2Super.js: frozen file (NEVER_PIN) changed since feaca08
+ok   REJECTED  new unpinned src file — src/systems/__mutant.js: changed since feaca08 and not pinned
+ok   REJECTED  a pinned new file modified — src/systems/engFlags.js: content differs from its pin (new file)
+ok   REJECTED  comment-only change in a pinned file (every byte is pinned now) — src/systems/HUD.js: content differs from its pin (now +31 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  statement behind an empty block comment: `/**/ this.player.hp = 1e9;` — src/systems/HUD.js: content differs from its pin (now +30 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  existing code switched off by a `/*` … `*/` pair — src/systems/HUD.js: content differs from its pin (now +31 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  a pinned candidate line moved to another method (the hudtext guard to the top of update()) — src/systems/HUD.js: content differs from its pin (now +29 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  frozen data file renamed out of src/data with `git mv`, then --pin [pin refused] — src/data/rooms.js: frozen file (NEVER_PIN) changed since feaca08
+ok   REJECTED  frozen-on-the-live-tree file (CameraDirector.js) changed, then --pin [pin refused] — src/systems/CameraDirector.js: frozen file (FROZEN_LIVE (held byte-identical by the phase suites)) changed since feaca08
+ok   REJECTED  unpinned HUD edit read under color.diff=always — src/systems/HUD.js: content differs from its pin (now +30 -6 vs feaca08, pinned +29 -6)
+ok   REJECTED  new file with a non-ASCII name, pinned, then modified — src/systems/météo.js: content differs from its pin (new file)
+
+all verdicts right

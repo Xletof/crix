@@ -1092,13 +1092,15 @@ export class HUDScene extends Phaser.Scene {
 
   // `?eng=hudtext`: Phaser's TextStyle.setColor always re-renders the Text's canvas and re-uploads its texture,
   // even for the colour it already has; the hp readout called it every frame (one redundant upload per frame,
-  // identical pixels). With the candidate, the colour is set only when it differs from the current one, or when
-  // the document's font loading state has changed since the last set (a webfont that arrives after the first
-  // draw still re-renders the readout, as the per-frame call used to). Without the flag: every frame, as shipped.
+  // identical pixels). With the candidate, the colour is set only when it differs from the current one, or on
+  // EVERY frame while the document is loading any webfont (exactly as shipped, so a face that lands mid-load is
+  // picked up on the next frame even if another face is still loading), and once more on the frame loading ends.
+  // Once every font has loaded, no glyph can change without a new load, which re-enters the per-frame path.
+  // Without the flag: every frame, as shipped.
   _hpColorDue(color) {
     if (!isEng('hudtext')) return true;
     const fonts = (typeof document !== 'undefined' && document.fonts?.status) || 'loaded';
-    const due = this.hpText.style.color !== color || fonts !== this._hpFontState;
+    const due = this.hpText.style.color !== color || fonts !== 'loaded' || fonts !== this._hpFontState;
     this._hpFontState = fonts;
     return due;
   }

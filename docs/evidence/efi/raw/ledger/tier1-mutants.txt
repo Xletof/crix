@@ -1,0 +1,10 @@
+ok   none (this tree as it is: every section must PASS): 18/18 sections passed, ledger passed, Enemy.js guard passed
+ok   unpinned line in HUD.js: 0/18 sections passed, ledger failed, Enemy.js guard passed
+ok   unpinned line in GameScene.js: 0/18 sections passed, ledger failed, Enemy.js guard passed
+ok   new src file: 0/18 sections passed, ledger failed, Enemy.js guard passed
+     (appending to src/scenes/BootScene.js)
+ok   a comment appended to a pinned open-phase file: 0/18 sections passed, ledger failed, Enemy.js guard passed
+ok   CameraDirector.js changed (frozen on the live tree): 0/18 sections passed, ledger failed, Enemy.js guard passed
+ok   Enemy.js changed (frozen): 0/18 sections passed, ledger failed, Enemy.js guard failed
+
+all verdicts right: every scope section passes the pinned tree and fails every unpinned change
