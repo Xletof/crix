@@ -1,0 +1,13 @@
+AUDIO CENSUS @ http://localhost:4173/ | 600 ticks (10.0 s of game time) | audio unlocked
+A fire   nodes/s   51.6 | sources/s  18.3 | avg concurrent sources   1.7 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 14244
+         per second by factory: Gain 24.9, Oscillator 18.3, Buffer 4.2, BufferSource 4.2, BiquadFilter 4.2
+A super  nodes/s   67.7 | sources/s  21.1 | avg concurrent sources  2.47 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 27231 | nodes per Super (40 ticks) 59,96,56,90
+         per second by factory: Gain 32.6, Oscillator 21.1, Buffer 7, BufferSource 7, BiquadFilter 7
+B fire   nodes/s   62.2 | sources/s  20.3 | avg concurrent sources  2.05 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 22116
+         per second by factory: Gain 29.7, Oscillator 20.3, Buffer 6.1, BufferSource 6.1, BiquadFilter 6.1
+B super  nodes/s   79.4 | sources/s    25 | avg concurrent sources  2.91 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 30340 | nodes per Super (40 ticks) 36,184,28,98
+         per second by factory: Gain 38.4, Oscillator 25, Buffer 8, BufferSource 8, BiquadFilter 8
+E fire   nodes/s  199.6 | sources/s  40.5 | avg concurrent sources  3.92 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 9150
+         per second by factory: Gain 69.6, BiquadFilter 47.2, Oscillator 40.5, BufferSource 25.8, WaveShaper 16.5, Buffer 2.7
+E super  nodes/s  237.1 | sources/s  49.7 | avg concurrent sources  4.93 | looping/unstopped 0 | offline-render sources 0 | buffer samples/s 28840 | nodes per Super (40 ticks) 182,99,304,89
+         per second by factory: Gain 85.6, BiquadFilter 53.7, Oscillator 49.7, BufferSource 29.9, WaveShaper 18.2, Buffer 5
