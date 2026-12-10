@@ -23,3 +23,34 @@ Recorded 2026-12-02, after the HUMAN rejected individually directed Super pellet
 - **Automated correctness is not creative correctness.** Tests, matrices and damage totals show that a mechanic
   works as specified. They cannot show that it is wanted. Only a HUMAN handset verdict approves a gameplay or
   visual system.
+
+## Outcome-driven method — PROPOSED 2026-12-10, not adopted
+
+**Status: a proposal from the Engineering Foundation Initiative, for the HUMAN to adopt, amend or reject.** It adds to
+the rules above and replaces none of them. The Dec 2 rules, and the rule that only a HUMAN handset verdict approves
+a gameplay or visual system, stand as written.
+
+- **Define the goal beyond the task.** Name the outcome a task serves before choosing its method. For a
+  performance task that is a smoother game on the HUMAN's phones, not "fewer uploads per frame". Report outputs
+  as outputs, and never present them as the outcome. The outcome can only be measured on the handset.
+- **Identify the key decisions early.** List the few choices that would be expensive to reverse (a default, a
+  frozen system, an engine-level change, a release gate). Spend the evidence there, and decide the rest by
+  convention.
+- **Use the methods of the relevant experts.** Examples: deterministic replay and judge-based equivalence from
+  compiler and renderer testing; mutation testing to prove a check can fail; GC-trace allocation accounting from
+  runtime engineering; test-impact analysis from large CI systems.
+- **Seek independent disproof.** Every equivalence claim needs a second, independent judge. Every judge needs a
+  mutant it must reject. Test the instrument before trusting its verdict: in this initiative the pixel judge
+  itself turned out to vary between runs of one build.
+- **Borrow from other disciplines when the local toolbox is thin.** Examples: a ledger with closed periods (from
+  accounting) for scope claims that must stay true; memoising the pure part of a computation and re-executing the
+  impure part (from compilers) for the Graphics cache.
+- **Grant autonomy within boundaries, and state the boundaries.** A brief that names what may not change (frozen
+  systems, defaults, the player's experience) can safely leave the method open. Work stops at those boundaries,
+  never past them.
+- **Challenge the premise, with evidence.** When a measurement surprises, first ask whether the measurement is
+  right: an isolation cell may not be the same fight, and a stepped harness may run a wall-clock tween. Correct
+  the interpretation beside the original evidence. Never edit the evidence itself.
+- **Optimise for outcomes, not activity.** A smaller verified change beats a larger unverified one. A proposal
+  that waits for the HUMAN beats an integration that pre-empts them. Name what was not achieved as plainly as
+  what was.

@@ -277,3 +277,17 @@ a daemon or a dependency — this is shell lifecycle discipline, and that is all
   so it can arrive minutes into a run and photograph as a headline across the
   arena. Kill `HUD.banner` at the shutter, with the camera flash and the
   sector tint.
+
+## Stepped harnesses: three clocks that leak wall-clock time (found by the EFI lab, 2026-12-10)
+
+A rig that sleeps the rAF loop and calls `game.step()` itself is deterministic only if it pins all three:
+- **`Date.now`**: Phaser 3.90's `TweenManager` advances every tween on it, not on the step delta. Pin it to step
+  time before the scenes start (`TweenManager.start` reads it).
+- **`game.loop`**: `game.step()` does not advance it, so `delta` stays TimeStep's smoothed value from the last real
+  frame, and that value depends on how long the title ran. `WeaponPickup`, `Enemy.js` (Demolisher swipe cooldown)
+  and `b1Combat` read it. Advance `now / rawDelta / time / delta / frame` each step.
+- **`Camera.preRender`**: `headlessStep` skips it, so `worldView` goes stale and view-gated RNG draws diverge.
+  Use a step that keeps the scene `prerender` / `render` events and `preRender`, minus the renderer (the lab's
+  `sim` mode).
+Each one showed up as a rare difference between runs of one build that looked like the candidate's fault.
+Run the same arm against itself under load before believing a DIFFERENT (`tests/lab/probes/`).

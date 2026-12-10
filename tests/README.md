@@ -2852,3 +2852,78 @@ Evidence in `docs/evidence/b1-combat-experiments/`.
 - Production has no god mode. The rig refills hp each tick instead.
 - `perf0-report.mjs <dirs>` re-reads the JSON and prints robust markdown tables. It needs no browser.
 - Results and limits: `docs/evidence/perf-0/README.md`.
+
+## EFI tooling — the lab, the scope ledger, impact selection (Engineering Foundation Initiative)
+
+Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's reading: `docs/evidence/perf-0/CORRECTIONS.md`.
+
+### The lab (`tests/lab/`): determinism-grade comparison, not a suite
+
+- `lab.mjs` boots a served build (production preview on :4173 by default for verdicts; the dev server for
+  attribution) and steps it by hand. It is **determinism-grade** where `diag-perf0.mjs` is not:
+  - `Math.random` is seeded and counted.
+  - `Date.now` is pinned to step time before the Game starts. Phaser's tweens run on `Date.now`, not on the step
+    delta.
+  - `game.loop` is advanced every step (see the trap below).
+  - The `sim` step mode runs everything but the renderer and reproduces the rendered fight tick for tick.
+    Plain `headlessStep` does not: it skips `Camera.preRender`, so `worldView` goes stale.
+- **Three judges** per cell (`verify-candidate.mjs`): a per-tick state digest; a per-frame GL-stream digest of
+  every WebGL call, its arguments, buffer bytes and uploaded pixels; and a per-frame framebuffer digest. Every
+  candidate also gets deliberately broken mutants, which the judges must reject. The GL judge is the most
+  sensitive: it caught a 1e-6 vertex shift that the pixels did not show.
+- Other tools:
+  - `bench.mjs`: interleaved ABAB benchmark that proves the workload equal, with allocation from GC trace events.
+  - `lifecycle.mjs`: listeners, timers and retained heap across restarts.
+  - `gfx-census.mjs`: Graphics static / redrawn / changed.
+  - `alloc-profile.mjs`: sampled allocation by self function and by owner. Use the dev server.
+  - `proto/gfxCache.mjs`: the isolated geometry-cache prototype.
+  - `probes/titlewait.mjs`, `probes/flakehunt.mjs`: judge self-consistency.
+- Verdicts are container verdicts. SwiftShader is not a phone GPU, and no lab number is a device threshold.
+
+### THE STEPPED-HARNESS TRAP: `game.step()` does not advance `game.loop`
+
+- A rig that sleeps the rAF loop and calls `game.step(t, dt)` itself leaves `game.loop.delta`, `rawDelta`, `time`
+  and `now` at the title screen's last REAL frame. TimeStep smooths `delta`, so the frozen value depends on how
+  long the title ran (15 after 4 frames, the real frame interval after ~80, longer under load).
+- `WeaponPickup` (magnet), `Enemy.js` (Demolisher swipe cooldown) and `b1Combat` read `game.loop.delta`. The
+  stepped run therefore carried wall-clock time:
+  - the pickup sat 0.02–0.08 px elsewhere at frame 527 depending on how long the title had run;
+  - the state digest (which has no pickups) stayed equal, while GL and pixels differed;
+  - it showed up rarely, under load, and looked exactly like a candidate's fault.
+- `lab.mjs` advances the loop as TimeStep does at a steady 60 fps. Proof: `probes/titlewait.mjs`, where arms differ
+  only in title duration (differed before the fix, identical after).
+- `diag-perf0.mjs` and the B-series suites' stepped parity fights still have the hazard. They are release gates,
+  and no failure has been shown to come from it, so they were not changed.
+- **Lesson: before believing a judge's DIFFERENT, run the same arm against itself under load.**
+
+### The scope ledger and tier 1
+
+- `scope-ledger.mjs`:
+  - Historical phase scope claims are measured over closed ranges ending at `SCOPE_END` (feaca08).
+  - Every src line changed since then must be pinned in `scope-pins.json` (`node tests/scope-ledger.mjs --pin
+    --phase="…"`; review the pin diff).
+  - `NEVER_PIN` files (entities, config, data, main.js, the B2 package) can never be pinned.
+  - `b0Scope` includes the open phase, so every phase suite checks it.
+- `scope-sections.mjs` is tier 1:
+  - It runs every phase suite's own scope section (its existing `--only=N`), the ledger and the Enemy.js guard,
+    in parallel, in about 10 s.
+  - `--mutants` plants unpinned and frozen-file changes in a throwaway worktree and requires them to fail.
+  - `scope-ledger-selftest.mjs` does the same for the ledger alone.
+  - A mutant that does not apply throws, so a mutant can never pass by doing nothing.
+
+### Impact selection (`tests/impact/`): an iteration tool, never a release gate
+
+- `collect.mjs` runs suites sequentially under `cov-hook.mjs` (V8 precise coverage of `/src/`, function
+  granularity, no suite edited). It writes `coverage-map.json`: per file, the spans of every function each suite
+  executed, plus each suite's exit code and wall time. Needs a clean tree and the dev server. Run it alone: it is
+  as load-sensitive as `run-all`.
+- `select.mjs [--base=<ref>]` lists the suites a change can affect, with a reason for each. It falls back to
+  everything for:
+  - top-level code;
+  - a function no suite executed;
+  - a stale map (the file's blob changed since the map was built);
+  - new or deleted files;
+  - app entry and build files.
+  Contract owners of frozen systems are always added. Tier 1 is always listed.
+- `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser).
+- `npm run smoke`, the phase suites and the HUMAN handset verdict stay the release gates, unchanged.
