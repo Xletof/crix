@@ -9,6 +9,7 @@ import { b0Store } from '../systems/b0Report.js';
 import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
 import { setEng } from '../systems/engFlags.js';
+import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -92,6 +93,9 @@ export class BootScene extends Phaser.Scene {
     if (params.has('b2')) setB2(params.get('b2'), params);
     // `?eng=<token>[,<token>...]` — engineering candidates (opt-in, NOT a default; systems/engFlags.js).
     if (params.has('eng')) setEng(params.get('eng'));
+    // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
+    // exists without the flag (systems/perfRecorder.js).
+    if (params.has('perf')) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
 
     this.scene.start('Preload');
   }

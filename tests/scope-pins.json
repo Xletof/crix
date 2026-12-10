@@ -1,10 +1,12 @@
 {
   "scopeEnd": "feaca08",
-  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext)",
+  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext) and ?perf recorder",
   "files": {
     "src/scenes/BootScene.js": {
       "added": [
         "if (params.has('eng')) setEng(params.get('eng'));",
+        "if (params.has('perf')) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });",
+        "import { installPerfRecorder } from '../systems/perfRecorder.js';",
         "import { setEng } from '../systems/engFlags.js';"
       ],
       "removed": []
@@ -72,6 +74,10 @@
         "scene.events.once('destroy', endHitstop);",
         "scene.events.once('shutdown', endHitstop);"
       ]
+    },
+    "src/systems/perfRecorder.js": {
+      "new": true,
+      "sha256": "dfa88123d4ef344a817ec42e133fa0f071722af74e4a7e3c7961e73029bdf084"
     }
   }
 }
