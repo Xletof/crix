@@ -1,0 +1,25 @@
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4305/
+LC31 LISTENER PROOF @ artifact wt-d39adb21892b (dirty) src d39adb21892b | restarts 4
+PASS  cfg A: flag-on matches the legitimate set in every run: yes | stale handlers per run, off 0 → 12 → 21 → 30 → 39 | on 0 → 0 → 0 → 0 → 0
+      substitution on gameScene:shutdown:
+        off: ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeSca
+        on:  ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()
+      substitution on gameScene:destroy:
+        off: ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeSca
+        on:  ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()
+      substitution on hudScene:shutdown:
+        off: ()=>{for(const[w,C,R]of m)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._me
+        on:  ()=>{for(const[w,C,R]of m)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._me
+      accumulated without lc31 after 4 restarts: gameScene:destroy +5, gameScene:shutdown +1, gameScene:pause +4, gameScene:resume +4, gameScene:hack-success +4, gameScene:hack-fail +4, gameScene:hack-start +4, gameScene:hack-cancel +4, hudScene:shutdown +5, hudScene:resume +4
+PASS  cfg E: flag-on matches the legitimate set in every run: yes | stale handlers per run, off 0 → 13 → 23 → 33 → 43 | on 0 → 0 → 0 → 0 → 0
+      substitution on gameScene:shutdown:
+        off: ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeSca
+        on:  ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()
+      substitution on gameScene:destroy:
+        off: ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeSca
+        on:  ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()
+      substitution on hudScene:shutdown:
+        off: ()=>{for(const[w,C,R]of m)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._me
+        on:  ()=>{for(const[w,C,R]of m)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._me
+      accumulated without lc31 after 4 restarts: gameScene:destroy +9, gameScene:shutdown +1, gameScene:pause +4, gameScene:resume +4, gameScene:hack-success +4, gameScene:hack-fail +4, gameScene:hack-start +4, gameScene:hack-cancel +4, hudScene:shutdown +5, hudScene:resume +4
+all cells PASS

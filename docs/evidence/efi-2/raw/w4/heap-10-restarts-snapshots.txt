@@ -1,0 +1,98 @@
+[lab] art:wt-d39adb21892b-nomin → artifact wt-d39adb21892b-nomin (dirty) src d39adb21892b at http://localhost:4302/
+HEAP RETAINED @ artifact wt-d39adb21892b-nomin (dirty) src d39adb21892b | restarts 10, room transitions 6, 120 ticks each | snapshots
+
+A (off): restarts 11.379 11.638 12.206 12.314 12.51 12.638 12.691 12.802 12.992 13.073 13.167 MB | slope 0.121 MB/restart (2nd half 0.114: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention): 13.244 13.786 14.066 14.132 14.221 14.373 MB | slope 0.133 MB/transition (2nd half 0.121: still growing) | page errors 0
+   snapshots after restart 2 → 10: 321589 → 328392 nodes, retained 98.85 → 99.82 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            493.4    110.7     112.3
+     system / WeakArrayList                             71.3      4.9       4.9
+     ParticleEmitter2                                   12.0      2.5      10.2
+     Object                                             72.4      1.7      19.6
+     Array                                              76.6      1.2      -5.1
+     (closure )                                         36.0      1.0       3.8
+     (array)                                            38.0      0.7       0.9
+     List2                                              12.0      0.4       0.6
+     system / ProtectedFixedArray                       21.0      0.3       0.3
+     blink::PlainTextNode                                0.3      0.3       0.3
+     TransformMatrix2                                   11.8      0.3       0.2
+     EE                                                  8.9      0.2       2.5
+     PerformanceLongAnimationFrameTiming                 1.0      0.2       0.2
+     system / SharedFunctionInfoWrapper                 21.0      0.2       0.2
+   newest system / WeakArrayList: system / WeakArrayList#818705 ←dependent_code  (object shape)#471289 ←back_pointer  (object shape)#470137 ←back_pointer  (object shape)#470125 ←back_pointer  (object shape)#469935 ←back_pointer  (object shape)#469213 ←back_pointer  (object shape)#469073 ←back_pointer  (object shape)#469069 ←back_pointer  (object shape)#469071 ←back_pointer  (object shape)#474283 ←back_pointer
+   newest ParticleEmitter2: ParticleEmitter2#803647 ←casings  Object#803625 ←fx  system / Context / scope @124605#805475 ←~context  Events#284961 ←_events  EventEmitter2#82533 ←~events  (synthetic)#3 ←[1]
+   newest Object: Object#835177 ←blocked  Body2#812759 ←~body  (synthetic)#3 ←[1]
+   newest Array: Array#834805 ←children  Object#832719 ←data  rbush#796113 ←staticTree  World2#717135 ←~world  (synthetic)#3 ←[1]
+   newest List2: List2#823043 ←processors  ParticleEmitter2#717921 ←~casings  (synthetic)#3 ←[1]
+
+A eng=lc31: restarts 11.376 11.613 12.164 12.256 12.432 12.531 12.581 12.675 12.85 12.917 12.997 MB | slope 0.105 MB/restart (2nd half 0.100: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention): 13.068 13.614 13.893 13.949 14.041 14.193 MB | slope 0.131 MB/transition (2nd half 0.122: still growing) | page errors 0
+   snapshots after restart 2 → 10: 320107 → 321017 nodes, retained 98.81 → 99.65 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            495.0    110.9     112.6
+     system / WeakArrayList                             68.4      4.7       4.7
+     system / ProtectedFixedArray                       21.0      0.3       0.3
+     blink::PlainTextNode                                0.3      0.3       0.3
+     PerformanceLongAnimationFrameTiming                 1.0      0.2       0.2
+     system / SharedFunctionInfoWrapper                 21.0      0.2       0.2
+     Particle2                                           0.9      0.1       1.0
+     blink::HeapHashTableBacking<blink::HashTable<s      0.1      0.1       0.1
+     TweenData2                                          0.8      0.1       0.3
+     blink::HeapHashTableBacking<blink::HashTable<s      0.1      0.0       0.4
+     blink::ShapeResult                                  0.5      0.0       0.1
+     system / UninitializedHeapNumber                    2.4      0.0       0.0
+     blink::ShapeResultRun                               0.5      0.0       0.0
+     (closure valueCallback)                             0.8      0.0       0.0
+   newest system / WeakArrayList: system / WeakArrayList#804587 ←dependent_code  (object shape)#568907 ←back_pointer  (object shape)#210889 ←~map  (synthetic)#3 ←[1]
+   newest system / ProtectedFixedArray: system / ProtectedFixedArray#825815 ←[1]  (code)#825811 ←deoptimization_data  (code)#741063 ←code  (closure onActive)#262815 ←onActive  EventEmitter#262257 ←~prototype  (synthetic)#3 ←[1]
+   newest PerformanceLongAnimationFrameTiming: PerformanceLongAnimationFrameTiming#17468 ←[14]  blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceEntry, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>#17634 ←[12]  Performance#295659 ←~performance  (synthetic)#3 ←[1]
+   newest system / SharedFunctionInfoWrapper: system / SharedFunctionInfoWrapper#825819 ←[3]  (code)#825811 ←deoptimization_data  (code)#741063 ←code  (closure onActive)#262815 ←onActive  EventEmitter#262257 ←~prototype  (synthetic)#3 ←[1]
+   newest system / UninitializedHeapNumber: system / UninitializedHeapNumber#772149 ←at  Object#748029 ←transition_info  (code)#748027 ←[27]  (code)#672527 ←value  (code)#137271 ←~[2]  (synthetic)#3 ←[1]
+
+E (off): restarts 12.778 13.324 13.77 14.17 14.586 14.876 15.037 15.31 15.841 16.126 16.293 MB | slope 0.315 MB/restart (2nd half 0.311: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention): 16.48 17.103 17.238 17.456 17.692 18.058 MB | slope 0.236 MB/transition (2nd half 0.301: still growing) | page errors 0
+   snapshots after restart 2 → 10: 363228 → 440540 nodes, retained 111.18 → 113.70 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            683.4    168.4     170.4
+     (number)                                         3162.8     37.0      37.0
+     Object                                            721.8     24.2     185.5
+     system / PropertyArray                            265.6     20.1      20.1
+     (array)                                            92.6     14.5      14.8
+     Vector22                                          317.8      6.2      13.7
+     Array                                             359.4      5.6     239.3
+     Body2                                              16.6      5.3      83.4
+     system / WeakArrayList                             61.3      4.9       4.9
+     (object shape)                                     27.3      3.1       7.4
+     Graphics2                                          33.3      2.6      11.2
+     Events                                            127.3      2.5     148.9
+     ParticleEmitter2                                   12.0      2.5       8.9
+     StaticBody2                                        13.0      2.2      13.5
+   newest Object: Object#1078433 ←bounce  Object#1078247 ←data  Particle2#985485 ←[13]  Array#1071245 ←alive  ParticleEmitter2#806877 ←~bulletTrail  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#1078587 ←properties  Events#866765 ←_events  Bullet#807075 ←~[108]  (synthetic)#3 ←[1]
+   newest Vector22: Vector22#1078255 ←worldPosition  Particle2#985475 ←[5]  Array#1071245 ←alive  ParticleEmitter2#806877 ←~bulletTrail  (synthetic)#3 ←[1]
+   newest Array: Array#1078783 ←list  FX2#866071 ←preFX  Image3#807263 ←~[209]  (synthetic)#3 ←[1]
+   newest Body2: Body2#1069971 ←[12]  Array#1068093 ←entries  Set3#1067913 ←pendingDestroy  World2#854655 ←world  BulletGroup#918391 ←grp  system / Context / scope @385581#918389 ←context  (closure destroy)#1070447 ←destroy  Object#1068347 ←pelletDepth  system / Context / scope @117307#1069679 ←context  (closure teardown)#1067593 ←fn
+
+E eng=lc31: restarts 12.766 13.152 13.481 13.737 13.951 14.058 14.054 14.295 14.568 14.673 14.72 MB | slope 0.154 MB/restart (2nd half 0.156: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention): 14.991 15.621 15.748 15.943 16.231 16.602 MB | slope 0.244 MB/transition (2nd half 0.330: still growing) | page errors 0
+   snapshots after restart 2 → 10: 347141 → 354733 nodes, retained 110.89 → 112.13 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            673.6    149.8     152.0
+     system / WeakArrayList                             55.9      4.8       4.8
+     Object                                             29.3      0.9      17.3
+     (object shape)                                     20.3      0.8       5.0
+     (number)                                           43.1      0.5       0.5
+     (array)                                             4.5      0.4       0.6
+     system / ProtectedFixedArray                       22.1      0.4       0.4
+     system / PropertyArray                              2.9      0.2       0.2
+     Array                                              14.1      0.2      -1.0
+     system / SharedFunctionInfoWrapper                 22.1      0.2       0.2
+     PerformanceLongAnimationFrameTiming                 1.0      0.2       0.2
+     <canvas width="11" height="33" dir="ltr">           0.3      0.2       0.6
+     blink::PlainTextNode                                0.1      0.2       0.2
+     <canvas width="44" height="19" dir="ltr">           0.1      0.1       0.3
+   newest system / WeakArrayList: system / WeakArrayList#887879 ←dependent_code  (object shape)#551011 ←~back_pointer  (synthetic)#3 ←[1]
+   newest Object: Object#905035 ←postPipelineData  Image3#823197 ←~[53]  (synthetic)#3 ←[1]
+   newest system / ProtectedFixedArray: system / ProtectedFixedArray#911467 ←[1]  (code)#911463 ←deoptimization_data  (code)#714045 ←code  (closure getLocalTransformMatrix)#98229 ←~getLocalTransformMatrix  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#905051 ←properties  Events#905015 ←_events  Image3#823197 ←~[53]  (synthetic)#3 ←[1]
+   newest Array: Array#906437 ←list  FX2#832197 ←preFX  Image3#823157 ←~[18]  (synthetic)#3 ←[1]

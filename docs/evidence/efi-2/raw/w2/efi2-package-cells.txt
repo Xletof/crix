@@ -1,0 +1,15 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2 @ art:wt-d39adb21892b vs baseline @ art:wt-d39adb21892b | ticks 600 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4306/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact wt-d39adb21892b (dirty) src d39adb21892b
+EQUIVALENT  A fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.53 → 0.53 | cache hit 81.1% (18015/22200), compiled 352, bypass 2192, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 38, cached points 8819 | errs 0/0
+EQUIVALENT  E fire: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 | cache hit 88.5% (15958/18030), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
+EQUIVALENT  A super: state = gl ≠@0 px = | gl calls/frame 198 → 186, tex uploads/frame 1.61 → 0.61 | cache hit 83.9% (17642/21038), compiled 399, bypass 1682, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 25, cached points 10378 | errs 0/0
+EQUIVALENT  E super: state = gl ≠@0 px = | gl calls/frame 193 → 181, tex uploads/frame 1.64 → 0.64 | cache hit 88.2% (15779/17894), compiled 273, bypass 998, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 24, cached points 11139 | errs 0/0
+EQUIVALENT  A restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.78 → 0.78 | cache hit 84.5% (13673/16180), compiled 429, bypass 636, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 5015 | errs 0/0
+EQUIVALENT  E restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.82 → 0.82 | cache hit 89.0% (12636/14194), compiled 261, bypass 420, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 5001 | errs 0/0
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 137 → 125, tex uploads/frame 1.21 → 0.22 | cache hit 93.0% (10810/11623), compiled 30, bypass 491, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 16, cached points 5736 | errs 0/0
+EQUIVALENT  E regen: state = gl ≠@0 px = | gl calls/frame 137 → 125, tex uploads/frame 1.21 → 0.22 | cache hit 91.7% (8881/9690), compiled 26, bypass 491, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 13, cached points 1630 | errs 0/0
+
+all cells EQUIVALENT

@@ -1,0 +1,9 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=lc31 @ art:wt-d39adb21892b vs baseline @ art:wt-d39adb21892b | ticks 600 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4305/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact wt-d39adb21892b (dirty) src d39adb21892b
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT

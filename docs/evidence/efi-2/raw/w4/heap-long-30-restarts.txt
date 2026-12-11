@@ -1,0 +1,14 @@
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4302/
+HEAP RETAINED @ artifact wt-d39adb21892b (dirty) src d39adb21892b | restarts 30, room transitions 12, 60 ticks each
+
+A eng=lc31: restarts 10.01 10.219 10.547 10.856 10.985 11.045 11.087 11.175 11.487 11.658 11.712 11.766 11.8 11.819 11.863 11.873 11.876 11.896 11.916 11.926 11.955 11.966 11.978 11.981 12.006 12.013 12.036 12.058 12.093 12.093 12.101 MB | slope 0.044 MB/restart (2nd half 0.016: stabilises)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 11.799 12.269 12.473 12.631 12.855 13.1 13.241 13.316 13.315 13.605 13.612 13.884 MB | slope 0.152 MB/transition (2nd half 0.125: still growing) | page errors 0
+
+A eng=efi2: restarts 10.413 10.562 10.892 11.215 11.305 11.366 11.419 11.516 11.85 12.022 12.075 12.131 12.162 12.185 12.216 12.228 12.235 12.256 12.276 12.288 12.309 12.326 12.337 12.34 12.36 12.376 12.402 12.423 12.455 12.463 12.47 MB | slope 0.045 MB/restart (2nd half 0.017: stabilises)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 12.266 12.647 12.75 12.901 13.26 13.426 13.573 13.7 13.618 13.976 13.956 14.271 MB | slope 0.156 MB/transition (2nd half 0.132: still growing) | page errors 0
+
+E eng=lc31: restarts 11.388 11.757 12.09 12.346 12.555 12.636 12.647 12.798 13.2 13.337 13.383 13.404 13.439 13.454 13.491 13.525 13.561 13.597 13.603 13.623 13.625 13.638 13.654 13.651 13.721 13.73 13.806 13.82 13.846 13.852 13.854 MB | slope 0.051 MB/restart (2nd half 0.023: stabilises)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 13.805 14.261 14.399 14.66 14.924 15.181 15.396 15.469 15.511 15.852 16.011 16.214 MB | slope 0.193 MB/transition (2nd half 0.173: still growing) | page errors 0
+
+E eng=efi2: restarts 11.685 11.998 12.346 12.562 12.712 12.792 12.826 12.988 13.417 13.557 13.6 13.621 13.659 13.673 13.705 13.74 13.775 13.815 13.821 13.84 13.844 13.853 13.869 13.87 13.939 13.948 14.006 14.022 14.046 14.052 14.055 MB | slope 0.051 MB/restart (2nd half 0.022: stabilises)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 14.176 14.533 14.643 14.854 15.123 15.437 15.687 15.764 15.731 16.168 16.325 16.522 MB | slope 0.201 MB/transition (2nd half 0.180: still growing) | page errors 0

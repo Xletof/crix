@@ -1,0 +1,182 @@
+[lab] art:wt-d39adb21892b-nomin → artifact wt-d39adb21892b-nomin (dirty) src d39adb21892b at http://localhost:4302/
+HEAP RETAINED @ artifact wt-d39adb21892b-nomin (dirty) src d39adb21892b | restarts 3, room transitions 12, 60 ticks each | snapshots
+
+A (off): restarts 11.162 11.384 11.729 12.037 MB | slope 0.309 MB/restart (2nd half 0.309: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 12.145 12.689 12.893 13.124 13.503 13.817 13.909 14.011 14.031 14.473 14.504 14.796 MB | slope 0.202 MB/transition (2nd half 0.182: still growing) | page errors 0
+   snapshots after restart 2 → 3: 315706 → 317498 nodes, retained 98.19 → 98.50 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            689.0    287.8     286.5
+     system / WeakArrayList                            153.0      8.6       8.6
+     Object                                            121.0      3.3      47.0
+     ParticleEmitter2                                   12.0      2.5      10.3
+     (number)                                          192.0      2.3       2.3
+     (array)                                            46.0      1.8       2.1
+     system / PropertyArray                             17.0      1.6       1.6
+     Array                                             102.0      1.6       5.4
+     (closure )                                         36.0      1.0       0.7
+     (object shape)                                     24.0      0.8       8.2
+     system / ProtectedFixedArray                       37.0      0.7       0.7
+     List2                                              12.0      0.4       0.6
+     Events                                             15.0      0.3      16.6
+     system / SharedFunctionInfoWrapper                 37.0      0.3       0.3
+   newest system / WeakArrayList: system / WeakArrayList#799523 ←dependent_code  (object shape)#580423 ←back_pointer  (object shape)#123253 ←back_pointer  (object shape)#123249 ←back_pointer  (object shape)#123251 ←back_pointer  (object shape)#123255 ←back_pointer  (object shape)#123247 ←back_pointer  (object shape)#123243 ←~map  (synthetic)#3 ←[1]
+   newest Object: Object#799883 ←accelerationY  Object#799873 ←data  Particle2#727823 ←[0]  Array#726411 ←alive  ParticleEmitter2#687643 ←~[1]  (synthetic)#3 ←[1]
+   newest ParticleEmitter2: ParticleEmitter2#687657 ←~[2]  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#799899 ←properties  Text2#736451 ←~alertMark  (synthetic)#3 ←[1]
+   newest Array: Array#801505 ←RIM  system / Context / scope @98681#800503 ←~context  Object#687237 ←~5  (synthetic)#3 ←[1]
+   snapshots after room transition 4 → 12: 354713 → 414512 nodes, retained 105.33 → 106.64 MB
+   top classes by self-size growth per room (count / self KB / top-level retained KB):
+     blink::HeapHashTableBacking<blink::HashTable<s      8.0    158.8     158.8
+     (code)                                            375.9    106.6     108.2
+     blink::HeapHashTableBacking<blink::HashTable<s      8.0     47.9      65.0
+     (number)                                         2774.6     32.5      32.5
+     Object                                            664.8     25.6    -135.7
+     blink::PlainTextNode                               14.1     17.1      17.1
+     (array)                                            33.1     15.4      15.5
+     system / PropertyArray                             79.9      7.9       7.9
+     blink::HeapHashTableBacking<blink::HashTable<b      2.3      4.3       5.1
+     system / WeakArrayList                             47.1      4.1       4.1
+     CanvasRenderingContext2D                            2.3      3.9       6.7
+     (object shape)                                     27.9      3.5       7.4
+     Array                                             158.4      2.5      86.3
+     Graphics2                                          27.1      2.1      10.9
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22154 ←[2]  blink::FrameShapeCache#22150 ←~18 / part of key (blink::FontFallbackList @18212) -> value (blink::FrameShapeCache @22150) pair in WeakMap (table @22140)  (synthetic)#3 ←[1]
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22152 ←[1]  blink::FrameShapeCache#22150 ←~18 / part of key (blink::FontFallbackList @18212) -> value (blink::FrameShapeCache @22150) pair in WeakMap (table @22140)  (synthetic)#3 ←[1]
+   newest Object: Object#1372705 ←scale9Borders  Object#1372335 ←data  Frame2#1371569 ←~frame  (synthetic)#3 ←[1]
+   newest blink::PlainTextNode: blink::PlainTextNode#22156 ←[1]  blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22152 ←[1]  blink::FrameShapeCache#22150 ←~18 / part of key (blink::FontFallbackList @18212) -> value (blink::FrameShapeCache @22150) pair in WeakMap (table @22140)  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#1372567 ←properties  Frame2#1371847 ←~frame  (synthetic)#3 ←[1]
+
+A eng=lc31: restarts 11.163 11.37 11.696 11.986 MB | slope 0.290 MB/restart (2nd half 0.290: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 12.092 12.677 12.878 13.073 13.418 13.756 13.89 13.974 13.945 14.36 14.431 14.723 MB | slope 0.196 MB/transition (2nd half 0.170: still growing) | page errors 0
+   snapshots after restart 2 → 3: 314394 → 315434 nodes, retained 98.15 → 98.44 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            673.0    286.4     285.2
+     system / WeakArrayList                            153.0      7.5       7.5
+     (object shape)                                     24.0      0.8       8.1
+     system / ProtectedFixedArray                       37.0      0.7       0.7
+     Object                                             23.0      0.5      35.4
+     (number)                                           37.0      0.4       0.4
+     system / SharedFunctionInfoWrapper                 37.0      0.3       0.3
+     PerformanceLongAnimationFrameTiming                 1.0      0.2       0.2
+     (array)                                             8.0      0.2       0.5
+     Array                                               9.0      0.1       2.0
+     Particle2                                           1.0      0.1       1.1
+     Rectangle2                                          1.0      0.0       0.0
+     Vector22                                            1.0      0.0       0.0
+     system / UninitializedHeapNumber                    1.0      0.0       0.0
+   newest system / WeakArrayList: system / WeakArrayList#797435 ←dependent_code  (object shape)#583465 ←back_pointer  (object shape)#583467 ←back_pointer  (object shape)#507437 ←back_pointer  (object shape)#583469 ←back_pointer  (object shape)#583471 ←back_pointer  (object shape)#583473 ←back_pointer  (object shape)#583475 ←back_pointer  (object shape)#583477 ←back_pointer  (object shape)#151253 ←~map
+   newest system / ProtectedFixedArray: system / ProtectedFixedArray#799405 ←[1]  (code)#799401 ←deoptimization_data  (code)#760143 ←~code  (synthetic)#3 ←[1]
+   newest Object: Object#797085 ←scale9Borders  Object#770157 ←data  Frame2#738593 ←frame  RenderTexture2#738585 ←~decalRT  (synthetic)#3 ←[1]
+   newest system / SharedFunctionInfoWrapper: system / SharedFunctionInfoWrapper#799409 ←[3]  (code)#799401 ←deoptimization_data  (code)#760143 ←~code  (synthetic)#3 ←[1]
+   newest PerformanceLongAnimationFrameTiming: PerformanceLongAnimationFrameTiming#17080 ←[7]  blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceEntry, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>#17212 ←[12]  Performance#171755 ←~performance  (synthetic)#3 ←[1]
+   snapshots after room transition 4 → 12: 352609 → 412476 nodes, retained 105.27 → 106.57 MB
+   top classes by self-size growth per room (count / self KB / top-level retained KB):
+     blink::HeapHashTableBacking<blink::HashTable<s      8.0    158.8     158.8
+     (code)                                            379.9    103.3     104.9
+     blink::HeapHashTableBacking<blink::HashTable<s      8.0     47.9      65.0
+     (number)                                         2775.1     32.5      32.5
+     Object                                            664.8     25.6    -144.3
+     blink::PlainTextNode                               14.1     17.1      17.1
+     (array)                                            33.6     15.4      15.6
+     system / PropertyArray                             79.9      7.9       7.9
+     system / WeakArrayList                             46.8      4.5       4.5
+     blink::HeapHashTableBacking<blink::HashTable<b      2.3      4.3       5.1
+     CanvasRenderingContext2D                            2.3      3.9       6.7
+     (object shape)                                     30.0      3.7       7.7
+     Array                                             158.9      2.5      86.3
+     Graphics2                                          27.1      2.1      10.9
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22146 ←[2]  blink::FrameShapeCache#22142 ←~25 / part of key (blink::FontFallbackList @10058) -> value (blink::FrameShapeCache @22142) pair in WeakMap (table @21960)  (synthetic)#3 ←[1]
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22144 ←[1]  blink::FrameShapeCache#22142 ←~25 / part of key (blink::FontFallbackList @10058) -> value (blink::FrameShapeCache @22142) pair in WeakMap (table @21960)  (synthetic)#3 ←[1]
+   newest Object: Object#1367365 ←cfg  EnemyGrunt#1296069 ←object1  Collider2#1210675 ←[63]  Array#791293 ←_active  ProcessQueue2#791287 ←colliders  World2#664465 ←~world  (synthetic)#3 ←[1]
+   newest blink::PlainTextNode: blink::PlainTextNode#22148 ←[1]  blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#22144 ←[1]  blink::FrameShapeCache#22142 ←~25 / part of key (blink::FontFallbackList @10058) -> value (blink::FrameShapeCache @22142) pair in WeakMap (table @21960)  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#1366017 ←properties  Graphics2#1229097 ←laser  EnemySniper#1296083 ←object1  Collider2#1210683 ←[67]  Array#791293 ←_active  ProcessQueue2#791287 ←colliders  World2#664465 ←~world  (synthetic)#3 ←[1]
+
+E (off): restarts 12.545 12.948 13.38 13.756 MB | slope 0.376 MB/restart (2nd half 0.376: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 14.062 14.656 14.889 15.236 15.548 15.834 16.108 16.241 16.328 16.617 16.843 17.045 MB | slope 0.235 MB/transition (2nd half 0.194: still growing) | page errors 0
+   snapshots after restart 2 → 3: 354024 → 361553 nodes, retained 110.80 → 111.17 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            763.0    260.4     259.8
+     (number)                                         2200.0     25.7      25.7
+     Object                                            573.0     19.0     151.7
+     system / PropertyArray                            205.0     14.9      14.9
+     (array)                                            91.0     10.4      10.4
+     system / WeakArrayList                            219.0      8.8       8.8
+     Array                                             295.0      4.6     171.8
+     Vector22                                          229.0      4.5       9.8
+     (object shape)                                     19.0      4.4      13.2
+     Body2                                              11.0      3.5      53.6
+     ParticleEmitter2                                   12.0      2.5      10.3
+     StaticBody2                                        13.0      2.2      13.4
+     Events                                             95.0      1.9     111.5
+     Graphics2                                          23.0      1.8       7.6
+   newest Object: Object#913957 ←bounce  Object#913493 ←data  Particle2#883063 ←[0]  Array#882031 ←alive  ParticleEmitter2#755861 ←~ambientMotes  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#912229 ←properties  EmitterColorOp2#882853 ←color  Object#882125 ←ops  ParticleEmitter2#755809 ←~casings  (synthetic)#3 ←[1]
+   newest system / WeakArrayList: system / WeakArrayList#880483 ←[1]  (object shape)#875163 ←prototype_info  (object shape)#722399 ←map  Player#754499 ←~player  (synthetic)#3 ←[1]
+   newest Array: Array#912809 ←list  FX2#882755 ←preFX  Image3#756069 ←~weaponSprite  (synthetic)#3 ←[1]
+   newest Vector22: Vector22#913459 ←worldPosition  Particle2#883063 ←[0]  Array#882031 ←alive  ParticleEmitter2#755861 ←~ambientMotes  (synthetic)#3 ←[1]
+   snapshots after room transition 4 → 12: 406359 → 479294 nodes, retained 118.94 → 120.77 MB
+   top classes by self-size growth per room (count / self KB / top-level retained KB):
+     blink::HeapHashTableBacking<blink::HashTable<s      9.8    187.6     187.6
+     (code)                                            337.0    110.0     111.9
+     blink::HeapHashTableBacking<blink::HashTable<s      9.8     56.6      80.6
+     (number)                                         3503.1     41.0      41.0
+     Object                                            788.4     28.4    -128.4
+     blink::PlainTextNode                               19.9     24.1      24.1
+     (array)                                            34.0     15.7      15.7
+     system / PropertyArray                             82.0      8.0       8.0
+     blink::HeapHashTableBacking<blink::HashTable<b      2.4      4.8       6.0
+     system / WeakArrayList                             50.3      4.6       4.6
+     (object shape)                                     37.1      4.2       8.2
+     CanvasRenderingContext2D                            2.4      4.1      18.4
+     Array                                             158.1      2.5      98.8
+     blink::ShapeResult                                 35.1      2.2       5.1
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25830 ←[2]  blink::FrameShapeCache#25826 ←~34 / part of key (blink::FontFallbackList @20440) -> value (blink::FrameShapeCache @25826) pair in WeakMap (table @25684)  (synthetic)#3 ←[1]
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25828 ←[1]  blink::FrameShapeCache#25826 ←~34 / part of key (blink::FontFallbackList @20440) -> value (blink::FrameShapeCache @25826) pair in WeakMap (table @25684)  (synthetic)#3 ←[1]
+   newest Object: Object#1578273 ←onComplete  Object#1578265 ←callbacks  Tween2#1402585 ←[2]  Array#755203 ←tweens  TweenManager2#333291 ←~tweens  (synthetic)#3 ←[1]
+   newest blink::PlainTextNode: blink::PlainTextNode#25834 ←[2]  blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25828 ←[1]  blink::FrameShapeCache#25826 ←~34 / part of key (blink::FontFallbackList @20440) -> value (blink::FrameShapeCache @25826) pair in WeakMap (table @25684)  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#1578269 ←properties  Tween2#1402585 ←[2]  Array#755203 ←tweens  TweenManager2#333291 ←~tweens  (synthetic)#3 ←[1]
+
+E eng=lc31: restarts 12.544 12.909 13.225 13.495 MB | slope 0.269 MB/restart (2nd half 0.269: still growing)
+   room transitions (corridor → detention → hangar → vader → corridor → detention → hangar → corridor → vader → detention → hangar → corridor): 13.798 14.281 14.539 14.871 15.239 15.516 15.76 15.858 15.926 16.224 16.429 16.632 MB | slope 0.228 MB/transition (2nd half 0.182: still growing) | page errors 0
+   snapshots after restart 2 → 3: 346139 → 347336 nodes, retained 110.64 → 110.91 MB
+   top classes by self-size growth per restart (count / self KB / top-level retained KB):
+     (code)                                            713.0    258.2     257.5
+     system / WeakArrayList                            220.0     11.1      11.1
+     (object shape)                                     16.0      3.9      12.8
+     system / ProtectedFixedArray                       49.0      0.8       0.8
+     Object                                             26.0      0.7      36.5
+     (number)                                           55.0      0.6       0.6
+     system / SharedFunctionInfoWrapper                 49.0      0.4       0.4
+     (array)                                             9.0      0.2       0.3
+     PerformanceLongAnimationFrameTiming                 1.0      0.2       0.2
+     Array                                              10.0      0.2       2.2
+     Particle2                                           1.0      0.1       1.1
+     system / ExternalStringData                         1.0      0.1       0.1
+     Rectangle2                                          1.0      0.0       0.1
+     (concatenated string)                               1.0      0.0       0.1
+   newest system / WeakArrayList: system / WeakArrayList#870793 ←dependent_code  (object shape)#515229 ←~map  (synthetic)#3 ←[1]
+   newest system / ProtectedFixedArray: system / ProtectedFixedArray#889375 ←[1]  (code)#889357 ←deoptimization_data  (code)#777875 ←code  (closure isPending)#221433 ←isPending  EventEmitter#261121 ←~prototype  (synthetic)#3 ←[1]
+   newest Object: Object#886049 ←blocked  Body2#855203 ←~body  (synthetic)#3 ←[1]
+   newest system / SharedFunctionInfoWrapper: system / SharedFunctionInfoWrapper#889377 ←[3]  (code)#889357 ←deoptimization_data  (code)#777875 ←code  (closure isPending)#221433 ←isPending  EventEmitter#261121 ←~prototype  (synthetic)#3 ←[1]
+   newest PerformanceLongAnimationFrameTiming: PerformanceLongAnimationFrameTiming#19096 ←[7]  blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceEntry, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>#19138 ←[12]  Performance#262921 ←~performance  (synthetic)#3 ←[1]
+   snapshots after room transition 4 → 12: 385803 → 458661 nodes, retained 118.58 → 120.35 MB
+   top classes by self-size growth per room (count / self KB / top-level retained KB):
+     blink::HeapHashTableBacking<blink::HashTable<s      9.8    187.6     187.6
+     (code)                                            339.8    104.5     106.5
+     blink::HeapHashTableBacking<blink::HashTable<s      9.8     56.6      80.6
+     (number)                                         3503.8     41.0      41.0
+     Object                                            788.4     28.4    -132.5
+     blink::PlainTextNode                               19.9     24.1      24.1
+     (array)                                            34.5     15.7      15.7
+     system / PropertyArray                             82.0      8.0       8.0
+     blink::HeapHashTableBacking<blink::HashTable<b      2.4      4.8       6.0
+     system / WeakArrayList                             43.1      4.2       4.2
+     CanvasRenderingContext2D                            2.4      4.1      18.4
+     (object shape)                                     29.0      3.7       7.5
+     Array                                             158.6      2.5      97.3
+     blink::ShapeResult                                 35.1      2.2       5.1
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25840 ←[2]  blink::FrameShapeCache#25836 ←~34 / part of key (blink::FontFallbackList @20418) -> value (blink::FrameShapeCache @25836) pair in WeakMap (table @25518)  (synthetic)#3 ←[1]
+   newest blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>: blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25838 ←[1]  blink::FrameShapeCache#25836 ←~34 / part of key (blink::FontFallbackList @20418) -> value (blink::FrameShapeCache @25836) pair in WeakMap (table @25518)  (synthetic)#3 ←[1]
+   newest Object: Object#1524645 ←bounce  Object#1524575 ←data  Particle2#1311565 ←[4]  Array#842279 ←dead  ParticleEmitter2#770581 ←~[4]  (synthetic)#3 ←[1]
+   newest blink::PlainTextNode: blink::PlainTextNode#25844 ←[2]  blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>#25838 ←[1]  blink::FrameShapeCache#25836 ←~34 / part of key (blink::FontFallbackList @20418) -> value (blink::FrameShapeCache @25836) pair in WeakMap (table @25518)  (synthetic)#3 ←[1]
+   newest system / PropertyArray: system / PropertyArray#1523301 ←properties  Graphics2#1438293 ←threatRing  EnemyGrunt#1345133 ←object1  Collider2#1378183 ←[72]  Array#873647 ←_active  ProcessQueue2#851401 ←colliders  World2#772005 ←~world  (synthetic)#3 ←[1]
