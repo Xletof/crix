@@ -1,0 +1,40 @@
+##### cycle verify eng=lc31
+judges required: state,gl,px
+VERIFY candidate  flag eng=lc31 @ art:wt-0a4666f2d5c1 vs baseline @ art:wt-0a4666f2d5c1 | ticks 1200 | pixels
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4301/
+candidate build: artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+baseline build:  artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  A cycle: state = gl = px = | gl calls/frame 181 → 181, tex uploads/frame 1.49 → 1.49 |  | errs 0/0
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  E cycle: state = gl = px = | gl calls/frame 177 → 177, tex uploads/frame 1.49 → 1.49 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+##### cycle verify eng=b2td
+judges required: state,gl,px
+VERIFY candidate  flag eng=b2td @ art:wt-0a4666f2d5c1 vs baseline @ art:wt-0a4666f2d5c1 | ticks 1200 | pixels
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4301/
+candidate build: artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+baseline build:  artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  A cycle: state = gl = px = | gl calls/frame 181 → 181, tex uploads/frame 1.49 → 1.49 |  | errs 0/0
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  E cycle: state = gl = px = | gl calls/frame 177 → 177, tex uploads/frame 1.49 → 1.49 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+##### cycle verify eng=efi2,b2td (state + pixels)
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td @ art:wt-0a4666f2d5c1 vs baseline @ art:wt-0a4666f2d5c1 | ticks 1200 | pixels
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4301/
+candidate build: artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+baseline build:  artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  A cycle: state = gl ≠@0 px = | gl calls/frame 181 → 170, tex uploads/frame 1.49 → 0.54 | cache hit 81.0% (33593/41497), compiled 673, bypass 3271, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":4}, live entries 32, cached points 6241 | errs 0/0
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  E cycle: state = gl ≠@0 px = | gl calls/frame 177 → 165, tex uploads/frame 1.49 → 0.54 | cache hit 85.5% (28636/33478), compiled 430, bypass 1801, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":4}, live entries 26, cached points 4193 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+DONE

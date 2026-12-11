@@ -1,7 +1,7 @@
 {
   "scopeEnd": "feaca08",
   "version": 2,
-  "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx; package efi2; ?perf recorder)",
+  "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
     "src/scenes/BootScene.js": {
       "sha256": "39afe6ee522eddc961148d343e36355465ed3268c003560dc5016d34a86a6940",
@@ -18,9 +18,14 @@
       "plus": 54,
       "minus": 6
     },
+    "src/systems/b2Flagship.js": {
+      "sha256": "b072df5fda14b9a69d05c8116ec9657d84c18163c15ea88490cec2a9a902d72c",
+      "plus": 7,
+      "minus": 0
+    },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "20dc52ba594d75ab8a68a425096cf822146a6ac73f60c41a723512cd13ff11fd"
+      "sha256": "93d67b5d0e29dd0375ff1fb424d3e6a2ffda1b621d0b8e8b1c59df5b112a1940"
     },
     "src/systems/gfxCache.js": {
       "new": true,

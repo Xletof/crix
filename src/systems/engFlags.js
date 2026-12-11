@@ -16,11 +16,14 @@
 //   gfx      — Graphics geometry cache (systems/gfxCache.js): the pure part of Phaser's Graphics renderer (path
 //              points, Earcut triangulation) is computed once per distinct command buffer; every pipeline call is
 //              re-executed exactly. WebGL command stream byte-identical to the shipped renderer (lab judge).
+//   b2td     — B2 teardown subscriptions (b2Flagship.js; EFI-2's separately identified exception to the frozen B2
+//              source): the run's `destroy` subscription is taken back at shutdown instead of accumulating on the
+//              reused scene. Only meaningful with a B2 link (`b2=B`); a no-op elsewhere. NOT part of `efi2`.
 //
 // PACKAGES name a FIXED set of tokens, so a link's meaning never changes when later candidates arrive:
 //   efi2     — lc31 + hudtext + gfx (the EFI-2 engineering performance candidate)
-// Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`). Unknown tokens are ignored.
-const KNOWN = new Set(['lc31', 'hudtext', 'gfx']);
+// Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`, `?eng=efi2,b2td`). Unknown tokens are ignored.
+const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td']);
 const PACKAGES = { efi2: ['lc31', 'hudtext', 'gfx'] };
 let eng = new Set();
 

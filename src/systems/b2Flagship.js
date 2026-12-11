@@ -52,6 +52,7 @@ import { installB2Range } from './b2Range.js';
 import { installB2Super } from './b2Super.js';
 import { installB2PelletDiag } from './b2Pellets.js';
 import { installB2PelletDepth } from './b2PelletDepth.js';
+import { isEng } from './engFlags.js';
 
 /** Starting hypotheses. `&b2x.<key>=<number>` overrides one for a session. */
 export const B2_DEFAULTS = {
@@ -641,6 +642,12 @@ export function installB2(scene) {
     isoRestores.splice(0).reverse().forEach((f) => { try { f(); } catch (_) { /* */ } });   // last: every wrapper above has unwound
     rounds.length = 0; pending.clear();
     if (scene._b2 === api) scene._b2 = null;
+    // `?eng=b2td` (HANDOVER register #31; EFI-2's separately identified B2 exception): Phaser reuses the scene
+    // instance, so the `destroy` subscription below outlived every run's shutdown (destroy fires only when the game
+    // itself is destroyed, which play never does) and kept that run's whole install reachable. With the flag,
+    // whichever of the two fires first takes the other back. Every path play can reach runs teardown exactly once,
+    // with or without the flag; the one difference is at game destroy, where earlier runs' teardowns no longer re-run.
+    if (isEng('b2td')) { scene.events.off('shutdown', teardown); scene.events.off('destroy', teardown); }
   };
   scene.events.once('shutdown', teardown);
   scene.events.once('destroy', teardown);

@@ -1,0 +1,85 @@
+##### census v3
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4301/
+LISTENER CENSUS BY IDENTITY @ artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 | restarts 4 | candidates eng=lc31 ; eng=b2td ; eng=lc31,b2td
+
+cfg A shipped: stale handlers per run 0 → 86 → 95 → 104 → 113 | growth per restart: gameScene:destroy +1, gameScene:pause +1, gameScene:resume +1, gameScene:hack-success +1, gameScene:hack-fail +1, gameScene:hack-start +1, gameScene:hack-cancel +1, hudScene:shutdown +1, hudScene:resume +1
+   population-driven (reported, not compared): anims:remove 25/19/19/19/19
+PASS  cfg A shipped arm grows per restart (the census can see a leak)
+
+cfg A eng=lc31: stale handlers per run 0 → 77 → 77 → 77 → 77 | growth per restart: none | page errors 0
+PASS  cfg A eng=lc31: run 0 equals the shipped run 0 except 3 declared substitution(s)
+      substitution gameScene:destroy #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution gameScene:shutdown #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution hudScene:shutdown #13:
+        shipped:   ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+        candidate: ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+PASS  cfg A eng=lc31: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg A eng=lc31: DOM listeners at s_4 are the shipped arm's
+PASS  cfg A eng=lc31 (complete): zero growth on every event; every run's handler sequences equal run 0's
+
+cfg A eng=b2td: stale handlers per run 0 → 86 → 95 → 104 → 113 | growth per restart: gameScene:destroy +1, gameScene:pause +1, gameScene:resume +1, gameScene:hack-success +1, gameScene:hack-fail +1, gameScene:hack-start +1, gameScene:hack-cancel +1, hudScene:shutdown +1, hudScene:resume +1 | page errors 0
+PASS  cfg A eng=b2td: run 0 equals the shipped run 0 except 0 declared substitution(s)
+PASS  cfg A eng=b2td: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg A eng=b2td: DOM listeners at s_4 are the shipped arm's
+
+cfg A eng=lc31,b2td: stale handlers per run 0 → 77 → 77 → 77 → 77 | growth per restart: none | page errors 0
+PASS  cfg A eng=lc31,b2td: run 0 equals the shipped run 0 except 3 declared substitution(s)
+      substitution gameScene:destroy #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution gameScene:shutdown #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution hudScene:shutdown #13:
+        shipped:   ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+        candidate: ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+PASS  cfg A eng=lc31,b2td: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg A eng=lc31,b2td: DOM listeners at s_4 are the shipped arm's
+PASS  cfg A: lc31 and b2td are independent (per event, what each removes adds up to what both remove)
+PASS  cfg A (no B2): eng=b2td is the shipped arm in every sample and sequence
+
+cfg E shipped: stale handlers per run 0 → 87 → 97 → 107 → 117 | growth per restart: gameScene:destroy +2, gameScene:pause +1, gameScene:resume +1, gameScene:hack-success +1, gameScene:hack-fail +1, gameScene:hack-start +1, gameScene:hack-cancel +1, hudScene:shutdown +1, hudScene:resume +1
+   population-driven (reported, not compared): anims:remove 23/19/19/19/19
+PASS  cfg E shipped arm grows per restart (the census can see a leak)
+
+cfg E eng=lc31: stale handlers per run 0 → 78 → 79 → 80 → 81 | growth per restart: gameScene:destroy +1 | page errors 0
+PASS  cfg E eng=lc31: run 0 equals the shipped run 0 except 3 declared substitution(s)
+      substitution gameScene:destroy #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution gameScene:shutdown #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution hudScene:shutdown #13:
+        shipped:   ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+        candidate: ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+PASS  cfg E eng=lc31: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg E eng=lc31: DOM listeners at s_4 are the shipped arm's
+
+cfg E eng=b2td: stale handlers per run 0 → 86 → 95 → 104 → 113 | growth per restart: gameScene:destroy +1, gameScene:pause +1, gameScene:resume +1, gameScene:hack-success +1, gameScene:hack-fail +1, gameScene:hack-start +1, gameScene:hack-cancel +1, hudScene:shutdown +1, hudScene:resume +1 | page errors 0
+PASS  cfg E eng=b2td: run 0 equals the shipped run 0 except 0 declared substitution(s)
+PASS  cfg E eng=b2td: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg E eng=b2td: DOM listeners at s_4 are the shipped arm's
+
+cfg E eng=lc31,b2td: stale handlers per run 0 → 77 → 77 → 77 → 77 | growth per restart: none | page errors 0
+PASS  cfg E eng=lc31,b2td: run 0 equals the shipped run 0 except 3 declared substitution(s)
+      substitution gameScene:destroy #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution gameScene:shutdown #13:
+        shipped:   ()=>{i&&clearTimeout(i),i=null,u=0;try{p.time&&(p.time.timeScale=1),p.physics?.world&&(p.physics.world.timeScale=1),p.anims&&(p.anims.globalTimeScale=1)}catch{}}
+        candidate: ()=>{p.events.off("pause",b),p.events.off("resume",b),p.events.off("shutdown",s),p.events.off("destroy",s),M()}
+      substitution hudScene:shutdown #13:
+        shipped:   ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+        candidate: ()=>{for(const[w,C,R]of v)y.off(w,C,R);this.comboText=null,this._medalText=null,this._medalQueue=null,this._medalShowing=!1;for(const w of Object.values(this._overlays||{}))w.destroy();this._overlays=null,this._darkTweens=null,this.darknessOverlay=null,this.hackMinigame?.shutdown(),this.hackMinigame
+PASS  cfg E eng=lc31,b2td: no legitimate listener removed (run-0 handlers at s_4: only the run-0 copies of stopped leaks are gone)
+PASS  cfg E eng=lc31,b2td: DOM listeners at s_4 are the shipped arm's
+PASS  cfg E eng=lc31,b2td (complete): zero growth on every event; every run's handler sequences equal run 0's
+PASS  cfg E: lc31 and b2td are independent (per event, what each removes adds up to what both remove)
+
+all checks PASS
+rc=0
