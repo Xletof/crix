@@ -24,9 +24,22 @@
 // it is pinned byte for byte. `b0Scope` (tests/b0-scope.mjs) includes the open phase, so every suite that already
 // calls it checks the open phase too.
 //
+// AUTHORIZATIONS (v3, EFI-2 2026-12-11). A pin proves that content MATCHES the pin, not that anyone was allowed to
+// write it. So a frozen file may differ from SCOPE_END only by an AUTHORIZED DIFF recorded in
+// tests/scope-authorizations.json: the exact zero-context diff text against SCOPE_END, its sha256, the candidate it
+// carries and the HUMAN instruction that allowed it. The guard compares the file's current diff with that record:
+// one extra byte anywhere in the file (a new hunk, a widened hunk, a comment) is an EXPANSION and fails, whatever
+// the pin file says, and `--pin` refuses to pin it. Only `--authorize`, run on an explicit HUMAN instruction naming
+// the file, writes a record; every run prints every authorization with its reference, and a record whose text does
+// not hash to its sha256 fails (an edited hash cannot stand in for edited text).
+//
 // CLI:  node tests/scope-ledger.mjs           report the open phase (exit 1 if not clean)
 //       node tests/scope-ledger.mjs --pin     write tests/scope-pins.json from the current tree (refuses frozen
-//                                             files); review the src diff before committing the pins
+//                                             files, and authorized files whose diff is not exactly the authorized
+//                                             one); review the src diff before committing the pins
+//       node tests/scope-ledger.mjs --authorize=<file> --by="<HUMAN instruction>" --candidates="<flags>"
+//                                             record the file's CURRENT diff as authorized. Only on an explicit HUMAN
+//                                             instruction naming that file; the record is reviewed in the commit
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -59,19 +72,21 @@ export const FROZEN_LIVE = [
   'src/systems/rosterPaint.js', 'src/systems/rosterWeaponFx.js', 'src/systems/shieldContact.js',
   'src/systems/visualPilot.js', 'src/systems/vpHangar.js', 'src/systems/vpPaint.js',
 ];
-// FROZEN_LIVE files that carry an opt-in engineering candidate (EFI, 2026-12-10). Flag off, each is proven identical
-// to feaca08 by the lab's three judges (docs/evidence/efi/raw/gates/). HUMAN DECISION PENDING: accept these exact
-// pinned contents in formerly frozen files, or revert the candidates and empty this list.
-export const CANDIDATE_EXCEPTIONS = {
-  'src/scenes/GameScene.js': '?eng=lc31 (terminal listeners released at shutdown)',
-  'src/systems/HUD.js': '?eng=lc31 (shutdown / resume handlers) and ?eng=hudtext (hp readout colour set only when due)',
-  'src/systems/juice.js': '?eng=lc31 (hitstop listeners released at shutdown)',
-};
+// HUMAN-authorized exceptions to the freeze (tests/scope-authorizations.json). EFI (2026-12-10) put opt-in candidates
+// into three FROZEN_LIVE files; the EFI-2 brief (2026-12-11, §1) accepted them for those reviewed engineering
+// candidates ONLY. Each record holds the exact authorized diff; nothing else in those files may change.
+const AUTH_FILE = (root) => path.join(root, 'tests', 'scope-authorizations.json');
+export function loadAuthorizations(root = path.resolve(HERE, '..')) {
+  const f = AUTH_FILE(root);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { version: 1, scopeEnd: SCOPE_END, authorizations: {} };
+}
+// Kept for callers that print it: file -> the candidate(s) its authorization covers.
+export const CANDIDATE_EXCEPTIONS = Object.fromEntries(Object.entries(loadAuthorizations().authorizations || {}).map(([f, a]) => [f, a.candidates]));
 const inList = (f, list) => list.some((p) => f === p || f.startsWith(p + '/'));
 /** Why a file can never be pinned ('' when it can). */
 export function frozenReason(f) {
   if (NEVER_PIN.some((re) => re.test(f))) return 'NEVER_PIN';
-  if (inList(f, FROZEN_LIVE) && !CANDIDATE_EXCEPTIONS[f]) return 'FROZEN_LIVE (held byte-identical by the phase suites)';
+  if (inList(f, FROZEN_LIVE)) return 'FROZEN_LIVE (held byte-identical by the phase suites)';
   return '';
 }
 
@@ -81,6 +96,24 @@ const DIFF = 'diff --no-renames --no-color --no-ext-diff --no-textconv';
 const sh = (cmd, root) => execSync(cmd, { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 });
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+/** The file's diff against SCOPE_END, zero context, without the `index` line (blob ids): the authorized unit. */
+export function authDiff(root, f) {
+  // hunk-header trailing context (the "function name" git guesses) depends on git's version and attributes: dropped
+  return sh(`${GIT}${DIFF} -U0 ${SCOPE_END} -- ${q(f)}`, root).split('\n').filter((l) => !/^index /.test(l))
+    .map((l) => l.replace(/^(@@ [^@]+ @@).*$/, '$1')).join('\n');
+}
+/** Check an authorization record's integrity and the file's current diff against it. '' when it holds. */
+export function authorizationProblem(root, f, a) {
+  if (!a || typeof a.diff !== 'string') return 'no authorization record';
+  if (sha(a.diff) !== a.sha256) return 'authorization record altered (its diff text does not hash to its sha256)';
+  if (!a.by || !a.candidates) return 'authorization record has no HUMAN reference or candidate';
+  const cur = authDiff(root, f);
+  if (sha(cur) !== a.sha256) {
+    const want = new Set(a.diff.split('\n')), extra = cur.split('\n').filter((l) => /^[+-][^+-]/.test(l) && !want.has(l));
+    return `differs from its HUMAN authorization (${a.candidates}): the exception would expand${extra.length ? `; unauthorized lines: ${extra.slice(0, 3).map((l) => JSON.stringify(l.slice(0, 80))).join(', ')}` : ''}`;
+  }
+  return '';
+}
 
 /** The open phase as it is: { file: { sha256, plus, minus } | { new:true, sha256 } | { deleted:true } } */
 export function openPhaseDiff(root = process.cwd() + '/') {
@@ -107,9 +140,12 @@ export function openPhaseScope(root = process.cwd() + '/') {
   const bad = [];
   if (pins.scopeEnd && pins.scopeEnd !== SCOPE_END) bad.push(`pin file is for ${pins.scopeEnd}, ledger closes at ${SCOPE_END}`);
   if (pins.version !== 2 && Object.keys(pins.files || {}).length) bad.push('pin file is not version 2 (whole-content pins): re-pin');
+  const auth = loadAuthorizations(root);
+  if (auth.scopeEnd && auth.scopeEnd !== SCOPE_END) bad.push(`authorizations are for ${auth.scopeEnd}, ledger closes at ${SCOPE_END}`);
   for (const f of Object.keys(cur)) {
-    const why = frozenReason(f);
-    if (why) { bad.push(`${f}: frozen file (${why}) changed since ${SCOPE_END}`); continue; }
+    const why = frozenReason(f), a = auth.authorizations?.[f];
+    if (why && !a) { bad.push(`${f}: frozen file (${why}) changed since ${SCOPE_END}`); continue; }
+    if (a) { const prob = cur[f].deleted || cur[f].new ? 'an authorization covers edits only' : authorizationProblem(root, f, a); if (prob) { bad.push(`${f}: ${prob}`); continue; } }
     const p = pins.files?.[f];
     if (!p) { bad.push(`${f}: changed since ${SCOPE_END} and not pinned`); continue; }
     const c = cur[f];
@@ -118,10 +154,11 @@ export function openPhaseScope(root = process.cwd() + '/') {
     if (c.sha256 !== p.sha256) bad.push(`${f}: content differs from its pin (${c.new ? 'new file' : `now +${c.plus} -${c.minus} vs ${SCOPE_END}, pinned +${p.plus} -${p.minus}`})`);
   }
   for (const f of Object.keys(pins.files || {})) if (!cur[f]) bad.push(`${f}: pinned but unchanged since ${SCOPE_END} (stale pin)`);
+  for (const f of Object.keys(auth.authorizations || {})) if (!cur[f]) bad.push(`${f}: authorized but unchanged since ${SCOPE_END} (stale authorization: remove it)`);
   const files = Object.keys(cur);
   const lines = files.reduce((n, f) => n + (cur[f].plus || 0) + (cur[f].minus || 0), 0);
-  const exceptions = files.filter((f) => CANDIDATE_EXCEPTIONS[f]);
-  const exc = exceptions.length ? `; ${exceptions.length} formerly frozen file(s) carry pinned candidates (HUMAN decision pending): ${exceptions.map((f) => `${f.replace(/^src\/(systems|scenes)\//, '')} ${CANDIDATE_EXCEPTIONS[f]}`).join('; ')}` : '';
+  const exceptions = files.filter((f) => auth.authorizations?.[f]);
+  const exc = exceptions.length ? `; ${exceptions.length} frozen file(s) differ only by their authorized diff: ${exceptions.map((f) => `${f.replace(/^src\/(systems|scenes|entities)\//, '')} [${auth.authorizations[f].candidates} — ${auth.authorizations[f].by}]`).join('; ')}` : '';
   return { ok: bad.length === 0, files, lines, exceptions, bad, detail: bad.length ? bad.join(' | ') : `open phase since ${SCOPE_END} (${pins.phase || 'no phase'}): ${files.length} files, ${lines} changed lines, all pinned byte for byte${exc}` };
 }
 
@@ -130,12 +167,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const PINS = pinsOf(root);
   if (process.argv.includes('--pin')) {
     const cur = openPhaseDiff(root);
-    const refused = Object.keys(cur).filter((f) => frozenReason(f));
-    if (refused.length) { console.error(`REFUSED: frozen files changed since ${SCOPE_END}: ${refused.map((f) => `${f} (${frozenReason(f)})`).join(', ')}`); process.exit(2); }
+    const auth = loadAuthorizations(root);
+    const refused = Object.keys(cur).map((f) => {
+      const a = auth.authorizations?.[f];
+      if (a) { const prob = authorizationProblem(root, f, a); return prob ? `${f} (${prob})` : null; }
+      return frozenReason(f) ? `${f} (${frozenReason(f)})` : null;
+    }).filter(Boolean);
+    if (refused.length) { console.error(`REFUSED: frozen files changed since ${SCOPE_END} beyond any HUMAN authorization: ${refused.join(', ')}`); process.exit(2); }
     const prev = fs.existsSync(PINS) ? JSON.parse(fs.readFileSync(PINS, 'utf8')) : {};
     const phase = process.argv.find((a) => a.startsWith('--phase='))?.slice(8) || prev.phase || 'unnamed open phase';
     fs.writeFileSync(PINS, JSON.stringify({ scopeEnd: SCOPE_END, version: 2, phase, files: cur }, null, 2) + '\n');
     console.log(`pinned ${Object.keys(cur).length} files into ${path.relative(root, PINS)} — review its diff before committing`);
+  } else if (process.argv.some((a) => a.startsWith('--authorize='))) {
+    const f = process.argv.find((a) => a.startsWith('--authorize=')).slice(12);
+    const by = process.argv.find((a) => a.startsWith('--by='))?.slice(5);
+    const candidates = process.argv.find((a) => a.startsWith('--candidates='))?.slice(13);
+    if (!by || !candidates) { console.error('REFUSED: --authorize needs --by="<the HUMAN instruction>" and --candidates="<flags>"'); process.exit(2); }
+    const cur = openPhaseDiff(root)[f];
+    if (!cur || cur.new || cur.deleted) { console.error(`REFUSED: ${f} has no edit against ${SCOPE_END} to authorize`); process.exit(2); }
+    const diff = authDiff(root, f);
+    const auth = loadAuthorizations(root);
+    auth.version = 1; auth.scopeEnd = SCOPE_END; auth.authorizations = auth.authorizations || {};
+    auth.authorizations[f] = { by, candidates, recordedAt: new Date().toISOString(), plus: cur.plus, minus: cur.minus, sha256: sha(diff), diff };
+    fs.writeFileSync(AUTH_FILE(root), JSON.stringify(auth, null, 2) + '\n');
+    console.log(`AUTHORIZED ${f}: +${cur.plus} -${cur.minus} against ${SCOPE_END} [${candidates}] by: ${by}\nThis records a HUMAN decision. Commit it only on that explicit instruction; the diff is in tests/scope-authorizations.json.`);
   } else {
     const r = openPhaseScope(root);
     console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.detail}`);

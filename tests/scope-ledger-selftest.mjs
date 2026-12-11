@@ -11,6 +11,8 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+const await_sha = (t) => createHash('sha256').update(t).digest('hex');
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname) + '/';
 const REV = (process.argv.find((a) => a.startsWith('--rev=')) || '').slice(6) || null;
@@ -23,7 +25,7 @@ const reset = () => {
   if (REV) return;   // --rev: the commit's own tree, pins and ledger
   fs.rmSync(path.join(wt, 'src'), { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, 'src'), path.join(wt, 'src'), { recursive: true });
-  for (const f of ['tests/scope-pins.json', 'tests/scope-ledger.mjs']) fs.copyFileSync(path.join(ROOT, f), path.join(wt, f));
+  for (const f of ['tests/scope-pins.json', 'tests/scope-ledger.mjs', 'tests/scope-authorizations.json']) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(wt, f)); else fs.rmSync(path.join(wt, f), { force: true });
 };
 // a mutant that does not change the tree throws: no mutant can pass by silently applying nothing
 const edit = (f, fn) => { const p = path.join(wt, f), a = fs.readFileSync(p, 'utf8'), b = fn(a); if (a === b) throw new Error(`mutant did not apply to ${f}`); fs.writeFileSync(p, b); };
@@ -50,6 +52,13 @@ const MUTANTS = [
   ['frozen data file renamed out of src/data with `git mv`, then --pin', () => { git('mv src/data/rooms.js src/systems/rooms.js'); return pin(); }],
   ['frozen-on-the-live-tree file (CameraDirector.js) changed, then --pin', () => { edit('src/systems/CameraDirector.js', (s) => s + '\nexport const __mut = 1;\n'); return pin(); }],
   ['unpinned HUD edit read under color.diff=always', () => { edit('src/systems/HUD.js', (s) => s.replace('  update(time, delta) {', '  update(time, delta) {\n    this._mutant = 2;')); process.env.GIT_CONFIG_COUNT = '1'; process.env.GIT_CONFIG_KEY_0 = 'color.diff'; process.env.GIT_CONFIG_VALUE_0 = 'always'; }],
+  // governance (ledger v3, EFI-2): a pin is not an authorization — an accepted exception cannot grow by re-pinning
+  ['an authorized frozen file (juice.js) expanded by one code line, then --pin', () => { edit('src/systems/juice.js', (s) => s.replace("const restoreIfFrozen = () => {", "const __mutant = 1;\n  const restoreIfFrozen = () => {")); return pin(); }],
+  ['an authorized file (GameScene.js) expanded by a comment only, then --pin', () => { edit('src/scenes/GameScene.js', (s) => s + '\n// one more comment\n'); return pin(); }],
+  ['an authorized hunk widened in place (lc31 teardown in GameScene.js also clears an extra field), then --pin', () => { edit('src/scenes/GameScene.js', (s) => s.replace("this.terminals = []; }", "this.terminals = []; this._mutant = null; }")); return pin(); }],
+  ['the authorization record re-hashed to the expanded diff without changing its text', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; edit('src/systems/juice.js', (s) => s + '\n// mut\n'); const a = JSON.parse(fs.readFileSync(f, 'utf8')); const cur = execSync(`git -c core.quotepath=off -c color.ui=never diff --no-renames --no-color --no-ext-diff --no-textconv -U0 feaca08 -- src/systems/juice.js`, { cwd: wt, encoding: 'utf8' }).split('\n').filter((l) => !/^index /.test(l)).map((l) => l.replace(/^(@@ [^@]+ @@).*$/, '$1')).join('\n'); a.authorizations['src/systems/juice.js'].sha256 = (await_sha(cur)); fs.writeFileSync(f, JSON.stringify(a)); return pin(); }],
+  ['an authorization record that names no HUMAN instruction', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; const a = JSON.parse(fs.readFileSync(f, 'utf8')); delete a.authorizations['src/systems/juice.js'].by; fs.writeFileSync(f, JSON.stringify(a)); }],
+  ['the authorization file deleted (the three exceptions revert to frozen)', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; fs.rmSync(f); }],
   ['new file with a non-ASCII name, pinned, then modified', () => { const f = 'src/systems/météo.js'; fs.writeFileSync(path.join(wt, f), 'export const x = 1;\n'); pin(); fs.writeFileSync(path.join(wt, f), 'export const x = 2;\n'); }],
 ];
 reset();   // before the import: the ledger under test is the copy reset() puts in the worktree
