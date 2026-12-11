@@ -42,7 +42,7 @@ async function measure(browser, c, w, armSpec) {
   const r = await run(page, { kind: w, ticks: TICKS, render: true, state: true, timing: true });
   const ev = await traceStop(tr);
   r.gc = gcStats(ev);
-  r.gcStats = await page.evaluate(() => window.__gcStats || null);
+  r.gcStats = await page.evaluate(() => (window.__gcStats || (window.__crixGfxCache ? (() => { const s = window.__crixGfxCache(); return { ...s, hit: s.hits, miss: s.misses + s.bypass, compiled: s.compiles }; })() : null)));
   r.errs = page.__errs; await ctx.close();
   return r;
 }

@@ -13,12 +13,20 @@
 //              font loading state changed (Phaser's setColor always redraws the canvas and re-uploads the texture:
 //              ~1 upload per frame with identical pixels). setScale is untouched (it does not redraw).
 //
-// Unknown tokens are ignored.
-const KNOWN = new Set(['lc31', 'hudtext']);
+//   gfx      — Graphics geometry cache (systems/gfxCache.js): the pure part of Phaser's Graphics renderer (path
+//              points, Earcut triangulation) is computed once per distinct command buffer; every pipeline call is
+//              re-executed exactly. WebGL command stream byte-identical to the shipped renderer (lab judge).
+//
+// PACKAGES name a FIXED set of tokens, so a link's meaning never changes when later candidates arrive:
+//   efi2     — lc31 + hudtext + gfx (the EFI-2 engineering performance candidate)
+// Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`). Unknown tokens are ignored.
+const KNOWN = new Set(['lc31', 'hudtext', 'gfx']);
+const PACKAGES = { efi2: ['lc31', 'hudtext', 'gfx'] };
 let eng = new Set();
 
 export function setEng(raw) {
-  eng = new Set(String(raw || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => KNOWN.has(s)));
+  const toks = String(raw || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  eng = new Set(toks.flatMap((t) => PACKAGES[t] || [t]).filter((s) => KNOWN.has(s)));
 }
 export function isEng(token) { return eng.has(token); }
 export function engTokens() { return [...eng]; }

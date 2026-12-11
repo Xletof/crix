@@ -163,6 +163,48 @@ const listen = (server, port) => new Promise((ok, bad) => { server.once('error',
 
 export { viteBuild, hashDir };
 
+// A MUTANT build: the working tree with source patches applied, built in a private copy (the repository is never
+// edited). Used to prove that a judge rejects a deliberately broken candidate. patches: [{ file, find, replace }];
+// every `find` must occur exactly once, or the mutant is refused (a patch that silently does nothing proves nothing).
+// A private copy of the working tree's served parts with `patches` applied; caller removes it (or exit does).
+export function makePatchedTree(name, patches) {
+  fs.mkdirSync(ART_DIR, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(ART_DIR, `.mut-${name}-`));
+  worktrees.add(tmp);
+  for (const part of ['src', 'public', 'index.html', 'vite.config.js', 'package.json', 'package-lock.json', 'tests/exp']) {
+    const from = path.join(REPO, part); if (!fs.existsSync(from)) continue;
+    fs.cpSync(from, path.join(tmp, part), { recursive: true });
+  }
+  fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(tmp, 'node_modules'));
+  for (const pt of patches) {
+    const f = path.join(tmp, pt.file), text = fs.readFileSync(f, 'utf8');
+    const n = text.split(pt.find).length - 1;
+    if (n !== 1) refuse(`mutant ${name}: patch target occurs ${n} times in ${pt.file} (must be exactly once)`);
+    fs.writeFileSync(f, text.replace(pt.find, pt.replace));
+  }
+  return { dir: tmp, remove: () => { fs.rmSync(tmp, { recursive: true, force: true }); worktrees.delete(tmp); } };
+}
+
+export async function buildPatched(name, patches, { log = console.error } = {}) {
+  const st = repoState();
+  const pt = makePatchedTree(name, patches), tmp = pt.dir;
+  try {
+    const srcHash = hashTree(tmp).hash;
+    if (srcHash === st.srcHash) refuse(`mutant ${name} changes nothing`);
+    const id = `mut-${name}-${srcHash.slice(0, 8)}`;
+    const dir = path.join(ART_DIR, id), dist = path.join(dir, 'dist');
+    if (fs.existsSync(path.join(dir, 'identity.json'))) { const art = { dir, dist, identity: JSON.parse(fs.readFileSync(path.join(dir, 'identity.json'), 'utf8')) }; verifyArtifact(art); return art; }
+    fs.mkdirSync(dir, { recursive: true });
+    log(`[identity] building mutant ${name} …`);
+    await viteBuild(tmp, dist, `${id} lab`);
+    const d = hashDir(dist);
+    const identity = { kind: 'artifact', id, rev: `WORKTREE+mutant:${name}`, sha: st.head, srcHash, dirty: true, mutant: { name, patches }, deps: depVersions(REPO), builtAt: new Date().toISOString(), distHash: d.hash, distFiles: d.files };
+    fs.writeFileSync(path.join(dir, 'identity.json'), JSON.stringify(identity, null, 2));
+    setReadOnly(dist);
+    return { dir, dist, identity };
+  } finally { pt.remove(); }
+}
+
 export async function serveArtifact(art, { port }) {
   verifyArtifact(art);
   const root = art.dist;

@@ -22,7 +22,8 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildArtifact, serveArtifact, startDevServer, requireIdentity, verifyArtifact, IdentityError, short } from '../exp/identity.mjs';
+import { buildArtifact, buildPatched, serveArtifact, startDevServer, requireIdentity, verifyArtifact, IdentityError, short } from '../exp/identity.mjs';
+import { SRC_MUTANTS } from './src-mutants.mjs';
 
 // Legacy names kept for callers; both now resolve through openBuild (identity-checked).
 export const DEV = 'dev';
@@ -38,7 +39,7 @@ export const CFG = {
   E: { name: 'B2-R10 approved package', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1&b2ud=1` },
 };
 export const WORK = {
-  idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' },
+  idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' }, gfxbound: { enc: '' },
   dense: { enc: 'encdbg=swarmTide&room=hangar&sector=8' },
   super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' }, regen: { enc: '' },
 };
@@ -50,6 +51,7 @@ export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, '
 //   <rev>         a production artifact of a commit, built from a clean worktree (e.g. feaca08, HEAD~2)
 //   dev           a fresh in-process Vite dev server on this repository (unbundled modules: readable profiles)
 //   http://…      an external server, accepted only if it reports its identity
+//   mutant:<name> the working tree with a deliberately broken source patch (tests/lab/src-mutants.mjs)
 // Servers run in this process on their own ports and die with it. A server that cannot say what it serves is
 // refused. recheck() after the measurement confirms the build did not change while it was measured.
 const opened = new Map();
@@ -64,9 +66,11 @@ async function freePortServe(fn) {
 export async function openBuild(spec = 'WORKTREE') {
   spec = String(spec);
   if (opened.has(spec)) return opened.get(spec);
+  for (const b of opened.values()) if (b.url === spec) return b;   // a URL this process already serves and identified
   let b;
   if (/^https?:/.test(spec)) b = { url: spec, identity: await requireIdentity(spec, { fresh: true }), close: async () => {} };
   else if (spec === 'dev') { const d = await freePortServe((port) => startDevServer({ port })); b = { url: d.url, identity: await requireIdentity(d.url, { fresh: true }), close: d.close }; }
+  else if (spec.startsWith('mutant:')) { const m = SRC_MUTANTS[spec.slice(7)]; if (!m) throw new IdentityError(`unknown source mutant ${spec}`); const art = await buildPatched(spec.slice(7), m.patches); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
   else { const art = await buildArtifact(spec.replace(/^rev:/, '')); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
   b.spec = spec; b.label = short(b.identity);
   console.error(`[lab] ${spec} → ${b.label} at ${b.url}`);
@@ -324,9 +328,54 @@ export async function run(page, o) {
         for (const g2 of [...(gs.hostileBullets || []), gs.playerBullets, gs.playerRifleBullets, gs.playerSuperBullets]) for (const bb of g2?.getChildren?.() || []) if (bb.active) bb.kill?.();
         P.hp = Math.max(1, P.hp - P.hpMax * 0.3); P.lastHurtAt = gs.time.now; gs.events.emit('player-hp-changed');
       }
+      if (kind === 'gfxbound') gfxBound(i);
       if (kind === 'restart' && i > 0 && i % Math.floor(ticks / 6) === 0 && restarts.length < 5) {
         restarts.push(i); g.scene.stop('HUD'); g.scene.stop('Game'); g.scene.start('Game', { mode: 'endless', seed: 4242 });
       }
+    };
+    // ── gfxbound: BOUNDARY CASES for the Graphics geometry cache (EFI-2 W1). Lab-only objects added to the Game
+    // scene: static, alternating, every-frame-dynamic, signed-zero toggles, SAVE/RESTORE, gradients, animated alpha,
+    // a transformed Container, a second camera with alpha, a geometry mask, empty buffers, create/destroy churn, a
+    // custom pipeline overriding batchFillPath, an over-limit buffer, an unknown opcode and a non-numeric operand.
+    // Deterministic (no Math.random). Both arms run it identically; only the renderer path differs.
+    const GB = {};
+    const gfxBound = (i) => {
+      const gs = gsOf(); if (!gs?.player) return;
+      const P = window.Phaser, px = gs.player.x, py = gs.player.y;
+      if (i === 2) {
+        const MP = P.Renderer.WebGL.Pipelines.MultiPipeline;
+        class LabFill extends MP { batchFillPath(path, cm, pm) { return super.batchFillPath(path.map((q) => ({ x: q.x, y: q.y + 3, width: q.width })), cm, pm); } }
+        if (!g.renderer.pipelines.has('LabFill')) g.renderer.pipelines.add('LabFill', new LabFill({ game: g, name: 'LabFill' }));
+        const mk = (x, y, sf = 1) => gs.add.graphics({ x, y }).setScrollFactor(sf).setDepth(5000);
+        GB.stat = mk(px - 120, py - 160); GB.stat.fillStyle(0x3366cc, 0.8).fillRoundedRect(0, 0, 80, 40, 10).lineStyle(3, 0xffffff, 0.9).strokeCircle(40, 20, 18);
+        GB.alt = mk(px + 40, py - 160); GB.dyn = mk(px - 120, py + 120); GB.negz = mk(0, 0, 0); GB.save = mk(px + 40, py + 120);
+        GB.grad = mk(px - 200, py); GB.alpha = mk(px + 120, py); GB.alpha.fillStyle(0xffcc00, 1).fillCircle(0, 0, 22).lineStyle(4, 0x00ffff, 1).strokeEllipse(0, 0, 60, 30);
+        GB.grad.fillGradientStyle(0xff0000, 0x00ff00, 0x0000ff, 0xffffff, 1, 0.5, 0.8, 0.2).fillRect(0, 0, 60, 60).lineGradientStyle(4, 0xff00ff, 0x00ffff, 0xffff00, 0x000000, 0.9).strokeRect(-4, -4, 68, 68);
+        GB.cont = gs.add.container(px, py - 60).setDepth(5000); const cg = gs.make.graphics({ x: 10, y: 0 }, false); cg.fillStyle(0x88ff88, 0.7).fillTriangle(0, 0, 30, 10, 5, 25).lineStyle(2, 0xffffff, 1).strokeTriangle(0, 0, 30, 10, 5, 25).fillPoints([{ x: 0, y: 30 }, { x: 20, y: 40 }, { x: 10, y: 60 }, { x: -10, y: 45 }], true); GB.cont.add(cg);
+        GB.maskShape = gs.make.graphics({}, false); GB.maskShape.fillStyle(0xffffff, 1).fillCircle(px, py, 70);
+        GB.masked = mk(px - 90, py - 90); GB.masked.fillStyle(0xaa22ff, 0.6).fillRect(0, 0, 180, 180); GB.masked.setMask(GB.maskShape.createGeometryMask());
+        GB.custom = mk(px + 150, py - 120); GB.custom.setPipeline('LabFill'); GB.custom.fillStyle(0xff8800, 0.9).fillCircle(0, 0, 16).fillRoundedRect(20, -10, 40, 20, 6);
+        GB.huge = mk(px - 40, py + 200); GB.huge.lineStyle(1, 0x999999, 0.3); for (let k = 0; k < 1400; k++) GB.huge.strokeCircle((k % 40) * 3, Math.floor(k / 40) * 3, 2);
+        GB.odd = mk(px + 200, py + 60); GB.odd.fillStyle(0x66ccff, 1).fillCircle(0, 0, 10); GB.odd.commandBuffer.push(12); GB.odd.fillCircle(20, 0, 8);
+        GB.str = mk(px + 230, py + 60); GB.str.fillStyle(0xcc66ff, 1); GB.str.commandBuffer.push(1, 5, '0', '0', 4, '20', '0', 4, '10', '15', 8);
+        GB.cam = gs.cameras.add(20, 120, 160, 200).setAlpha(0.6).setZoom(0.5).setName('labcam'); GB.cam.startFollow?.call(GB.cam, gs.player);
+      }
+      if (!GB.stat) return;
+      // alternating buffer (A for 10 frames, then B)
+      if (i % 10 === 0) { GB.alt.clear(); if ((i / 10) % 2) GB.alt.fillStyle(0x22cc88, 0.9).fillCircle(20, 20, 18); else GB.alt.fillStyle(0xcc2288, 0.9).fillRoundedRect(0, 0, 40, 40, 8); }
+      // dynamic: changes every frame
+      GB.dyn.clear(); GB.dyn.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 6 + (i % 40)).lineStyle(2, 0xff0000, 1).lineBetween(0, 0, i % 50, 25);
+      // redrawn identically every frame (clear + same commands)
+      GB.stat.clear(); GB.stat.fillStyle(0x3366cc, 0.8).fillRoundedRect(0, 0, 80, 40, 10).lineStyle(3, 0xffffff, 0.9).strokeCircle(40, 20, 18);
+      // signed zero: the same geometry with -0 / +0 operands, toggling every 7 frames; at the screen origin, no scroll
+      { const z = Math.floor(i / 7) % 2 ? -0 : 0; GB.negz.clear(); GB.negz.fillStyle(0xffffff, 1).fillTriangle(z, z, 40, z, z, 40).lineStyle(4, 0xff0000, 1).beginPath().moveTo(z, z).lineTo(z, 60).strokePath().fillStyle(0x00ff00, 1).fillRect(z, z, 8, 8); GB.negz.arc(z, z, 20, z, Math.PI / 2, false); GB.negz.fillPath(); }
+      // SAVE / RESTORE (declined by the cache): transform inside, a draw after the restore
+      if (i % 20 === 0) { GB.save.clear(); GB.save.fillStyle(0xffffff, 0.8); GB.save.save(); GB.save.translateCanvas(20 + (i % 60) / 3, 0); GB.save.rotateCanvas(0.3); GB.save.fillRect(0, 0, 20, 10); GB.save.restore(); GB.save.fillRect(0, 20, 20, 10); }
+      GB.alpha.setAlpha(0.2 + 0.8 * ((i % 60) / 60));
+      GB.cont.setRotation(i * 0.03).setScale(1 + 0.3 * Math.sin(i * 0.05));
+      if (i % 25 === 0) { GB.empty?.destroy(); GB.empty = null; }
+      if (i % 25 === 5) { GB.empty = gs.add.graphics({ x: px - 60, y: py + 60 }).setDepth(5000); GB.empty.fillStyle(0x00ffaa, 0.7).fillCircle(0, 0, 9); }
+      if (GB.empty && i % 25 === 15) GB.empty.clear();   // an empty buffer for the rest of its life
     };
     const after = () => { const P = gsOf()?.player; if (kind === 'regen') return; if (P) { P.hp = P.hpMax; if (!P.alive) { P.alive = true; P.setActive(true).setVisible(true).setAlpha(1); } } };
     // ── per-frame instruments ──

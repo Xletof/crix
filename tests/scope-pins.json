@@ -1,11 +1,11 @@
 {
   "scopeEnd": "feaca08",
   "version": 2,
-  "phase": "EFI — Engineering Foundation Initiative: opt-in ?eng= candidates (lc31, hudtext) and ?perf recorder",
+  "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx; package efi2; ?perf recorder)",
   "files": {
     "src/scenes/BootScene.js": {
-      "sha256": "10cd9fbdefdec694613cfceeb9f25a7d19701ff9ecd160cebc513b815e359196",
-      "plus": 7,
+      "sha256": "39afe6ee522eddc961148d343e36355465ed3268c003560dc5016d34a86a6940",
+      "plus": 10,
       "minus": 0
     },
     "src/scenes/GameScene.js": {
@@ -20,7 +20,11 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "38a029022b467d9bafbd8ea92486017043b8294101fd1609af1de6a0df7defb1"
+      "sha256": "20dc52ba594d75ab8a68a425096cf822146a6ac73f60c41a723512cd13ff11fd"
+    },
+    "src/systems/gfxCache.js": {
+      "new": true,
+      "sha256": "ea17abf2f6ef12feb54f4141590c367ba9a83ad0af02797f296b70c7521baf1a"
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",

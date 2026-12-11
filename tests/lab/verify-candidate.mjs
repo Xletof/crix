@@ -22,6 +22,11 @@ const PROTO = opt('proto', null), FLAG = opt('flag', null);
 // that a build with candidates compiled in but switched off is identical to the build before it.
 const VSBASE = String(opt('vs-base', BASE));
 const mutants = opt('mutants', '') ? String(opt('mutants')).split(',') : [];
+// --src-mutants=a,b: deliberately broken builds of the candidate's REAL source (tests/lab/src-mutants.mjs), run with
+// the same flag; each must be REJECTED by at least one judge.
+const srcMutants = opt('src-mutants', '') ? String(opt('src-mutants')).split(',') : [];
+// --work-extra=kind: a lab workload not in WORK (e.g. gfxbound, defined in lab.mjs run()).
+
 // --judges=state,px: which judges must agree. Default all three. A candidate that legitimately removes redundant
 // GL work (an identical texture re-upload) changes the GL stream by construction, so it is judged on state and
 // pixels (with --pixels), and the GL difference is reported, not hidden.
@@ -34,7 +39,7 @@ async function arm(browser, c, w, { proto = null, mutate = null, flag = null, ur
   const protos = proto ? [[PROTOS[proto], { mutate }]] : [];
   const { ctx, page } = await boot(browser, { base: url, q, glDigest: GLON, protos });
   const r = await run(page, { kind: w, ticks: TICKS, render: true, state: true, gl: GLON, pixels: PIX });
-  r.stats = await page.evaluate(() => ({ gc: window.__gcStats || null, gcErr: window.__gcErr || null }));
+  r.stats = await page.evaluate(() => ({ gc: (window.__gcStats || (window.__crixGfxCache ? (() => { const s = window.__crixGfxCache(); return { ...s, hit: s.hits, miss: s.misses + s.bypass, compiled: s.compiles }; })() : null)), gcErr: window.__gcErr || null }));
   r.errs = page.__errs; await ctx.close();
   return r;
 }
@@ -56,7 +61,13 @@ for (const w of works) for (const c of cfgs) {
   const tex = (r) => (r.pc.reduce((a, x) => a + x.tex, 0) / r.pc.length).toFixed(2);
   if (!ok) fail++;
   const s = cand.stats.gc;
-  console.log(`${ok ? 'EQUIVALENT' : 'DIFFERENT '}  ${c} ${w}: ${fmt(d)} | gl calls/frame ${(base.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)} → ${(cand.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)}, tex uploads/frame ${tex(base)} → ${tex(cand)} | ${s ? `cache hit ${(100 * s.hit / Math.max(1, s.hit + s.miss)).toFixed(1)}% (${s.hit}/${s.hit + s.miss}), compiled ${s.compiled}` : ''}${cand.stats.gcErr ? ' ERR ' + cand.stats.gcErr : ''} | errs ${base.errs.length}/${cand.errs.length}${cand.labErr ? ' LABERR ' + cand.labErr : ''}`);
+  console.log(`${ok ? 'EQUIVALENT' : 'DIFFERENT '}  ${c} ${w}: ${fmt(d)} | gl calls/frame ${(base.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)} → ${(cand.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)}, tex uploads/frame ${tex(base)} → ${tex(cand)} | ${s ? `cache hit ${(100 * s.hit / Math.max(1, s.hit + s.miss)).toFixed(1)}% (${s.hit}/${s.hit + s.miss}), compiled ${s.compiled}${s.declineReasons ? `, bypass ${s.bypass}, pipeline fallback ${s.pipelineFallback}, declined ${JSON.stringify(s.declineReasons)}, live entries ${s.entries}, cached points ${s.points}` : ''}` : ''}${cand.stats.gcErr ? ' ERR ' + cand.stats.gcErr : ''} | errs ${base.errs.length}/${cand.errs.length}${cand.labErr ? ' LABERR ' + cand.labErr : ''}`);
+  for (const m of srcMutants) {
+    const mut = await arm(browser, c, w, { flag: FLAG, url: (await openBuild(`mutant:${m}`)).url });
+    const dm = judge(base, mut), caught = dm.st >= 0 || dm.gl >= 0 || dm.px >= 0;
+    if (!caught) mutantEscapes++;
+    console.log(`   src mutant ${m.padEnd(13)} ${caught ? 'REJECTED' : 'ESCAPED '}: ${fmt(dm)}`);
+  }
   for (const m of mutants) {
     const mut = await arm(browser, c, w, { proto: PROTO, mutate: m, flag: FLAG });
     const dm = judge(base, mut), caught = dm.st >= 0 || dm.gl >= 0 || dm.px >= 0;
@@ -65,5 +76,5 @@ for (const w of works) for (const c of cfgs) {
   }
 }
 await browser.close();
-console.log(`\n${fail ? fail + ' cell(s) DIFFERENT' : 'all cells EQUIVALENT'}${mutants.length ? `; ${mutantEscapes} mutant escape(s)` : ''}`);
+console.log(`\n${fail ? fail + ' cell(s) DIFFERENT' : 'all cells EQUIVALENT'}${mutants.length || srcMutants.length ? `; ${mutantEscapes} mutant escape(s)` : ''}`);
 process.exit(fail ? 1 : 0);

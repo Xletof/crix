@@ -8,7 +8,8 @@ import { ENCOUNTERS } from '../data/encounters.js';
 import { b0Store } from '../systems/b0Report.js';
 import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
-import { setEng } from '../systems/engFlags.js';
+import { setEng, isEng } from '../systems/engFlags.js';
+import { installGfxCache } from '../systems/gfxCache.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
@@ -93,6 +94,8 @@ export class BootScene extends Phaser.Scene {
     if (params.has('b2')) setB2(params.get('b2'), params);
     // `?eng=<token>[,<token>...]` — engineering candidates (opt-in, NOT a default; systems/engFlags.js).
     if (params.has('eng')) setEng(params.get('eng'));
+    // `?eng=gfx` (or the efi2 package): Graphics geometry cache; it declines to install off WebGL or off Phaser 3.90.0.
+    if (isEng('gfx')) installGfxCache(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
     if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });

@@ -1,0 +1,13 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ WORKTREE vs baseline @ WORKTREE | ticks 600 | pixels
+[identity] building wt-5b7088d2a884 from the working tree …
+candidate build: artifact wt-5b7088d2a884 (dirty) src 5b7088d2a884
+baseline build:  artifact wt-5b7088d2a884 (dirty) src 5b7088d2a884
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 | cache hit 81.4% (18062/22200), compiled 385 | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 | cache hit 88.5% (15960/18026), compiled 223 | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 | cache hit 84.1% (17689/21038), compiled 433 | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 | cache hit 88.2% (15779/17894), compiled 273 | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 | cache hit 84.6% (13684/16180), compiled 438 | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 | cache hit 89.0% (12636/14194), compiled 261 | errs 0/0
+
+all cells EQUIVALENT

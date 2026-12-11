@@ -1,0 +1,15 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ WORKTREE vs baseline @ WORKTREE | ticks 400 | pixels
+candidate build: artifact wt-5b7088d2a884 (dirty) src 5b7088d2a884
+baseline build:  artifact wt-5b7088d2a884 (dirty) src 5b7088d2a884
+EQUIVALENT  A gfxbound: state = gl = px = | gl calls/frame 533 → 533, tex uploads/frame 1.53 → 1.53 | cache hit 80.7% (26806/33221), compiled 2483, bypass 352, pipeline fallback 795, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":19}, live entries 55, cached points 11305 | errs 0/0
+   src mutant gfx-stale     REJECTED: state = gl ≠@0 px ≠@0
+   src mutant gfx-prefix    REJECTED: state = gl ≠@0 px ≠@1
+   src mutant gfx-negzero   ESCAPED : state = gl = px =
+   src mutant gfx-alpha     REJECTED: state = gl ≠@2 px ≠@2
+   src mutant gfx-droptri   REJECTED: state = gl ≠@0 px ≠@0
+   src mutant gfx-eps       REJECTED: state = gl ≠@0 px =
+   src mutant gfx-save      REJECTED: state = gl ≠@20 px ≠@20
+   src mutant gfx-pipeline  REJECTED: state = gl ≠@2 px ≠@2
+
+all cells EQUIVALENT; 1 mutant escape(s)
