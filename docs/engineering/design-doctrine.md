@@ -24,11 +24,12 @@ Recorded 2026-12-02, after the HUMAN rejected individually directed Super pellet
   works as specified. They cannot show that it is wanted. Only a HUMAN handset verdict approves a gameplay or
   visual system.
 
-## Outcome-driven method — PROPOSED 2026-12-10, not adopted
+## Outcome-driven method — ADOPTED 2026-12-11
 
-**Status: a proposal from the Engineering Foundation Initiative, for the HUMAN to adopt, amend or reject.** It adds to
-the rules above and replaces none of them. The Dec 2 rules, and the rule that only a HUMAN handset verdict approves
-a gameplay or visual system, stand as written.
+**Status: adopted by the HUMAN (EFI-2 brief §12), as proposed by the Engineering Foundation Initiative on
+2026-12-10.** It adds to the rules above and replaces none of them. The Dec 2 rules, every HUMAN approval and freeze
+rule in `CLAUDE.md`, and the rule that only a HUMAN handset verdict approves a gameplay or visual system stand as
+written. Where a principle below seems to conflict with one of those rules, the rule wins.
 
 - **Define the goal beyond the task.** Name the outcome a task serves before choosing its method. For a
   performance task that is a smoother game on the HUMAN's phones, not "fewer uploads per frame". Report outputs
@@ -54,3 +55,6 @@ a gameplay or visual system, stand as written.
 - **Optimise for outcomes, not activity.** A smaller verified change beats a larger unverified one. A proposal
   that waits for the HUMAN beats an integration that pre-empts them. Name what was not achieved as plainly as
   what was.
+- **The HUMAN owns the player experience.** Autonomy covers method: instruments, tests, internal architecture and
+  lossless optimisation. What the player sees, hears and feels is decided by the HUMAN on the handset. Agreement
+  between agents, reviewers or judges is evidence about correctness, never approval of the experience.
