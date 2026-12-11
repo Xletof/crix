@@ -1,0 +1,36 @@
+[lab] WORKTREE → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4301/
+[identity] building mutant hudtext-nofont …
+[lab] mutant:hudtext-nofont@0a4666f2d5c1e665cd6ef2cfbd61d98da8f18839068606cdb8705a237d33837e → artifact mut-hudtext-nofont-b999d37c (dirty) src b999d37c2d1f at http://localhost:4304/
+[identity] building mutant hudtext-noevents …
+[lab] mutant:hudtext-noevents@0a4666f2d5c1e665cd6ef2cfbd61d98da8f18839068606cdb8705a237d33837e → artifact mut-hudtext-noevents-82093894 (dirty) src 82093894f9d9 at http://localhost:4305/
+[identity] building mutant hudtext-norestore …
+[lab] mutant:hudtext-norestore@0a4666f2d5c1e665cd6ef2cfbd61d98da8f18839068606cdb8705a237d33837e → artifact mut-hudtext-norestore-877adf67 (dirty) src 877adf67f4eb at http://localhost:4306/
+HUDTEXT EDGES @ artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 | release at tick 24, 72 ticks | mutants hudtext-nofont, hudtext-noevents, hudtext-norestore
+PASS  A late: hp face loading | set loading → loaded | set loaded; readout "1000 / 1000" glyphs 74556eb9 → b51a3b17 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 74556eb9
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+   src mutant hudtext-norestore  ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+PASS  A swap: hp face loaded | set loaded → loaded,loaded | set loaded (size 4 → 4); readout "1000 / 1000" glyphs f412e865 → 3ff98098 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-noevents   REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-norestore  ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change 3ff98098
+PASS  A gpureset: hp face loaded | set loaded → loaded | set loaded (context lost true, restored true, readout canvas f412e865 → wiped 7bbce917); readout "1000 / 1000" glyphs f412e865 → f412e865 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 7bbce917
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change f412e865
+   src mutant hudtext-norestore  REJECTED: state = px ≠@24 | readout glyphs after the change 7bbce917
+PASS  E late: hp face loading | set loading → loaded | set loaded; readout "1000 / 1000" glyphs 74556eb9 → b51a3b17 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 74556eb9
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+   src mutant hudtext-norestore  ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+PASS  E swap: hp face loaded | set loaded → loaded,loaded | set loaded (size 4 → 4); readout "1000 / 1000" glyphs f412e865 → 3ff98098 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-noevents   REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-norestore  ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change 3ff98098
+PASS  E gpureset: hp face loaded | set loaded → loaded | set loaded (context lost true, restored true, readout canvas f412e865 → wiped 7bbce917); readout "1000 / 1000" glyphs f412e865 → f412e865 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 7bbce917
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change f412e865
+   src mutant hudtext-norestore  REJECTED: state = px ≠@24 | readout glyphs after the change 7bbce917
+
+all cases PASS; every mutant caught where its signal matters
+rc=0
+DONE

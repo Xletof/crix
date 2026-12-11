@@ -25,6 +25,14 @@ function hudFontEvents() {
   }
   return hudFontEventN;
 }
+// `?eng=hudtext`: a count of WebGL context restores, read by the same check. Phaser rebuilds every texture from its
+// canvas on a restore; a GPU reset can also clear an accelerated 2D canvas (the hp readout's), which the shipped
+// every-frame redraw repaints on the next frame. One listener per renderer, added on first use and only with the flag.
+let hudGlRestoreN = 0; const hudGlWatched = new WeakSet();
+function hudGlRestores(renderer) {
+  if (renderer?.on && !hudGlWatched.has(renderer)) { hudGlWatched.add(renderer); renderer.on('restorewebgl', () => { hudGlRestoreN++; }); }
+  return hudGlRestoreN;
+}
 
 export class HUDScene extends Phaser.Scene {
   constructor() {
@@ -1110,12 +1118,13 @@ export class HUDScene extends Phaser.Scene {
   // picked up on the next frame even if another face is still loading), and once more on the first frame after
   // ANY font event since the last frame: a load that finished (`loadingdone` / `loadingerror`, which also catch a
   // load that started and ended between two frames, unseen by `status`) or a face added to / removed from the set
-  // (`size`). No glyph can change without one of those. Without the flag: every frame, as shipped.
+  // (`size`), and once on the first frame after a WebGL context restore (a GPU reset may have cleared the readout's
+  // canvas). No glyph can change without one of those. Without the flag: every frame, as shipped.
   _hpColorDue(color) {
     if (!isEng('hudtext')) return true;
     const ff = typeof document !== 'undefined' ? document.fonts : null;
     const fonts = ff?.status || 'loaded';
-    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}`;
+    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}|${hudGlRestores(this.game?.renderer)}`;
     const due = this.hpText.style.color !== color || fonts !== 'loaded' || sig !== this._hpFontSig;
     this._hpFontSig = sig;
     return due;

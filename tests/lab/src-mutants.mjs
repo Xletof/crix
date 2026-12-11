@@ -58,5 +58,8 @@ export const SRC_MUTANTS = {
   'hudtext-nofont': { why: 'late font not picked up', patches: [{ file: 'src/systems/HUD.js', find: "    const due = this.hpText.style.color !== color || fonts !== 'loaded' || sig !== this._hpFontSig;", replace: '    const due = this.hpText.style.color !== color;' }] },
   // `?eng=hudtext` without the font-event count: a font set change between two frames that both read status
   // 'loaded' and the same set size goes unseen
-  'hudtext-noevents': { why: 'between-frame font load unseen', patches: [{ file: 'src/systems/HUD.js', find: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}`;', replace: '    const sig = `${fonts}|${ff?.size ?? 0}`;' }] },
+  'hudtext-noevents': { why: 'between-frame font load unseen', patches: [{ file: 'src/systems/HUD.js', find: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}|${hudGlRestores(this.game?.renderer)}`;', replace: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudGlRestores(this.game?.renderer)}`;' }] },
+  // `?eng=hudtext` without the WebGL-restore count: after a GPU reset that wiped the readout's canvas, the texture is
+  // rebuilt blank and the readout stays blank until the hp changes (shipped: repaired on the next frame)
+  'hudtext-norestore': { why: 'GPU reset leaves the readout blank', patches: [{ file: 'src/systems/HUD.js', find: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}|${hudGlRestores(this.game?.renderer)}`;', replace: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}`;' }] },
 };

@@ -14,8 +14,8 @@
       "minus": 0
     },
     "src/systems/HUD.js": {
-      "sha256": "cb2071223cb0a7a1636d25971db7e2d7f194d8f6f61e087066d7c303f2bbb4ab",
-      "plus": 45,
+      "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
+      "plus": 54,
       "minus": 6
     },
     "src/systems/engFlags.js": {
