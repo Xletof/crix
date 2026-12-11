@@ -10,3 +10,5 @@ tests/out/*
 
 # Impact-selection collector logs (the coverage map itself is committed)
 tests/impact/logs/
+tests/lab/.artifacts/
+.vite.config.noplugin.mjs

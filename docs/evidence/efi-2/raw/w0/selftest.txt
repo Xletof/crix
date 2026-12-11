@@ -1,0 +1,17 @@
+skip  git-tree vs working-tree hash (tree is dirty)
+PASS  a rebuild of the same source with a pinned stamp is byte-identical (reproducible build) — 60f70d58bfdf / 60f70d58bfdf
+PASS  the bundle is byte-identical with and without the identity plugin — 60f70d58bfdf / 60f70d58bfdf
+PASS  an artifact of HEAD~1 carries its commit and content hash
+PASS  no build worktree survives the build
+PASS  the served build reports its identity and its owning process
+PASS  a comparison expecting another build is refused — http://localhost:4391/ serves build 20b7235eebed, expected deadbeef0000
+PASS  serving on a port another server holds is refused — port 4391 is already in use by another process: refusing to share it
+PASS  a server that cannot say what it serves is refused — http://localhost:4392/ does not report an identity (not a CRIX artifact server, or a dev server started without tests/exp/vite-identity-plugin.mjs): cannot establish which build it serves
+PASS  a just-started dev server reports a fresh identity for its own root
+PASS  a worktree's server is not accepted as the repository's — http://localhost:5199/ serves /tmp/crix-exp-brT7VN/wt, expected /home/user/crix
+PASS  a src edit after start makes the dev server refuse a fresh check — http://localhost:5199/: source changed since this dev server started (src/config.js): restart it before measuring
+PASS  reverting the edit does not make it fresh again (the module graph is what went stale) — http://localhost:5199/: source changed since this dev server started (src/config.js, src/config.js): restart it before measuring
+PASS  stopping a job kills its whole process group, not only the wrapper — child 2570
+PASS  control: killing only the wrapper pid leaves the child running (the EFI trap) — child 2572 alive
+
+14/14 identity checks hold

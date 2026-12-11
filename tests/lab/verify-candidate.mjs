@@ -11,11 +11,11 @@
 // Candidates are isolated prototypes injected by the harness (`--proto=gfxCache`) or game flags (`--flag=a=1`).
 // usage: node tests/lab/verify-candidate.mjs --proto=gfxCache [--cfg=A,E] [--work=fire,super] [--ticks=300]
 //        [--pixels] [--mutants=stale,alpha,droptri,eps] [--base=URL]
-import { launch, boot, run, firstDiff, CFG, WORK, DEV, opt } from './lab.mjs';
+import { launch, boot, run, firstDiff, CFG, WORK, opt, openBuild, requireDistinct } from './lab.mjs';
 import { gfxCacheInstaller } from './proto/gfxCache.mjs';
 
 const PROTOS = { gfxCache: gfxCacheInstaller };
-const BASE = String(opt('base', DEV)), TICKS = +opt('ticks', 300), PIX = !!opt('pixels', false);
+const BASE = String(opt('base', 'WORKTREE')), TICKS = +opt('ticks', 300), PIX = !!opt('pixels', false);
 const cfgs = String(opt('cfg', 'A,E')).split(','), works = String(opt('work', 'fire')).split(',');
 const PROTO = opt('proto', null), FLAG = opt('flag', null);
 // --vs-base=URL: the baseline arm runs against another served build (e.g. the previous commit's bundle), to prove
@@ -43,6 +43,10 @@ console.log(`VERIFY candidate ${PROTO ? 'proto ' + PROTO : ''}${FLAG ? ' flag ' 
 const judge = (a, b) => ({ st: firstDiff(a.st, b.st), gl: firstDiff(a.gl, b.gl), px: PIX ? firstDiff(a.px, b.px) : -1 });
 const fmt = (d) => `state ${d.st < 0 ? '=' : '≠@' + d.st} gl ${d.gl < 0 ? '=' : '≠@' + d.gl}${PIX ? ` px ${d.px < 0 ? '=' : '≠@' + d.px}` : ''}`;
 
+// Name both builds before measuring; an explicit --vs-base must be a different source (EFI-2 W0).
+const candBuild = await openBuild(BASE), baseBuild = await openBuild(VSBASE);
+if (opt('vs-base', null)) requireDistinct(candBuild, baseBuild, !!opt('same-build', false));
+console.log(`candidate build: ${candBuild.label}\nbaseline build:  ${baseBuild.label}`);
 const browser = await launch();
 let fail = 0, mutantEscapes = 0;
 for (const w of works) for (const c of cfgs) {

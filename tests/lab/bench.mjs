@@ -12,7 +12,7 @@
 //   GC n / ms      — minor (scavenge) and major GC count and total pause in the measured window
 // usage: node tests/lab/bench.mjs --proto=gfxCache [--cfg=E] [--work=fire] [--ticks=600] [--rep=3] [--cpu=1]
 //        [--base=http://localhost:4173/] [--flag=x=1] [--vs-flag=x=0] [--json=out.json]
-import { launch, boot, run, firstDiff, CFG, WORK, PROD, opt, pct, mean, trimMean, traceStart, traceStop, writeJSON } from './lab.mjs';
+import { launch, boot, run, firstDiff, CFG, WORK, PROD, opt, pct, mean, trimMean, traceStart, traceStop, writeJSON, openBuild, openedIdentities } from './lab.mjs';
 import { gfxCacheInstaller } from './proto/gfxCache.mjs';
 
 const PROTOS = { gfxCache: gfxCacheInstaller };
@@ -47,6 +47,8 @@ async function measure(browser, c, w, armSpec) {
   return r;
 }
 
+const BUILD = await openBuild(BASE);
+console.log(`build: ${BUILD.label}`);
 const browser = await launch();
 const out = [];
 console.log(`BENCH ${BASE} | ${PROTO ? 'proto ' + PROTO : 'flag ' + FLAG} vs ${VSFLAG ? 'flag ' + VSFLAG : 'baseline'} | ticks ${TICKS} (+${WARM} warm) | reps ${REP} | cpu x${CPU} | ${new Date().toISOString()}`);
@@ -84,4 +86,4 @@ for (const w of works) for (const c of cfgs) {
   out.push({ cfg: c, work: w, ticks: TICKS, reps: REP, cpu: CPU, base: B, cand: C, workloadSame });
 }
 await browser.close();
-if (JSONOUT) writeJSON(JSONOUT, { base: BASE, proto: PROTO, flag: FLAG, vsFlag: VSFLAG, at: new Date().toISOString(), cells: out });
+if (JSONOUT) writeJSON(JSONOUT, { base: BASE, identities: openedIdentities(), cpu: CPU, ticks: TICKS, warm: WARM, proto: PROTO, flag: FLAG, vsFlag: VSFLAG, at: new Date().toISOString(), cells: out });

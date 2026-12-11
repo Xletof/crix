@@ -5,11 +5,21 @@
 // the game loop to take a measurement. Run in parallel they would corrupt each
 // other's world state.
 //
-// Usage:  npm run smoke            (needs `npm run dev` already running)
+// Usage:  npm run smoke            (uses the dev server on :5173 if it can prove what it serves, else starts its own)
 //         npm run smoke -- --only cluster,flight
+//         npm run smoke -- --suite-timeout=25     (minutes per suite; a hung suite fails as TIMEOUT)
+//
+// EXPERIMENT IDENTITY (EFI-2, tests/exp/identity.mjs). A run is only meaningful against a known build:
+//   - a server already on :5173 must answer /__crix/identity for THIS repository's root, with the same source
+//     content hash as the working tree and no source change since it started; otherwise the run is REFUSED (exit 3)
+//     — the EFI closing run once used a server started before the latest src/ edits;
+//   - with nothing on :5173, run-all starts its own dev server in this process (it dies with the run);
+//   - the identity is re-checked after every suite; a source change mid-run marks the run INVALID (exit 3);
+//   - each suite runs in its own process group, so a timeout or a crash cannot leave a browser behind.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { REPO, repoState, requireIdentity, startDevServer, IdentityError } from './exp/identity.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -85,41 +95,58 @@ if (!chosen.length) {
   process.exit(2);
 }
 
-// Fail fast and loudly if the dev server is not up: otherwise every test dies
-// with an inscrutable navigation error several minutes in.
+const DEV = 'http://localhost:5173/';
+const tArg = process.argv.find((a) => a.startsWith('--suite-timeout='));
+const SUITE_MS = (tArg ? +tArg.split('=')[1] : 25) * 60 * 1000;
+
+// Establish the build before running anything (see the header).
+const state = repoState();
+let ownServer = null, served;
+const answering = await fetch(DEV, { signal: AbortSignal.timeout(4000) }).then(() => true, () => false);
 try {
-  const res = await fetch('http://localhost:5173/', { signal: AbortSignal.timeout(4000) });
-  if (!res.ok) throw new Error(`status ${res.status}`);
+  if (!answering) { ownServer = await startDevServer({ root: REPO, port: 5173 }); }
+  served = await requireIdentity(DEV, { root: REPO, srcHash: state.srcHash, fresh: true });
 } catch (e) {
-  console.error(`Dev server is not answering on :5173 (${e.message}).\nStart it first:  npm run dev`);
-  process.exit(2);
+  if (!(e instanceof IdentityError)) throw e;
+  console.error(`REFUSED: ${e.message}\nThe run cannot establish which build it would test. Stop the server on :5173 (run-all then starts its own), or restart it.`);
+  process.exit(3);
 }
+console.log(`identity: HEAD ${state.head.slice(0, 12)}${state.dirty ? ' + uncommitted changes' : ''} · src ${state.srcHash.slice(0, 12)} · ${ownServer ? 'own dev server (this process)' : `external dev server pid ${served.pid}`} · started ${served.startedAt}`);
 
 const run = (name) => new Promise((resolve) => {
   const t0 = Date.now();
-  const child = spawn(process.execPath, [join(HERE, `${name}.mjs`)], { stdio: ['ignore', 'pipe', 'pipe'] });
-  let out = '';
+  const child = spawn(process.execPath, [join(HERE, `${name}.mjs`)], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let out = '', timedOut = false;
+  const kill = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} };
+  const watchdog = setTimeout(() => { timedOut = true; out += `\nTIMEOUT: ${name} exceeded ${SUITE_MS / 60000} min; its process group was killed\n`; kill(); }, SUITE_MS);
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
   child.on('close', (code) => {
+    clearTimeout(watchdog);
+    kill();   // anything the suite left behind (a browser after a crash) goes with its group
     const secs = ((Date.now() - t0) / 1000).toFixed(0);
     const summary = out.trimEnd().split('\n').filter(Boolean).pop() ?? '(no output)';
-    resolve({ name, code, secs, summary, out });
+    resolve({ name, code: timedOut ? 124 : code, secs, summary, out });
   });
 });
 
 const results = [];
+let invalid = null;
 for (const name of chosen) {
   process.stdout.write(`${name.padEnd(16)} … `);
   const r = await run(name);
   results.push(r);
-  console.log(`${r.code === 0 ? 'PASS' : 'FAIL'}  ${r.secs}s`);
+  console.log(`${r.code === 0 ? 'PASS' : r.code === 124 ? 'TIMEOUT' : 'FAIL'}  ${r.secs}s`);
   if (r.code !== 0) console.log(r.out.split('\n').slice(-25).join('\n'));
+  try { await requireIdentity(DEV, { root: REPO, srcHash: state.srcHash, fresh: true }); }
+  catch (e) { invalid = `after ${name}: ${e.message}`; break; }
 }
+if (ownServer) await ownServer.close();
 
 const failed = results.filter((r) => r.code !== 0);
 console.log('\n' + '─'.repeat(60));
 for (const r of results) console.log(`${r.code === 0 ? '  ok  ' : ' FAIL '} ${r.name.padEnd(16)} ${r.summary.slice(0, 70)}`);
 console.log('─'.repeat(60));
 console.log(`${results.length - failed.length}/${results.length} passed`);
+if (invalid) { console.log(`\nINVALID RUN — ${invalid}\nThe results above were not all measured on one build; do not use them.`); process.exit(3); }
 process.exit(failed.length ? 1 : 0);

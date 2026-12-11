@@ -22,9 +22,11 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildArtifact, serveArtifact, startDevServer, requireIdentity, verifyArtifact, IdentityError, short } from '../exp/identity.mjs';
 
-export const DEV = 'http://localhost:5173/';
-export const PROD = 'http://localhost:4173/';
+// Legacy names kept for callers; both now resolve through openBuild (identity-checked).
+export const DEV = 'dev';
+export const PROD = 'WORKTREE';
 export const VIS = 'visualPilot=v2c&polish=p1&fxPilot=p2a3';
 export const B2CLOSE = 'b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE';
 // The PERF-0 ladder, unchanged (diag-perf0.mjs CFG).
@@ -42,12 +44,64 @@ export const WORK = {
 };
 export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, 'D'], [480, 600, 'S'], [600, 700, ''], [700, 820, 'A'], [820, 940, 'D'], [940, 1040, 'S'], [1040, 1200, ''], [1200, 1320, 'W'], [1320, 1440, 'A'], [1440, 1560, 'D'], [1560, 99999, '']];
 
+// ── BUILDS UNDER TEST (EFI-2, tests/exp/identity.mjs) ───────────────────────────────────────────────────────────
+// Every lab tool measures a build it can name. `--base=` (and `--vs-base=`) accept:
+//   WORKTREE      a production artifact of the current working tree (the default: immutable, minified, like Pages)
+//   <rev>         a production artifact of a commit, built from a clean worktree (e.g. feaca08, HEAD~2)
+//   dev           a fresh in-process Vite dev server on this repository (unbundled modules: readable profiles)
+//   http://…      an external server, accepted only if it reports its identity
+// Servers run in this process on their own ports and die with it. A server that cannot say what it serves is
+// refused. recheck() after the measurement confirms the build did not change while it was measured.
+const opened = new Map();
+let nextPort = 4301;
+async function freePortServe(fn) {
+  for (let tries = 0; tries < 50; tries++) {
+    const port = nextPort++;
+    try { return await fn(port); } catch (e) { if (!(e instanceof IdentityError && /already in use/.test(e.message))) throw e; }
+  }
+  throw new IdentityError('no free port for a lab server');
+}
+export async function openBuild(spec = 'WORKTREE') {
+  spec = String(spec);
+  if (opened.has(spec)) return opened.get(spec);
+  let b;
+  if (/^https?:/.test(spec)) b = { url: spec, identity: await requireIdentity(spec, { fresh: true }), close: async () => {} };
+  else if (spec === 'dev') { const d = await freePortServe((port) => startDevServer({ port })); b = { url: d.url, identity: await requireIdentity(d.url, { fresh: true }), close: d.close }; }
+  else { const art = await buildArtifact(spec.replace(/^rev:/, '')); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
+  b.spec = spec; b.label = short(b.identity);
+  console.error(`[lab] ${spec} → ${b.label} at ${b.url}`);
+  opened.set(spec, b);
+  for (const [k, o] of opened) if (k !== spec && o.url === b.url) throw new IdentityError(`${spec} and ${k} resolve to the same server`);
+  return b;
+}
+export async function recheck(b) {
+  if (b.art) verifyArtifact(b.art); else await requireIdentity(b.url, { fresh: true, srcHash: b.identity.srcHash });
+  return true;
+}
+export async function closeBuilds() { for (const b of opened.values()) await b.close(); opened.clear(); }
+// A comparison of two named builds must compare two builds: refuse when both name the same source.
+export function requireDistinct(a, b, sameOk = false) {
+  if (!sameOk && a.identity.srcHash === b.identity.srcHash) throw new IdentityError(`baseline "${b.spec}" and candidate "${a.spec}" are the same source (${a.identity.srcHash.slice(0, 12)}): a historical comparison would silently measure the current build`);
+}
+
 export const opt = (k, d) => { const a = process.argv.find((x) => x === `--${k}` || x.startsWith(`--${k}=`)); if (!a) return d; const v = a.split('=').slice(1).join('='); return v === '' ? true : v; };
 
 export async function launch({ precise = true, extra = [] } = {}) {
   const args = ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(precise ? ['--enable-precise-memory-info'] : []), ...extra];
-  return chromium.launch({ args });
+  const browser = await chromium.launch({ args });
+  // Closing the browser ends the measurement: confirm every build it measured is still the build it opened (an
+  // artifact's dist still hashes to its manifest; a dev server saw no source change), then stop the servers.
+  const close = browser.close.bind(browser);
+  browser.close = async () => {
+    await close();
+    const bad = [];
+    for (const b of opened.values()) { try { await recheck(b); } catch (e) { bad.push(`${b.spec}: ${e.message}`); } }
+    await closeBuilds();
+    if (bad.length) { console.error(`INVALID MEASUREMENT — a build changed while it was measured:\n  ${bad.join('\n  ')}`); process.exit(3); }
+  };
+  return browser;
 }
+export const openedIdentities = () => Object.fromEntries([...opened].map(([k, b]) => [k, b.identity]));
 
 // ── PAGE INIT (runs before any game code) ──────────────────────────────────────────────────────────────────────
 // Everything optional is keyed off `o`. Installers for isolated prototypes are pushed onto window.__labOnPhaser
@@ -162,12 +216,15 @@ export async function addProto(ctx, installer, opts = {}) {
 // Returns { ctx, page }. The game is in the Game scene, stepped (rAF asleep), 30 ticks after the room is built.
 export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0 } = {}) {
   const [VW, VH, DPR] = vp;
+  const build = typeof base === 'object' ? base : await openBuild(base);
+  base = build.url;
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true });
   await ctx.addInitScript(LAB_INIT, { seed, glDigest, ...init });
   for (const [fn, o] of protos) await addProto(ctx, fn, o);
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
   page.__errs = errs;
+  page.__identity = build.identity;
   const url = `${base}?${['nodlg=1', 'nofreeze=1', q].filter(Boolean).join('&')}`;
   page.__url = url;
   await page.goto(url);
