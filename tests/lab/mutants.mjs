@@ -11,6 +11,22 @@ export const MUTANTS = {
     const proto = P.Events.EventEmitter.prototype, on = proto.on, noop = function () {};
     proto.on = function (ev, fn, ctx) { const r = on.call(this, ev, fn, ctx); if (ev === 'enemy-hit' && fn !== noop) on.call(this, ev, noop); return r; };
   },
+  // A kill reported twice: every 'enemy-died' emitted on any Phaser emitter is emitted a second time, so a kill fires
+  // two death events and (through the scoring that listens to it) scores twice. smoke-restart's kill checks.
+  'double-enemy-died': function doubleEnemyDied(P) {
+    const proto = P.Events.EventEmitter.prototype, emit = proto.emit;
+    proto.emit = function (ev, ...a) { const r = emit.call(this, ev, ...a); if (ev === 'enemy-died') emit.call(this, ev, ...a); return r; };
+  },
+  // The original register bug behind smoke-restart's medal checks: the HUD reuses its lazily created medal Text across
+  // a restart, so the first medal after a restart writes to a destroyed object. Today two guards stop it (shutdown sets
+  // `_medalText = null`, and the lane rebuilds a Text that is not `active`); losing either alone is an EQUIVALENT
+  // mutant (measured: 16/16 with only the first lost). This loses both: assignments of null to `_medalText` are
+  // swallowed, and a destroyed Text still reads `active`.
+  'stale-medal-text': function staleMedalText(P) {
+    Object.defineProperty(P.Scene.prototype, '_medalText', { configurable: true, get() { return this.__staleMedal; }, set(v) { if (v !== null) { this.__staleMedal = v; if (v) v.__medal = true; } } });
+    // only the medal Text keeps reading `active` after destroy; every other Text behaves normally
+    Object.defineProperty(P.GameObjects.Text.prototype, 'active', { configurable: true, get() { return this.__medal ? this.__everActive === true : this.__act; }, set(v) { this.__act = v; if (v) this.__everActive = true; } });
+  },
 };
 
 // The page-side wrapper: capture Phaser's global assignment and run the installer on it.

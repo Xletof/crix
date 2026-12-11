@@ -1,0 +1,80 @@
+[lab] dev → dev /home/user/crix src d39adb21892b started 2026-12-11T11:25:28.065Z at http://localhost:4301/
+ok    listeners are tracked for removal  (41 tracked on the first run)
+ok    enemy-hit has no duplicate handler after 4 restarts  (1 -> 1)
+ok    enemy-died has no duplicate handler after 4 restarts  (1 -> 1)
+ok    player-fire has no duplicate handler after 4 restarts  (2 -> 2)
+ok    player-melee-land has no duplicate handler after 4 restarts  (1 -> 1)
+ok    boss-died has no duplicate handler after 4 restarts  (2 -> 2)
+ok    terminal-hacked has no duplicate handler after 4 restarts  (1 -> 1)
+ok    the tracked-handler list does not grow either  (41 -> 41)
+ok    the game loop is still running after the restarts  ({"advanced":5,"running":true,"contextLost":false})
+ok    the WebGL context is intact  (contextLost=false)
+ok    a kill fires exactly one enemy-died  (1 events)
+ok    a kill scores exactly once  (100 vs 100 for grunt)
+ok    a medal after a restart draws onto a LIVE text object  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    and shows the medal that was awarded  (FLAWLESS  +500)
+ok    and the medal queue is still draining, not stranded  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    no exception is thrown across the restarts  ()
+
+PASS: 16/16 checks — 19.3s
+rc=0
+[lab] dev → dev /home/user/crix src d39adb21892b started 2026-12-11T11:25:47.422Z at http://localhost:4301/
+ok    listeners are tracked for removal  (41 tracked on the first run)
+FAIL  enemy-hit has no duplicate handler after 4 restarts  (2 -> 6)
+ok    enemy-died has no duplicate handler after 4 restarts  (1 -> 1)
+ok    player-fire has no duplicate handler after 4 restarts  (2 -> 2)
+ok    player-melee-land has no duplicate handler after 4 restarts  (1 -> 1)
+ok    boss-died has no duplicate handler after 4 restarts  (2 -> 2)
+ok    terminal-hacked has no duplicate handler after 4 restarts  (1 -> 1)
+ok    the tracked-handler list does not grow either  (41 -> 41)
+ok    the game loop is still running after the restarts  ({"advanced":5,"running":true,"contextLost":false})
+ok    the WebGL context is intact  (contextLost=false)
+ok    a kill fires exactly one enemy-died  (1 events)
+ok    a kill scores exactly once  (100 vs 100 for grunt)
+ok    a medal after a restart draws onto a LIVE text object  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    and shows the medal that was awarded  (FLAWLESS  +500)
+ok    and the medal queue is still draining, not stranded  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    no exception is thrown across the restarts  ()
+
+FAIL: 15/16 checks — mutant stale-enemy-hit planted — 18.9s
+rc=1
+[lab] dev → dev /home/user/crix src d39adb21892b started 2026-12-11T11:26:06.503Z at http://localhost:4301/
+ok    listeners are tracked for removal  (41 tracked on the first run)
+ok    enemy-hit has no duplicate handler after 4 restarts  (1 -> 1)
+ok    enemy-died has no duplicate handler after 4 restarts  (1 -> 1)
+ok    player-fire has no duplicate handler after 4 restarts  (2 -> 2)
+ok    player-melee-land has no duplicate handler after 4 restarts  (1 -> 1)
+ok    boss-died has no duplicate handler after 4 restarts  (2 -> 2)
+ok    terminal-hacked has no duplicate handler after 4 restarts  (1 -> 1)
+ok    the tracked-handler list does not grow either  (41 -> 41)
+ok    the game loop is still running after the restarts  ({"advanced":5,"running":true,"contextLost":false})
+ok    the WebGL context is intact  (contextLost=false)
+FAIL  a kill fires exactly one enemy-died  (2 events)
+FAIL  a kill scores exactly once  (225 vs 100 for grunt)
+ok    a medal after a restart draws onto a LIVE text object  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    and shows the medal that was awarded  (FLAWLESS  +500)
+ok    and the medal queue is still draining, not stranded  ({"medalAlive":true,"medalText":"FLAWLESS  +500","queueDraining":true,"err":null})
+ok    no exception is thrown across the restarts  ()
+
+FAIL: 14/16 checks — mutant double-enemy-died planted — 17.9s
+rc=1
+[lab] dev → dev /home/user/crix src d39adb21892b started 2026-12-11T11:26:24.687Z at http://localhost:4301/
+ok    listeners are tracked for removal  (41 tracked on the first run)
+ok    enemy-hit has no duplicate handler after 4 restarts  (1 -> 1)
+ok    enemy-died has no duplicate handler after 4 restarts  (1 -> 1)
+ok    player-fire has no duplicate handler after 4 restarts  (2 -> 2)
+ok    player-melee-land has no duplicate handler after 4 restarts  (1 -> 1)
+ok    boss-died has no duplicate handler after 4 restarts  (2 -> 2)
+ok    terminal-hacked has no duplicate handler after 4 restarts  (1 -> 1)
+ok    the tracked-handler list does not grow either  (41 -> 41)
+ok    the game loop is still running after the restarts  ({"advanced":5,"running":true,"contextLost":false})
+ok    the WebGL context is intact  (contextLost=false)
+ok    a kill fires exactly one enemy-died  (1 events)
+ok    a kill scores exactly once  (100 vs 100 for grunt)
+FAIL  a medal after a restart draws onto a LIVE text object  ({"medalAlive":false,"medalText":null,"queueDraining":false,"err":"TypeError: Cannot read properties of null (reading 'drawImage')"})
+FAIL  and shows the medal that was awarded  (null)
+FAIL  and the medal queue is still draining, not stranded  ({"medalAlive":false,"medalText":null,"queueDraining":false,"err":"TypeError: Cannot read properties of null (reading 'drawImage')"})
+ok    no exception is thrown across the restarts  ()
+
+FAIL: 13/16 checks — mutant stale-medal-text planted — 18.6s
+rc=1
