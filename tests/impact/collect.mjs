@@ -6,8 +6,12 @@
 // suites that executed each one, plus each suite's exit code and wall time (so one collection is also a timed
 // sequential run of the same suites). The suites themselves are untouched; run-all.mjs is untouched.
 //
-// Requirements: the dev server on :5173 serving a CLEAN tree (src/ identical to HEAD), because spans are resolved
-// against HEAD's files. Refuses otherwise. Load-sensitive like run-all: run it alone.
+// Requirements: a CLEAN tree (src/ identical to HEAD), because spans are resolved against HEAD's files, and a FREE
+// :5173. Since EFI-2 the collector starts its own dev server on :5173 inside this process (tests/exp/identity.mjs:
+// it refuses a port that is already taken, and dies with the collector) and proves, before and after EVERY suite,
+// that it serves this tree's exact source and that nothing changed since it started; otherwise it stops with
+// exit 3 and the map is not written for that suite. Each suite runs in its own process group, killed as a group.
+// Load-sensitive like run-all: run it alone.
 //
 // usage: node tests/impact/collect.mjs [--suites=run-all|phase|all] [--only=a,b] [--out=tests/impact/coverage-map.json]
 //                                       [--timeout-min=30] [--merge]   (--merge: union into an existing map of the
@@ -17,6 +21,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { startDevServer, requireIdentity, repoState, spawnGroup, REPO, IdentityError } from '../exp/identity.mjs';
+
+// An identity refusal stops the collection with exit 3, before any further suite runs or the map is written.
+const must = (p) => p.catch((e) => { if (!(e instanceof IdentityError)) throw e; console.error(`\nREFUSED: ${e.message}`); process.exit(3); });
 
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
 const opt = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : (process.argv.includes(`--${k}`) ? true : d); };
@@ -44,10 +52,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // a clean tree, so spans resolve against HEAD's committed files
   const dirty = sh('git status --porcelain -- src index.html vite.config.js package.json');
   if (dirty) { console.error(`REFUSED: src/ (or the app config) differs from HEAD; the map must describe a commit:\n${dirty}`); process.exit(2); }
-  try { const r = await fetch(DEV + '/', { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error(r.status); } catch (e) { console.error(`dev server not answering on :5173 (${e.message})`); process.exit(2); }
+  if (path.resolve(REPO) !== path.resolve(ROOT)) { console.error(`REFUSED: identity module root ${REPO} is not ${ROOT}`); process.exit(2); }
+  const state = repoState();
+  const dev = await must(startDevServer({ root: ROOT, port: 5173 }));   // refuses (exit 3) if :5173 is taken
+  const want = { srcHash: state.srcHash, root: ROOT, fresh: true };
+  const identity = await must(requireIdentity(DEV + '/', want));
+  console.log(`[collect] dev server on :5173 serves ${ROOT} src ${String(identity.srcHash).slice(0, 12)} (HEAD ${state.head.slice(0, 12)}, clean)`);
 
   const commit = sh('git rev-parse HEAD');
-  let map = { version: 1, commit, built: new Date().toISOString(), universeKind: KIND, universe: U, runs: 0, suites: {}, files: {} };
+  let map = { version: 1, commit, srcHash: state.srcHash, built: new Date().toISOString(), universeKind: KIND, universe: U, runs: 0, suites: {}, files: {} };
   if (opt('merge', false) && fs.existsSync(OUT)) {
     const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
     if (prev.commit !== commit) { console.error(`REFUSED --merge: existing map is for ${prev.commit.slice(0, 7)}, HEAD is ${commit.slice(0, 7)}`); process.exit(2); }
@@ -71,12 +84,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const rawFile = path.join(tmp, `${name}.json`);
     const t0 = Date.now();
     process.stdout.write(`${name.padEnd(28)} … `);
+    await must(requireIdentity(DEV + '/', want));   // before: still this tree, unchanged
     const code = await new Promise((resolve) => {
-      const c = spawn(process.execPath, ['--import', path.join(ROOT, 'tests/impact/cov-hook.mjs'), path.join(ROOT, 'tests', `${name}.mjs`)], { cwd: ROOT, env: { ...process.env, CRIX_COV_RAW: rawFile }, stdio: ['ignore', 'pipe', 'pipe'] });
-      const log = fs.createWriteStream(path.join(logDir, `${name}.txt`)); c.stdout.pipe(log); c.stderr.pipe(log);
-      const k = setTimeout(() => { c.kill('SIGKILL'); }, TMO);
-      c.on('close', (cd, sig) => { clearTimeout(k); resolve(sig === 'SIGKILL' ? 'timeout' : cd); });
+      const g = spawnGroup(process.execPath, ['--import', path.join(ROOT, 'tests/impact/cov-hook.mjs'), path.join(ROOT, 'tests', `${name}.mjs`)], { cwd: ROOT, env: { ...process.env, CRIX_COV_RAW: rawFile }, stdio: ['ignore', 'pipe', 'pipe'] });
+      const log = fs.createWriteStream(path.join(logDir, `${name}.txt`)); g.child.stdout.pipe(log); g.child.stderr.pipe(log);
+      let timedOut = false;
+      const k = setTimeout(() => { timedOut = true; g.stop(1000); }, TMO);
+      g.done.then(({ code: cd }) => { clearTimeout(k); g.stop(500).catch(() => {}); resolve(timedOut ? 'timeout' : cd); });
     });
+    await must(requireIdentity(DEV + '/', want));   // after: the suite measured this tree, and the tree did not move
     const secs = Math.round((Date.now() - t0) / 1000);
     const cov = fs.existsSync(rawFile) ? JSON.parse(fs.readFileSync(rawFile, 'utf8')) : { pages: 0, scripts: {} };
     const i = idx(name);
@@ -103,6 +119,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`${code === 0 ? 'PASS' : code === 'timeout' ? 'TIMEOUT' : 'FAIL'}  ${secs}s  pages ${cov.pages}  functions ${fns} (${fns ? Math.round(100 * mapped / fns) : 0}% located in HEAD)`);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
+  await dev.close();
   const failed = chosen.filter((n) => map.suites[n].exit !== 0);
   console.log(`\n${chosen.length - failed.length}/${chosen.length} suites exited 0 under coverage${failed.length ? ' — not 0: ' + failed.join(', ') : ''}`);
   console.log(`functions executed: ${stats.fns}, located in HEAD's files: ${stats.mapped} (${stats.fns ? (100 * stats.mapped / stats.fns).toFixed(1) : 0}%). Map: ${path.relative(ROOT, OUT)}`);
