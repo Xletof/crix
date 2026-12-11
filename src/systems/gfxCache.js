@@ -13,20 +13,28 @@
 //           WebGL command stream is byte-identical (the lab's GL-stream judge checks exactly that).
 // A buffer is replayed only while it is element-for-element identical (Object.is: -0 ≠ +0, NaN = NaN) to the one it
 // was compiled from; the check is a fused compare-and-copy into a buffer the entry owns, so a changing buffer costs
-// one pass and no allocation. Compilation waits for the second identical render, so a buffer that changes every
-// frame never compiles. A buffer that keeps changing is not even compared for a while (backoff): it renders through
-// Phaser's own renderer, which is always correct.
+// one pass and no allocation. A buffer is compiled only once it has survived a FRAME boundary unchanged (game.loop.frame),
+// so a buffer that changes every frame never compiles, even when it is rendered twice in a frame (a second camera, a
+// geometry mask shared by several objects). A buffer that keeps changing — every frame, or so often that its geometry
+// is replayed fewer than twice per compile — is not even compared for a while (backoff): it renders through Phaser's
+// own renderer, which is always correct.
 //
 // FAIL SAFE. The original renderer is the fallback for everything this module has not established:
 //   - not installed unless Phaser is exactly 3.90.0 and the renderer is WebGL (Canvas never calls renderWebGL);
-//   - a render whose pipeline's batchFillPath is not MultiPipeline's own (a custom pipeline) uses the original;
+//   - a render whose pipeline's batchFillPath or batchStrokePath is not MultiPipeline's own (a custom pipeline: the
+//     replay re-implements the first and hands the second long-lived cached point arrays) uses the original, and the
+//     object keeps no entry; MobilePipeline (phones) overrides neither;
 //   - a buffer is compiled only if every opcode is known and every operand is present and numeric (anticlockwise may
 //     be a boolean); SAVE / RESTORE (Phaser shares one matrix stack across all Graphics) and anything unknown or
 //     malformed are declined whole — nothing is partially compiled;
-//   - buffers above MAX_CMDS, or compiled geometry above MAX_POINTS, are declined (bounded memory per object).
+//   - buffers above MAX_CMDS are rendered by the original WITHOUT being copied, and compiled geometry above
+//     MAX_POINTS is declined (bounded memory per object); an emptied buffer drops the object's entry.
 // LIFETIME. Entries live in a WeakMap keyed by the Graphics (nothing is written onto game objects) and are dropped in
 // preDestroy, so a destroyed Graphics that something still references does not keep its geometry. No GPU resource is
-// held: nothing to restore after a WebGL context loss. uninstall() restores both prototype methods.
+// held: nothing to restore after a WebGL context loss. uninstall() restores both prototype methods (or, if something
+// wrapped them after install, turns the wrappers into pass-throughs instead of discarding the later wrapper).
+// STATS. `entries` counts objects registered and not yet destroyed: a Graphics garbage-collected without destroy()
+// is never subtracted (its WeakMap entry is collected with it), so `entries` / `points` are upper bounds.
 import Phaser from 'phaser';
 
 const MAX_CMDS = 1 << 16;        // command-buffer entries: larger buffers render uncached
@@ -44,7 +52,7 @@ const ARITY = new Map([[C.ARC, 7], [C.BEGIN_PATH, 0], [C.CLOSE_PATH, 0], [C.FILL
 // SAVE (14) and RESTORE (15) are deliberately absent: declined.
 
 let installed = null;
-const stats = { hits: 0, misses: 0, compiles: 0, bypass: 0, declined: 0, pipelineFallback: 0, entries: 0, points: 0, declineReasons: {} };
+const stats = { hits: 0, misses: 0, compiles: 0, bypass: 0, declined: 0, pipelineFallback: 0, oversize: 0, unsettled: 0, entries: 0, points: 0, declineReasons: {} };
 
 export function gfxCacheStats() {
   return { ...stats, declineReasons: { ...stats.declineReasons }, installed: !!installed, hitRate: stats.hits / Math.max(1, stats.hits + stats.misses + stats.bypass) };
@@ -170,16 +178,18 @@ function fillCached(pipeline, flat, idx, currentMatrix, parentMatrix) {
 
 export function installGfxCache(game) {
   if (installed) return true;
+  // a second copy of this module (a dev hot reload) must not wrap a wrapper
+  if (Phaser.GameObjects.Graphics.prototype.renderWebGL.__crixGfx) { stats.declineReasons['already-wrapped'] = 1; return false; }
   const P = Phaser;
   if (P.VERSION !== '3.90.0') { stats.declineReasons['phaser-version'] = P.VERSION; return false; }
   if (!game?.renderer || game.renderer.type !== P.WEBGL) { stats.declineReasons['renderer'] = 'not WebGL'; return false; }
   const G = P.GameObjects.Graphics.prototype;
   const MultiPipeline = P.Renderer.WebGL.Pipelines.MultiPipeline;
-  const nativeFillPath = MultiPipeline.prototype.batchFillPath;
+  const nativeFillPath = MultiPipeline.prototype.batchFillPath, nativeStrokePath = MultiPipeline.prototype.batchStrokePath;
   const GetCalcMatrix = P.GameObjects.GetCalcMatrix;
   const Earcut = P.Geom.Polygon.Earcut;
   const getTint = P.Renderer.WebGL.Utils.getTintAppendFloatAlpha;
-  if (typeof G.renderWebGL !== 'function' || typeof GetCalcMatrix !== 'function' || typeof Earcut !== 'function' || typeof getTint !== 'function' || typeof nativeFillPath !== 'function') {
+  if (typeof G.renderWebGL !== 'function' || typeof GetCalcMatrix !== 'function' || typeof Earcut !== 'function' || typeof getTint !== 'function' || typeof nativeFillPath !== 'function' || typeof nativeStrokePath !== 'function' || typeof game.loop?.frame !== 'number') {
     stats.declineReasons['phaser-shape'] = 1; return false;
   }
   const original = G.renderWebGL, originalPreDestroy = G.preDestroy;
@@ -238,42 +248,57 @@ export function installGfxCache(game) {
     return false;
   }
 
-  G.renderWebGL = function (renderer, src, camera, parentMatrix) {
-    const cb = src.commandBuffer;
-    if (cb.length === 0) return;   // Phaser's own early-out: nothing is added to the render list
+  const loop = game.loop;
+  const forget = (src, e) => { drop(e); cache.delete(src); stats.entries--; };
+  let active = true;
+  const wrapped = function (renderer, src, camera, parentMatrix) {
+    if (!active) return original.call(this, renderer, src, camera, parentMatrix);
+    const cb = src.commandBuffer, n = cb.length;
     let e = cache.get(src);
-    if (e === undefined) { e = { cmds: [], ops: null, misses: 0, pause: 0, backoff: 0, declined: null }; cache.set(src, e); stats.entries++; }
+    if (n === 0) { if (e !== undefined) forget(src, e); return; }   // Phaser's own early-out; an emptied buffer keeps nothing
+    // A custom pipeline (anything but MultiPipeline's own fill / stroke path) or an oversized buffer: Phaser's renderer,
+    // and nothing kept or copied for the object.
+    const pl = src.pipeline;
+    if (!pl || pl.batchFillPath !== nativeFillPath || pl.batchStrokePath !== nativeStrokePath) {
+      if (e !== undefined) forget(src, e); stats.pipelineFallback++; return original.call(this, renderer, src, camera, parentMatrix);
+    }
+    if (n > MAX_CMDS) { if (e !== undefined) forget(src, e); stats.oversize++; return original.call(this, renderer, src, camera, parentMatrix); }
+    if (e === undefined) { e = { cmds: [], ops: null, misses: 0, pause: 0, backoff: 0, declined: null, frame: -1, replays: 0 }; cache.set(src, e); stats.entries++; }
     if (e.pause > 0) { e.pause--; stats.bypass++; return original.call(this, renderer, src, camera, parentMatrix); }
     if (sync(e, cb)) {
-      if (e.declined === null && e.ops === null) {
-        const why = validate(cb);
-        if (why) decline(e, why);
-        else {
-          const ops = compile(e.cmds, Earcut);
-          if (ops === null) decline(e, 'too-many-points');
-          else { e.ops = ops; stats.compiles++; stats.points += ops.points; }
+      if (e.ops === null) {
+        // Identical, but only within the frame it was copied in (a second camera, a shared mask): not settled yet.
+        if (e.frame === loop.frame) { stats.unsettled++; return original.call(this, renderer, src, camera, parentMatrix); }
+        if (e.declined === null) {
+          const why = validate(cb);
+          if (why) decline(e, why);
+          else {
+            const ops = compile(e.cmds, Earcut);
+            if (ops === null) decline(e, 'too-many-points');
+            else { e.ops = ops; e.replays = 0; stats.compiles++; stats.points += ops.points; }
+          }
         }
+        if (e.ops === null) { stats.misses++; return original.call(this, renderer, src, camera, parentMatrix); }
       }
-      if (e.ops !== null) {
-        // The replay re-implements MultiPipeline.batchFillPath: only for a pipeline that uses that implementation.
-        if (!src.pipeline || src.pipeline.batchFillPath !== nativeFillPath) { stats.pipelineFallback++; return original.call(this, renderer, src, camera, parentMatrix); }
-        e.misses = 0; e.backoff = 0; stats.hits++;
-        return replay(renderer, src, camera, parentMatrix, e.ops);
-      }
-      stats.misses++;
-      return original.call(this, renderer, src, camera, parentMatrix);
+      // a compile has paid for itself once its geometry is replayed twice: only then is the miss streak forgiven
+      if (++e.replays >= 2) { e.misses = 0; e.backoff = 0; }
+      stats.hits++;
+      return replay(renderer, src, camera, parentMatrix, e.ops);
     }
     // Changed: Phaser's renderer, untouched. A buffer that keeps changing stops being compared for a while.
-    drop(e); e.declined = null; stats.misses++;
+    drop(e); e.declined = null; e.frame = loop.frame; e.replays = 0; stats.misses++;
     if (++e.misses >= BACKOFF_AFTER) { e.backoff = Math.min(BACKOFF_MAX, e.backoff ? e.backoff * 2 : 4); e.pause = e.backoff; e.misses = 0; e.cmds.length = 0; }
     return original.call(this, renderer, src, camera, parentMatrix);
   };
-  G.preDestroy = function () {
-    const e = cache.get(this);
-    if (e !== undefined) { drop(e); cache.delete(this); stats.entries--; }
+  wrapped.__crixGfx = true;
+  const wrappedPreDestroy = function () {
+    const e = active ? cache.get(this) : undefined;
+    if (e !== undefined) forget(this, e);
     return originalPreDestroy.call(this);
   };
-  installed = { G, original, originalPreDestroy };
+  G.renderWebGL = wrapped;
+  G.preDestroy = wrappedPreDestroy;
+  installed = { G, original, originalPreDestroy, wrapped, wrappedPreDestroy, off: () => { active = false; } };
   globalThis.__crixGfxCache = gfxCacheStats;   // diagnostics for the lab and the recorder; only while installed
   game.events?.once?.('destroy', uninstallGfxCache);
   return true;
@@ -281,8 +306,11 @@ export function installGfxCache(game) {
 
 export function uninstallGfxCache() {
   if (!installed) return;
-  installed.G.renderWebGL = installed.original;
-  installed.G.preDestroy = installed.originalPreDestroy;
+  const I = installed;
+  I.off();   // our wrappers become pass-throughs, wherever they sit in a chain
+  // restore a prototype method only if it is still ours: a wrapper installed later keeps working (it calls ours)
+  if (I.G.renderWebGL === I.wrapped) I.G.renderWebGL = I.original;
+  if (I.G.preDestroy === I.wrappedPreDestroy) I.G.preDestroy = I.originalPreDestroy;
   installed = null;
   delete globalThis.__crixGfxCache;
 }

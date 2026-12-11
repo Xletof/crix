@@ -13,18 +13,18 @@
       "plus": 6,
       "minus": 0
     },
-    "src/systems/HUD.js": {
-      "sha256": "81c9deecc15a4a5aa8a6caf18195b96670eb352b48cf04cee0e60947ea5eb655",
-      "plus": 29,
-      "minus": 6
-    },
     "src/systems/engFlags.js": {
       "new": true,
       "sha256": "20dc52ba594d75ab8a68a425096cf822146a6ac73f60c41a723512cd13ff11fd"
     },
     "src/systems/gfxCache.js": {
       "new": true,
-      "sha256": "ea17abf2f6ef12feb54f4141590c367ba9a83ad0af02797f296b70c7521baf1a"
+      "sha256": "473b5400ca05f3f84668672cce09ef433fa707eecef3a6a4d72a764d60e58f21"
+    },
+    "src/systems/HUD.js": {
+      "sha256": "81c9deecc15a4a5aa8a6caf18195b96670eb352b48cf04cee0e60947ea5eb655",
+      "plus": 29,
+      "minus": 6
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",

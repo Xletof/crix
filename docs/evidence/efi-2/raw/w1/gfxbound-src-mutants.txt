@@ -1,0 +1,28 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ art:wt-c5dfcf73665f vs baseline @ art:wt-c5dfcf73665f | ticks 400 | pixels
+[lab] art:wt-c5dfcf73665f → artifact wt-c5dfcf73665f (dirty) src c5dfcf73665f at http://localhost:4301/
+candidate build: artifact wt-c5dfcf73665f (dirty) src c5dfcf73665f
+baseline build:  artifact wt-c5dfcf73665f (dirty) src c5dfcf73665f
+EQUIVALENT  A gfxbound: state = gl = px = | gl calls/frame 556 → 556, tex uploads/frame 1.53 → 1.53 | cache hit 76.5% (24504/32039), compiled 364, bypass 2479, pipeline fallback 1592, unsettled 1177, oversize 0, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":19}, live entries 52, cached points 9779 | errs 0/0
+[lab] mutant:gfx-stale@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-stale-70233336 (dirty) src 702333365f1f at http://localhost:4303/
+   src mutant gfx-stale        REJECTED: state = gl ≠@0 px ≠@0 | hits 30630 compiles 114 misses 2506 unsettled 80 bypass 0
+[lab] mutant:gfx-prefix@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-prefix-3562b607 (dirty) src 3562b607127d at http://localhost:4304/
+   src mutant gfx-prefix       REJECTED: state = gl ≠@0 px ≠@1 | hits 25997 compiles 287 misses 4731 unsettled 1117 bypass 1375
+[lab] mutant:gfx-alpha@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-alpha-27ed2ff0 (dirty) src 27ed2ff0b3d9 at http://localhost:4307/
+   src mutant gfx-alpha        REJECTED: state = gl ≠@2 px ≠@2 | hits 24504 compiles 364 misses 5056 unsettled 1177 bypass 2479
+[lab] mutant:gfx-droptri@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-droptri-91d04ff1 (dirty) src 91d04ff1f0ef at http://localhost:4308/
+   src mutant gfx-droptri      REJECTED: state = gl ≠@0 px ≠@0 | hits 24508 compiles 364 misses 5056 unsettled 1177 bypass 2479
+[lab] mutant:gfx-eps@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-eps-12f09892 (dirty) src 12f09892ffc7 at http://localhost:4309/
+   src mutant gfx-eps          REJECTED: state = gl ≠@0 px = | hits 24504 compiles 364 misses 5056 unsettled 1177 bypass 2479
+[lab] mutant:gfx-save@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-save-89b44524 (dirty) src 89b445242a49 at http://localhost:4310/
+   src mutant gfx-save         REJECTED: state = gl ≠@21 px ≠@21 | hits 25230 compiles 383 misses 4337 unsettled 1178 bypass 2475
+[lab] mutant:gfx-pipeline@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-pipeline-40932d2b (dirty) src 40932d2ba525 at http://localhost:4311/
+   src mutant gfx-pipeline     REJECTED: state = gl ≠@3 px ≠@3 | hits 25302 compiles 365 misses 5057 unsettled 1178 bypass 2479
+[lab] mutant:gfx-strokeguard@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-strokeguard-1f632560 (dirty) src 1f6325603691 at http://localhost:4312/
+   src mutant gfx-strokeguard  REJECTED: state = gl ≠@3 px ≠@3 | hits 25302 compiles 365 misses 5057 unsettled 1178 bypass 2479
+[lab] mutant:gfx-noframe@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-noframe-983d7c37 (dirty) src 983d7c37998d at http://localhost:4313/
+   src mutant gfx-noframe      ACCEPTED (expected: cost-only): state = gl = px = | hits 25660 compiles 1354 misses 5077 unsettled 0 bypass 2479
+[lab] mutant:gfx-negzero@c5dfcf73665f51d2387a74de415e3c3bfb0c2f67070c1ed77c56cc1541752126 → artifact mut-gfx-negzero-cbe27e97 (dirty) src cbe27e9739e5 at http://localhost:4314/
+   src mutant gfx-negzero      ESCAPED : state = gl = px = | hits 24622 compiles 308 misses 4999 unsettled 1120 bypass 2479
+
+all cells EQUIVALENT; 1 mutant escape(s)
