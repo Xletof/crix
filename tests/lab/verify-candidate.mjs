@@ -49,12 +49,21 @@ async function arm(browser, c, w, { proto = null, mutate = null, flag = null, ur
   }
   const r = await run(page, { kind: w, ticks: TICKS, render: true, state: true, gl: GLON, pixels: PIX, ctxLoss: CTXLOSS });
   if (CTXLOSS && !(r.ctx?.ext && r.ctx.lost && r.ctx.restored)) { console.log(`REFUSED: context loss did not happen as asked (${JSON.stringify(r.ctx)})`); process.exit(3); }
+  // the cycle workload must have done what it claims in this arm: the Pause menu, a terminal hack actually opened, a
+  // room transition that changed the room, and a restart, at least once each
+  if (w === 'cycle') {
+    const ev = r.cycle || [], has = (k) => ev.some((e) => e[0] === k);
+    const room = ev.find((e) => e[0] === 'room'), now = ev.find((e) => e[0] === 'roomNow' && e[1] > (room?.[1] ?? Infinity));
+    const ok = has('pause') && ev.some((e) => e[0] === 'hack' && e[3] === true) && room && now && now[2] !== room[2] && has('restart');
+    if (!ok) { console.log(`REFUSED: the cycle workload did not run all of its paths (${JSON.stringify(ev)})`); process.exit(3); }
+    r.cycleSummary = ev.map((e) => e.slice(0, 3).join(':')).join(' ');
+  }
   r.stats = await page.evaluate(() => ({ gc: (window.__gcStats || (window.__crixGfxCache ? (() => { const s = window.__crixGfxCache(); return { ...s, hit: s.hits, miss: s.misses + s.bypass, compiled: s.compiles }; })() : null)), gcErr: window.__gcErr || null }));
   r.errs = page.__errs; await ctx.close();
   return r;
 }
 console.log(`judges required: ${[...JUDGES].join(',')}`);
-console.log(`VERIFY candidate ${PROTO ? 'proto ' + PROTO : ''}${FLAG ? ' flag ' + FLAG : ''} @ ${BASE} vs baseline @ ${VSBASE} | ticks ${TICKS}${PIX ? ' | pixels' : ''}`);
+console.log(`VERIFY candidate ${PROTO ? 'proto ' + PROTO : ''}${FLAG ? ' flag ' + FLAG : ''} @ ${BASE} vs baseline @ ${VSBASE} | ticks ${TICKS}${PIX ? ' | pixels' : ''}${CTXLOSS ? ` | WebGL context lost at ${CTXLOSS[0]}, restored at ${CTXLOSS[1]} (each arm refuses unless both happened)` : ''}${UAOPT ? ` | UA ${UAOPT} (each arm refuses unless Phaser chose MobilePipeline)` : ''}`);
 const judge = (a, b) => ({ st: firstDiff(a.st, b.st), gl: firstDiff(a.gl, b.gl), px: PIX ? firstDiff(a.px, b.px) : -1 });
 const fmt = (d) => `state ${d.st < 0 ? '=' : '≠@' + d.st} gl ${d.gl < 0 ? '=' : '≠@' + d.gl}${PIX ? ` px ${d.px < 0 ? '=' : '≠@' + d.px}` : ''}`;
 
@@ -71,6 +80,7 @@ for (const w of works) for (const c of cfgs) {
   const tex = (r) => (r.pc.reduce((a, x) => a + x.tex, 0) / r.pc.length).toFixed(2);
   if (!ok) fail++;
   const s = cand.stats.gc;
+  if (cand.cycleSummary) console.log(`   cycle paths (candidate arm): ${cand.cycleSummary}`);
   console.log(`${ok ? 'EQUIVALENT' : 'DIFFERENT '}  ${c} ${w}: ${fmt(d)} | gl calls/frame ${(base.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)} → ${(cand.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)}, tex uploads/frame ${tex(base)} → ${tex(cand)} | ${s ? `cache hit ${(100 * s.hit / Math.max(1, s.hit + s.miss)).toFixed(1)}% (${s.hit}/${s.hit + s.miss}), compiled ${s.compiled}${s.declineReasons ? `, bypass ${s.bypass}, pipeline fallback ${s.pipelineFallback}, unsettled ${s.unsettled}, oversize ${s.oversize}, declined ${JSON.stringify(s.declineReasons)}, live entries ${s.entries}, cached points ${s.points}` : ''}` : ''}${cand.stats.gcErr ? ' ERR ' + cand.stats.gcErr : ''} | errs ${base.errs.length}/${cand.errs.length}${cand.labErr ? ' LABERR ' + cand.labErr : ''}`);
   for (const m of srcMutants) {
     const mb = await openBuild(`mutant:${m}@${candBuild.identity.srcHash}`);

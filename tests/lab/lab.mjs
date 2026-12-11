@@ -41,7 +41,12 @@ export const CFG = {
 export const WORK = {
   idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' }, gfxbound: { enc: '' },
   dense: { enc: 'encdbg=swarmTide&room=hangar&sector=8' },
+  // late: the AUTHORED composition of a deep run (hangar, sector 8): no debug encounter forced (EFI-2 §9)
+  late: { enc: 'room=hangar&sector=8' },
   super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' }, regen: { enc: '' },
+  // cycle: the lifecycle paths a run goes through (EFI-2 W2 review): per 600 ticks, the Pause menu (open 30 ticks),
+  // a terminal hack opened and failed, a room transition, a Pause-menu-style restart
+  cycle: { enc: '' },
 };
 export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, 'D'], [480, 600, 'S'], [600, 700, ''], [700, 820, 'A'], [820, 940, 'D'], [940, 1040, 'S'], [1040, 1200, ''], [1200, 1320, 'W'], [1320, 1440, 'A'], [1440, 1560, 'D'], [1560, 99999, '']];
 
@@ -233,14 +238,14 @@ export const UA = {
   android: 'Mozilla/5.0 (Linux; Android 14; SM-A085F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1',
 };
-export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0, ua = null, routes = [] } = {}) {
+export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0, ua = null, routes = [], start = true } = {}) {
   const [VW, VH, DPR] = vp;
   const build = typeof base === 'object' ? base : await openBuild(base);
   base = build.url;
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, ...(ua ? { userAgent: UA[ua] || ua } : {}) });
   await ctx.addInitScript(LAB_INIT, { seed, glDigest, ...init });
   for (const [fn, o] of protos) await addProto(ctx, fn, o);
-  // routes: [[pattern, handler]] installed before the first request (e.g. hold a font file: hudtext-fonts.mjs)
+  // routes: [[pattern, handler]] installed before the first request (e.g. hold a font file: hudtext-edges.mjs)
   for (const [pat, fn] of routes) await ctx.route(pat, fn);
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
@@ -253,7 +258,7 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
   // titleWaitMs: let the title screen run on the real rAF loop this long before the loop is put to sleep (default 0:
   // as soon as it is active). Used to test whether pre-fight wall-clock time leaks into the stepped run.
   if (titleWaitMs > 0) await page.waitForTimeout(titleWaitMs);
-  await page.evaluate(({ runSeed, audio }) => {
+  await page.evaluate(({ runSeed, audio, start }) => {
     const g = window.__g || window.game; window.__G = g;
     if (audio) window.dispatchEvent(new Event('pointerdown'));
     g.loop.sleep();
@@ -297,10 +302,14 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
     // does, at a steady 60 fps: the shipped game's values at that frame rate.
     const advanceLoop = (time, dt) => { const L = g.loop; L.now = time; L.rawDelta = dt; L.time += dt; L.delta = dt; L.lastTime = time; L.frame++; };
     window.__step = (mode = true) => { t += 1000 / 60; advanceLoop(t, 1000 / 60); if (mode === true || mode === 'render') g.step(t, 1000 / 60); else if (mode === 'headless') g.headlessStep(t, 1000 / 60); else simStep(t, 1000 / 60); };
-    g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: runSeed });
-    for (let i = 0; i < 600 && !(g.scene.getScene('Game')?.roomSpec && g.scene.getScene('Game')?.player); i++) window.__step();
-    for (let i = 0; i < 30; i++) window.__step();
-  }, { runSeed, audio });
+    // start: false leaves the Title up and the loop asleep, with __step ready; window.__startGame() does the rest
+    window.__startGame = () => {
+      g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: runSeed });
+      for (let i = 0; i < 600 && !(g.scene.getScene('Game')?.roomSpec && g.scene.getScene('Game')?.player); i++) window.__step();
+      for (let i = 0; i < 30; i++) window.__step();
+    };
+    if (start) window.__startGame();
+  }, { runSeed, audio, start });
   return { ctx, page };
 }
 
@@ -316,7 +325,7 @@ export async function run(page, o) {
     const stateStr = (i) => {
       const gs = gsOf(); const P = gs?.player; if (!gs || !P) return `${i}|noscene|d${window.__draws}`;
       const cam = gs.cameras.main;
-      let s2 = `${i}|${f(P.x)},${f(P.y)},${f(P.hp)},${P.shieldHp},${P.alive},${f(P.superCharge)},${f(P.meleeCharge)}|${f(cam.scrollX)},${f(cam.scrollY)}|${f(gs.time.timeScale)}|k${gs.runKills}|s${gs.score ?? ''}|w${gs._wave ?? ''}|q${gs._spawnQueue?.length ?? ''}|`;
+      let s2 = `${i}|${f(P.x)},${f(P.y)},${f(P.hp)},${P.shieldHp},${P.alive},${f(P.superCharge)},${f(P.meleeCharge)}|${f(cam.scrollX)},${f(cam.scrollY)}|${f(gs.time.timeScale)}|k${gs.runKills}|s${gs.score ?? ''}|w${gs._waveIdx ?? ''}|${gs.sector ?? ''}|${gs.roomSpec?.id ?? ''}|q${gs._spawnQueue?.length ?? ''}|`;
       for (const e of gs.enemies.getChildren()) if (e.active) s2 += `${e.enemyType}:${f(e.x)},${f(e.y)},${Math.round(e.hp)},${e.state};`;
       for (const g2 of [...(gs.hostileBullets || []), gs.playerBullets, gs.playerRifleBullets, gs.playerSuperBullets]) for (const bb of g2?.getChildren?.() || []) if (bb.active) s2 += `b${f(bb.x)},${f(bb.y)},${bb.damage};`;
       return s2 + `|d${window.__draws}`;
@@ -325,7 +334,7 @@ export async function run(page, o) {
     const isB = () => !!(gsOf()._b2 || gsOf()._b1);
     let superDown = -1;
     const firing = (i) => (kind === 'idle' || kind === 'move' || kind === 'regen') ? false : (i % 300 < 260);
-    const restarts = [];
+    const restarts = [], cycle = [];
     const input = (i) => {
       const gs = gsOf(); const P = gs?.player; if (!P) return;
       const k = gs.keys, cur = kind === 'idle' ? '' : seg.find(([a, b]) => i >= a && i < b)[2];
@@ -348,6 +357,16 @@ export async function run(page, o) {
       if (kind === 'gfxbound') gfxBound(i);
       if (kind === 'restart' && i > 0 && i % Math.floor(ticks / 6) === 0 && restarts.length < 5) {
         restarts.push(i); g.scene.stop('HUD'); g.scene.stop('Game'); g.scene.start('Game', { mode: 'endless', seed: 4242 });
+      }
+      if (kind === 'cycle' && i > 0) {
+        const ph = i % 600;
+        if (ph === 100) { g.scene.getScene('HUD').scene.launch('Pause', { game: gs }); g.scene.pause('Game'); g.scene.pause('HUD'); cycle.push(['pause', i]); }
+        if (ph === 130) { g.scene.stop('Pause'); g.scene.resume('Game'); g.scene.resume('HUD'); }
+        if (ph === 200 && gs.terminals?.length) { gs._hackPromptTarget = gs.terminals[0]; gs.requestHack(); cycle.push(['hack', i, gs.terminals.length, !!gs._activeHackTarget]); }
+        if (ph === 240) gs.events.emit('hack-fail');
+        if (ph === 300) { gs._transitionToNext(); cycle.push(['room', i, gs.roomSpec?.id]); }
+        if (ph === 400) cycle.push(['roomNow', i, gs.roomSpec?.id]);
+        if (ph === 500) { cycle.push(['restart', i, gs.roomSpec?.id]); g.scene.stop('HUD'); g.scene.stop('Game'); g.scene.start('Game', { mode: 'endless', seed: 4242 }); }
       }
     };
     // ── gfxbound: BOUNDARY CASES for the Graphics geometry cache (EFI-2 W1). Lab-only objects added to the Game
@@ -407,7 +426,7 @@ export async function run(page, o) {
     if (timing) { g.events.on('prestep', onPre); g.events.on('poststep', onPost); g.events.on('postrender', onRen); }
     const glc = g.renderer?.gl;
     let pixBuf = null;
-    const out = { st: [], gl: [], glCalls: [], px: [], upd: [], ren: [], pc: [], heap: [], census: [], restarts };
+    const out = { st: [], gl: [], glCalls: [], px: [], upd: [], ren: [], pc: [], heap: [], census: [], restarts, cycle };
     const pc0 = () => ({ ...PC });
     // ctxLoss [loseAt, restoreAt]: a real WebGL context loss and restoration (WEBGL_lose_context) between two ticks.
     // The browser delivers both events asynchronously, so the stepped loop yields until Phaser has seen each one.
