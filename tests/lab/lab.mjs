@@ -22,7 +22,7 @@
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildArtifact, buildPatched, serveArtifact, startDevServer, requireIdentity, verifyArtifact, IdentityError, short } from '../exp/identity.mjs';
+import { ART_DIR, buildArtifact, buildPatched, serveArtifact, startDevServer, requireIdentity, verifyArtifact, IdentityError, short } from '../exp/identity.mjs';
 import { SRC_MUTANTS } from './src-mutants.mjs';
 
 // Legacy names kept for callers; both now resolve through openBuild (identity-checked).
@@ -51,7 +51,10 @@ export const SEG = [[0, 160, ''], [160, 260, 'A'], [260, 380, 'W'], [380, 480, '
 //   <rev>         a production artifact of a commit, built from a clean worktree (e.g. feaca08, HEAD~2)
 //   dev           a fresh in-process Vite dev server on this repository (unbundled modules: readable profiles)
 //   http://…      an external server, accepted only if it reports its identity
-//   mutant:<name> the working tree with a deliberately broken source patch (tests/lab/src-mutants.mjs)
+//   mutant:<name> the working tree with a deliberately broken source patch (tests/lab/src-mutants.mjs);
+//   <rev>+nomin   the same, built unminified (readable names for heap snapshots; never for timing)
+//   art:<id>      an artifact already in tests/lab/.artifacts (pins an experiment while the tree moves on)
+//   mutant:<name>@<srcHash> that patch applied to the given base source (a prebuilt artifact, or the tree if it still is)
 // Servers run in this process on their own ports and die with it. A server that cannot say what it serves is
 // refused. recheck() after the measurement confirms the build did not change while it was measured.
 const opened = new Map();
@@ -70,8 +73,14 @@ export async function openBuild(spec = 'WORKTREE') {
   let b;
   if (/^https?:/.test(spec)) b = { url: spec, identity: await requireIdentity(spec, { fresh: true }), close: async () => {} };
   else if (spec === 'dev') { const d = await freePortServe((port) => startDevServer({ port })); b = { url: d.url, identity: await requireIdentity(d.url, { fresh: true }), close: d.close }; }
-  else if (spec.startsWith('mutant:')) { const m = SRC_MUTANTS[spec.slice(7)]; if (!m) throw new IdentityError(`unknown source mutant ${spec}`); const art = await buildPatched(spec.slice(7), m.patches); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
-  else { const art = await buildArtifact(spec.replace(/^rev:/, '')); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
+  else if (spec.startsWith('art:')) {
+    // an artifact already built (e.g. `art:wt-c5dfcf73665f`): pins an experiment to it while the tree moves on
+    const dir = path.join(ART_DIR, spec.slice(4)), f = path.join(dir, 'identity.json');
+    if (!fs.existsSync(f)) throw new IdentityError(`no artifact ${spec.slice(4)} in ${ART_DIR}`);
+    const art = { dir, dist: path.join(dir, 'dist'), identity: JSON.parse(fs.readFileSync(f, 'utf8')) }; verifyArtifact(art);
+    const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close };
+  } else if (spec.startsWith('mutant:')) { const [mn, mbase] = spec.slice(7).split('@'); const m = SRC_MUTANTS[mn]; if (!m) throw new IdentityError(`unknown source mutant ${spec}`); const art = await buildPatched(mn, m.patches, { base: mbase || null }); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
+  else { const nomin = spec.endsWith('+nomin'); const art = await buildArtifact(spec.replace(/^rev:/, '').replace(/\+nomin$/, ''), { minify: !nomin }); const sv = await freePortServe((port) => serveArtifact(art, { port })); b = { url: sv.url, identity: art.identity, art, close: sv.close }; }
   b.spec = spec; b.label = short(b.identity);
   console.error(`[lab] ${spec} → ${b.label} at ${b.url}`);
   opened.set(spec, b);
@@ -218,13 +227,21 @@ export async function addProto(ctx, installer, opts = {}) {
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // Returns { ctx, page }. The game is in the Game scene, stepped (rAF asleep), 30 ticks after the room is built.
-export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0 } = {}) {
+// ua: a user-agent string, or 'android' / 'iphone'. Phaser picks MobilePipeline as the default pipeline when its
+// Device.os says "not desktop" (the handsets); the lab's HeadlessChrome UA otherwise reads as desktop (MultiPipeline).
+export const UA = {
+  android: 'Mozilla/5.0 (Linux; Android 14; SM-A085F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+  iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1',
+};
+export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0, ua = null, routes = [] } = {}) {
   const [VW, VH, DPR] = vp;
   const build = typeof base === 'object' ? base : await openBuild(base);
   base = build.url;
-  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true });
+  const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, ...(ua ? { userAgent: UA[ua] || ua } : {}) });
   await ctx.addInitScript(LAB_INIT, { seed, glDigest, ...init });
   for (const [fn, o] of protos) await addProto(ctx, fn, o);
+  // routes: [[pattern, handler]] installed before the first request (e.g. hold a font file: hudtext-fonts.mjs)
+  for (const [pat, fn] of routes) await ctx.route(pat, fn);
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
   page.__errs = errs;
@@ -291,7 +308,7 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
 // run(page, { kind, ticks, render, state, gl, pixels, timing, census, sample })
 // Returns per-tick arrays the caller compares or summarises.
 export async function run(page, o) {
-  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null, pxDumpAt = null }) => {
+  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null, pxDumpAt = null, ctxLoss = null }) => {
     const g = window.__G, PC = window.__pc, D = window.__gld;
     const gsOf = () => g.scene.getScene('Game');
     const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0; return h; };
@@ -346,6 +363,9 @@ export async function run(page, o) {
         const MP = P.Renderer.WebGL.Pipelines.MultiPipeline;
         class LabFill extends MP { batchFillPath(path, cm, pm) { return super.batchFillPath(path.map((q) => ({ x: q.x, y: q.y + 3, width: q.width })), cm, pm); } }
         if (!g.renderer.pipelines.has('LabFill')) g.renderer.pipelines.add('LabFill', new LabFill({ game: g, name: 'LabFill' }));
+        // a pipeline that keeps MultiPipeline's batchFillPath but rewrites the stroke path IN PLACE (EFI-2 review finding 1)
+        class LabStroke extends MP { batchStrokePath(path, lw, open, cm, pm) { for (const q of path) q.x += 2; return super.batchStrokePath(path, lw, open, cm, pm); } }
+        if (!g.renderer.pipelines.has('LabStroke')) g.renderer.pipelines.add('LabStroke', new LabStroke({ game: g, name: 'LabStroke' }));
         const mk = (x, y, sf = 1) => gs.add.graphics({ x, y }).setScrollFactor(sf).setDepth(5000);
         GB.stat = mk(px - 120, py - 160); GB.stat.fillStyle(0x3366cc, 0.8).fillRoundedRect(0, 0, 80, 40, 10).lineStyle(3, 0xffffff, 0.9).strokeCircle(40, 20, 18);
         GB.alt = mk(px + 40, py - 160); GB.dyn = mk(px - 120, py + 120); GB.negz = mk(0, 0, 0); GB.save = mk(px + 40, py + 120);
@@ -355,6 +375,7 @@ export async function run(page, o) {
         GB.maskShape = gs.make.graphics({}, false); GB.maskShape.fillStyle(0xffffff, 1).fillCircle(px, py, 70);
         GB.masked = mk(px - 90, py - 90); GB.masked.fillStyle(0xaa22ff, 0.6).fillRect(0, 0, 180, 180); GB.masked.setMask(GB.maskShape.createGeometryMask());
         GB.custom = mk(px + 150, py - 120); GB.custom.setPipeline('LabFill'); GB.custom.fillStyle(0xff8800, 0.9).fillCircle(0, 0, 16).fillRoundedRect(20, -10, 40, 20, 6);
+        GB.stroke = mk(px + 150, py - 60); GB.stroke.setPipeline('LabStroke'); GB.stroke.lineStyle(3, 0x00ff88, 1).strokeCircle(0, 0, 14).strokeRoundedRect(20, -10, 37, 21, 5);
         GB.huge = mk(px - 40, py + 200); GB.huge.lineStyle(1, 0x999999, 0.3); for (let k = 0; k < 1400; k++) GB.huge.strokeCircle((k % 40) * 3, Math.floor(k / 40) * 3, 2);
         GB.odd = mk(px + 200, py + 60); GB.odd.fillStyle(0x66ccff, 1).fillCircle(0, 0, 10); GB.odd.commandBuffer.push(12); GB.odd.fillCircle(20, 0, 8);
         GB.str = mk(px + 230, py + 60); GB.str.fillStyle(0xcc66ff, 1); GB.str.commandBuffer.push(1, 5, '0', '0', 4, '20', '0', 4, '10', '15', 8);
@@ -388,7 +409,14 @@ export async function run(page, o) {
     let pixBuf = null;
     const out = { st: [], gl: [], glCalls: [], px: [], upd: [], ren: [], pc: [], heap: [], census: [], restarts };
     const pc0 = () => ({ ...PC });
+    // ctxLoss [loseAt, restoreAt]: a real WebGL context loss and restoration (WEBGL_lose_context) between two ticks.
+    // The browser delivers both events asynchronously, so the stepped loop yields until Phaser has seen each one.
+    const loseExt = ctxLoss && glc ? glc.getExtension('WEBGL_lose_context') : null;
+    out.ctx = ctxLoss ? { ext: !!loseExt, lost: null, restored: null } : undefined;
+    const settle = async (want) => { for (let k = 0; k < 100 && g.renderer.contextLost !== want; k++) await new Promise((r) => setTimeout(r, 10)); return g.renderer.contextLost === want; };
     for (let i = 0; i < ticks; i++) {
+      if (loseExt && i === ctxLoss[0]) { loseExt.loseContext(); out.ctx.lost = await settle(true); }
+      if (loseExt && i === ctxLoss[1]) { loseExt.restoreContext(); out.ctx.restored = await settle(false); }
       input(i);
       const before = pc0();
       // glLogAt: one frame (number) or an inclusive range [from, to]; a range returns out.glLogs = { frame: [calls] }

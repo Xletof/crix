@@ -105,16 +105,18 @@ async function viteBuild(cwd, outDir, stamp, extra = []) {
 
 // buildArtifact('feaca08') — a commit, built from a clean detached worktree; buildArtifact('WORKTREE') — the current
 // working tree (identity marked dirty when it differs from HEAD; for iteration, never for a final claim).
-export async function buildArtifact(rev = 'HEAD', { force = false, log = console.error } = {}) {
+// minify: false builds an UNMINIFIED artifact (id suffix `-nomin`): readable class and function names for heap
+// snapshots and profiles. Never for timing comparisons against a minified build.
+export async function buildArtifact(rev = 'HEAD', { force = false, log = console.error, minify = true } = {}) {
   fs.mkdirSync(ART_DIR, { recursive: true });
   const installed = depVersions(REPO);
   let id, srcRoot, sha = null, tree = null, srcHash, lockText, dirty = false, wt = null;
   if (rev === 'WORKTREE') {
     const st = repoState(); srcHash = st.srcHash; dirty = st.dirty; sha = st.head;
-    id = `wt-${srcHash.slice(0, 12)}`; srcRoot = REPO; lockText = fs.readFileSync(path.join(REPO, 'package-lock.json'), 'utf8');
+    id = `wt-${srcHash.slice(0, 12)}${minify ? '' : '-nomin'}`; srcRoot = REPO; lockText = fs.readFileSync(path.join(REPO, 'package-lock.json'), 'utf8');
   } else {
     sha = resolveRev(rev); tree = git(['rev-parse', `${sha}^{tree}`]);
-    srcHash = hashGitTree(sha, REPO, git).hash; id = sha.slice(0, 12);
+    srcHash = hashGitTree(sha, REPO, git).hash; id = `${sha.slice(0, 12)}${minify ? '' : '-nomin'}`;
     lockText = git(['show', `${sha}:package-lock.json`]);
   }
   const dir = path.join(ART_DIR, id), dist = path.join(dir, 'dist'), manifest = path.join(dir, 'identity.json');
@@ -140,12 +142,12 @@ export async function buildArtifact(rev = 'HEAD', { force = false, log = console
     log(`[identity] building ${id} from ${rev === 'WORKTREE' ? 'the working tree' : 'a clean worktree of ' + sha.slice(0, 12)} …`);
     // The stamp is pinned (vite.config.js honours CRIX_BUILD_STAMP from EFI-2; older trees ignore it and stamp the
     // build time), so a rebuild of the same source is byte-identical where the tree supports it.
-    await viteBuild(srcRoot, dist, `${id} lab`);
+    await viteBuild(srcRoot, dist, `${id} lab`, minify ? [] : ['--minify', 'false']);
     if (rev === 'WORKTREE' && hashTree(REPO).hash !== srcHash) refuse('the working tree changed during the build');
     const d = hashDir(dist);
     const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
     const identity = {
-      kind: 'artifact', id, rev, sha, tree, srcHash, dirty, deps: installed, lock,
+      kind: 'artifact', id, rev, sha, tree, srcHash, dirty, deps: installed, lock, minify,
       builtAt: new Date().toISOString(), distHash: d.hash, distFiles: d.files,
       entry: (html.match(/assets\/index-[^"']+\.js/) || [null])[0],
     };
@@ -176,29 +178,47 @@ export function makePatchedTree(name, patches) {
     fs.cpSync(from, path.join(tmp, part), { recursive: true });
   }
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(tmp, 'node_modules'));
+  // the tree the mutant is derived from, hashed from the COPY (not the live repo): a source edit that lands while a
+  // mutant is being prepared shows up here, and the caller can refuse a mutant whose base is not its candidate
+  const baseSrcHash = hashTree(tmp).hash;
   for (const pt of patches) {
     const f = path.join(tmp, pt.file), text = fs.readFileSync(f, 'utf8');
     const n = text.split(pt.find).length - 1;
     if (n !== 1) refuse(`mutant ${name}: patch target occurs ${n} times in ${pt.file} (must be exactly once)`);
     fs.writeFileSync(f, text.replace(pt.find, pt.replace));
   }
-  return { dir: tmp, remove: () => { fs.rmSync(tmp, { recursive: true, force: true }); worktrees.delete(tmp); } };
+  return { dir: tmp, baseSrcHash, remove: () => { fs.rmSync(tmp, { recursive: true, force: true }); worktrees.delete(tmp); } };
 }
 
-export async function buildPatched(name, patches, { log = console.error } = {}) {
+// A mutant of a GIVEN base source (`base` = its srcHash): an artifact already built from that base is used; one is
+// built only if the live tree still is that base. Lets an experiment keep using its mutants after the tree moves on.
+export function findPatched(name, base) {
+  if (!fs.existsSync(ART_DIR)) return null;
+  for (const d of fs.readdirSync(ART_DIR)) {
+    if (!d.startsWith(`mut-${name}-`)) continue;
+    const f = path.join(ART_DIR, d, 'identity.json'); if (!fs.existsSync(f)) continue;
+    const identity = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (identity.mutant?.name === name && identity.baseSrcHash === base) { const art = { dir: path.join(ART_DIR, d), dist: path.join(ART_DIR, d, 'dist'), identity }; verifyArtifact(art); return art; }
+  }
+  return null;
+}
+export async function buildPatched(name, patches, { log = console.error, base = null } = {}) {
+  if (base) { const hit = findPatched(name, base); if (hit) return hit; }
   const st = repoState();
+  if (base && st.srcHash !== base) refuse(`mutant ${name} of source ${base.slice(0, 12)}: not built, and the tree is now ${st.srcHash.slice(0, 12)}`);
   const pt = makePatchedTree(name, patches), tmp = pt.dir;
   try {
     const srcHash = hashTree(tmp).hash;
-    if (srcHash === st.srcHash) refuse(`mutant ${name} changes nothing`);
+    if (srcHash === pt.baseSrcHash) refuse(`mutant ${name} changes nothing`);
     const id = `mut-${name}-${srcHash.slice(0, 8)}`;
     const dir = path.join(ART_DIR, id), dist = path.join(dir, 'dist');
-    if (fs.existsSync(path.join(dir, 'identity.json'))) { const art = { dir, dist, identity: JSON.parse(fs.readFileSync(path.join(dir, 'identity.json'), 'utf8')) }; verifyArtifact(art); return art; }
+    // a cached mutant with this id was built from exactly this patched tree, hence from this base
+    if (fs.existsSync(path.join(dir, 'identity.json'))) { const art = { dir, dist, identity: { ...JSON.parse(fs.readFileSync(path.join(dir, 'identity.json'), 'utf8')), baseSrcHash: pt.baseSrcHash } }; verifyArtifact(art); return art; }
     fs.mkdirSync(dir, { recursive: true });
     log(`[identity] building mutant ${name} …`);
     await viteBuild(tmp, dist, `${id} lab`);
     const d = hashDir(dist);
-    const identity = { kind: 'artifact', id, rev: `WORKTREE+mutant:${name}`, sha: st.head, srcHash, dirty: true, mutant: { name, patches }, deps: depVersions(REPO), builtAt: new Date().toISOString(), distHash: d.hash, distFiles: d.files };
+    const identity = { kind: 'artifact', id, rev: `WORKTREE+mutant:${name}`, sha: st.head, srcHash, baseSrcHash: pt.baseSrcHash, dirty: true, mutant: { name, patches }, deps: depVersions(REPO), builtAt: new Date().toISOString(), distHash: d.hash, distFiles: d.files };
     fs.writeFileSync(path.join(dir, 'identity.json'), JSON.stringify(identity, null, 2));
     setReadOnly(dist);
     return { dir, dist, identity };

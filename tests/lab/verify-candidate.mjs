@@ -13,6 +13,7 @@
 //        [--pixels] [--mutants=stale,alpha,droptri,eps] [--base=URL]
 import { launch, boot, run, firstDiff, CFG, WORK, opt, openBuild, requireDistinct } from './lab.mjs';
 import { gfxCacheInstaller } from './proto/gfxCache.mjs';
+import { SRC_MUTANTS } from './src-mutants.mjs';
 
 const PROTOS = { gfxCache: gfxCacheInstaller };
 const BASE = String(opt('base', 'WORKTREE')), TICKS = +opt('ticks', 300), PIX = !!opt('pixels', false);
@@ -33,12 +34,21 @@ const srcMutants = opt('src-mutants', '') ? String(opt('src-mutants')).split(','
 const JUDGES = new Set(String(opt('judges', 'state,gl,px')).split(','));
 // The GL digest hashes canvas uploads by reading their pixels back; with --no-gl it is not installed at all.
 const GLON = !opt('no-gl', false);
+// --ctx-loss=lose,restore: both arms lose the WebGL context at tick `lose` and get it back at tick `restore`.
+// --ua=android|iphone|<string>: run both arms as a handset (MobilePipeline); refused if Phaser does not pick it.
+const UAOPT = opt('ua', null);
+const CTXLOSS = opt('ctx-loss', null) ? String(opt('ctx-loss')).split(',').map(Number) : null;
 
 async function arm(browser, c, w, { proto = null, mutate = null, flag = null, url = BASE } = {}) {
   const q = [CFG[c].q, WORK[w].enc, flag].filter(Boolean).join('&');
   const protos = proto ? [[PROTOS[proto], { mutate }]] : [];
-  const { ctx, page } = await boot(browser, { base: url, q, glDigest: GLON, protos });
-  const r = await run(page, { kind: w, ticks: TICKS, render: true, state: true, gl: GLON, pixels: PIX });
+  const { ctx, page } = await boot(browser, { base: url, q, glDigest: GLON, protos, ua: UAOPT });
+  if (UAOPT) {
+    const pl = await page.evaluate(() => { const g = window.__G; return { desktop: window.Phaser?.Device?.os?.desktop ?? g.device?.os?.desktop, def: g.renderer.pipelines.default?.name || g.renderer.pipelines.default?.constructor?.name, mobile: !!g.renderer.pipelines.MOBILE_PIPELINE && g.renderer.pipelines.default === g.renderer.pipelines.MOBILE_PIPELINE }; });
+    if (!pl.mobile) { console.log(`REFUSED: --ua=${UAOPT} did not select MobilePipeline (${JSON.stringify(pl)})`); process.exit(3); }
+  }
+  const r = await run(page, { kind: w, ticks: TICKS, render: true, state: true, gl: GLON, pixels: PIX, ctxLoss: CTXLOSS });
+  if (CTXLOSS && !(r.ctx?.ext && r.ctx.lost && r.ctx.restored)) { console.log(`REFUSED: context loss did not happen as asked (${JSON.stringify(r.ctx)})`); process.exit(3); }
   r.stats = await page.evaluate(() => ({ gc: (window.__gcStats || (window.__crixGfxCache ? (() => { const s = window.__crixGfxCache(); return { ...s, hit: s.hits, miss: s.misses + s.bypass, compiled: s.compiles }; })() : null)), gcErr: window.__gcErr || null }));
   r.errs = page.__errs; await ctx.close();
   return r;
@@ -61,12 +71,20 @@ for (const w of works) for (const c of cfgs) {
   const tex = (r) => (r.pc.reduce((a, x) => a + x.tex, 0) / r.pc.length).toFixed(2);
   if (!ok) fail++;
   const s = cand.stats.gc;
-  console.log(`${ok ? 'EQUIVALENT' : 'DIFFERENT '}  ${c} ${w}: ${fmt(d)} | gl calls/frame ${(base.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)} → ${(cand.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)}, tex uploads/frame ${tex(base)} → ${tex(cand)} | ${s ? `cache hit ${(100 * s.hit / Math.max(1, s.hit + s.miss)).toFixed(1)}% (${s.hit}/${s.hit + s.miss}), compiled ${s.compiled}${s.declineReasons ? `, bypass ${s.bypass}, pipeline fallback ${s.pipelineFallback}, declined ${JSON.stringify(s.declineReasons)}, live entries ${s.entries}, cached points ${s.points}` : ''}` : ''}${cand.stats.gcErr ? ' ERR ' + cand.stats.gcErr : ''} | errs ${base.errs.length}/${cand.errs.length}${cand.labErr ? ' LABERR ' + cand.labErr : ''}`);
+  console.log(`${ok ? 'EQUIVALENT' : 'DIFFERENT '}  ${c} ${w}: ${fmt(d)} | gl calls/frame ${(base.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)} → ${(cand.glCalls.reduce((x, y) => x + y, 0) / TICKS).toFixed(0)}, tex uploads/frame ${tex(base)} → ${tex(cand)} | ${s ? `cache hit ${(100 * s.hit / Math.max(1, s.hit + s.miss)).toFixed(1)}% (${s.hit}/${s.hit + s.miss}), compiled ${s.compiled}${s.declineReasons ? `, bypass ${s.bypass}, pipeline fallback ${s.pipelineFallback}, unsettled ${s.unsettled}, oversize ${s.oversize}, declined ${JSON.stringify(s.declineReasons)}, live entries ${s.entries}, cached points ${s.points}` : ''}` : ''}${cand.stats.gcErr ? ' ERR ' + cand.stats.gcErr : ''} | errs ${base.errs.length}/${cand.errs.length}${cand.labErr ? ' LABERR ' + cand.labErr : ''}`);
   for (const m of srcMutants) {
-    const mut = await arm(browser, c, w, { flag: FLAG, url: (await openBuild(`mutant:${m}`)).url });
+    const mb = await openBuild(`mutant:${m}@${candBuild.identity.srcHash}`);
+    // a mutant must be its candidate plus the patch, nothing else (EFI-2 W0: no build changing under an experiment)
+    if (mb.identity.baseSrcHash !== candBuild.identity.srcHash) { console.log(`REFUSED: mutant ${m} was derived from source ${String(mb.identity.baseSrcHash).slice(0, 12)}, the candidate is ${candBuild.identity.srcHash.slice(0, 12)} (the tree changed during the experiment)`); process.exit(3); }
+    const mut = await arm(browser, c, w, { flag: FLAG, url: mb.url });
     const dm = judge(base, mut), caught = dm.st >= 0 || dm.gl >= 0 || dm.px >= 0;
-    if (!caught) mutantEscapes++;
-    console.log(`   src mutant ${m.padEnd(13)} ${caught ? 'REJECTED' : 'ESCAPED '}: ${fmt(dm)}`);
+    // a mutant declared `expect: 'equivalent'` changes no output (cost only, or shown equivalent by reasoning): the
+    // judges must ACCEPT it (a rejection would be a false alarm of the judges themselves). It never counts as coverage.
+    const wantEq = SRC_MUTANTS[m]?.expect === 'equivalent';
+    const s = mut.stats?.gc;
+    const st = s ? ` | hits ${s.hits} compiles ${s.compiles} misses ${s.misses} unsettled ${s.unsettled ?? '-'} bypass ${s.bypass}` : '';
+    if (wantEq ? caught : !caught) mutantEscapes++;
+    console.log(`   src mutant ${m.padEnd(16)} ${wantEq ? (caught ? 'FALSE ALARM' : 'ACCEPTED (declared equivalent)') : (caught ? 'REJECTED' : 'ESCAPED ')}: ${fmt(dm)}${st}`);
   }
   for (const m of mutants) {
     const mut = await arm(browser, c, w, { proto: PROTO, mutate: m, flag: FLAG });
