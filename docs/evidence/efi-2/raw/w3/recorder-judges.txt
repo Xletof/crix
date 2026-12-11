@@ -1,0 +1,31 @@
+##### recorder judges perf=2 vs off
+judges required: state,gl,px
+VERIFY candidate  flag perf=2 @ art:wt-0a4666f2d5c1 vs baseline @ art:wt-0a4666f2d5c1 | ticks 600 | pixels
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4302/
+candidate build: artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+baseline build:  artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+##### recorder judges perf=1 vs off
+judges required: state,gl,px
+VERIFY candidate  flag perf=1 @ art:wt-0a4666f2d5c1 vs baseline @ art:wt-0a4666f2d5c1 | ticks 600 | pixels
+[lab] art:wt-0a4666f2d5c1 → artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1 at http://localhost:4302/
+candidate build: artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+baseline build:  artifact wt-0a4666f2d5c1 (dirty) src 0a4666f2d5c1
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+DONE

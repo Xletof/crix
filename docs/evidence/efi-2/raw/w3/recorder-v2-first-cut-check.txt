@@ -1,0 +1,22 @@
+[identity] building wt-ce3813a583db from the working tree …
+[lab] WORKTREE → artifact wt-ce3813a583db (dirty) src ce3813a583db at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact wt-ce3813a583db (dirty) src ce3813a583db
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+PASS  reset: a new session with nothing in it — session 25po.o00000g-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 60 p50 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.75,16.75,16.7,84.6],[0.7,"play",60,16.75,16.75,16.7,85],[2.8,"play",60,16.75,16.75,16.7,82.1]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxiryrtd-1 → 25po.o00000g-2
+PASS  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":0.22,"cat":"play","frameMs":100,"preceding":{"updateMs":0.6,"renderMs":4,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0},"unaccountedMs":95.4,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 95.4
+PASS  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":1,"seconds":1}},"max":16.67,"frames":19}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":69,"transition":30,"paused":20,"menu":0,"boot":0,"starts":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-wt-ce3813a583db_lab-mxirz49r-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors
+PASS: 18 checks

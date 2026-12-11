@@ -1,63 +1,123 @@
-// ── PERFORMANCE RECORDER — `?perf=1` (overlay) / `?perf=2` (record only) ─────────────────────────────────────
+// ── PERFORMANCE RECORDER v2 — `?perf=1` (overlay) / `?perf=2` (record only) ──────────────────────────────────
 //
-// Engineering Foundation Initiative, opt-in and NOT a default. For measuring a build ON A HANDSET: frame interval,
-// update and render CPU time, draw calls and texture uploads per frame, JS heap where the browser exposes it.
+// Engineering candidate (EFI / EFI-2), opt-in and NOT a default. For measuring a build ON A HANDSET with no tools:
+// play, open the Pause menu (or reach Game Over), press PERF DATA, Share or Download the JSON (systems/perfExport.js).
 //
-// THE CONTRACT (the same one B0 telemetry keeps, checked in tests/lab/ by state / GL-stream / pixel judges):
+// THE CONTRACT (checked in tests/lab/ by the state / GL-stream / pixel judges and tests/lab/perf-recorder-check.mjs):
 //   1. Flag OFF: nothing exists. No listener, no wrapper, no DOM, no timer, no storage.
-//   2. Flag ON: the game is unchanged. This module never calls Math.random, never emits or listens to a gameplay
-//      event, never creates a Phaser object or draws in the canvas, never writes a game field, never reads input.
-//      Its only presence: listeners appended to the Game's own step events (prestep / poststep / prerender /
-//      postrender), and PURE wrappers on the WebGL context's draw and upload methods (they call the original with
-//      the original arguments and return its result), and the same pure counting wrappers on the Web Audio node
-//      factories (BaseAudioContext.prototype.create*: the audio graph and its output are unchanged). Context for a
-//      slow frame is READ from game fields (room, wave phase, live enemies, boss), never listened for.
-//      Every handler is wrapped in try/catch.
-//   3. Bounded: fixed-size typed-array histograms and ring buffers; the long-frame log and the per-second series are
-//      capped. No network, no localStorage. `window.__crixPerf.report()` returns the summary as JSON.
-//   4. `?perf=1` adds a small DOM text overlay OUTSIDE the canvas (pointer-events: none, so it cannot take a touch),
-//      refreshed twice a second from the histograms alone. `?perf=2` records without it (for automated runs).
-//      `?perf=0` / `?perf=off` mean OFF (the recorder is not installed at all).
-//   Audio nodes count live playback only (OfflineAudioContext renders are excluded).
-// It sets NO acceptance threshold: percentiles and counts are reported as measured. It implements the recorder
-// PERF-0 proposed (docs/evidence/perf-0/handset-protocol.md §5): per-second frame-interval percentiles, a ring of
-// every frame over 33 ms with its update / render split, uploads and audio nodes, and the game context nearest it.
-const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
-const RING = 3600;                                                          // last 3600 frames in detail
+//   2. Flag ON: the game is unchanged. Never Math.random, never a gameplay event emitted or listened to, never a
+//      Phaser object created or drawn, never input read or consumed. Its only presence: listeners on the Game's own
+//      step events (prestep / poststep / prerender / postrender); PURE wrappers (original arguments, original result,
+//      original exceptions) on the WebGL context's draw and upload methods, on the Web Audio node factories, and on
+//      the InputManager's touch / mouse entry points (instance properties over the prototype methods: they time the
+//      call, nothing else); a `visibilitychange` DOM listener; READS of game fields for context. Every hook of its
+//      own is in try/catch.
+//   3. Bounded: fixed-size histograms, a capped slow-frame log, a capped per-second series. No network.
+//   4. Cheap: no allocation per frame in steady state (records and context are reused; a slow frame or a per-second
+//      row allocates its own entry), and its own time is measured and reported (`recorder`).
+//
+// MEASUREMENT DEFINITIONS (v2 corrects EFI's v1; docs/evidence/efi-2 §recorder):
+//   RECORD           one per frame interval: from the start of frame k's step (prestep) to the start of frame k+1's.
+//                    It holds frame k's update and render AND everything the page did before frame k+1 began: touch
+//                    and mouse handlers (Phaser runs them inside the DOM event, between frames), texture uploads and
+//                    audio nodes those handlers caused, timers. Its interval is game.loop.rawDelta read at frame
+//                    k+1's start: the browser's time from frame k to frame k+1.
+//                    `unaccountedMs` = interval − (update + render + input + recorder): time outside everything the
+//                    record measured (GC, compositor, vsync wait, timers, other tabs). An association, never a cause.
+//   CATEGORIES       each record is classified when it closes, from scene state only:
+//                      play        Game scene running, not paused, not in a transition
+//                      transition  the first 0.5 s (of frame intervals) after a run starts / restarts or the room
+//                                  changes, and any frame while the Game scene is being built (room build, first-use
+//                                  uploads and audio graph construction land here, visible, not discarded)
+//                      paused      Game scene paused (Pause menu, upgrade draft)
+//                      menu        no Game scene running (Title, Game Over)
+//                      boot        before the Title first runs (Boot, Preload)
+//   EXCLUDED         a record during which the page was hidden (app switch, call, lock) is not a frame of any category:
+//                    it is counted under `excluded.interrupted.intervals`. The hidden TIME is measured from the
+//                    visibilitychange timestamps (Phaser resets its delta on return, so no frame interval shows it).
+//   RATES            per category, over that category's own measured seconds (the sum of its frame intervals):
+//                    fps = frames / seconds, uploads / frame, audio nodes / second. Never over wall time since install.
+//   RENDER           renderMs is MAIN-THREAD CPU time to build and submit the frame (prerender → postrender). It is not
+//                    GPU execution time; no GPU timer is used (rarely exposed on phones).
+//   TIMER            every time is performance.now(), whose resolution is the browser's (Safari ~1 ms, Chrome ~0.1 ms):
+//                    `meta.timerResolutionMs` gives the step observed at install. Single-frame values are quantized.
+//   HEAP             performance.memory where the browser exposes it (Chrome / Android), coarse (bucketed by the
+//                    browser); null elsewhere (Safari).
+//   RESET            reset() starts a genuinely new session: every histogram, counter, time origin, the per-second
+//                    window, the open record, the slow logs, the recorder's own timing and the session id.
+import { installPerfExport } from './perfExport.js';
 
-// times: 0.25 ms bins, a percentile is reported as its bin's UPPER edge (never optimistic); counts: integer bins,
-// reported exactly. Values past the last bin report the maximum seen.
+const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
+const SLOW_MS = 33.4, SECS_CAP = 900, TRANSITION_MS = 500;
+const SLOW_FIRST = 50, SLOW_WORST = 100, SLOW_RECENT = 200;              // the slow log: first N, worst K, latest M
+export const PERF_SCHEMA = 'crix-perf/2';
+export const CATEGORIES = ['play', 'transition', 'paused', 'menu', 'boot'];
+const TAGS = ['fire', 'super', 'brokenWings', 'dense', 'boss', 'bossMove', 'input', 'uploads', 'audioNodes'];
+const BIT = Object.fromEntries(TAGS.map((t, i) => [t, 1 << i]));
+const INPUT_METHODS = ['onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel', 'onMouseDown', 'onMouseMove', 'onMouseUp', 'onMouseWheel'];
+const AUDIO_METHODS = ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper', 'createConvolver', 'createDelay', 'createPanner'];
+const wrapped = new WeakSet();   // objects whose methods this module wrapped (no marker property is written on them)
+
+// times: 0.25 ms bins, a percentile reports its bin's UPPER edge (never optimistic) capped at the observed maximum;
+// counts: integer bins.
 function H(count = false) { const bin = count ? 1 : BIN_MS, nb = count ? 1024 : NB; return { b: new Uint32Array(nb + 1), bin, nb, count, n: 0, sum: 0, max: 0 }; }
 function hAdd(h, v) { if (!(v >= 0)) return; h.n++; h.sum += v; if (v > h.max) h.max = v; const i = Math.floor(v / h.bin); h.b[i > h.nb ? h.nb : i]++; }
+function hClear(h) { h.b.fill(0); h.n = 0; h.sum = 0; h.max = 0; }
 function hPct(h, p) {
   if (!h.n) return null; const want = Math.ceil(h.n * p); let c = 0;
-  for (let i = 0; i <= h.nb; i++) { c += h.b[i]; if (c >= want) return i >= h.nb ? +h.max.toFixed(2) : +((h.count ? i : i + 1) * h.bin).toFixed(2); }
+  for (let i = 0; i <= h.nb; i++) {
+    c += h.b[i];
+    if (c >= want) { const edge = i >= h.nb ? h.max : (h.count ? i : (i + 1) * h.bin); return +Math.min(edge, h.max).toFixed(2); }
+  }
   return +h.max.toFixed(2);
 }
-function hPcts(h, ps) { return ps.map((p) => hPct(h, p)); }
-const sum = (h) => ({ n: h.n, mean: h.n ? +(h.sum / h.n).toFixed(2) : null, p50: hPct(h, 0.5), p95: hPct(h, 0.95), p99: hPct(h, 0.99), max: +h.max.toFixed(2) });
+const hSum = (h) => ({ n: h.n, mean: h.n ? +(h.sum / h.n).toFixed(2) : null, p50: hPct(h, 0.5), p95: hPct(h, 0.95), p99: hPct(h, 0.99), max: +h.max.toFixed(2) });
+const r1 = (v) => (v == null ? null : +v.toFixed(1));
+const r2 = (v) => (v == null ? null : +v.toFixed(2));
+const r3 = (v) => (v == null ? null : +v.toFixed(3));
+
+function newCat() { return { seconds: 0, frames: 0, interval: H(), update: H(), render: H(), input: H(), draws: H(true), over: [0, 0, 0], uploads: 0, uploadBytes: 0, audioNodes: 0, inputEvents: 0 }; }
+let sessionN = 0;
+function newSession(now) {
+  const cats = {}; for (const c of CATEGORIES) cats[c] = newCat();
+  const tags = {}; for (const t of TAGS) tags[t] = { frames: 0, slow: 0 };
+  return {
+    id: `${Math.floor(Date.now()).toString(36)}-${(++sessionN).toString(36)}`, startedAt: new Date().toISOString(), t0: now,
+    cats, tags, interrupted: { n: 0, seconds: 0 }, slowSeen: 0, slowFirst: [], slowWorst: [], slowRecent: [], perSecond: [],
+    sec: { frames: 0, ms: 0, h: H(), cat: null }, heap: { startMB: null, peakMB: null }, events: { starts: 0, roomChanges: 0 },
+    own: { hookMs: 0, overlayMs: 0, records: 0, maxRecordMs: 0 }, version: 0,
+  };
+}
+
+// the smallest non-zero step of performance.now() seen in a short burst (bounded: at most ~2 ms of spinning, once)
+function timerResolution() {
+  try {
+    let best = Infinity; const end = performance.now() + 2; let last = performance.now();
+    for (let i = 0; i < 20000; i++) { const t = performance.now(); if (t > last) { if (t - last < best) best = t - last; last = t; } if (t > end) break; }
+    return best === Infinity ? null : +best.toFixed(4);
+  } catch (_) { return null; }
+}
 
 export function installPerfRecorder(game, mode = '1', meta = {}) {
   const now = () => performance.now();
-  const R = {
-    schema: 'crix-perf/1', mode: String(mode), meta, startedAt: new Date().toISOString(), ua: navigator.userAgent,
-    frame: H(), update: H(), render: H(), frames: 0, over: { f33: 0, f50: 0, f100: 0 },
-    draws: H(true), uploads: 0, uploadBytes: 0, audioNodes: 0, slow: [], slowSeen: 0, perSecond: [],
-  };
-  const SLOW_CAP = 600;   // ring of the most recent frames over 33.4 ms
-  const ring = { frame: new Float32Array(RING), update: new Float32Array(RING), render: new Float32Array(RING), draws: new Uint16Array(RING), uploads: new Uint16Array(RING), i: 0 };
-  let tPre = 0, tPost = 0, tR0 = 0, frameDraws = 0, frameUploads = 0, frameAudio = 0, secStart = now(), secFrames = 0;
-  const secH = H();
-  const safe = (fn) => (...a) => { try { fn(...a); } catch (_) { /* an instrument bug must never break the game */ } };
+  const safe = (fn) => (...a) => { try { return fn(...a); } catch (_) { /* an instrument bug must never break the game */ } };
+  meta = { ...meta, timerResolutionMs: timerResolution() };
+  let S = newSession(now());
+  // the open record (the frame interval in progress): counters the wrappers add to, and the frame's own times
+  let open = false, recHidden = false, recOwn = 0;
+  let fDraws = 0, fUploads = 0, fUpBytes = 0, fAudio = 0, fIns = 0, fInMs = 0;
+  let tPre = 0, upd = 0, tR0 = 0, ren = 0;
+  let hiddenAt = null;              // performance.now() when the page went hidden, while it is hidden
+  let bootDone = false, lastPlayer = null, lastRoom = null, transitionMs = 0, runStarting = false;
+  // the context of the record being closed (fields reused every frame)
+  let cRoom = null, cWave = null, cSector = null, cPhase = null, cEnemies = 0, cHostile = 0, cShots = 0, cPellets = 0, cTags = 0;
 
-  // pure wrappers on the context instance: count draw calls and texture uploads
+  // ── pure wrappers (installed once per context / prototype / input manager) ──
   const wrapGL = () => {
-    const gl = game.renderer?.gl; if (!gl || gl.__perfWrapped) return; gl.__perfWrapped = true;
-    for (const m of ['drawArrays', 'drawElements']) { const o = gl[m]; gl[m] = function (...a) { frameDraws++; return o.apply(this, a); }; }
-    // upload size (RGBA estimate): the explicit-size overloads carry width / height as arguments —
-    // texImage2D(target, level, internalformat, WIDTH, HEIGHT, border, format, type, pixels) and
-    // texSubImage2D(target, level, xoffset, yoffset, WIDTH, HEIGHT, format, type, pixels) — the source overloads
-    // (texImage2D with 6 arguments, texSubImage2D with 7) take it from the source (canvas, image, bitmap, video)
+    const gl = game.renderer?.gl; if (!gl || wrapped.has(gl)) return; wrapped.add(gl);
+    for (const m of ['drawArrays', 'drawElements']) { const o = gl[m]; gl[m] = function (...a) { fDraws++; return o.apply(this, a); }; }
+    // upload size (RGBA estimate): explicit-size overloads carry width / height; the source overloads take them from
+    // the source (canvas, image, bitmap, video)
     const dims = (m, a) => {
       if (m === 'texImage2D' && a.length >= 9) return [a[3], a[4]];
       if (m === 'texSubImage2D' && a.length >= 9) return [a[4], a[5]];
@@ -67,73 +127,189 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     for (const m of ['texImage2D', 'texSubImage2D']) {
       const o = gl[m];
       gl[m] = function (...a) {
-        frameUploads++;
-        try { const [w, h] = dims(m, a); if (w > 0 && h > 0) R.uploadBytes += w * h * 4; } catch (_) { /* size unknown */ }
+        fUploads++;
+        try { const [w, h] = dims(m, a); if (w > 0 && h > 0) fUpBytes += w * h * 4; } catch (_) { /* size unknown */ }
         return o.apply(this, a);
       };
     }
   };
-
-  // pure counting wrappers on the Web Audio node factories (installed once per page)
   const wrapAudio = () => {
     const P = typeof BaseAudioContext !== 'undefined' ? BaseAudioContext.prototype : (typeof AudioContext !== 'undefined' ? AudioContext.prototype : null);
-    if (!P || P.__perfWrapped) return; P.__perfWrapped = true;
-    for (const m of ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper', 'createConvolver', 'createDelay', 'createPanner']) {
+    if (!P || wrapped.has(P)) return; wrapped.add(P);
+    for (const m of AUDIO_METHODS) {
       const o = P[m]; if (typeof o !== 'function') continue;
       // live playback only: an OfflineAudioContext render (a kit pre-rendering a buffer) is not counted
-      P[m] = function (...a) { if (!(typeof OfflineAudioContext !== 'undefined' && this instanceof OfflineAudioContext)) frameAudio++; return o.apply(this, a); };
+      P[m] = function (...a) { if (!(typeof OfflineAudioContext !== 'undefined' && this instanceof OfflineAudioContext)) fAudio++; return o.apply(this, a); };
     }
   };
-  // read-only context for a slow frame
-  const context = () => {
+  // Phaser's Touch / Mouse managers call `manager.onTouchStart(event)` etc. from their DOM listeners, between
+  // frames: the game's whole pointer handling (pointer events, joysticks, buttons) runs inside these calls.
+  const wrapInput = () => {
+    const im = game.input; if (!im || wrapped.has(im)) return; wrapped.add(im);
+    for (const m of INPUT_METHODS) {
+      const o = im[m]; if (typeof o !== 'function') continue;
+      im[m] = function (...a) { const t = now(); try { return o.apply(this, a); } finally { fInMs += now() - t; fIns++; } };
+    }
+  };
+
+  // ── classification and context: READS only ──
+  const sm = game.scene;
+  const gameScene = () => { try { return sm.getScene('Game'); } catch (_) { return null; } };
+  const classify = (interval) => {
+    const gs = gameScene();
+    // Phaser.Scenes: INIT 1 (also a scene that was never started: Systems.init sets it), START 2, LOADING 3,
+    // CREATING 4, RUNNING 5, PAUSED 6
+    const st = gs ? gs.sys.settings.status : 0;
+    const gameRunning = st === 5 || st === 6;
+    if (!bootDone && (sm.isActive('Title') || gameRunning)) bootDone = true;
+    if (st >= 2 && st <= 4) { transitionMs = TRANSITION_MS; return 'transition'; }   // a run being built
+    if (!gameRunning) return bootDone ? 'menu' : 'boot';
+    if (gs.sys.isPaused()) return 'paused';
+    // a run start / restart (a new player object) or a room change opens a transition window. A run's first room
+    // (loaded ~200 ms into the run, replacing the previous run's roomSpec) is part of its start, not a room change.
+    const pl = gs.player || null, room = gs.roomSpec || null;
+    if (pl !== lastPlayer) { if (pl) S.events.starts++; lastPlayer = pl; lastRoom = room; transitionMs = TRANSITION_MS; runStarting = true; }
+    else if (room !== lastRoom) { if (room && lastRoom && !runStarting) S.events.roomChanges++; lastRoom = room; transitionMs = TRANSITION_MS; }
+    if (transitionMs > 1e-6) { transitionMs -= interval; return 'transition'; }
+    runStarting = false;
+    return 'play';
+  };
+  const countActive = (grp) => { try { return grp?.countActive?.() ?? 0; } catch (_) { return 0; } };
+  const readContext = (cat) => {
+    cTags = 0;
+    const gs = gameScene();
+    if (!gs || cat === 'menu' || cat === 'boot') { cRoom = cWave = cSector = cPhase = null; cEnemies = cHostile = cShots = cPellets = 0; return; }
+    const P = gs.player;
+    cEnemies = countActive(gs.enemies);
+    cHostile = 0; const hb = gs.hostileBullets; if (hb) for (let i = 0; i < hb.length; i++) cHostile += countActive(hb[i]);
+    cShots = countActive(gs.playerBullets) + countActive(gs.playerRifleBullets);
+    cPellets = countActive(gs.playerSuperBullets);
+    cRoom = gs.roomSpec?.key ?? gs.roomSpec?.id ?? null;
+    cWave = typeof gs._waveIdx === 'number' ? gs._waveIdx : null;
+    cSector = typeof gs.sector === 'number' ? gs.sector : null;
+    cPhase = typeof gs._wavePhase === 'string' ? gs._wavePhase : null;
+    if ((P?.fireCooldown || 0) > 0 || cShots > 0) cTags |= BIT.fire;
+    if (cPellets > 0 || P?.superAiming) cTags |= BIT.super;
+    if ((P?._meleeAnimT || 0) > 0 || P?.meleeAiming) cTags |= BIT.brokenWings;
+    if (cEnemies >= 12 || cHostile >= 40) cTags |= BIT.dense;
+    if (gs.boss?.alive) cTags |= BIT.boss;
+    if (gs.boss?._performing) cTags |= BIT.bossMove;
+  };
+  const tagList = (bits) => { const out = []; for (let i = 0; i < TAGS.length; i++) if (bits & (1 << i)) out.push(TAGS[i]); return out; };
+  const sceneKey = () => { try { return sm.getScenes(true)[0]?.sys.settings.key || null; } catch (_) { return null; } };
+
+  const logSlow = (t, cat, interval, tags) => {
+    S.slowSeen++;
+    const e = {
+      i: S.slowSeen, t: r2((t - S.t0) / 1000), cat, frameMs: r1(interval),
+      work: { updateMs: r2(upd), renderMs: r2(ren), inputMs: r2(fInMs), inputEvents: fIns, recorderMs: r3(recOwn), draws: fDraws, uploads: fUploads, uploadKB: Math.round(fUpBytes / 1024), audioNodes: fAudio },
+      unaccountedMs: r1(interval - upd - ren - fInMs - recOwn),
+      ctx: cat === 'menu' || cat === 'boot'
+        ? { scene: sceneKey(), tags: tagList(tags) }
+        : { room: cRoom, sector: cSector, wave: cWave, phase: cPhase, enemies: cEnemies, hostile: cHostile, shots: cShots, pellets: cPellets, tags: tagList(tags) },
+    };
+    if (S.slowFirst.length < SLOW_FIRST) S.slowFirst.push(e);
+    S.slowRecent.push(e); if (S.slowRecent.length > SLOW_RECENT) S.slowRecent.shift();
+    const W = S.slowWorst;                                 // kept sorted, slowest first
+    if (W.length < SLOW_WORST || e.frameMs > W[W.length - 1].frameMs) {
+      let k = W.length; while (k > 0 && W[k - 1].frameMs < e.frameMs) k--;
+      W.splice(k, 0, e); if (W.length > SLOW_WORST) W.pop();
+    }
+  };
+
+  // close the open record with the interval the browser gave it
+  const close = (t, interval) => {
+    if (recHidden) { S.interrupted.n++; return; }
+    const cat = classify(interval);
+    readContext(cat);
+    let tags = cTags; if (fIns) tags |= BIT.input; if (fUploads) tags |= BIT.uploads; if (fAudio) tags |= BIT.audioNodes;
+    const C = S.cats[cat];
+    C.frames++; C.seconds += interval / 1000;
+    hAdd(C.interval, interval); hAdd(C.update, upd); hAdd(C.render, ren); hAdd(C.input, fInMs); hAdd(C.draws, fDraws);
+    C.uploads += fUploads; C.uploadBytes += fUpBytes; C.audioNodes += fAudio; C.inputEvents += fIns;
+    const slow = interval > SLOW_MS;
+    if (slow) C.over[0]++; if (interval > 50) C.over[1]++; if (interval > 100) C.over[2]++;
+    if (cat === 'play') for (let i = 0; i < TAGS.length; i++) if (tags & (1 << i)) { const e = S.tags[TAGS[i]]; e.frames++; if (slow) e.slow++; }
+    if (slow) logSlow(t, cat, interval, tags);
+    // per-second window over the summed frame intervals, the same clock as the category rates: a row closes once
+    // its frames span a second, and fps = frames × 1000 / that span (not "frames counted in a wall-clock window")
+    const W = S.sec; W.frames++; W.ms += interval; hAdd(W.h, interval); W.cat = W.cat === null || W.cat === cat ? cat : 'mixed';
+    if (W.ms >= 999.999) {
+      const heap = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null;
+      if (heap != null) { if (S.heap.startMB == null) S.heap.startMB = r1(heap); if (heap > (S.heap.peakMB || 0)) S.heap.peakMB = r1(heap); }
+      // [t s (wall, since the session started), category, fps, interval p50, p95, max (ms), heap MB]
+      S.perSecond.push([r1((t - S.t0) / 1000), W.cat, r1(W.frames * 1000 / W.ms), hPct(W.h, 0.5), hPct(W.h, 0.95), r1(W.h.max), heap == null ? null : r1(heap)]);
+      if (S.perSecond.length > SECS_CAP) S.perSecond.shift();
+      W.frames = 0; W.ms = 0; hClear(W.h); W.cat = null;
+    }
+    S.own.records++; if (recOwn > S.own.maxRecordMs) S.own.maxRecordMs = recOwn;
+    S.version++;
+  };
+
+  // ── per-frame hooks: each times itself into the open record's own time and the session total ──
+  const onPre = () => {
+    const t = now();
     try {
-      const gs = game.scene.getScene('Game');
-      if (!gs || !gs.sys.isActive()) return { scene: (game.scene.getScenes(true)[0]?.sys.settings.key) || null };
-      return { room: gs.roomSpec?.key ?? gs.roomSpec?.id ?? null, phase: gs._wavePhase ?? null, enemies: gs.enemies?.countActive?.() ?? null, boss: !!(gs.boss && gs.boss.alive) };
-    } catch (_) { return null; }
+      if (open) close(t, game.loop.rawDelta || 0);
+      open = true; recHidden = hiddenAt !== null;
+      fDraws = 0; fUploads = 0; fUpBytes = 0; fAudio = 0; fIns = 0; fInMs = 0; upd = 0; ren = 0; recOwn = 0;
+    } catch (_) { /* an instrument bug must never break the game */ }
+    const e = now(); recOwn += e - t; S.own.hookMs += e - t;
+    tPre = e;
   };
-  const onPre = safe(() => { tPre = now(); });
-  const onPost = safe(() => { tPost = now(); });
-  const onPreRender = safe(() => { tR0 = now(); });
-  const onPostRender = safe(() => {
-    const t = now(), upd = tPost - tPre, ren = t - tR0, fr = game.loop.rawDelta || 0;
-    R.frames++; hAdd(R.frame, fr); hAdd(R.update, upd); hAdd(R.render, ren); hAdd(R.draws, frameDraws);
-    if (fr > 33.4) R.over.f33++; if (fr > 50) R.over.f50++; if (fr > 100) R.over.f100++;
-    R.uploads += frameUploads; R.audioNodes += frameAudio; hAdd(secH, fr);
-    if (fr > 33.4) {
-      R.slowSeen++;
-      R.slow.push({ t: +((t - secStart0) / 1000).toFixed(2), frameMs: +fr.toFixed(1), updateMs: +upd.toFixed(2), renderMs: +ren.toFixed(2), uploads: frameUploads, audioNodes: frameAudio, ctx: context() });
-      if (R.slow.length > SLOW_CAP) R.slow.shift();
-    }
-    const k = ring.i++ % RING; ring.frame[k] = fr; ring.update[k] = upd; ring.render[k] = ren; ring.draws[k] = Math.min(65535, frameDraws); ring.uploads[k] = Math.min(65535, frameUploads);
-    frameDraws = 0; frameUploads = 0; frameAudio = 0; secFrames++;
-    if (t - secStart >= 1000) {
-      const heap = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null;
-      // [t s, frames, frame-interval p50, p95, max (ms), heap MB]
-      R.perSecond.push([+((t - secStart0) / 1000).toFixed(1), secFrames, hPct(secH, 0.5), hPct(secH, 0.95), +secH.max.toFixed(1), heap]);
-      if (R.perSecond.length > 600) R.perSecond.shift();
-      secStart = t; secFrames = 0; secH.b.fill(0); secH.n = 0; secH.sum = 0; secH.max = 0;
-    }
+  const onPost = () => { const t = now(); upd = t - tPre; const e = now(); recOwn += e - t; S.own.hookMs += e - t; };
+  const onPreRender = () => { const t = now(); tR0 = now(); recOwn += tR0 - t; S.own.hookMs += tR0 - t; };
+  const onPostRender = () => { const t = now(); ren = t - tR0; const e = now(); recOwn += e - t; S.own.hookMs += e - t; };
+  const onVis = safe(() => {
+    const t = now();
+    if (document.visibilityState === 'hidden') { if (hiddenAt === null) hiddenAt = t; }
+    else if (hiddenAt !== null) { S.interrupted.seconds += (t - hiddenAt) / 1000; hiddenAt = null; }
+    if (open) recHidden = true;                           // the open record spans the change: it is not a frame
   });
-  const secStart0 = now();
-  wrapGL(); wrapAudio();
+  wrapGL(); wrapAudio(); wrapInput();
   game.events.on('prestep', onPre);
   game.events.on('poststep', onPost);
   game.events.on('prerender', onPreRender);
   game.events.on('postrender', onPostRender);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
 
-  const report = () => ({
-    schema: R.schema, mode: R.mode, meta: R.meta, startedAt: R.startedAt, ua: R.ua, seconds: +((now() - secStart0) / 1000).toFixed(1),
-    frames: R.frames, frameMs: sum(R.frame), updateMs: sum(R.update), renderMs: sum(R.render), drawsPerFrame: sum(R.draws),
-    framesOver: { '33.4ms': R.over.f33, '50ms': R.over.f50, '100ms': R.over.f100 },
-    uploadsPerFrame: R.frames ? +(R.uploads / R.frames).toFixed(3) : null, uploadMBTotal: +(R.uploadBytes / 1048576).toFixed(1),
-    audioNodesPerSecond: R.frames ? +(R.audioNodes / ((now() - secStart0) / 1000)).toFixed(1) : null,
-    heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
-    slowFrames: { seen: R.slowSeen, kept: R.slow.length, recent: R.slow.slice() }, perSecond: R.perSecond.slice(),
+  const catReport = (C) => ({
+    seconds: r1(C.seconds), frames: C.frames, fps: C.seconds > 0 ? r1(C.frames / C.seconds) : null,
+    frameMs: hSum(C.interval), updateMs: hSum(C.update), renderMs: hSum(C.render), inputMs: hSum(C.input), drawsPerFrame: hSum(C.draws),
+    framesOver: { '33.4ms': C.over[0], '50ms': C.over[1], '100ms': C.over[2] },
+    uploads: { count: C.uploads, perFrame: C.frames ? +(C.uploads / C.frames).toFixed(3) : null, MB: r1(C.uploadBytes / 1048576) },
+    audioNodes: { count: C.audioNodes, perSecond: C.seconds > 0 ? r1(C.audioNodes / C.seconds) : null },
+    inputEvents: { count: C.inputEvents, perSecond: C.seconds > 0 ? r1(C.inputEvents / C.seconds) : null },
   });
-  const reset = () => { for (const k of ['frame', 'update', 'render']) R[k] = H(); R.draws = H(true); R.frames = 0; R.over = { f33: 0, f50: 0, f100: 0 }; R.uploads = 0; R.uploadBytes = 0; R.audioNodes = 0; R.slow = []; R.slowSeen = 0; R.perSecond = []; };
-  const api = { report, reset, ring };
+  const report = () => {
+    const cats = {}; for (const c of CATEGORIES) cats[c] = catReport(S.cats[c]);
+    const heapNow = performance.memory ? r1(performance.memory.usedJSHeapSize / 1048576) : null;
+    let gfx = null; try { gfx = globalThis.__crixGfxCache?.() || null; } catch (_) { /* */ }
+    const hiddenNow = hiddenAt !== null ? (now() - hiddenAt) / 1000 : 0;
+    return {
+      schema: PERF_SCHEMA, mode: String(mode), meta: { ...meta, ua: navigator.userAgent, dpr: globalThis.devicePixelRatio || null, screen: globalThis.screen ? `${screen.width}x${screen.height}` : null, cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null },
+      session: { id: S.id, startedAt: S.startedAt, seconds: r1((now() - S.t0) / 1000), starts: S.events.starts, roomChanges: S.events.roomChanges },
+      categories: cats,
+      excluded: { interrupted: { intervals: S.interrupted.n, seconds: r1(S.interrupted.seconds + hiddenNow) } },
+      tags: S.tags,
+      slowFrames: { thresholdMs: SLOW_MS, seen: S.slowSeen, first: S.slowFirst.slice(), worst: S.slowWorst.slice(), recent: S.slowRecent.slice() },
+      perSecond: S.perSecond.slice(),
+      heapMB: { available: heapNow !== null, precision: heapNow !== null ? 'coarse (browser-bucketed)' : null, start: S.heap.startMB, peak: S.heap.peakMB, now: heapNow },
+      recorder: { hookMs: r1(S.own.hookMs), overlayMs: r1(S.own.overlayMs), perRecordUs: S.own.records ? r1(S.own.hookMs * 1000 / S.own.records) : null, maxRecordUs: r1(S.own.maxRecordMs * 1000) },
+      gfxCache: gfx,
+      definitions: DEFINITIONS,
+    };
+  };
+  const reset = () => {
+    S = newSession(now()); open = false; recHidden = false; transitionMs = 0;
+    fDraws = 0; fUploads = 0; fUpBytes = 0; fAudio = 0; fIns = 0; fInMs = 0; recOwn = 0;
+    if (hiddenAt !== null) hiddenAt = now();
+  };
+  const live = () => S;
+  const api = { report, reset, live, version: () => S.version, sessionId: () => S.id, schema: PERF_SCHEMA };
   if (typeof window !== 'undefined') window.__crixPerf = api;
+  // the handset export (PERF DATA, outside play); both modes, since a measurement is useless if it cannot leave the phone
+  try { api.ui = installPerfExport(api, game); } catch (_) { /* */ }
 
   if (String(mode) !== '2' && typeof document !== 'undefined') {
     const el = document.createElement('pre');
@@ -141,21 +317,39 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     el.style.cssText = 'position:fixed;right:2px;top:2px;margin:0;padding:3px 5px;z-index:99999;pointer-events:none;'
       + 'font:10px/1.25 monospace;color:#cfe;background:rgba(0,0,0,0.55);white-space:pre;max-width:60vw;';
     document.body.appendChild(el);
-    // The overlay reads only the figures it prints, straight from the histograms: it does NOT build report()
-    // (which copies the slow-frame log and the per-second series), so the recorder adds no measurable garbage
-    // of its own between two refreshes. It is still a DOM layer over the canvas, which a mobile compositor may
-    // treat differently from a bare canvas: compare builds with `?perf=1` in BOTH arms (or `?perf=2` in both).
+    // Reads only the figures it prints, straight from the histograms (no report() copy), twice a second. It is a DOM
+    // layer over the canvas, which a mobile compositor may treat differently: compare builds with the SAME perf mode.
     setInterval(safe(() => {
-      const [f50, f95, f99] = hPcts(R.frame, [0.5, 0.95, 0.99]), [u50, u95] = hPcts(R.update, [0.5, 0.95]), [d50, d95] = hPcts(R.render, [0.5, 0.95]);
-      const last = R.perSecond[R.perSecond.length - 1], secs = (now() - secStart0) / 1000;
-      const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null;
+      const t = now();
+      const C = S.cats.play, last = S.perSecond[S.perSecond.length - 1];
       el.textContent = `${meta.build || ''} ${meta.flags || ''}\n`
-        + `fps ${last ? last[1] : '-'} (1s p95 ${last ? last[3] : '-'}ms)  frames ${R.frames}\n`
-        + `frame p50 ${f50} p95 ${f95} p99 ${f99} max ${R.frame.max.toFixed(2)}\n`
-        + `upd p50 ${u50} p95 ${u95} | ren p50 ${d50} p95 ${d95}\n`
-        + `>33ms ${R.over.f33} >50ms ${R.over.f50} >100ms ${R.over.f100}\n`
-        + `draws/f ${hPct(R.draws, 0.5)} uploads/f ${R.frames ? (R.uploads / R.frames).toFixed(3) : '-'} audio/s ${secs > 0 ? (R.audioNodes / secs).toFixed(1) : '-'}${heap !== null ? ' heap ' + heap + 'MB' : ''}`;
+        + `fps ${last ? last[2] : '-'} (${last ? last[1] : '-'})  play ${C.seconds.toFixed(0)}s ${C.frames}f\n`
+        + `play frame p50 ${hPct(C.interval, 0.5)} p95 ${hPct(C.interval, 0.95)} p99 ${hPct(C.interval, 0.99)} max ${C.interval.max.toFixed(1)}\n`
+        + `upd p50 ${hPct(C.update, 0.5)} p95 ${hPct(C.update, 0.95)} | ren p50 ${hPct(C.render, 0.5)} p95 ${hPct(C.render, 0.95)}\n`
+        + `>33ms ${C.over[0]} >50ms ${C.over[1]} >100ms ${C.over[2]}  slow ${S.slowSeen}\n`
+        + `draws/f ${hPct(C.draws, 0.5)} up/f ${C.frames ? (C.uploads / C.frames).toFixed(3) : '-'} audio/s ${C.seconds > 0 ? (C.audioNodes / C.seconds).toFixed(1) : '-'}${performance.memory ? ' heap ' + (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + 'MB' : ''}`;
+      S.own.overlayMs += now() - t;
     }), 500);
   }
   return api;
 }
+
+export const DEFINITIONS = {
+  record: 'One per frame interval: from the start of frame k (prestep) to the start of frame k+1. It holds frame k\'s update and render and everything the page did before frame k+1 began (touch / mouse handlers, the uploads and audio nodes they caused, timers).',
+  frameMs: 'Frame interval: game.loop.rawDelta at the start of frame k+1, i.e. the browser\'s time from frame k to frame k+1, the span of the record. Percentiles report the upper edge of a 0.25 ms bin, capped at the observed maximum.',
+  updateMs: 'Main-thread time of the game update (Phaser prestep to poststep) of the record\'s frame.',
+  renderMs: 'Main-thread CPU time to build and submit the frame (prerender to postrender). NOT GPU execution time.',
+  inputMs: 'Main-thread time inside Phaser\'s touch / mouse handlers during the record (they run between frames, inside the DOM event). Keyboard handling is not timed.',
+  recorderMs: 'The recorder\'s own time in that record (its step hooks); excluded from update / render.',
+  unaccountedMs: 'interval − (updateMs + renderMs + inputMs + recorderMs): time outside everything measured (GC, compositor, vsync wait, timers, other work). An association, not a cause.',
+  categories: 'play: Game running and unpaused, outside transitions. transition: the first 0.5 s of frame intervals after a run start/restart or a room change, and frames while the Game scene is being built. paused: Game paused (Pause menu, upgrade draft). menu: no Game running (Title, Game Over). boot: before the Title first ran.',
+  excluded: 'Records during which the page was hidden (app switch, lock, call) are excluded from every category and counted here; their seconds come from the visibilitychange timestamps.',
+  rates: 'fps = frames / seconds of that category (the sum of its intervals); uploads per frame; audio nodes and input events per second of that category.',
+  tags: 'play frames only: how many records carried each context tag, and how many of those were slow (> 33.4 ms). Game-state tags are read when the record closes: fire (shots alive or fire cooldown), super (pellets alive or aiming), brokenWings (melee swing or aim), dense (>= 12 enemies or >= 40 hostile bullets), boss, bossMove (a scripted boss move running); input, uploads, audioNodes: the record had touch / mouse handling, texture uploads, audio nodes created. Co-occurrence only.',
+  slowFrames: 'Records over 33.4 ms. seen counts all of them; first keeps the first 50, worst the 100 longest, recent the latest 200 (an entry can appear in more than one list; i is its sequence number).',
+  timer: 'performance.now(), at the browser\'s resolution (meta.timerResolutionMs: the step observed at install). Safari ~1 ms: single-frame values are quantized there.',
+  heapMB: 'performance.memory.usedJSHeapSize where exposed (Chrome), coarse (browser-bucketed); null on browsers without it (Safari).',
+  perSecond: 'Rows [t (s, wall clock since the session started), category (or mixed), fps, interval p50, p95, max (ms), heap MB]. A row closes once its records\' intervals sum to one second; fps = frames × 1000 / that sum. Hidden-page records are not in any row.',
+  recorder: 'The recorder\'s own main-thread time: hookMs in its step hooks (perRecordUs on average, maxRecordUs at most per record), overlayMs in the ?perf=1 overlay timer.',
+  gfxCache: 'Graphics geometry cache counters (?eng=gfx) when installed, else null.',
+};

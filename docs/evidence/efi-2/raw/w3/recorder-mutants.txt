@@ -1,0 +1,517 @@
+# recorder source mutants vs tests/lab/perf-recorder-check.mjs (artifact base wt-0a4666f2d5c1); full per-mutant logs follow
+=== mutant perf-pairing
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":1.2,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.7,"renderMs":2.6,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":2,"uploadKB":18,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+3 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-between
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.7,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":1,"uploadKB":9,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.7,"renderMs":2.6,"inputMs":1.2,"inputEvents":1,"recorderMs":0.1,"draws":10,"uploads":37,"uploadKB":332,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+3 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-rate-wall
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 32.4 p50 16.67 p99 16.67 max 16.67 seconds 3
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-reset-partial
+FAIL  reset: a new session with nothing in it — session 25po-2
+FAIL  reset: K steps after a reset record exactly K-1 frames — play 220 + transition 42
+FAIL  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.9,"mixed",24.6,16.75,50.25,550,82.1],[2,"mixed",60,16.67,16.67,16.7,84.6],[3.3,"play",60,16.67,16.67,16.7,80.2]]
+FAIL  categories: steady play is "play", not transition / menu — {"play":220,"transition":42,"paused":0,"menu":4,"boot":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.1,"renderMs":2.5,"inputMs":0,"inputEvents":0,"recorderMs":0.2,"draws":2,"uploads":0,"uploadKB":0,"audioNodes":0}
+FAIL  slow log: first / worst / recent lists, worst sorted slowest first — seen 5
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":100,"frames":248}
+FAIL  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+rc=1 REJECTED
+=== mutant perf-hidden
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":0,"seconds":0.7}},"max":16.67,"frames":20}
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-hidden-delta
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0}},"max":16.67,"frames":19}
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-pct-uncapped
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.75 p99 16.75 max 16.67 seconds 3
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-restart-room
+FAIL  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":1}
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-wave-object
+FAIL  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-input-unwrapped
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.3,"renderMs":3.8,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+2 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-store-always
+FAIL  export: a store with nothing new writes nothing; after new records it writes — true / true
+1 of 32 checks FAILED
+rc=1 REJECTED
+=== mutant perf-share-json-only
+FAIL  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain)
+1 of 32 checks FAILED
+rc=1 REJECTED
+DONE
+
+======== rec-perf-between.txt
+[identity] building mutant perf-between …
+[lab] mutant:perf-between → artifact mut-perf-between-13cf85ac (dirty) src 13cf85ac6f70 at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact mut-perf-between-13cf85ac (dirty) src 13cf85ac6f70
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixjx2e-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.67,16.67,16.7,84.1],[0.7,"play",60,16.67,16.67,16.7,84.8],[2.8,"play",60,16.67,16.67,16.7,82]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":5.1,"overlayMs":0,"perRecordUs":28.3,"maxRecordUs":200}
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.7,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":1,"uploadKB":9,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.7,"renderMs":2.6,"inputMs":1.2,"inputEvents":1,"recorderMs":0.1,"draws":10,"uploads":37,"uploadKB":332,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 97.3
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3999999999069,"dt":0.10000000009313226}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixkeg3-1"],"keys":["crix-perf-v2:mxixkeg3-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-between-13cf85ac_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-between-13cf85ac_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+3 of 32 checks FAILED
+
+======== rec-perf-hidden-delta.txt
+[identity] building mutant perf-hidden-delta …
+[lab] mutant:perf-hidden-delta → artifact mut-perf-hidden-delta-93723969 (dirty) src 93723969fd3c at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-hidden-delta-93723969 (dirty) src 93723969fd3c
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixnxy2-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.67,16.67,16.7,81.7],[0.7,"play",60,16.67,16.67,16.7,82.4],[2.6,"play",60,16.67,16.67,16.7,88]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":2.8,"overlayMs":0,"perRecordUs":15.6,"maxRecordUs":200}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.6,"renderMs":2.1,"inputMs":1.1,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.3,"renderMs":2.2,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 1.1 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.2
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3999999999069,"dt":0}
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixodue-1"],"keys":["crix-perf-v2:mxixodue-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-hidden-delta-93723969_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-hidden-delta-93723969_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-hidden.txt
+[identity] building mutant perf-hidden …
+[lab] mutant:perf-hidden → artifact mut-perf-hidden-a49d7f8e (dirty) src a49d7f8ea4e0 at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact mut-perf-hidden-a49d7f8e (dirty) src a49d7f8ea4e0
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixmyzn-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.67,16.67,16.7,81.2],[0.6,"play",60,16.67,16.67,16.7,81.4],[2.7,"play",60,16.67,16.67,16.7,86.2]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":6.7,"overlayMs":0,"perRecordUs":37.2,"maxRecordUs":800}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":2,"inputMs":0.8,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.3,"renderMs":1.8,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 0.8 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.7
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3000000002794,"dt":0}
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":0,"seconds":0.7}},"max":16.67,"frames":20}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixnfjm-1"],"keys":["crix-perf-v2:mxixnfjm-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-hidden-a49d7f8e_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-hidden-a49d7f8e_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-input-unwrapped.txt
+[identity] building mutant perf-input-unwrapped …
+[lab] mutant:perf-input-unwrapped → artifact mut-perf-input-unwrapped-2ad9397e (dirty) src 2ad9397ecaad at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-input-unwrapped-2ad9397e (dirty) src 2ad9397ecaad
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixrmv6-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.67,16.67,16.7,82.7],[0.6,"play",60,16.67,16.67,16.7,83.5],[2.5,"play",60,16.67,16.67,16.7,80.9]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":3.2,"overlayMs":0,"perRecordUs":17.8,"maxRecordUs":100}
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.3,"renderMs":3.8,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.2,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 95.9
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3999999999069,"dt":0.10000000009313226}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixs2oz-1"],"keys":["crix-perf-v2:mxixs2oz-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-input-unwrapped-2ad9397e_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-input-unwrapped-2ad9397e_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+2 of 32 checks FAILED
+
+======== rec-perf-pairing.txt
+[identity] building mutant perf-pairing …
+[lab] mutant:perf-pairing → artifact mut-perf-pairing-10de90fc (dirty) src 10de90fc1379 at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact mut-perf-pairing-10de90fc (dirty) src 10de90fc1379
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixivul-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.67,16.67,16.7,82],[0.8,"play",60,16.67,16.67,16.7,82.2],[2.9,"play",60,16.67,16.67,16.7,87.4]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":4.9,"overlayMs":0,"perRecordUs":27.2,"maxRecordUs":400}
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":1.2,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.7,"renderMs":2.6,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":2,"uploadKB":18,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":2,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.8
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3000000000466,"dt":0}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixjdcf-1"],"keys":["crix-perf-v2:mxixjdcf-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-pairing-10de90fc_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-pairing-10de90fc_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+3 of 32 checks FAILED
+
+======== rec-perf-pct-uncapped.txt
+[identity] building mutant perf-pct-uncapped …
+[lab] mutant:perf-pct-uncapped → artifact mut-perf-pct-uncapped-4d72ea01 (dirty) src 4d72ea01ccac at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-pct-uncapped-4d72ea01 (dirty) src 4d72ea01ccac
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixougq-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.75 p99 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.75,16.75,16.7,86.6],[0.6,"play",60,16.75,16.75,16.7,86.9],[2.7,"play",60,16.75,16.75,16.7,84.7]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":4.3,"overlayMs":0,"perRecordUs":23.9,"maxRecordUs":600}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":1.1,"renderMs":2.2,"inputMs":2.6,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.9,"renderMs":2.3,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 2.6 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 94.1
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.5,"dt":0.09999999962747097}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixpai8-1"],"keys":["crix-perf-v2:mxixpai8-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-pct-uncapped-4d72ea01_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-pct-uncapped-4d72ea01_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-rate-wall.txt
+[identity] building mutant perf-rate-wall …
+[lab] mutant:perf-rate-wall → artifact mut-perf-rate-wall-e00f018a (dirty) src e00f018ac901 at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact mut-perf-rate-wall-e00f018a (dirty) src e00f018ac901
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixkxrq-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 32.4 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.67,16.67,16.7,81.1],[0.7,"play",60,16.67,16.67,16.7,81.3],[2.7,"play",60,16.67,16.67,16.7,86.8]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":4,"overlayMs":0,"perRecordUs":22.2,"maxRecordUs":400}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":2.2,"inputMs":1.1,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.5,"renderMs":2.5,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 1.1 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.2
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.4000000003725,"dt":0.09999999962747097}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixlezs-1"],"keys":["crix-perf-v2:mxixlezs-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-rate-wall-e00f018a_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-rate-wall-e00f018a_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-reset-partial.txt
+[identity] building mutant perf-reset-partial …
+[lab] mutant:perf-reset-partial → artifact mut-perf-reset-partial-63989307 (dirty) src 63989307ce21 at http://localhost:4303/
+PERF RECORDER v2 CHECK @ artifact mut-perf-reset-partial-63989307 (dirty) src 63989307ce21
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+FAIL  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixlzqa-1 → 25po-2
+FAIL  reset: K steps after a reset record exactly K-1 frames — play 220 + transition 42
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3.7
+FAIL  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.9,"mixed",24.6,16.75,50.25,550,82.1],[2,"mixed",60,16.67,16.67,16.7,84.6],[3.3,"play",60,16.67,16.67,16.7,80.2]]
+FAIL  categories: steady play is "play", not transition / menu — {"play":220,"transition":42,"paused":0,"menu":4,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":11.2,"overlayMs":0,"perRecordUs":42.1,"maxRecordUs":4100}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.4,"renderMs":1.8,"inputMs":0.9,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.1,"renderMs":2.5,"inputMs":0,"inputEvents":0,"recorderMs":0.2,"draws":2,"uploads":0,"uploadKB":0,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 0.9 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.9
+FAIL  slow log: first / worst / recent lists, worst sorted slowest first — seen 5
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.5,"dt":0}
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":100,"frames":248}
+FAIL  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+FAIL  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":344,"transition":115,"paused":19,"menu":4,"boot":0,"starts":2,"roomChanges":1}
+FAIL  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":373,"draws":{"n":373,"mean":8.84,"p50":8,"p95":11,"p99":11,"max":15}}
+FAIL  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":13,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":14,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixmgim-1"],"keys":["crix-perf-v2:mxixmgim-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-reset-partial-63989307_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 121
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-reset-partial-63989307_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+11 of 32 checks FAILED
+
+======== rec-perf-restart-room.txt
+[identity] building mutant perf-restart-room …
+[lab] mutant:perf-restart-room → artifact mut-perf-restart-room-0a11ac10 (dirty) src 0a11ac107fba at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-restart-room-0a11ac10 (dirty) src 0a11ac107fba
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixprnu-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.67,16.67,16.7,80.1],[0.6,"play",60,16.67,16.67,16.7,80.9],[2.5,"play",60,16.67,16.67,16.7,86.5]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":2.8,"overlayMs":0,"perRecordUs":15.6,"maxRecordUs":200}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.2,"renderMs":1.9,"inputMs":0.8,"inputEvents":1,"recorderMs":0.1,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.3,"renderMs":1.8,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 0.8 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 97
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3999999999069,"dt":0}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+FAIL  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixq71a-1"],"keys":["crix-perf-v2:mxixq71a-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-restart-room-0a11ac10_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-restart-room-0a11ac10_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-share-json-only.txt
+[identity] building mutant perf-share-json-only …
+[lab] mutant:perf-share-json-only → artifact mut-perf-share-json-only-2ff3467d (dirty) src 2ff3467d8e06 at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-share-json-only-2ff3467d (dirty) src 2ff3467d8e06
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixthoe-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.67,16.67,16.7,84.3],[0.6,"play",60,16.67,16.67,16.7,85],[2.5,"play",60,16.67,16.67,16.7,82.9]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":3.1,"overlayMs":0,"perRecordUs":17.2,"maxRecordUs":200}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.3,"renderMs":1.8,"inputMs":0.8,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.3,"renderMs":1.9,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 0.8 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 97.1
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3999999999069,"dt":0.10000000009313226}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixtxem-1"],"keys":["crix-perf-v2:mxixtxem-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-share-json-only-2ff3467d_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+FAIL  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain)
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-store-always.txt
+[identity] building mutant perf-store-always …
+[lab] mutant:perf-store-always → artifact mut-perf-store-always-1828b284 (dirty) src 1828b2841710 at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-store-always-1828b284 (dirty) src 1828b2841710
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixsjvr-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.67,16.67,16.7,81.9],[0.6,"play",60,16.67,16.67,16.7,82.6],[2.7,"play",60,16.67,16.67,16.7,88.3]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":2.3,"overlayMs":0,"perRecordUs":12.8,"maxRecordUs":200}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":1.7,"inputMs":1.1,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.7,"renderMs":2.2,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 1.1 ms, tags input,uploads
+PASS  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":0,"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.7
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.5,"dt":0}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixt029-1"],"keys":["crix-perf-v2:mxixt029-1"]}
+FAIL  export: a store with nothing new writes nothing; after new records it writes — true / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-store-always-1828b284_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-store-always-1828b284_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED
+
+======== rec-perf-wave-object.txt
+[identity] building mutant perf-wave-object …
+[lab] mutant:perf-wave-object → artifact mut-perf-wave-object-6f8d5eef (dirty) src 6f8d5eef6302 at http://localhost:4301/
+PERF RECORDER v2 CHECK @ artifact mut-perf-wave-object-6f8d5eef (dirty) src 6f8d5eef6302
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"input":false,"keys":[]}
+PASS  off/on: the recorder adds exactly one listener to each step event and nothing without the flag — off {"prestep":2,"poststep":1,"prerender":1,"postrender":0} on {"prestep":3,"poststep":2,"prerender":2,"postrender":1}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: the session id changed — mxixqo1n-1 → 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.67 p99 16.67 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.67,16.67,16.7,84.3],[0.6,"play",60,16.67,16.67,16.7,85.2],[2.6,"play",60,16.67,16.67,16.7,83]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  own time: the recorder times itself, per record, for every record — {"hookMs":3.7,"overlayMs":0,"perRecordUs":20.6,"maxRecordUs":1000}
+PASS  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":2.1,"inputMs":1.2,"inputEvents":1,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+PASS  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.4,"renderMs":2.5,"inputMs":0,"inputEvents":0,"recorderMs":0.1,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+PASS  input: the pointer handler is timed and tagged in its record — 1.2 ms, tags input,uploads
+FAIL  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+PASS  pairing: unaccounted = interval − (update + render + input + recorder) of that record — 96.2
+PASS  slow log: first / worst / recent lists, worst sorted slowest first — seen 2
+PASS  hidden: precondition — Phaser's loop really paused and reset its delta (the first interval after the return is short) — {"paused":true,"pauseDuration":700.3000000002794,"dt":0.10000000009313226}
+PASS  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":16.67,"frames":19}
+PASS  categories: a room transition counts one room change and opens a 0.5 s transition — {"room0":"hangar","room1":"corridor","roomChanges":1,"transitionAdded":30}
+PASS  categories: precondition — the restart left room corridor for the run's first room — corridor → hangar
+PASS  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":0}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  categories: the Title is "menu" (10 records), never play; PERF DATA shows on the Title — {"play":0,"transition":0,"paused":0,"menu":10,"boot":0,"btn":"block"}
+PASS  categories: a run start opens a transition, then play; it counts one start and no room change — {"play":10,"transition":42,"paused":0,"menu":11,"boot":0,"starts":1,"roomChanges":0}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device, under its own key — {"idx":["mxixr4bi-1"],"keys":["crix-perf-v2:mxixr4bi-1"]}
+PASS  export: a store with nothing new writes nothing; after new records it writes — false / true
+PASS  export: at most 4 sessions are kept, one key each, the newest last — {"idx":["26l6-3","26mk-4","26ny-5","26pc-6"],"keys":["crix-perf-v2:26l6-3","crix-perf-v2:26mk-4","crix-perf-v2:26ny-5","crix-perf-v2:26pc-6"]}
+PASS  export: Share falls back to a download where no file can be shared; the JSON is crix-perf/2, this session — crix-perf-mut-perf-wave-object-6f8d5eef_lab-26pc-6.json | This browser cannot share files — downloaded instead. | frames 2
+PASS  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain) — {"name":"crix-perf-mut-perf-wave-object-6f8d5eef_lab-26pc-6.json.txt","type":"text/plain","schema":"crix-perf/2"}
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  B0: with ?b0=1 too, both instruments exist and the recorder's store leaves every B0 key byte-identical — 1 B0 keys | {"perfBtn":true,"b0Btn":true,"play":60}
+PASS  no page errors
+1 of 32 checks FAILED

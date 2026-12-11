@@ -1,0 +1,96 @@
+=== base art:wt-d39adb21892b
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 60 p50 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.75,16.75,16.7,81.8],[0.6,"play",60,16.75,16.75,16.7,82.6],[2.7,"play",60,16.75,16.75,16.7,88.2]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxis1az0-1 → 25po-2
+PASS  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":0.28,"cat":"play","frameMs":100,"preceding":{"updateMs":1,"renderMs":3.6,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0},"unaccountedMs":95.4,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 95.4
+PASS  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":1,"seconds":1}},"max":16.67,"frames":19}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":69,"transition":30,"paused":20,"menu":0,"boot":0,"starts":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-wt-d39adb21892b_lab-mxis1n3y-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors
+PASS: 18 checks
+=== mutant perf-pairing
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 60 p50 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.75,16.75,16.7,85.9],[0.6,"play",60,16.75,16.75,16.7,86.5],[2.6,"play",60,16.75,16.75,16.7,83.9]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxis1ssy-1 → 25po-2
+FAIL  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":0.28,"cat":"play","frameMs":100,"preceding":{"updateMs":1,"renderMs":2.3,"draws":10,"uploads":1,"uploadKB":9,"audioNodes":0},"unaccountedMs":96.7,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":2,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":2,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 96.7
+FAIL  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":1,"seconds":0}},"max":1000,"frames":19}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":69,"transition":30,"paused":20,"menu":0,"boot":0,"starts":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-mut-perf-pairing-4feeb7b5_lab-mxis24kv-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors
+=== mutant perf-rate-wall
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 31.2 p50 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.2,"play",60,16.75,16.75,16.7,85.3],[0.8,"play",60,16.75,16.75,16.7,86.2],[3,"play",60,16.75,16.75,16.7,83.8]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxis2a45-1 → 25po-2
+PASS  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":0.32,"cat":"play","frameMs":100,"preceding":{"updateMs":15.5,"renderMs":7.8,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0},"unaccountedMs":76.7,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 76.7
+PASS  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":1,"seconds":1}},"max":16.67,"frames":19}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":69,"transition":30,"paused":20,"menu":0,"boot":0,"starts":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-mut-perf-rate-wall-d76c958d_lab-mxis2nje-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors
+=== mutant perf-reset-partial
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+FAIL  reset: a new session with nothing in it — session 25po-2
+FAIL  reset: K steps after a reset record exactly K-1 frames — play 220 + transition 47
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 60 p50 16.75 max 16.67 seconds 3.7
+FAIL  rates: per-second rows are normalized (60.0 at 60 Hz) — [[1.1,"transition",10,16.75,683.2,683.2,69.3],[2.5,"mixed",60,16.75,16.75,16.7,82.3],[3.8,"play",60,16.75,16.75,16.7,81.5]]
+FAIL  categories: steady play is "play", not transition / menu — {"play":220,"transition":47,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxis2uiy-1 → 25po-2
+PASS  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":9.52,"cat":"play","frameMs":100,"preceding":{"updateMs":0.7,"renderMs":2.1,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0},"unaccountedMs":97.2,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 97.2
+FAIL  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":1,"seconds":1}},"max":100,"frames":248}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":317,"transition":77,"paused":20,"menu":0,"boot":0,"starts":2}
+FAIL  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":346,"draws":{"n":346,"mean":8.48,"p50":8,"p95":10,"p99":10,"max":10}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-mut-perf-reset-partial-eeb7c84d_lab-mxis375t-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors
+=== mutant perf-hidden
+PASS  off: nothing exists without the flag — {"api":"undefined","overlay":false,"btn":false,"gl":false,"audio":false,"ls":null}
+PASS  reset: a new session with nothing in it — session 25po-2
+PASS  reset: K steps after a reset record exactly K-1 frames — play 180 + transition 0
+PASS  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz — fps 60 p50 16.75 max 16.67 seconds 3
+PASS  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.1,"play",60,16.75,16.75,16.7,83.1],[0.7,"play",60,16.75,16.75,16.7,83.5],[2.7,"play",60,16.75,16.75,16.7,81]]
+PASS  categories: steady play is "play", not transition / menu — {"play":180,"transition":0,"paused":0,"menu":0,"boot":0}
+PASS  reset: the session id changed — mxis3ctb-1 → 25po-2
+PASS  pairing: the 100 ms interval is attributed to the frame whose work preceded it (it carried the 24 uploads) — {"t":0.21,"cat":"play","frameMs":100,"preceding":{"updateMs":0.7,"renderMs":2,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0},"unaccountedMs":97.3,"ctx":{"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}}
+PASS  context: the slow entry carries the preceding frame's play context — {"room":"hangar","wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["uploads"]}
+PASS  pairing: unaccounted = interval − (update + render) of that frame — 97.3
+FAIL  hidden: the interval spanning a hidden page is excluded and counted separately — {"ex":{"interrupted":{"intervals":0,"seconds":0}},"max":1000,"frames":20}
+PASS  categories: Pause menu frames are "paused", a restart opens a transition, then play — {"play":69,"transition":30,"paused":20,"menu":0,"boot":0,"starts":1}
+PASS  ctx: after a context loss + restore the recorder still counts draws and frames — {"frames":29,"draws":{"n":29,"mean":8,"p50":8,"p95":8,"p99":8,"max":8}}
+PASS  export: PERF DATA is hidden in play and shown in the Pause menu — none / block
+PASS  export: opening the Pause menu stores the session on the device — stored 1
+PASS  export: Share falls back to a download where files cannot be shared; the JSON is crix-perf/2 — crix-perf-mut-perf-hidden-ecc870fb_lab-mxis3p2w-1.json | This browser cannot share files — downloaded instead. | play frames 61
+PASS  overlay: shows normalized play figures — fps 60 (mixed)  play 1s 60f
+PASS  no page errors

@@ -1,7 +1,7 @@
 // SOURCE MUTANTS — deliberately broken versions of a candidate's REAL source, built as their own artifacts
 // (tests/exp/identity.mjs buildPatched; `--base=mutant:<name>`). A judge that cannot reject one of these cannot see
 // that class of defect. Each patch must match exactly once, or the mutant build is refused.
-const F = 'src/systems/gfxCache.js', R = 'src/systems/perfRecorder.js';
+const F = 'src/systems/gfxCache.js', R = 'src/systems/perfRecorder.js', X = 'src/systems/perfExport.js';
 export const SRC_MUTANTS = {
   // never invalidates after the first copy: replays geometry the game has since changed
   'gfx-stale': { why: 'stale cache', patches: [{ file: F, find: '    const a = e.cmds, n = cb.length;\n    let i = 0;\n', replace: '    const a = e.cmds, n = cb.length;\n    if (a.length) return true;\n    let i = 0;\n' }] },
@@ -27,15 +27,37 @@ export const SRC_MUTANTS = {
   // compiles on the second identical RENDER instead of after a frame boundary (cost regression only: output must stay
   // identical, so the judges must ACCEPT it; the stats show it compiling every frame for a twice-rendered object)
   'gfx-noframe': { why: 'frame-boundary rule removed (cost only)', expect: 'equivalent', patches: [{ file: F, find: '        if (e.frame === loop.frame) {', replace: '        if (false) {' }] },
-  // ── recorder v2 mutants: each reintroduces one EFI v1 defect; tests/lab/perf-recorder-check.mjs must fail on it ──
-  // v1 pairing: frame N's interval paired with frame N's own work (instead of the work that preceded it)
-  'perf-pairing': { why: 'interval paired with the wrong frame', patches: [{ file: R, find: '    const interval = game.loop.rawDelta || 0;', replace: '    const interval = globalThis.__mutLastRaw || 0; globalThis.__mutLastRaw = game.loop.rawDelta || 0;' }] },
+  // ── recorder v2 mutants: each reintroduces one defect of EFI's v1 or of the first v2 cut (the recorder review);
+  //    tests/lab/perf-recorder-check.mjs must fail on every one ──
+  // v1 pairing: an interval closes the record AFTER the one whose span it is
+  'perf-pairing': { why: 'interval paired with the wrong record', patches: [{ file: R, find: '      if (open) close(t, game.loop.rawDelta || 0);', replace: '      if (open) close(t, globalThis.__mutLastRaw || 0); globalThis.__mutLastRaw = game.loop.rawDelta || 0;' }] },
+  // first v2 cut: records closed at postrender, so work done BETWEEN frames (touch handlers, the uploads and audio
+  // they cause) is booked to the next frame instead of the interval that contains it
+  'perf-between': { why: 'between-frame work booked to the next frame', patches: [
+    { file: R, find: '  const onPostRender = () => { const t = now(); ren = t - tR0;', replace: '  const onPostRender = () => { const t = now(); ren = t - tR0; globalThis.__mutHold = [fUploads, fUpBytes, fAudio, fIns, fInMs]; fUploads = 0; fUpBytes = 0; fAudio = 0; fIns = 0; fInMs = 0;' },
+    { file: R, find: '      if (open) close(t, game.loop.rawDelta || 0);\n      open = true; recHidden = hiddenAt !== null;\n      fDraws = 0; fUploads = 0; fUpBytes = 0; fAudio = 0; fIns = 0; fInMs = 0; upd = 0; ren = 0; recOwn = 0;', replace: '      const carry = [fUploads, fUpBytes, fAudio, fIns, fInMs];\n      [fUploads, fUpBytes, fAudio, fIns, fInMs] = globalThis.__mutHold || [0, 0, 0, 0, 0];\n      if (open) close(t, game.loop.rawDelta || 0);\n      open = true; recHidden = hiddenAt !== null;\n      fDraws = 0; [fUploads, fUpBytes, fAudio, fIns, fInMs] = carry; upd = 0; ren = 0; recOwn = 0;' }] },
   // v1 rates: fps over the session's wall-clock seconds, not the category's own measured seconds
   'perf-rate-wall': { why: 'wrong rate denominator', patches: [{ file: R, find: 'fps: C.seconds > 0 ? r1(C.frames / C.seconds) : null,', replace: 'fps: C.seconds > 0 ? r1(C.frames / ((performance.now() - S.t0) / 1000)) : null,' }] },
   // v1 reset: a new id, but the histograms, counters and series of the old session carry on
-  'perf-reset-partial': { why: 'reset not a fresh session', patches: [{ file: R, find: '  const reset = () => { S = newSession(now());', replace: '  const reset = () => { S.id = newSession(now()).id;' }] },
-  // hidden-page intervals counted as ordinary frames
-  'perf-hidden': { why: 'interrupted interval not excluded', patches: [{ file: R, find: '      if (hiddenSpan) { S.interrupted.n++', replace: '      if (false) { S.interrupted.n++' }] },
+  'perf-reset-partial': { why: 'reset not a fresh session', patches: [{ file: R, find: '    S = newSession(now()); open = false;', replace: '    S.id = newSession(now()).id; open = false;' }] },
+  // hidden-page records counted as ordinary frames
+  'perf-hidden': { why: 'interrupted record not excluded', patches: [{ file: R, find: '    if (recHidden) { S.interrupted.n++; return; }', replace: '    if (false) { S.interrupted.n++; return; }' }] },
+  // first v2 cut: hidden seconds read from the spanning interval, which Phaser's resume() has already reset
+  'perf-hidden-delta': { why: 'hidden time from a reset delta', patches: [
+    { file: R, find: '    if (recHidden) { S.interrupted.n++; return; }', replace: '    if (recHidden) { S.interrupted.n++; S.interrupted.seconds += interval / 1000; return; }' },
+    { file: R, find: '    else if (hiddenAt !== null) { S.interrupted.seconds += (t - hiddenAt) / 1000; hiddenAt = null; }', replace: '    else if (hiddenAt !== null) { hiddenAt = null; }' }] },
+  // percentiles report the bin's upper edge even above the observed maximum (p50 16.75 for a constant 16.67)
+  'perf-pct-uncapped': { why: 'percentile above the maximum', patches: [{ file: R, find: 'return +Math.min(edge, h.max).toFixed(2);', replace: 'return +edge.toFixed(2);' }] },
+  // a restart's first room (replacing the previous run's roomSpec) counted as a room change
+  'perf-restart-room': { why: 'restart counted as a room change', patches: [{ file: R, find: 'if (room && lastRoom && !runStarting) S.events.roomChanges++;', replace: 'if (room && lastRoom) S.events.roomChanges++;' }] },
+  // the context carries the wave OBJECT (the first v2 cut serialised GameScene._wave into every slow entry)
+  'perf-wave-object': { why: 'game object in the context', patches: [{ file: R, find: "    cWave = typeof gs._waveIdx === 'number' ? gs._waveIdx : null;", replace: '    cWave = gs._wave ?? null;' }] },
+  // touch / mouse handling not timed: between-frame input work disappears into "unaccounted"
+  'perf-input-unwrapped': { why: 'input not measured', patches: [{ file: R, find: '  wrapGL(); wrapAudio(); wrapInput();', replace: '  wrapGL(); wrapAudio();' }] },
+  // every store rewrites the session even when nothing new was recorded
+  'perf-store-always': { why: 'store not gated on new records', patches: [{ file: X, find: '    if (id === storedId && ver === storedVersion) return false;          // nothing new since the last store\n', replace: '' }] },
+  // Share offers only application/json, which Android's share sheet refuses (the phone then gets no share at all)
+  'perf-share-json-only': { why: 'no Android share', patches: [{ file: X, find: "[[fileName(rep), 'application/json'], [fileName(rep).replace(/\\.json$/, '.json.txt'), 'text/plain']]", replace: "[[fileName(rep), 'application/json']]" }] },
   // ── game-behaviour mutants for negative controls of browser suites (tests/exp/suite-mutant.mjs) ──
   // the Champion placement puts the Captain one slot EARLY (over a leading shield)
   'champion-slot-early': { why: 'placement slot', patches: [{ file: 'src/data/encounters.js', find: '  out[slot] = placement.champion;', replace: '  out[Math.max(0, slot - 1)] = placement.champion;' }] },

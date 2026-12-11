@@ -36,9 +36,13 @@
       "plus": 18,
       "minus": 2
     },
+    "src/systems/perfExport.js": {
+      "new": true,
+      "sha256": "649e3830d594d9717fcfd7d54876dc08d36a9bbd9df704da4210e4e980d95c4f"
+    },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "368826482572977c63e5a76984dc15f31f43dd19924c1160799990e9e051b4cf"
+      "sha256": "4c605c50b97b1dd576a14c807447875789ef6a3d06b23ddf90e2d06e360d394f"
     }
   }
 }
