@@ -1,0 +1,36 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "5b7088d2a884",
+      "code": 1,
+      "secs": 77,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — 1 live hazards after he died"
+      ],
+      "last": "FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-keeps-field",
+      "srcHash": "805b197745d4",
+      "code": 1,
+      "secs": 76,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — 2 live hazards after he died"
+      ],
+      "last": "FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-sweeps-all",
+      "srcHash": "661a7acf08c5",
+      "code": 0,
+      "secs": 76,
+      "fails": [],
+      "last": "PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

@@ -179,12 +179,33 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   };
 
   // (a) the owner dies mid-flight.
+  // OWNERSHIP, NOT POPULATION (repaired EFI-2, 2026-12-11). This page runs `?champdbg=1`, which also injects a
+  // wave Captain who is alive and throws on his own cooldown; when his grenade happened to be in the 200 ms window,
+  // the old count of EVERY live hazard read 1 and failed a correct game on both builds (12 of 12 probes: the dead
+  // Captain's own field was always gone; docs/evidence/efi/raw/run-all-reruns/README.md). The contract is that HIS
+  // field dies with him: the object he threw is destroyed, and nothing on the hazard list still names him as owner.
   const c1 = await spawn();
   const hadFlight = !!c1._nade;
+  const nade1 = c1._nade;
   const before = gs._hazards.length;
   c1.hp = 1; c1.damage(99999, null);
   await wait(200);
-  const afterDeath = gs._hazards.filter((h) => !h.dead).length;
+  const ownDead = !!nade1 && nade1.dead === true;
+  const afterDeath = gs._hazards.filter((h) => !h.dead && h.owner === c1).length;
+  const popAfterDeath = gs._hazards.filter((h) => !h.dead).length;   // diagnostic only: what the old check counted
+
+  // (a2) ...and ONLY his: a death must not sweep another Captain's live field. Both throw through the real
+  // `_throwGrenade` at the same instant (no AI timing), so the bystander's field is certainly live in the window.
+  gs.clearHazards();
+  const bystander = gs.spawnChampion(gs.player.x + 360, gs.player.y + 60, 'captain');
+  const victim = gs.spawnChampion(gs.player.x + 360, gs.player.y - 60, 'captain');
+  bystander._throwGrenade(gs.player); victim._throwGrenade(gs.player);
+  const keep = bystander._nade, gone = victim._nade;
+  victim.hp = 1; victim.damage(99999, null);
+  await wait(200);
+  const discrim = { bothThrew: !!keep && !!gone, victimFieldDead: !!gone && gone.dead === true, bystanderFieldLive: !!keep && keep.dead === false,
+    pop: gs._hazards.filter((h) => !h.dead).length };
+  bystander._dropGrenade(); bystander.destroy();
   // Killing twice must not throw: every teardown route is idempotent.
   let doubleOk = true;
   try { c1._dropGrenade(); c1._dropGrenade(); } catch (e) { doubleOk = false; }
@@ -206,12 +227,15 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const dragAfter = gs.player._envDrag;
   const moveMult = gs.player.moveMult;
 
-  return { hadFlight, before, afterDeath, doubleOk, hadSecond, afterClear,
+  return { hadFlight, before, ownDead, afterDeath, popAfterDeath, discrim, doubleOk, hadSecond, afterClear,
     clearTwiceOk, dragAfter, moveMult };
 }));
-check(sweep.hadFlight && sweep.afterDeath === 0,
+check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0,
   "the Captain's death takes his own field with it",
-  `${sweep.afterDeath} live hazards after he died`);
+  `his grenade ${sweep.ownDead ? 'destroyed' : 'STILL LIVE'}, ${sweep.afterDeath} live hazards still owned by him (room total ${sweep.popAfterDeath})`);
+check(sweep.discrim.bothThrew && sweep.discrim.victimFieldDead && sweep.discrim.bystanderFieldLive,
+  "and ONLY his: another Captain's live field survives that death",
+  JSON.stringify(sweep.discrim));
 check(sweep.doubleOk, 'tearing it down twice is a no-op, not an error');
 check(sweep.hadSecond && sweep.afterClear === 0,
   'a room change sweeps it — it is on the hazard list, not a private object',

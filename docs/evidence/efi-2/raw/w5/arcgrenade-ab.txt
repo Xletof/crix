@@ -1,0 +1,14 @@
+# smoke-arcgrenade repair A/B (EFI-2 W5, 2026-12-11T09:12:08Z); tree c0eb1fa + uncommitted repair
+## OLD assertion (as of 91cc253, saved beside this file as smoke-arcgrenade-old.mjs)
+rep 1 none                   rc=1 77s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+      FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+rep 1 captain-keeps-field    rc=1 76s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+      FAIL  the Captain's death takes his own field with it — 2 live hazards after he died
+rep 1 captain-sweeps-all     rc=0 76s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+## REPAIRED assertion (tests/smoke-arcgrenade.mjs)
+rep 1 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 1 captain-keeps-field    rc=1 74s FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; and ONLY his: another Captain's live field
+      FAIL  the Captain's death takes his own field with it — his grenade STILL LIVE, 1 live hazards still owned by him (room total 1)
+      FAIL  and ONLY his: another Captain's live field survives that death — {"bothThrew":true,"victimFieldDead":false,"bystanderFieldLive":true,"pop":2}
+rep 1 captain-sweeps-all     rc=1 75s FAIL: 1 of 17 checks failed: and ONLY his: another Captain's live field survives that death
+      FAIL  and ONLY his: another Captain's live field survives that death — {"bothThrew":true,"victimFieldDead":true,"bystanderFieldLive":false,"pop":0}

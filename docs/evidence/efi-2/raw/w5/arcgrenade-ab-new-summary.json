@@ -1,0 +1,37 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "5b7088d2a884",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-keeps-field",
+      "srcHash": "805b197745d4",
+      "code": 1,
+      "secs": 74,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — his grenade STILL LIVE, 1 live hazards still owned by him (room total 1)",
+        "FAIL  and ONLY his: another Captain's live field survives that death — {\"bothThrew\":true,\"victimFieldDead\":false,\"bystanderFieldLive\":true,\"pop\":2}"
+      ],
+      "last": "FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; and ONLY his: another Captain's live field survives that death"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-sweeps-all",
+      "srcHash": "661a7acf08c5",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  and ONLY his: another Captain's live field survives that death — {\"bothThrew\":true,\"victimFieldDead\":true,\"bystanderFieldLive\":false,\"pop\":0}"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: and ONLY his: another Captain's live field survives that death"
+    }
+  ]
+}
