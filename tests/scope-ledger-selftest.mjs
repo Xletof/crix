@@ -4,6 +4,8 @@
 // Several mutants are the escapes an independent review found in the first (line-pinned) ledger: a `/**/`-prefixed
 // statement, a block comment switching code off, a pinned line moved to another method, a rename that hid a frozen
 // file's deletion from `--pin`, a frozen-on-the-live-tree file changed and pinned, a coloured diff, a quoted path.
+// v4 (EFI-2 review): a clean filter, an exclude file, a `-diff` attribute and a symlink, each of which hid a change
+// from v3, and an undeclared NEVER_PIN authorization; plus one POSITIVE control that must be ACCEPTED.
 // usage: node tests/scope-ledger-selftest.mjs              judge the current tree's ledger (exit 1 on a wrong verdict)
 //        node tests/scope-ledger-selftest.mjs --rev=<sha>  A/B: run the same mutants against <sha>'s OWN src, pins and
 //                                                         ledger (e.g. the line-pinned ledger), to show which escape it
@@ -21,7 +23,7 @@ const wt = path.join(tmp, 'wt') + '/';
 execSync(`git worktree add --detach ${wt} ${REV || 'HEAD'} -q`, { cwd: ROOT, stdio: 'ignore' });
 const git = (c) => execSync(`git ${c}`, { cwd: wt, stdio: 'ignore' });
 const reset = () => {
-  git(`reset -q --hard ${REV || 'HEAD'}`); git('clean -fdq -- src tests');
+  git(`reset -q --hard ${REV || 'HEAD'}`); git('clean -fdq -- src tests .gitattributes');
   if (REV) return;   // --rev: the commit's own tree, pins and ledger
   fs.rmSync(path.join(wt, 'src'), { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, 'src'), path.join(wt, 'src'), { recursive: true });
@@ -60,11 +62,23 @@ const MUTANTS = [
   ['an authorization record that names no HUMAN instruction', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; const a = JSON.parse(fs.readFileSync(f, 'utf8')); delete a.authorizations['src/systems/juice.js'].by; fs.writeFileSync(f, JSON.stringify(a)); }],
   ['the authorization file deleted (the three exceptions revert to frozen)', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; fs.rmSync(f); }],
   ['new file with a non-ASCII name, pinned, then modified', () => { const f = 'src/systems/météo.js'; fs.writeFileSync(path.join(wt, f), 'export const x = 1;\n'); pin(); fs.writeFileSync(path.join(wt, f), 'export const x = 2;\n'); }],
+  // ledger v4 (EFI-2 independent review, 2026-12-11): ways git configuration hid a change from v3
+  ['a frozen file edited behind a clean filter (env git config + .gitattributes)', () => { fs.writeFileSync(path.join(wt, '.gitattributes'), 'src/systems/CameraDirector.js filter=hide\n'); setEnv('filter.hide.clean', "sed '/HIDDEN/d'"); edit('src/systems/CameraDirector.js', (s) => s + 'export const __HIDDEN = 1;\n'); }],
+  ['an untracked src file hidden by core.excludesFile (env git config)', () => { const x = path.join(tmp, 'excludes'); fs.writeFileSync(x, '__hidden.js\n'); setEnv('core.excludesFile', x); fs.writeFileSync(path.join(wt, 'src/systems/__hidden.js'), 'export const x = 1;\n'); }],
+  ['an authorized file marked -diff, its record the binary stub v3 would have written, then edited, then --pin', () => { const f = path.join(wt, 'tests/scope-authorizations.json'); if (!fs.existsSync(f)) return 'n/a'; fs.writeFileSync(path.join(wt, '.gitattributes'), 'src/systems/juice.js -diff\n'); const a = JSON.parse(fs.readFileSync(f, 'utf8')); const stub = 'diff --git a/src/systems/juice.js b/src/systems/juice.js\nBinary files a/src/systems/juice.js and b/src/systems/juice.js differ\n'; Object.assign(a.authorizations['src/systems/juice.js'], { diff: stub, sha256: await_sha(stub) }); fs.writeFileSync(f, JSON.stringify(a)); edit('src/systems/juice.js', (s) => s + '\nexport const __mut = 1;\n'); return pin(); }],
+  ['a frozen file replaced by a symlink to identical content', () => { const c = path.join(tmp, 'FX.copy.js'); fs.copyFileSync(path.join(wt, 'src/systems/FX.js'), c); fs.rmSync(path.join(wt, 'src/systems/FX.js')); fs.symlinkSync(c, path.join(wt, 'src/systems/FX.js')); }],
+  ['a NEVER_PIN file (config.js) with an authorization record that does not declare it NEVER_PIN, then --pin', () => { if (!L.authDiff) return 'n/a'; edit('src/config.js', (s) => s + '\nexport const __MUT = 1;\n'); writeAuth('src/config.js', false); return pin(); }],
+  ['POSITIVE CONTROL: the same NEVER_PIN exception declared explicitly (neverPin) and pinned is accepted, and listed', () => { if (!L.authDiff) return 'n/a'; edit('src/config.js', (s) => s + '\nexport const __MUT = 1;\n'); writeAuth('src/config.js', true); return pin(); }, true],
 ];
 reset();   // before the import: the ledger under test is the copy reset() puts in the worktree
-const { openPhaseScope } = await import(path.join(wt, 'tests/scope-ledger.mjs'));
+const L = await import(path.join(wt, 'tests/scope-ledger.mjs'));
+const { openPhaseScope } = L;
+// env git configuration, as GIT_CONFIG_COUNT/KEY/VALUE (cleared before every mutant)
+function setEnv(k, v) { const n = +(process.env.GIT_CONFIG_COUNT || 0); process.env[`GIT_CONFIG_KEY_${n}`] = k; process.env[`GIT_CONFIG_VALUE_${n}`] = v; process.env.GIT_CONFIG_COUNT = String(n + 1); }
+// an authorization record for f's CURRENT diff, written by hand (what `--authorize` would write, with or without the flag)
+function writeAuth(f, neverPin) { const af = path.join(wt, 'tests/scope-authorizations.json'); const a = fs.existsSync(af) ? JSON.parse(fs.readFileSync(af, 'utf8')) : { version: 1, scopeEnd: 'feaca08', authorizations: {} }; const diff = L.authDiff(wt, f); a.authorizations[f] = { by: 'selftest', candidates: '(selftest)', ...(neverPin ? { neverPin: true } : {}), sha256: await_sha(diff), diff }; fs.writeFileSync(af, JSON.stringify(a)); }
 let bad = 0;
-const clearEnv = () => { delete process.env.GIT_CONFIG_COUNT; delete process.env.GIT_CONFIG_KEY_0; delete process.env.GIT_CONFIG_VALUE_0; };
+const clearEnv = () => { for (const k of Object.keys(process.env)) if (/^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+)$/.test(k)) delete process.env[k]; };
 console.log(`SCOPE LEDGER SELF-TEST — ${REV ? `A/B against ${REV}'s own src, pins and ledger` : 'the current tree'}`);
 try {
   reset();

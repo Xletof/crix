@@ -13,6 +13,11 @@
       "plus": 6,
       "minus": 0
     },
+    "src/systems/HUD.js": {
+      "sha256": "cb2071223cb0a7a1636d25971db7e2d7f194d8f6f61e087066d7c303f2bbb4ab",
+      "plus": 45,
+      "minus": 6
+    },
     "src/systems/engFlags.js": {
       "new": true,
       "sha256": "20dc52ba594d75ab8a68a425096cf822146a6ac73f60c41a723512cd13ff11fd"
@@ -20,11 +25,6 @@
     "src/systems/gfxCache.js": {
       "new": true,
       "sha256": "473b5400ca05f3f84668672cce09ef433fa707eecef3a6a4d72a764d60e58f21"
-    },
-    "src/systems/HUD.js": {
-      "sha256": "cb2071223cb0a7a1636d25971db7e2d7f194d8f6f61e087066d7c303f2bbb4ab",
-      "plus": 45,
-      "minus": 6
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",

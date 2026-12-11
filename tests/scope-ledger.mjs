@@ -17,9 +17,13 @@
 //                   flag-gated engineering candidate, each named with its flag. Their exact content is pinned like any
 //                   other file, and every run prints them, because allowing them is a HUMAN decision (EFI README §9);
 //                   if it is refused, reverting the candidates and emptying the list restores the full freeze.
-// The diff is read with --no-renames (a rename is a deletion plus an addition, so a moved frozen file is caught),
-// NUL-separated paths (no quoting of unusual names) and no colour / external diff / textconv, so user git
-// configuration cannot hide a change.
+// CHANGE DETECTION (v4, EFI-2 review 2026-12-11). What changed is decided by BYTES, not by `git diff`: every file under
+// src/ in the working tree (tracked, untracked or ignored alike) is hashed as a git blob and compared with the blob of
+// the same path in SCOPE_END's tree (read by full object id, replace refs off). A rename is a deletion plus an
+// addition; a symlink is a change. So no git filter, attribute, exclude file, replace ref or user/system/env git
+// configuration can hide a change (v3 claimed this and a clean filter, an attributes file and core.excludesFile each
+// hid one: independent review). Diff text (authorizations, the +/- counts) is computed with `git diff --no-index
+// --text` on two temporary copies OUTSIDE the repository, under an environment with no git configuration.
 // Nothing here weakens a historical check: each one keeps its exact claim over its own range, and everything after
 // it is pinned byte for byte. `b0Scope` (tests/b0-scope.mjs) includes the open phase, so every suite that already
 // calls it checks the open phase too.
@@ -29,23 +33,36 @@
 // tests/scope-authorizations.json: the exact zero-context diff text against SCOPE_END, its sha256, the candidate it
 // carries and the HUMAN instruction that allowed it. The guard compares the file's current diff with that record:
 // one extra byte anywhere in the file (a new hunk, a widened hunk, a comment) is an EXPANSION and fails, whatever
-// the pin file says, and `--pin` refuses to pin it. Only `--authorize`, run on an explicit HUMAN instruction naming
-// the file, writes a record; every run prints every authorization with its reference, and a record whose text does
-// not hash to its sha256 fails (an edited hash cannot stand in for edited text).
+// the pin file says, and `--pin` refuses to pin it. A NEVER_PIN file additionally needs `neverPin: true` in its
+// record (`--authorize … --never-pin`), and every run lists it as a NEVER_PIN EXCEPTION.
+//
+// WHAT THE LEDGER CANNOT DO (independent review, 2026-12-11). It cannot authenticate a HUMAN. `--authorize` records
+// whatever instruction it is given; the record's sha256 only detects a record whose diff and hash disagree (an
+// inconsistent or hand-edited record), not a record rewritten whole. So the ledger guarantees that every exception
+// is EXACT and VISIBLE (printed with its stated reference on every run, and its full diff in the JSON a commit
+// changes), and that `--pin` can neither create nor widen one; whether a record is GENUINE is decided by HUMAN
+// review of the commit that writes it. Also outside its reach, by construction: files outside src/ (index.html,
+// vite.config.js, public/, tests/ itself, including this file's frozen lists), and runtime patching of a frozen
+// module from a pinned file (the sanctioned seam pattern). Those rest on review.
 //
 // CLI:  node tests/scope-ledger.mjs           report the open phase (exit 1 if not clean)
 //       node tests/scope-ledger.mjs --pin     write tests/scope-pins.json from the current tree (refuses frozen
 //                                             files, and authorized files whose diff is not exactly the authorized
 //                                             one); review the src diff before committing the pins
-//       node tests/scope-ledger.mjs --authorize=<file> --by="<HUMAN instruction>" --candidates="<flags>"
+//       node tests/scope-ledger.mjs --authorize=<file> --by="<HUMAN instruction>" --candidates="<flags>" [--never-pin]
 //                                             record the file's CURRENT diff as authorized. Only on an explicit HUMAN
-//                                             instruction naming that file; the record is reviewed in the commit
+//                                             instruction naming that file; the record is reviewed in the commit.
+//                                             A NEVER_PIN file needs --never-pin (the record says so explicitly)
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 export const SCOPE_END = 'feaca08';   // B2-R10, HUMAN-APPROVED / FROZEN 2026-12-04: the last closed phase's build
+// the same commit by full object id: every git read uses it (a short id could become ambiguous)
+export const SCOPE_END_OID = 'feaca082d52ee27e9b9b725b3e1ff4c5e23fa946';
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 // the pin file of the tree being judged (root/tests/scope-pins.json), so a throwaway worktree is judged by its own pins
 const pinsOf = (root) => path.join(root, 'tests', 'scope-pins.json');
@@ -90,23 +107,61 @@ export function frozenReason(f) {
   return '';
 }
 
-// git, immune to user configuration that would change its output
-const GIT = 'git -c core.quotepath=off -c color.ui=never -c diff.external= ';
-const DIFF = 'diff --no-renames --no-color --no-ext-diff --no-textconv';
-const sh = (cmd, root) => execSync(cmd, { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 });
-const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+// git with NO configuration: no user, system or GIT_CONFIG_* env config, no replace refs, no system attributes.
+// (Repository-local config can still define filters and attributes; nothing below lets them decide what changed.)
+const GIT_ENV = (() => {
+  const e = {}; for (const [k, v] of Object.entries(process.env)) if (!/^GIT_/.test(k)) e[k] = v;
+  return { ...e, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_ATTR_NOSYSTEM: '1', LC_ALL: 'C' };
+})();
+const GITC = ['-c', 'core.attributesFile=/dev/null', '-c', 'core.quotepath=off', '-c', 'color.ui=never', '-c', 'diff.noprefix=false', '-c', 'diff.interHunkContext=0', '-c', 'diff.mnemonicPrefix=false', '-c', 'diff.relative=false'];
+const git = (args, root, enc = 'utf8') => { const r = spawnSync('git', [...GITC, ...args], { cwd: root, env: GIT_ENV, encoding: enc, maxBuffer: 256 << 20 }); if (r.error) throw r.error; return r; };
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+const blobOid = (buf) => createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+let endChecked = null;
+/** SCOPE_END's src tree: { path: blobOid }, read by full id with replace refs off; refuses if the id does not resolve. */
+function endTree(root) {
+  if (endChecked !== root) {
+    const r = git(['rev-parse', '--verify', '--end-of-options', `${SCOPE_END_OID}^{commit}`], root);
+    if (r.status !== 0 || r.stdout.trim() !== SCOPE_END_OID) throw new Error(`SCOPE_END ${SCOPE_END_OID} is not a commit in ${root}`);
+    endChecked = root;
+  }
+  const out = {};
+  const r = git(['ls-tree', '-r', '-z', '--full-tree', SCOPE_END_OID, '--', 'src'], root);
+  for (const rec of r.stdout.split('\0').filter(Boolean)) { const [meta, f] = rec.split('\t'); const [mode, type, oid] = meta.split(' '); if (type === 'blob') out[f] = { oid, mode }; }
+  return out;
+}
+const endBlob = (root, oid) => git(['cat-file', 'blob', oid], root, 'buffer').stdout;
+/** Every path under root/src: regular files by content; a symlink by its target text, marked so it never equals a blob. */
+function workTree(root) {
+  const out = {};
+  const walk = (dir, rel) => { for (const n of fs.readdirSync(dir).sort()) { const a = path.join(dir, n), r = `${rel}/${n}`, st = fs.lstatSync(a); if (st.isSymbolicLink()) out[r] = { link: fs.readlinkSync(a) }; else if (st.isDirectory()) walk(a, r); else out[r] = { abs: a }; } };
+  if (fs.existsSync(path.join(root, 'src'))) walk(path.join(root, 'src'), 'src');
+  return out;
+}
+/** Zero-context diff of two byte buffers, as `git diff -U0` prints it for path f, computed outside any repository. */
+function diffBytes(f, a, b) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ledger-diff-'));
+  try {
+    fs.writeFileSync(path.join(d, 'a'), a); fs.writeFileSync(path.join(d, 'b'), b);
+    const r = spawnSync('git', [...GITC, 'diff', '--no-index', '--text', '--no-renames', '--no-color', '--no-ext-diff', '--no-textconv', '-U0', 'a', 'b'], { cwd: d, env: GIT_ENV, encoding: 'utf8', maxBuffer: 256 << 20 });
+    if (r.status !== 0 && r.status !== 1) throw new Error(`git diff --no-index failed: ${r.stderr}`);
+    return r.stdout.split('\n').filter((l) => !/^index /.test(l)).map((l) => l
+      .replace(/^diff --git a\/a b\/b$/, `diff --git a/${f} b/${f}`).replace(/^--- a\/a$/, `--- a/${f}`).replace(/^\+\+\+ b\/b$/, `+++ b/${f}`)
+      // hunk-header trailing context (the "function name" git guesses) depends on git's version: dropped
+      .replace(/^(@@ [^@]+ @@).*$/, '$1')).join('\n');
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+}
 /** The file's diff against SCOPE_END, zero context, without the `index` line (blob ids): the authorized unit. */
 export function authDiff(root, f) {
-  // hunk-header trailing context (the "function name" git guesses) depends on git's version and attributes: dropped
-  return sh(`${GIT}${DIFF} -U0 ${SCOPE_END} -- ${q(f)}`, root).split('\n').filter((l) => !/^index /.test(l))
-    .map((l) => l.replace(/^(@@ [^@]+ @@).*$/, '$1')).join('\n');
+  const e = endTree(root)[f]; const abs = path.join(root, f);
+  return diffBytes(f, e ? endBlob(root, e.oid) : Buffer.alloc(0), fs.existsSync(abs) ? fs.readFileSync(abs) : Buffer.alloc(0));
 }
 /** Check an authorization record's integrity and the file's current diff against it. '' when it holds. */
 export function authorizationProblem(root, f, a) {
   if (!a || typeof a.diff !== 'string') return 'no authorization record';
-  if (sha(a.diff) !== a.sha256) return 'authorization record altered (its diff text does not hash to its sha256)';
+  if (sha(a.diff) !== a.sha256) return 'authorization record inconsistent (its diff text does not hash to its sha256)';
   if (!a.by || !a.candidates) return 'authorization record has no HUMAN reference or candidate';
+  if (NEVER_PIN.some((re) => re.test(f)) && a.neverPin !== true) return 'a NEVER_PIN file: its authorization must say so explicitly (neverPin: true, `--authorize … --never-pin`)';
   const cur = authDiff(root, f);
   if (sha(cur) !== a.sha256) {
     const want = new Set(a.diff.split('\n')), extra = cur.split('\n').filter((l) => /^[+-][^+-]/.test(l) && !want.has(l));
@@ -115,19 +170,20 @@ export function authorizationProblem(root, f, a) {
   return '';
 }
 
-/** The open phase as it is: { file: { sha256, plus, minus } | { new:true, sha256 } | { deleted:true } } */
+/** The open phase as it is: { file: { sha256, plus, minus } | { new:true, sha256 } | { deleted:true } }, by bytes. */
 export function openPhaseDiff(root = process.cwd() + '/') {
-  const tracked = sh(`${GIT}${DIFF} --name-only -z ${SCOPE_END} -- src`, root).split('\0').filter(Boolean);
-  const untracked = sh(`${GIT}ls-files -z --others --exclude-standard -- src`, root).split('\0').filter(Boolean);
-  const existedAtEnd = (f) => { try { execSync(`${GIT}cat-file -e ${q(`${SCOPE_END}:${f}`)}`, { cwd: root, stdio: 'ignore' }); return true; } catch (_) { return false; } };
+  const end = endTree(root), here = workTree(root);
   const out = {};
-  for (const f of [...new Set([...tracked, ...untracked])].sort()) {
-    const abs = path.join(root, f);
-    const here = fs.existsSync(abs);
-    if (!existedAtEnd(f)) { if (here) out[f] = { new: true, sha256: sha(fs.readFileSync(abs)) }; continue; }
-    if (!here) { out[f] = { deleted: true }; continue; }
-    const [plus, minus] = sh(`${GIT}${DIFF} --numstat ${SCOPE_END} -- ${q(f)}`, root).trim().split(/\s+/);
-    out[f] = { sha256: sha(fs.readFileSync(abs)), plus: +plus || 0, minus: +minus || 0 };
+  for (const f of [...new Set([...Object.keys(end), ...Object.keys(here)])].sort()) {
+    const e = end[f], w = here[f];
+    if (!w) { out[f] = { deleted: true }; continue; }
+    if (w.link !== undefined) { out[f] = { ...(e ? {} : { new: true }), symlink: true, sha256: sha(`symlink:${w.link}`), plus: 0, minus: 0 }; continue; }
+    const buf = fs.readFileSync(w.abs);
+    if (!e) { out[f] = { new: true, sha256: sha(buf) }; continue; }
+    if (e.mode === '100644' || e.mode === '100755') { if (blobOid(buf) === e.oid) continue; }
+    const d = diffBytes(f, endBlob(root, e.oid), buf).split('\n');
+    const plus = d.filter((l) => l.startsWith('+') && !l.startsWith('+++ ')).length, minus = d.filter((l) => l.startsWith('-') && !l.startsWith('--- ')).length;
+    out[f] = { sha256: sha(buf), plus, minus };
   }
   return out;
 }
@@ -158,7 +214,7 @@ export function openPhaseScope(root = process.cwd() + '/') {
   const files = Object.keys(cur);
   const lines = files.reduce((n, f) => n + (cur[f].plus || 0) + (cur[f].minus || 0), 0);
   const exceptions = files.filter((f) => auth.authorizations?.[f]);
-  const exc = exceptions.length ? `; ${exceptions.length} frozen file(s) differ only by their authorized diff: ${exceptions.map((f) => `${f.replace(/^src\/(systems|scenes|entities)\//, '')} [${auth.authorizations[f].candidates} — ${auth.authorizations[f].by}]`).join('; ')}` : '';
+  const exc = exceptions.length ? `; ${exceptions.length} frozen file(s) differ only by their authorized diff: ${exceptions.map((f) => `${NEVER_PIN.some((re) => re.test(f)) ? 'NEVER_PIN EXCEPTION ' : ''}${f.replace(/^src\/(systems|scenes|entities)\//, '')} [${auth.authorizations[f].candidates} — ${auth.authorizations[f].by}]`).join('; ')}` : '';
   return { ok: bad.length === 0, files, lines, exceptions, bad, detail: bad.length ? bad.join(' | ') : `open phase since ${SCOPE_END} (${pins.phase || 'no phase'}): ${files.length} files, ${lines} changed lines, all pinned byte for byte${exc}` };
 }
 
@@ -188,7 +244,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const diff = authDiff(root, f);
     const auth = loadAuthorizations(root);
     auth.version = 1; auth.scopeEnd = SCOPE_END; auth.authorizations = auth.authorizations || {};
-    auth.authorizations[f] = { by, candidates, recordedAt: new Date().toISOString(), plus: cur.plus, minus: cur.minus, sha256: sha(diff), diff };
+    const np = NEVER_PIN.some((re) => re.test(f));
+    if (np && !process.argv.includes('--never-pin')) { console.error(`REFUSED: ${f} is NEVER_PIN; recording an exception to it needs --never-pin (and an explicit HUMAN instruction naming it)`); process.exit(2); }
+    auth.authorizations[f] = { by, candidates, ...(np ? { neverPin: true } : {}), recordedAt: new Date().toISOString(), plus: cur.plus, minus: cur.minus, sha256: sha(diff), diff };
     fs.writeFileSync(AUTH_FILE(root), JSON.stringify(auth, null, 2) + '\n');
     console.log(`AUTHORIZED ${f}: +${cur.plus} -${cur.minus} against ${SCOPE_END} [${candidates}] by: ${by}\nThis records a HUMAN decision. Commit it only on that explicit instruction; the diff is in tests/scope-authorizations.json.`);
   } else {
