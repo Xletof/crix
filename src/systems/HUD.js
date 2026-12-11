@@ -13,6 +13,19 @@ import { SFX } from './FX.js';
 import { installBannerPolish } from './p1Banner.js';
 import { isEng } from './engFlags.js';
 
+// `?eng=hudtext`: a count of font-load completions for the page, read by HUDScene._hpColorDue. One listener pair on
+// the document's FontFaceSet, added on first use and only with the flag (it lives as long as the page, like the set).
+let hudFontEventN = 0, hudFontWatch = false;
+function hudFontEvents() {
+  if (!hudFontWatch && typeof document !== 'undefined' && document.fonts?.addEventListener) {
+    hudFontWatch = true;
+    const bump = () => { hudFontEventN++; };
+    document.fonts.addEventListener('loadingdone', bump);
+    document.fonts.addEventListener('loadingerror', bump);
+  }
+  return hudFontEventN;
+}
+
 export class HUDScene extends Phaser.Scene {
   constructor() {
     super('HUD');
@@ -1094,14 +1107,17 @@ export class HUDScene extends Phaser.Scene {
   // even for the colour it already has; the hp readout called it every frame (one redundant upload per frame,
   // identical pixels). With the candidate, the colour is set only when it differs from the current one, or on
   // EVERY frame while the document is loading any webfont (exactly as shipped, so a face that lands mid-load is
-  // picked up on the next frame even if another face is still loading), and once more on the frame loading ends.
-  // Once every font has loaded, no glyph can change without a new load, which re-enters the per-frame path.
-  // Without the flag: every frame, as shipped.
+  // picked up on the next frame even if another face is still loading), and once more on the first frame after
+  // ANY font event since the last frame: a load that finished (`loadingdone` / `loadingerror`, which also catch a
+  // load that started and ended between two frames, unseen by `status`) or a face added to / removed from the set
+  // (`size`). No glyph can change without one of those. Without the flag: every frame, as shipped.
   _hpColorDue(color) {
     if (!isEng('hudtext')) return true;
-    const fonts = (typeof document !== 'undefined' && document.fonts?.status) || 'loaded';
-    const due = this.hpText.style.color !== color || fonts !== 'loaded' || fonts !== this._hpFontState;
-    this._hpFontState = fonts;
+    const ff = typeof document !== 'undefined' ? document.fonts : null;
+    const fonts = ff?.status || 'loaded';
+    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}`;
+    const due = this.hpText.style.color !== color || fonts !== 'loaded' || sig !== this._hpFontSig;
+    this._hpFontSig = sig;
     return due;
   }
 

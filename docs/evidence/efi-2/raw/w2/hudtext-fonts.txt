@@ -1,0 +1,20 @@
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4303/
+[identity] building mutant hudtext-nofont …
+[lab] mutant:hudtext-nofont@d39adb21892bfffb05532483377329ce24ce61424f1c880bcbb11ffbb5060ca1 → artifact mut-hudtext-nofont-c93d6858 (dirty) src c93d68585a59 at http://localhost:4304/
+[identity] building mutant hudtext-noevents …
+[lab] mutant:hudtext-noevents@d39adb21892bfffb05532483377329ce24ce61424f1c880bcbb11ffbb5060ca1 → artifact mut-hudtext-noevents-e27d3fa6 (dirty) src e27d3fa63b66 at http://localhost:4305/
+HUDTEXT FONT EDGES @ artifact wt-d39adb21892b (dirty) src d39adb21892b | release at tick 24, 72 ticks | mutants hudtext-nofont, hudtext-noevents
+PASS  A late: hp face loading | set loading → loaded | set loaded; readout "1000 / 1000" glyphs 74556eb9 → b51a3b17 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 74556eb9
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+PASS  A swap: hp face loaded | set loaded → loaded,loaded | set loaded (size 4 → 4); readout "1000 / 1000" glyphs f412e865 → 3ff98098 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-noevents   REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+PASS  E late: hp face loading | set loading → loaded | set loaded; readout "1000 / 1000" glyphs 74556eb9 → b51a3b17 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change 74556eb9
+   src mutant hudtext-noevents   ACCEPTED (its signal is not needed here): state = px = | readout glyphs after the change b51a3b17
+PASS  E swap: hp face loaded | set loaded → loaded,loaded | set loaded (size 4 → 4); readout "1000 / 1000" glyphs f412e865 → 3ff98098 | candidate vs shipped: state = px = | errs 0/0
+   src mutant hudtext-nofont     REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+   src mutant hudtext-noevents   REJECTED: state = px ≠@24 | readout glyphs after the change f412e865
+
+all cases PASS; every mutant caught where its signal matters

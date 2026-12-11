@@ -22,8 +22,8 @@
       "sha256": "473b5400ca05f3f84668672cce09ef433fa707eecef3a6a4d72a764d60e58f21"
     },
     "src/systems/HUD.js": {
-      "sha256": "81c9deecc15a4a5aa8a6caf18195b96670eb352b48cf04cee0e60947ea5eb655",
-      "plus": 29,
+      "sha256": "cb2071223cb0a7a1636d25971db7e2d7f194d8f6f61e087066d7c303f2bbb4ab",
+      "plus": 45,
       "minus": 6
     },
     "src/systems/juice.js": {
