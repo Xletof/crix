@@ -13,3 +13,15 @@ E dense — workload identical across all 6 runs: YES
   cold start (first 60 frames) frame p50 3.000 → 1.533 ms, max 7.8 → 6.4 ms, tex uploads 75 → 15 (9345 → 8765 KB)
   cache hit rate per run: 0.901 0.901 0.901
   cache (last run) compiles 238, pipeline fallback 0, oversize 0, unsettled 0, bypass 959, declined 0, live entries 27, cached points 13168
+
+E boss — workload identical across all 6 runs: YES
+  render p50      2.800 → 1.200 ms (-57.1%)   reps base 2.8 2.8 2.9 | cand 1.3 1.3 1.2
+  render trim90   2.737 → 1.273 ms (-53.5%)
+  update p50      0.800 → 0.600 ms (-25.0%)
+  alloc MB/frame  2.975 → 0.924 (-68.9%)   reps base 2.969 2.974 2.981 | cand 0.922 0.924 0.925
+  minor GC /1k frames 267.8 → 90.0; minor GC pause ms /1k frames 113.2 → 58.4; major GCs/run 0.0 → 0.0
+  frame p50       3.700 → 2.000 ms (-45.9%); trim90 3.705 → 2.089 ms (-43.6%)   [update + render, CPU]
+  GL per frame    draws 13.2 → 13.2; tex uploads 1.90 → 0.90 (51.7 → 42.7 KB); buffer uploads 1299.5 → 1299.5 KB
+  cold start (first 60 frames) frame p50 2.267 → 1.633 ms, max 7.0 → 8.5 ms, tex uploads 117 → 57 (9487 → 8907 KB)
+  cache hit rate per run: 0.865 0.865 0.865
+  cache (last run) compiles 591, pipeline fallback 0, oversize 0, unsettled 0, bypass 1358, declined 0, live entries 31, cached points 11947
