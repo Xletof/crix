@@ -1,0 +1,3 @@
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+build: artifact 7c21830fb66f src 6f4e0c4455bc
+BENCH 7c21830 | flag eng=efi2,b2td vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T12:49:18.337Z

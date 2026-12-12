@@ -1,3 +1,99 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag eng=efi2,b2td vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T12:30:32.884Z
+
+A fire — workload identical across all 6 runs: YES
+  render p50      2.700 → 1.400 ms (-48.1%)   reps base 2.8 2.6 2.7 | cand 1.4 1.3 1.5
+  render trim90   2.639 → 1.407 ms (-46.7%)
+  update p50      0.500 → 0.400 ms (-20.0%)
+  alloc MB/frame  3.011 → 1.281 (-57.5%)   reps base 3.028 3.001 3.005 | cand 1.29 1.289 1.263
+  minor GC /1k frames 297.2 → 137.2; minor GC pause ms /1k frames 112.2 → 67.3; major GCs/run 1.0 → 1.0
+  frame p50       3.300 → 1.800 ms (-45.5%); trim90 3.259 → 1.871 ms (-42.6%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.48 → 0.48 (17.8 → 8.8 KB); buffer uploads 1441.3 → 1441.3 KB
+  cold start (first 60 frames) frame p50 2.333 → 1.700 ms, max 5.7 → 5.4 ms, tex uploads 73 → 13 (9344 → 8764 KB)
+  cache hit rate per run: 0.796 0.796 0.796
+  cache (last run) compiles 363, pipeline fallback 0, oversize 0, unsettled 0, bypass 2813, declined 0, live entries 40, cached points 9131
+
+E fire — workload identical across all 6 runs: YES
+  render p50      2.400 → 1.000 ms (-58.3%)   reps base 2.7 2.4 2.4 | cand 1.1 1 1
+  render trim90   2.390 → 1.039 ms (-56.5%)
+  update p50      0.600 → 0.500 ms (-16.7%)
+  alloc MB/frame  2.413 → 0.648 (-73.1%)   reps base 2.41 2.423 2.407 | cand 0.657 0.644 0.643
+  minor GC /1k frames 297.2 → 82.2; minor GC pause ms /1k frames 119.1 → 48.5; major GCs/run 0.0 → 0.0
+  frame p50       3.100 → 1.600 ms (-48.4%); trim90 3.130 → 1.625 ms (-48.1%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.55 → 0.55 (29.5 → 20.5 KB); buffer uploads 1019.6 → 1019.6 KB
+  cold start (first 60 frames) frame p50 2.000 → 1.367 ms, max 6.8 → 7.2 ms, tex uploads 75 → 15 (9345 → 8765 KB)
+  cache hit rate per run: 0.889 0.889 0.889
+  cache (last run) compiles 233, pipeline fallback 0, oversize 0, unsettled 0, bypass 1032, declined 0, live entries 26, cached points 8104
+
+A late — workload identical across all 6 runs: YES
+  render p50      3.900 → 1.800 ms (-53.8%)   reps base 3.8 4.1 3.9 | cand 1.8 1.7 1.8
+  render trim90   4.033 → 1.837 ms (-54.5%)
+  update p50      0.700 → 0.400 ms (-42.9%)
+  alloc MB/frame  4.285 → 1.530 (-64.3%)   reps base 4.279 4.276 4.301 | cand 1.53 1.535 1.525
+  minor GC /1k frames 340.0 → 156.1; minor GC pause ms /1k frames 149.9 → 80.2; major GCs/run 1.0 → 1.0
+  frame p50       4.700 → 2.300 ms (-51.1%); trim90 4.891 → 2.462 ms (-49.7%)   [update + render, CPU]
+  GL per frame    draws 16.6 → 16.6; tex uploads 1.38 → 0.38 (15.3 → 6.4 KB); buffer uploads 2049.7 → 2049.7 KB
+  cold start (first 60 frames) frame p50 3.767 → 1.933 ms, max 7.9 → 5.8 ms, tex uploads 65 → 5 (9338 → 8758 KB)
+  cache hit rate per run: 0.718 0.718 0.718
+  cache (last run) compiles 377, pipeline fallback 0, oversize 0, unsettled 0, bypass 4640, declined 0, live entries 33, cached points 13532
+
+E late — workload identical across all 6 runs: YES
+  render p50      3.100 → 1.300 ms (-58.1%)   reps base 3.1 3 3.2 | cand 1.4 1.2 1.3
+  render trim90   3.081 → 1.345 ms (-56.4%)
+  update p50      0.700 → 0.500 ms (-28.6%)
+  alloc MB/frame  3.317 → 0.890 (-73.2%)   reps base 3.321 3.327 3.302 | cand 0.885 0.902 0.883
+  minor GC /1k frames 325.0 → 112.2; minor GC pause ms /1k frames 138.3 → 61.2; major GCs/run 0.0 → 0.0
+  frame p50       3.800 → 1.900 ms (-50.0%); trim90 3.906 → 2.040 ms (-47.8%)   [update + render, CPU]
+  GL per frame    draws 15.9 → 15.9; tex uploads 1.48 → 0.48 (20.0 → 11.0 KB); buffer uploads 1539.9 → 1539.9 KB
+  cold start (first 60 frames) frame p50 3.033 → 1.567 ms, max 6.4 → 4.8 ms, tex uploads 65 → 5 (9338 → 8758 KB)
+  cache hit rate per run: 0.784 0.784 0.784
+  cache (last run) compiles 250, pipeline fallback 0, oversize 0, unsettled 0, bypass 2391, declined 0, live entries 26, cached points 9358
+
+A super — workload identical across all 6 runs: YES
+  render p50      3.200 → 1.500 ms (-53.1%)   reps base 3.3 3.1 3.2 | cand 1.5 1.5 1.6
+  render trim90   3.078 → 1.546 ms (-49.8%)
+  update p50      0.500 → 0.400 ms (-20.0%)
+  alloc MB/frame  3.524 → 1.255 (-64.4%)   reps base 3.519 3.532 3.52 | cand 1.254 1.256 1.254
+  minor GC /1k frames 275.0 → 120.6; minor GC pause ms /1k frames 124.9 → 69.2; major GCs/run 1.0 → 1.0
+  frame p50       3.800 → 2.000 ms (-47.4%); trim90 3.765 → 2.075 ms (-44.9%)   [update + render, CPU]
+  GL per frame    draws 11.4 → 11.4; tex uploads 1.65 → 0.65 (29.1 → 20.2 KB); buffer uploads 1565.1 → 1565.1 KB
+  cold start (first 60 frames) frame p50 2.433 → 1.567 ms, max 6.3 → 5.6 ms, tex uploads 73 → 13 (9344 → 8764 KB)
+  cache hit rate per run: 0.841 0.841 0.841
+  cache (last run) compiles 445, pipeline fallback 0, oversize 0, unsettled 0, bypass 1809, declined 0, live entries 27, cached points 10036
+
+E super — workload identical across all 6 runs: YES
+  render p50      2.500 → 1.000 ms (-60.0%)   reps base 2.5 2.5 2.5 | cand 1 1 1.1
+  render trim90   2.430 → 1.066 ms (-56.1%)
+  update p50      0.600 → 0.500 ms (-16.7%)
+  alloc MB/frame  2.645 → 0.680 (-74.3%)   reps base 2.657 2.64 2.636 | cand 0.673 0.685 0.681
+  minor GC /1k frames 290.0 → 86.1; minor GC pause ms /1k frames 122.8 → 51.6; major GCs/run 0.0 → 0.0
+  frame p50       3.200 → 1.600 ms (-50.0%); trim90 3.170 → 1.692 ms (-46.6%)   [update + render, CPU]
+  GL per frame    draws 10.9 → 10.9; tex uploads 1.64 → 0.64 (33.4 → 24.5 KB); buffer uploads 1076.6 → 1076.6 KB
+  cold start (first 60 frames) frame p50 2.167 → 1.333 ms, max 7.4 → 6.8 ms, tex uploads 75 → 15 (9345 → 8765 KB)
+  cache hit rate per run: 0.895 0.895 0.895
+  cache (last run) compiles 282, pipeline fallback 0, oversize 0, unsettled 0, bypass 1004, declined 0, live entries 21, cached points 8662
+
+A restart — workload identical across all 6 runs: YES
+  render p50      1.600 → 0.900 ms (-43.8%)   reps base 1.6 1.6 1.6 | cand 1 0.9 0.9
+  render trim90   1.626 → 0.943 ms (-42.0%)
+  update p50      0.400 → 0.300 ms (-25.0%)
+  alloc MB/frame  1.847 → 0.874 (-52.7%)   reps base 1.845 1.847 1.849 | cand 0.876 0.872 0.875
+  minor GC /1k frames 176.1 → 80.0; minor GC pause ms /1k frames 75.7 → 46.8; major GCs/run 1.7 → 1.3
+  frame p50       2.100 → 1.200 ms (-42.9%); trim90 2.060 → 1.247 ms (-39.5%)   [update + render, CPU]
+  GL per frame    draws 7.7 → 7.7; tex uploads 1.83 → 0.83 (395.5 → 385.8 KB); buffer uploads 867.1 → 867.1 KB
+  cold start (first 60 frames) frame p50 1.800 → 1.167 ms, max 8.6 → 8.9 ms, tex uploads 285 → 225 (6227 → 5647 KB)
+  cache hit rate per run: 0.846 0.846 0.846
+  cache (last run) compiles 521, pipeline fallback 0, oversize 0, unsettled 0, bypass 602, declined 0, live entries 30, cached points 5217
+
+E restart — workload identical across all 6 runs: YES
+  render p50      1.100 → 0.600 ms (-45.5%)   reps base 1.1 1.1 1.1 | cand 0.6 0.6 0.6
+  render trim90   1.099 → 0.548 ms (-50.1%)
+  update p50      0.500 → 0.300 ms (-40.0%)
+  alloc MB/frame  1.121 → 0.425 (-62.1%)   reps base 1.122 1.126 1.114 | cand 0.428 0.429 0.418
+  minor GC /1k frames 105.6 → 42.2; minor GC pause ms /1k frames 54.1 → 32.2; major GCs/run 2.3 → 2.3
+  frame p50       1.600 → 0.900 ms (-43.8%); trim90 1.629 → 0.917 ms (-43.7%)   [update + render, CPU]
+  GL per frame    draws 7.7 → 7.7; tex uploads 1.87 → 0.87 (482.6 → 473.0 KB); buffer uploads 520.3 → 520.3 KB
+  cold start (first 60 frames) frame p50 1.167 → 0.633 ms, max 7.4 → 8.6 ms, tex uploads 285 → 225 (6227 → 5647 KB)
+  cache hit rate per run: 0.887 0.887 0.887
+  cache (last run) compiles 341, pipeline fallback 0, oversize 0, unsettled 0, bypass 390, declined 0, live entries 27, cached points 4597
