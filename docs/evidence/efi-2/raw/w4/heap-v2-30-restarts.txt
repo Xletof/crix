@@ -20,3 +20,7 @@ E (off): per restart — V8 heap MB: slope 0.129 (halves 0.183 → 0.100) | Blin
 E eng=lc31: per restart — V8 heap MB: slope 0.119 (halves 0.177 → 0.083) | Blink (Oilpan) MB: slope -0.000 (halves -0.001 → 0.000) | backing stores MB: slope 0.000 (halves -0.000 → -0.000) | DOM nodes: slope 0.000 (halves 0.000 → 0.000) | JS event listeners: slope 0.000 (halves 0.000 → 0.000)
    per room transition () — V8 heap MB: slope - (halves - → -) | Blink (Oilpan) MB: slope - (halves - → -) | backing stores MB: slope - (halves - → -) | DOM nodes: slope - (halves - → -) | JS event listeners: slope - (halves - → -)
    quiesced measurements: 31, 31 with enemies or bullets left | page errors 0
+
+E eng=efi2,b2td: per restart — V8 heap MB: slope 0.056 (halves 0.107 → 0.030) | Blink (Oilpan) MB: slope -0.000 (halves -0.001 → 0.000) | backing stores MB: slope 0.000 (halves -0.000 → -0.000) | DOM nodes: slope 0.000 (halves 0.000 → 0.000) | JS event listeners: slope 0.000 (halves 0.000 → 0.000)
+   per room transition () — V8 heap MB: slope - (halves - → -) | Blink (Oilpan) MB: slope - (halves - → -) | backing stores MB: slope - (halves - → -) | DOM nodes: slope - (halves - → -) | JS event listeners: slope - (halves - → -)
+   quiesced measurements: 31, 31 with enemies or bullets left | page errors 0
