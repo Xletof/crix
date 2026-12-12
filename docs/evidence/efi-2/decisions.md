@@ -64,5 +64,14 @@ state, GL stream and pixels against `91cc253` (EFI's close) and against `feaca08
 - **Retained memory:** the per-restart and per-room growth that remains is reported, not fixed (`findings.md`
   §memory). It is the opposite of a crash risk only if it stays flat over a long session; the long-session figure is
   the handset's to give.
+- **Recorder export on Pause:** `store()` writes the session to `localStorage` when Pause opens. That is one
+  synchronous write while the game is paused. Its size was not measured on a phone (integrated review finding 9).
+- **Build coupling:** `vite.config.js` imports `tests/exp/vite-identity-plugin.mjs` to stamp each build's identity
+  (`/__crix_identity`, `CRIX_BUILD_STAMP`). The production build therefore depends on a file under `tests/`. That
+  file must stay dependency-free, and a broken plugin breaks `npm run build` and the Pages deploy (integrated
+  review finding 8).
+- **Recorder reports the tokens it ran with:** `meta.eng` lists the tokens requested, active and ignored, and
+  `gfxCache` reports its counters per session and per page. A handset file therefore shows which arm it came from,
+  but a mistyped link still runs: it lists the bad token under `ignored` and does not refuse.
 - **B0 production quirk:** B0 reads `window.game`, which exists only in dev builds. The PERF export avoids that by
   taking the game from its installer. B0 is unchanged (frozen instrument); noted only.

@@ -58,6 +58,11 @@ Per phone: R1 · B2-R10 · candidate · candidate · B2-R10 · B2-R10 · candida
   the game context (room, sector, wave index, enemies, tags). Co-occurrence, never a cause.
 - Heap: Chrome on Android only, coarse. Safari exposes none.
 - `recorder`: the recorder's own time per frame.
+- `meta.eng`: the `?eng` tokens the session ran with (`requested`, `active`, `ignored`). Check it before comparing:
+  a candidate file must list `b2td, gfx, hudtext, lc31` as active and nothing as ignored, and a reference file must
+  list nothing. `gfxCache` gives the cache's counters for the session; on a reference it reads `installed: false`.
+- Opening Pause stores the session on the phone. That is one short write while the game is paused: it is not a
+  gameplay stutter.
 
 No handset budget is assumed anywhere in EFI-2. The comparison is candidate vs B2-R10 reference on the same phone,
 in interleaved sessions; it is the HUMAN who decides whether a difference matters.
