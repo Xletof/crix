@@ -2919,6 +2919,15 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
     frozen files carrying opt-in EFI candidates; every run prints them; accepting them is a HUMAN decision.
   - git is read with `--no-renames`, NUL-separated paths and no colour / external diff / textconv.
   - `b0Scope` includes the open phase, so every phase suite checks it.
+  - v4 (EFI-2, after independent review): whether a file changed is decided by BYTES against `SCOPE_END`'s tree
+    (blob ids by object id, the working tree walked directly; a symlink is a change), so git configuration (clean
+    filters, `excludesFile`, `-diff` attributes, replace objects) cannot hide one; diffs for authorizations are
+    computed with `git diff --no-index --text` on copies outside the repository under an environment with no git
+    configuration. Authorizing a NEVER_PIN file needs `--never-pin`, and every run lists it as a NEVER_PIN
+    EXCEPTION. The header states what the ledger cannot do: authenticate a HUMAN (`--authorize` is unguarded; a
+    record's genuineness is decided by review), see runtime monkey-patching, or guard files outside `src/`.
+    A re-pin is not an authorization. The self-test has 28 verdicts, a positive control among them; four of its
+    mutants escape v3 (`--rev`).
 - `scope-sections.mjs` is tier 1:
   - It runs every phase suite's own scope section (its existing `--only=N`), the ledger and the Enemy.js guard,
     in parallel, in about 7–10 s.
@@ -2931,8 +2940,9 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
 
 - `collect.mjs` runs suites sequentially under `cov-hook.mjs` (V8 precise coverage of `/src/`, function
   granularity, no suite edited). It writes `coverage-map.json`: per file, the spans of every function each suite
-  executed, plus each suite's exit code and wall time. Needs a clean tree and the dev server. Run it alone: it is
-  as load-sensitive as `run-all`.
+  executed, plus each suite's exit code and wall time. Needs a clean tree and a FREE :5173: since EFI-2 it starts
+  its own dev server and proves before and after every suite that it serves this tree's exact source (exit 3
+  otherwise); each suite runs in its own process group. Run it alone: it is as load-sensitive as `run-all`.
 - `select.mjs [--base=<ref>]` lists the suites a change can affect, with a reason for each. It falls back to
   everything for:
   - top-level code;
@@ -2948,3 +2958,68 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
 - `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser), 17 cases;
   `--select=<rev>` judges the same cases with an older selector.
 - `npm run smoke`, the phase suites and the HUMAN handset verdict stay the release gates, unchanged.
+
+## EFI-2 tooling — experiments that know what they ran
+
+Results: `docs/evidence/efi-2/`. Rules these tools enforce: `docs/engineering/testing.md`, "Experiments must know
+what they ran".
+
+### Identity (`tests/exp/`)
+
+- `identity.mjs` makes and serves builds that can prove what they are:
+  - artifacts are production builds of a clean worktree (or of the working tree, marked dirty), stored read-only
+    in `tests/lab/.artifacts/` with a manifest (commit, tree, source content hash, deps, dist hash);
+  - servers run inside the experiment's own process and answer an identity endpoint that `requireIdentity`
+    checks before and after the measurement (exit 3 when it cannot be established).
+- Build specs accepted by `lab.mjs` `openBuild` and every lab tool's `--base=` (and `verify-candidate.mjs --vs-base=`):
+  - `WORKTREE`, `<commit>`;
+  - `art:<id>`: an existing artifact by id. Pin a long experiment to one so the tree can move on;
+  - `<spec>+nomin`: the same source built unminified (readable heap snapshots);
+  - `mutant:<name>@<srcHash>`: a source mutant built from exactly that source. `verify-candidate.mjs` refuses a
+    mutant whose `baseSrcHash` is not the candidate's.
+- `ab-suite.mjs --rev=<commit> --suite=a[,b]`: a browser suite against the working tree and an older commit,
+  interleaved, identity-checked around every run.
+- `suite-mutant.mjs --suite=<file> --mutants=none,<name>[,…]`: a suite file against private copies of the tree,
+  `none` (unpatched) included, each with a source mutant from `tests/lab/src-mutants.mjs`. `--inpage=<name>`
+  plants an in-page mutant (`tests/lab/mutants.mjs`) through `tests/lab/mutant-hook.mjs` instead. A repaired
+  assertion must pass on `none` and fail on the mutant that breaks its contract; `--suite` may be an old copy of
+  the file, so old and repaired assertions run on the same builds.
+- `selftest.mjs`: each way an experiment can measure the wrong build, refused. No browser.
+
+### Lab tools added in EFI-2 (`tests/lab/`)
+
+- `src-mutants.mjs`: source mutants (gfx cache, recorder, Captain / Champion / grenade / captel contracts).
+  Every patch must match exactly once. `expect: 'equivalent'` marks a mutant that must be ACCEPTED (it changes
+  cost only, or is equivalent by stated reasoning); it is never counted as coverage.
+- `verify-candidate.mjs` additions:
+  - `--src-mutants=a,b`;
+  - `--ctx-loss=<lose>,<restore>` (WebGL context loss and restore at those ticks; refuses if the loss did not
+    happen);
+  - `--ua=android|iphone` (refuses unless Phaser chose its MobilePipeline);
+  - the gfx line prints `unsettled` and `oversize`.
+- `lab.mjs` workloads added: `late` (the authored late-sector composition, hangar sector 8, no debug encounter) and
+  `cycle` (per 600 ticks: the Pause menu for 30 ticks, a terminal hack opened and failed, a room transition, a
+  restart). `boot({ start: false })` leaves the Title up; `window.__startGame()` starts the run. The state judge
+  hashes the wave INDEX, sector and room (it hashed the wave object, which stringifies to a constant).
+- `hudtext-edges.mjs` (was `hudtext-fonts.mjs`): `?eng=hudtext` against the shipped readout in three cases: a font
+  that lands after the HUD drew (`late`), a face swap with the same status and size (`swap`), and a WebGL context
+  loss that clears the readout's canvas (`gpureset`). Preconditions: the shipped readout heals in each case. Source
+  mutants: `hudtext-nofont` fails every case, `hudtext-noevents` only `swap`, `hudtext-norestore` only `gpureset`.
+- `lc31-listeners.mjs` v3: listener census by handler IDENTITY (function objects, plus DOM listeners through CDP)
+  across restarts, for `eng=lc31`, `eng=b2td` and both. Judged on GROWTH per restart (Phaser's scene systems
+  subscribe once per scene instance and stay: stale is not leaked), run 0 against shipped up to declared
+  substitutions, no legitimate listener removed, the complete candidate's sequences equal run 0's, the two tokens
+  independent (what each removes adds up to what both remove), `b2td` without B2 identical to shipped. Population
+  events (`anims:remove`) are reported, not compared.
+- `perf-recorder-check.mjs`: 32 checks of `?perf=1|2` (off and listener counts, reset, rates, percentile cap,
+  categories on the Title / start / Pause / restart / room transition, between-frame work and input pairing,
+  context, hidden page through Phaser's real pause / resume path, context loss, own time, storage per session and
+  only when changed, the KEEP cap, Share → download and → .txt fallbacks, B0 side by side). Each `perf-*` source
+  mutant must fail it.
+- `heap-retained.mjs` v2: retained memory per restart and per room transition at QUIESCED points after forced GC,
+  as separate series (V8 heap, Blink heap and backing stores where Chromium reports them, DOM nodes, JS listeners),
+  with the shipped arm always included; slopes and half-slopes, no threshold verdict. `--snapshots` takes three
+  snapshots per phase: self-size class growth and the survival rate of JS objects born between the first two and
+  alive at the third. Use a `+nomin` build for readable names.
+- `pilot-restart-sim.mjs`: the 16 `smoke-restart` checks in a seeded, stepped sim (about 30 s instead of a
+  browser suite's minutes); `--mutant=stale-enemy-hit|double-enemy-died|stale-medal-text` must fail it.

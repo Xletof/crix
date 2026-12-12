@@ -1,0 +1,77 @@
+# EFI-2 independent reviews: findings and dispositions
+
+Brief §10 asks for independent reviewer agents on the gfx cache, memory, the recorder, the test repairs, the
+ledger, the impact map's accuracy and integrated behaviour. Each reviewer ran read-only, against named artifacts,
+with its own brief. Its findings are listed with what was done about each. "Fixed" means changed in code and
+re-measured. "Documented" means the limit is stated where a reader of the tool sees it. "HUMAN" means the item is
+listed in `decisions.md` for the HUMAN.
+
+## 1. Graphics geometry cache (`?eng=gfx`), W1
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The stroke path was not guarded like the fill path. A custom pipeline that overrides `batchStrokePath` received cached point arrays. | Fixed (3966793): both paths are guarded, with a fallback to the original renderer. Mutant `gfx-strokeguard` is REJECTED. |
+| 2 | A Graphics object redrawn twice in one frame could be replayed from its first draw. | Fixed: frame-boundary rule. A buffer first copied in a frame is never compiled in that frame. `gfx-noframe` is cost-only and declared equivalent (1354 compiles vs 364, identical output). |
+| 3 | Oversized buffers and pipeline changes were not bounded. | Fixed: buffers over `MAX_CMDS` bypass the cache (`stats.oversize`), and entries are dropped when the pipeline changes. |
+| 4 | HMR could wrap the renderer twice, and uninstall could restore over someone else's wrapper. | Fixed: install refuses a second wrap, and uninstall restores only its own method. |
+| 5 | Signed zero (`-0` vs `+0`) operands were not shown to matter. | Declared EQUIVALENT with reasoning (`src-mutants.mjs` `gfx-negzero`): every vertex passes through a matrix whose translation is +0 or non-zero, and tints go through `|0`. Never counted as coverage. |
+
+Evidence: `raw/w1/` (six cells × three judges; 10 source mutants; MobilePipeline under an Android UA; WebGL
+context loss and restore).
+
+## 2. Memory and lifecycle (lc31, the B2 destroy listener, retained heap), W2 / W4
+
+The B2 correction: ownership ESTABLISHED, lifecycle ESTABLISHED, and behavioural preservation ESTABLISHED for every
+reachable path. The only difference is at game destroy, which play never reaches: earlier runs' teardowns no longer
+re-run there.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The B2 comment "teardown runs once, as before" was inaccurate. | Fixed: the comment now states the one difference, at game destroy. |
+| 2 | The B2 fix was not separable from lc31. | Fixed: its own token `?eng=b2td`, outside the `efi2` package (packages are fixed sets). Census v3 proves the two independent: per event, what each removes adds up to what both remove. Without B2 it is the shipped arm in every sample. |
+| 3 | The census miscounted the flag-off arm (a shared object was mutated). | Fixed: census by handler identity (v2, then v3). |
+| 4 | The census proved registration order only. | Fixed: v3 adds handler identity, more emitters (textures, anims, camera, loader), DOM listeners through CDP, and growth per restart. Behaviour between samples is judged by the new `cycle` workload (Pause menu, terminal hack, room transition, restart) on state, GL stream and pixels. |
+| 5 | Claim (i) overstated for config A: lc31 moves A only from 0.121 to 0.105 MB/restart, and most of A's growth is V8 `(code)`. | Corrected in the findings text (`findings.md` §memory). |
+| 6 | Claim (ii) had no flag-off control in the 30-restart run, and the 0.05 threshold was meaningless. | Fixed: heap lab v2 always runs the shipped arm and reports slopes and half-slopes, with no threshold verdict. |
+| 7 | BLOCKER for claim (iii): `getHeapUsage().usedSize` counts V8 only, so the Blink cache growth was not in the series. | Fixed: v2 records the embedder (Blink) heap and backing stores where Chromium reports them, plus DOM counters, as separate series. |
+| 8 | `(number)` growth tracked the live population. | Fixed: measurements are taken at quiesced points (spawning stopped, enemies and bullets cleared, 30 steps, 3 GCs). |
+| 9 | "Survivors" was not a rate, and Blink ids are not comparable across snapshots. | Fixed: three snapshots. The rate counts JS objects born between S1 and S2 that are alive at S3; native nodes are excluded. |
+| 10 | `retainedTop` double-counted across classes. | Fixed: removed. Class growth is self-size only. |
+| 11 | The other lc31 differences are fine. | No action. |
+
+## 3. Performance recorder v2 and export, W3
+
+The reviewer's verdict: "Fix findings 1–6 and re-run the judges and the overhead A/B before the human's handset data
+is used to attribute causes."
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | Work between frames (touch input, the uploads and audio it causes) was booked to the wrong record, and the pairing check enforced the error. | Fixed: a record spans prestep k → prestep k+1. Input handlers are timed through pure wrappers on the InputManager's touch and mouse entry points. Tags are read at close. The pairing check was rebuilt so that the old booking fails it (`perf-between` REJECTED). |
+| 2 | Hidden-page exclusion assumed a loop Phaser does not run (`resume()` resets the delta). | Fixed: hidden seconds come from `visibilitychange` timestamps. The check drives Phaser's real pause / resume path and asserts it ran (`perf-hidden-delta` REJECTED). |
+| 3 | The slow log kept only the newest 600. | Fixed: the first 50, the worst 100 (sorted) and the latest 200. |
+| 4 | The Android heap figure is bucketed. | Labelled `coarse (browser-bucketed)`. |
+| 5 | Overhead and equivalence were unproven; there were per-frame allocations and no self-timing. | Fixed: zero allocation per frame in steady state, and own time reported per record (`recorder`). Judges with `perf=1` vs off, and the overhead bench (off / `perf=2` / `perf=1`, CPU throttle 1, 4, 6), are in `findings.md` §recorder. |
+| 6 | Storing on Pause was expensive and shared storage with B0. | Fixed: one key per session, written only when the session recorded something new; KEEP 4. B0's keys stay byte-identical (checked side by side). |
+| 7 | The `wave` context serialised the wave OBJECT. | Fixed: wave index plus sector (`perf-wave-object` REJECTED). The lab's state judge had the same flaw, hashing `[object Object]`; it now hashes the index, sector and room. |
+| 8 | The transition window should be time-based, and a restart's first room is not a room change. | Fixed: 0.5 s of frame intervals; the first room is part of the start (`perf-restart-room` REJECTED). |
+| 9 | Skip the first interval after install. | Fixed by construction: no record is open before the first prestep. |
+| 10 | Percentiles could exceed the maximum. | Fixed: capped (`perf-pct-uncapped` REJECTED). |
+| 11 | Android cannot share a `.json` file. | Fixed: Share falls back to the same JSON as `.json.txt` (text/plain); Download keeps `.json` (`perf-share-json-only` REJECTED). |
+| 12 | Production has no `window.game` (B0 quirk). | Noted. The export takes the game from its installer. Listed in `decisions.md`. |
+
+The check also found a recorder defect the review had not named. A never-started Game scene sits at Phaser status
+INIT (1), so Title and boot frames were classed as `transition`. Fixed: only START, LOADING and CREATING (2–4) count.
+
+## 4. Scope ledger governance, v3 → v4, W5
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `--authorize` is unguarded. | Documented in the ledger header: the ledger cannot authenticate a HUMAN. A record's genuineness is decided by review. |
+| 2 | The HUD.js exception was widened by self-authorization (+29 → +45, now larger with the GPU-reset edge case) under §4. | HUMAN (`decisions.md`). |
+| 3 | NEVER_PIN files could carry authorizations. | Fixed: an authorization must declare `neverPin` and is printed as a NEVER_PIN EXCEPTION. |
+| 4 | The ledger trusts `tests/`. | Documented. |
+| 5 | Files outside `src/` are not guarded. | Documented. |
+| 6 | Runtime monkey-patching is invisible to it. | Documented. |
+| 7 | git configuration (clean filters, `excludesFile`, `-diff`, replace objects) could hide a change. | Fixed: changes are decided by bytes against SCOPE_END's tree, and diffs are computed outside the repository without git config. Four self-test mutants escape v3 and none escapes v4. |
+| 8 | Self-test gaps. | Partly addressed: 28 verdicts including a positive control. |
+| 9 | The session's `stagepin` helper bypassed `--pin`'s refusals. | Fixed: replaced by a helper that runs the ledger's own `--pin` in a worktree of the staged state. |

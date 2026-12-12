@@ -1,0 +1,33 @@
+##### flag-off: current source (no ?eng, no ?perf) vs 91cc253 — all three judges
+judges required: state,gl,px
+VERIFY candidate  @ art:wt-d39adb21892b vs baseline @ 91cc253 | ticks 600 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4301/
+[identity] building 91cc25384f9e from a clean worktree of 91cc25384f9e …
+[lab] 91cc253 → artifact 91cc25384f9e src 8dcb2b73ee2c at http://localhost:4302/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact 91cc25384f9e src 8dcb2b73ee2c
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+##### flag-off: current source (no ?eng, no ?perf) vs feaca08 — all three judges
+judges required: state,gl,px
+VERIFY candidate  @ art:wt-d39adb21892b vs baseline @ feaca08 | ticks 600 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4301/
+[identity] building feaca082d52e from a clean worktree of feaca082d52e …
+[lab] feaca08 → artifact feaca082d52e src 2bd842fbf913 at http://localhost:4302/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact feaca082d52e src 2bd842fbf913
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+DONE

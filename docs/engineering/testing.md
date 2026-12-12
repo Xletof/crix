@@ -291,3 +291,31 @@ A rig that sleeps the rAF loop and calls `game.step()` itself is deterministic o
   `sim` mode).
 Each one showed up as a rare difference between runs of one build that looked like the candidate's fault.
 Run the same arm against itself under load before believing a DIFFERENT (`tests/lab/probes/`).
+
+**Where the three clocks still leak (EFI-2 W5 survey, 2026-12-11).** Of the `run-all` suites, only
+`smoke-captain-closeout` steps the loop by hand; it pinned neither `Date.now` nor `game.loop`, and its step-FX check
+read tween-driven fades at the host's speed. Migrated (EFI-2). The B-series parity suites (`smoke-b0` … `smoke-b2r10`,
+`smoke-bulwark`, `smoke-gait-v2`, `smoke-move-v2`, the roster smokes) and the `diag-*` / `shot-*` rigs that step pin
+`Date.now` but do not advance `game.loop`; they compare two arms under the same harness, so their verdicts stay
+internally consistent. Not changed (they are gates for frozen systems); listed here so a new rig copies the lab.
+
+## Experiments must know what they ran (EFI-2, 2026-12-11)
+
+- **A probe is an experiment.** Open the build through `tests/lab/lab.mjs` `openBuild` (or `tests/exp/identity.mjs`
+  `startDevServer` + `requireIdentity`), never a bare port. An unchecked probe against `:5173` once read a mutant
+  that another job was serving and "found" a hidden damage scaler (`docs/evidence/efi-2/raw/w5/`).
+- **Pin long experiments to an artifact** (`--base=art:wt-<hash>`) so the tree can move on; a source mutant is
+  resolved for its candidate's exact source (`mutant:<name>@<srcHash>`), and the verifier refuses a mutant whose
+  base is not its candidate. `tests/exp/suite-mutant.mjs` runs every arm, the unpatched one included, on a frozen
+  copy of the tree.
+- **Some mutants are equivalent.** A mutant that passes is not coverage, and is not proof of a blind judge either,
+  until you know which: `gfx-negzero` (every vertex adds a +0 translation, so −0 never reaches the GL stream), a
+  trace "never fades" mutant (the catch removes the trace on the step's clock anyway) and a one-guard medal mutant
+  (a second guard rebuilds the Text) all passed for that reason. Record them; then write the mutant that breaks
+  the contract for real.
+- **Establish the preconditions a check needs; do not inherit page state.** `smoke-captel` cast Supers from a
+  player the injected Captain had already killed (a dead player refuses casts); `smoke-captain-closeout` measured
+  a damage tick on a player at 0 hp. Put the actor in a known state and record the guards beside the reading.
+- **Read what was authored, not what is left of it.** `smoke-champion-placement` read `_spawnQueue` after the
+  spawner had shifted tokens off it (how many depended on the frame rate); it now reconstructs the authored queue
+  from what the spawner took plus what remains.

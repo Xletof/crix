@@ -1,0 +1,34 @@
+##### MobilePipeline (android UA): gfx, all three judges
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ art:wt-d39adb21892b vs baseline @ art:wt-d39adb21892b | ticks 400 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4301/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact wt-d39adb21892b (dirty) src d39adb21892b
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 315 → 315, tex uploads/frame 1.53 → 1.53 | cache hit 81.4% (12134/14912), compiled 243, bypass 1338, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 39, cached points 8920 | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 310 → 310, tex uploads/frame 1.53 → 1.53 | cache hit 87.0% (10618/12201), compiled 170, bypass 728, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 6872 | errs 0/0
+EQUIVALENT  A gfxbound: state = gl = px = | gl calls/frame 783 → 783, tex uploads/frame 1.53 → 1.53 | cache hit 76.5% (24504/32039), compiled 364, bypass 2479, pipeline fallback 1592, unsettled 1177, oversize 0, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":19}, live entries 52, cached points 9779 | errs 0/0
+EQUIVALENT  E gfxbound: state = gl = px = | gl calls/frame 775 → 775, tex uploads/frame 1.53 → 1.53 | cache hit 79.7% (22817/28621), compiled 295, bypass 1436, pipeline fallback 1592, unsettled 836, oversize 0, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":19}, live entries 42, cached points 7731 | errs 0/0
+
+all cells EQUIVALENT
+##### context loss at 100, restore at 110: efi2 package (state + pixels; hudtext changes the GL stream by design)
+judges required: state,px
+VERIFY candidate  flag eng=efi2 @ art:wt-d39adb21892b vs baseline @ art:wt-d39adb21892b | ticks 300 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4301/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact wt-d39adb21892b (dirty) src d39adb21892b
+EQUIVALENT  A regen: state = gl ≠@0 px = | gl calls/frame 132 → 120, tex uploads/frame 1.19 → 0.22 | cache hit 92.9% (5731/6171), compiled 28, bypass 225, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 18, cached points 4432 | errs 0/0
+EQUIVALENT  E regen: state = gl ≠@0 px = | gl calls/frame 132 → 120, tex uploads/frame 1.18 → 0.22 | cache hit 91.6% (4739/5176), compiled 25, bypass 225, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 15, cached points 1966 | errs 0/0
+EQUIVALENT  A fire: state = gl ≠@0 px = | gl calls/frame 179 → 168, tex uploads/frame 1.54 → 0.57 | cache hit 81.3% (8707/10704), compiled 194, bypass 896, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 41, cached points 9425 | errs 0/0
+EQUIVALENT  E fire: state = gl ≠@0 px = | gl calls/frame 173 → 161, tex uploads/frame 1.36 → 0.40 | cache hit 86.6% (7849/9065), compiled 133, bypass 508, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 6771 | errs 0/0
+
+all cells EQUIVALENT
+##### context loss: gfx alone, all three judges
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ art:wt-d39adb21892b vs baseline @ art:wt-d39adb21892b | ticks 300 | pixels
+[lab] art:wt-d39adb21892b → artifact wt-d39adb21892b (dirty) src d39adb21892b at http://localhost:4301/
+candidate build: artifact wt-d39adb21892b (dirty) src d39adb21892b
+baseline build:  artifact wt-d39adb21892b (dirty) src d39adb21892b
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 179 → 179, tex uploads/frame 1.54 → 1.54 | cache hit 81.3% (8707/10704), compiled 194, bypass 896, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 41, cached points 9425 | errs 0/0
+
+all cells EQUIVALENT
+DONE
