@@ -1,0 +1,2 @@
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+HEAP RETAINED v2 @ artifact 7c21830fb66f src 6f4e0c4455bc | restarts 30, room transitions 0, 120 ticks each | quiesced measurements
