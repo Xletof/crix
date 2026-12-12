@@ -1,0 +1,32 @@
+IMPACT VALIDATION | map 45a2b9fca1 (run-all, 52 suites, 1 run, full sequential 56 min) | 2026-12-12T14:51:09.715Z
+
+— planted defects (catching suite proven by a mutant A/B) —
+SELECTED  planted    nade-tick-half                     52/52 suites, 56 of 56 min | expect smoke-captain-closeout | why: reads src/systems/Hazard.js as source text
+SELECTED  planted    captain-trace-sticks               52/52 suites, 56 of 56 min | expect smoke-captain-closeout | why: reads src/entities/ShockCaptain.js as source text
+SELECTED  planted    captain-swap-restart               52/52 suites, 56 of 56 min | expect smoke-captain-visual | why: contract owner: Shock Captain (src/entities/ShockCaptain.js)
+SELECTED  planted    champion-slot-early                52/52 suites, 56 of 56 min | expect smoke-champion-placement | why: reads src/data/encounters.js as source text
+SELECTED  planted    captel-one-super                   52/52 suites, 56 of 56 min | expect smoke-captel | why: contract owner: Shock Captain (src/systems/CaptainTelemetry.js)
+SELECTED  planted    captain-keeps-field                52/52 suites, 56 of 56 min | expect smoke-arcgrenade | why: executed functions in src/entities/ShockCaptain.js it could not locate (conservative)
+SELECTED  planted    captain-sweeps-all                 52/52 suites, 56 of 56 min | expect smoke-arcgrenade | why: executed functions in src/entities/ShockCaptain.js it could not locate (conservative)
+
+— historical changes (a commit's src change reversed onto the map's tree; expected = the smoke suites that commit edited) —
+SELECTED  historical cc0d58c feat(roster): VANGUARD rei ALL suites, 56 of 56 min | expect smoke-champion-placement,smoke-vanguard-reinforce,smoke-vanguard-screen | fallback: src/data/encounters.js:378: change outside every function (top-level code)
+SELECTED  historical fe08104 feat(champion): core feel  ALL suites, 56 of 56 min | expect smoke-captain-rifle | fallback: src/config.js:1912: change outside every function (top-level code)
+SELECTED  historical 12a6f38 feat(camera): Phase 3A.2 — ALL suites, 56 of 56 min | expect smoke-camera | fallback: src/config.js:1183: change outside every function (top-level code)
+SELECTED  historical e43cc60 feat(arena): the console's ALL suites, 56 of 56 min | expect smoke-detention,smoke-junction | fallback: src/data/rooms.js:1110: change outside every function (top-level code)
+SELECTED  historical e3be569 docs+test: the ring A/B, m 52/52 suites, 56 of 56 min | expect smoke-junction | why: reads src/data/rooms.js as source text
+SELECTED  historical 0af4cf9 feat(arena): the shuttle j ALL suites, 56 of 56 min | expect smoke-arena,smoke-hangar | fallback: src/data/rooms.js:251: change outside every function (top-level code)
+SELECTED  historical ed2ca2e fix(vader): the orb's body 52/52 suites, 56 of 56 min | expect smoke-deflect | why: reads src/entities/Boss.js as source text
+SELECTED  historical ae94ad8 fix(vader): one banner too 52/52 suites, 56 of 56 min | expect smoke-readability,smoke-vader | why: executed functions in src/scenes/GameScene.js it could not locate (conservative); executed functions in src/scenes/GameScene.js it could not locate (conservative)
+SELECTED  historical 3a6c544 fix(vader): the punish bon ALL suites, 56 of 56 min | expect smoke-vader | fallback: src/entities/Boss.js:106: change outside every function (top-level code)
+SELECTED  historical cb7d379 fix(vader): phase 3 was es 52/52 suites, 56 of 56 min | expect smoke-dialogue | why: executed functions in src/entities/Boss.js it could not locate (conservative)
+SELECTED  historical aa151d5 feat(title): endless is th ALL suites, 56 of 56 min | expect smoke-title | fallback: src/scenes/TitleScene.js:2: change outside every function (top-level code)
+SELECTED  historical d848e1d fix: BLOOD PACT pays out o ALL suites, 56 of 56 min | expect smoke-progress | fallback: src/data/upgrades.js:203: change outside every function (top-level code)
+SELECTED  historical bb2f9b2 music: Vader's theme in oc ALL suites, 56 of 56 min | expect smoke-music-tiers | fallback: src/config.js:587: change outside every function (top-level code)
+SELECTED  historical 915500c music: five combat drum va ALL suites, 56 of 56 min | expect smoke-music-tiers | fallback: src/config.js:782: change outside every function (top-level code)
+SELECTED  historical c2de5ed docs: rewrite the handover 52/52 suites, 56 of 56 min | expect smoke-arc,smoke-boost,smoke-cluster,smoke-debug,smoke-depth,smoke-flight,smoke-hum,smoke-leak | why: executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative); executed functions in src/systems/FX.js it could not locate (conservative)
+
+planted: 7 changes, 7 expected suite selections — by evidence 7, by fallback 0, MISSED 0. Narrowed (no fallback) in 7/7; mean narrowed selection 56 min of 56 (sequential, map timings).
+
+historical: 15 changes, 27 expected suite selections — by evidence 27, by fallback 0, MISSED 0. Narrowed (no fallback) in 5/15; mean narrowed selection 56 min of 56 (sequential, map timings).
+historical commits: 15 reversed and judged, 89 whose reverse no longer applies (skipped), 310 with no smoke-suite edit in the universe (not a case).
