@@ -2,3 +2,42 @@
 rep 1 feaca08 smoke-boss-moves rc=1 61s FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
   FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
   FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming
+rep 2 feaca08 smoke-boss-moves rc=1 61s FAIL: 3 of 18 checks failed: FORCE PUSH shoves the player; a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+  FAIL  FORCE PUSH shoves the player — moved 45px
+  FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
+  FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming
+rep 3 feaca08 smoke-boss-moves rc=1 59s FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+  FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
+  FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming
+rep 1 feaca08 smoke-flight rc=1 12s FAIL:
+rep 2 feaca08 smoke-flight rc=1 12s FAIL:
+rep 3 feaca08 smoke-flight rc=1 12s FAIL:
+rep 1 feaca08 smoke-pathing rc=1 13s FAIL: efficiency 1.07 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 2 feaca08 smoke-pathing rc=1 11s FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 3 feaca08 smoke-pathing rc=1 11s FAIL: efficiency 1.06 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 1 feaca08 smoke-vader rc=1 79s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.364 (tape [[13,0,0],[14,0,0],[50,0,0.37701818181818186],[96,0.364,0.88],[137,0.85,0.88],[178,0.85,0.3515555555555555],[221,0.303,0.29999999999999993],[262,0.25,0.29999999999999993],[304,0.25,1],[352,1,1],[402,1,1],[453,1,1]]); an ease would still be climbing
+rep 2 feaca08 smoke-vader rc=1 78s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.406 (tape [[13,0,0],[14,0,0],[51,0,0.39825454545454547],[97,0.406,0.88],[139,0.85,0.88],[182,0.85,0.3257777777777777],[224,0.29,0.29999999999999993],[266,0.25,0.29999999999999993],[309,0.25,1],[350,1,1],[392,1,1],[434,1,1]]); an ease would still be climbing
+rep 3 feaca08 smoke-vader rc=1 80s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.52 (tape [[15,0,0],[16,0,0],[56,0,0.4424727272727273],[117,0.52,0.88],[171,0.85,0.88],[224,0.85,0.29999999999999993],[271,0.25,0.29999999999999993],[318,0.25,1],[364,1,1],[419,1,1]]); an ease would still be climbing
+##### build 91cc253 (91cc253), served from /tmp/claude-0/s/070818585972/scratchpad/prev-91cc253 by Vite pid 32554
+rep 1 91cc253 smoke-boss-moves rc=1 60s FAIL: 2 of 18 checks failed: FORCE PUSH shoves the player; standing among them HURTS — they are a threat, not scenery
+  FAIL  FORCE PUSH shoves the player — moved 52px
+  FAIL  standing among them HURTS — they are a threat, not scenery — took 0 over 5s surrounded by three. "They don't do shit" was true, and nothing asserted otherwise
+rep 2 91cc253 smoke-boss-moves rc=0 61s PASS: 18 checks — Vader performs his own moves, and his copies bite
+rep 3 91cc253 smoke-boss-moves rc=1 60s FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+  FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
+  FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming
+rep 1 91cc253 smoke-flight rc=1 12s FAIL:
+rep 2 91cc253 smoke-flight rc=1 12s FAIL:
+rep 3 91cc253 smoke-flight rc=1 12s FAIL:
+rep 1 91cc253 smoke-pathing rc=1 11s FAIL: efficiency 1.07 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 2 91cc253 smoke-pathing rc=1 13s FAIL: efficiency 1.06 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 3 91cc253 smoke-pathing rc=1 11s FAIL: efficiency 1.06 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 1 91cc253 smoke-vader rc=1 79s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.344 (tape [[15,0,0],[16,0,0],[52,0,0.37701818181818186],[95,0.344,0.88],[137,0.85,0.88],[179,0.85,0.3515555555555555],[223,0.29,0.29999999999999993],[264,0.25,0.29999999999999993],[308,0.25,1],[349,1,1],[390,1,1],[431,1,1]]); an ease would still be climbing
+rep 2 91cc253 smoke-vader rc=1 80s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.306 (tape [[12,0,0],[13,0,0],[46,0,0.3362909090909091],[89,0.306,0.88],[130,0.85,0.88],[170,0.85,0.36444444444444446],[211,0.33,0.29999999999999993],[252,0.25,0.29999999999999993],[294,0.25,1],[336,1,1],[377,1,1],[418,1,1]]); an ease would still be climbing
+rep 3 91cc253 smoke-vader rc=1 81s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+  FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.364 (tape [[14,0,0],[14,0,0],[51,0,0.39825454545454547],[98,0.364,0.88],[139,0.85,0.88],[183,0.85,0.3128888888888889],[227,0.277,0.29999999999999993],[270,0.25,0.29999999999999993],[317,0.25,1],[362,1,1],[407,1,1],[452,1,1]]); an ease would still be climbing
