@@ -80,8 +80,8 @@ know what they ran".
     config E, "18 with enemies or bullets left" of 19 (and 31 of 31 in the 30-restart run), and it was first
     summarised as 0 everywhere. The JSON shows what is left: 0 enemies and exactly 4 active members of the bullet
     groups, in every measurement of every E arm (off, lc31, efi2+b2td). A constant cannot make a per-restart or
-    per-room slope, so the E slopes stand. But the claim was wrong, and what the 4 are is identified separately
-    (`findings.md` §memory).
+    per-room slope, so the E slopes stand. But the claim was wrong. The 4 are the player's own B2 bolts, fired during the 30 settle steps:
+    fresh shots, not retained objects (`findings.md` §5.1, `raw/w4/quiesce-leftovers.txt`).
 
 17. **The first coverage map was safe but useless.** In the first validation (`raw/w6/validate-v1.txt`), all 7
     planted defects and all 27 expected historical selections were caught, with no misses. But every selection was

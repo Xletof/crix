@@ -280,7 +280,21 @@ bullet groups. They are constant, not growing. They are identified in §5.1.
 
 ### 5.1 The 4 constant active bullets on config E
 
-PENDING: the probe runs after the integration chain.
+Source: `tests/lab/probes/quiesce-leftovers.mjs`, output in `raw/w4/quiesce-leftovers.txt`. The probe applies the heap
+lab's quiesce verbatim and lists every member left active.
+
+- **Config A**, runs 0–2: nothing is left.
+- **Config E**, off and `efi2,b2td`, every run: exactly 4 members of `playerBullets` are left.
+  - They are the player's own bullets (`owner: player`, damage 65), with their bodies enabled and moving.
+  - Within a run, all 4 share one velocity and lie about 100 px apart along that heading, which is the weapon's
+    cadence. They were therefore fired during the quiesce's 30 settle steps, after every bullet had been killed.
+  - Their base `Image` is invisible because B2's feel layer (`b2Feel.js`) draws the bolt.
+  - The candidate's arm leaves the same 4 at the same positions as the shipped arm.
+
+These are fresh shots from a weapon that kept firing during the settle steps, not retained objects. That is why the
+count is constant and cannot produce a per-restart slope. The E slopes in §5 therefore stand. Stopping the player's
+fire during the quiesce would empty config E as well; the lab does not do so, and the measured series are left as
+recorded.
 
 ## 6. Lifecycle
 

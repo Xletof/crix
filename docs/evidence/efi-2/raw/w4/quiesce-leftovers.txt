@@ -6,3 +6,37 @@ A run 0: enemies 0, hostile pools 4 (all named: true), active members left 0
 A run 1: enemies 0, hostile pools 4 (all named: true), active members left 0
 
 A run 2: enemies 0, hostile pools 4 (all named: true), active members left 0
+
+E run 0: enemies 0, hostile pools 4 (all named: true), active members left 4
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":302,"y":295.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":277.5,"y":392.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":253.1,"y":489.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":228.7,"y":586.2,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+
+E run 1: enemies 0, hostile pools 4 (all named: true), active members left 4
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":571.3,"y":890.5,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":482.4,"y":844.8,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":393.4,"y":799.2,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":304.4,"y":753.6,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+
+E run 2: enemies 0, hostile pools 4 (all named: true), active members left 4
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":567.5,"y":502.2,"visible":false,"alpha":1,"body":{"enable":true,"vx":880.5,"vy":-474},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":479.4,"y":549.6,"visible":false,"alpha":1,"body":{"enable":true,"vx":880.5,"vy":-474},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":391.4,"y":597,"visible":false,"alpha":1,"body":{"enable":true,"vx":880.5,"vy":-474},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":303.3,"y":644.4,"visible":false,"alpha":1,"body":{"enable":true,"vx":880.5,"vy":-474},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+rc=0
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+QUIESCE LEFTOVERS @ artifact 7c21830fb66f src 6f4e0c4455bc | flag eng=efi2,b2td | 120 ticks fire, 1 restarts
+
+E eng=efi2,b2td run 0: enemies 0, hostile pools 4 (all named: true), active members left 4
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":302,"y":295.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":277.5,"y":392.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":253.1,"y":489.3,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":228.7,"y":586.2,"visible":false,"alpha":1,"body":{"enable":true,"vx":244.3,"vy":-969.7},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+
+E eng=efi2,b2td run 1: enemies 0, hostile pools 4 (all named: true), active members left 4
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":571.3,"y":890.5,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":482.4,"y":844.8,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":393.4,"y":799.2,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+   {"group":"playerBullets","cls":"Cy","tex":"bullet","frame":"__BASE","x":304.4,"y":753.6,"visible":false,"alpha":1,"body":{"enable":true,"vx":889.8,"vy":456.4},"hasKill":true,"own":{"type":"Image","damage":65,"owner":"player"}}
+rc=0
