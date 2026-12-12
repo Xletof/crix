@@ -5,3 +5,28 @@ VERIFY candidate  @ 7c21830 vs baseline @ 91cc253 | ticks 600 | pixels
 [lab] 91cc253 → artifact 91cc25384f9e src 8dcb2b73ee2c at http://localhost:4302/
 candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
 baseline build:  artifact 91cc25384f9e src 8dcb2b73ee2c
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+##### flag-off: final source (no ?eng, no ?perf) vs feaca08
+judges required: state,gl,px
+VERIFY candidate  @ 7c21830 vs baseline @ feaca08 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+[lab] feaca08 → artifact feaca082d52e src 2bd842fbf913 at http://localhost:4302/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact feaca082d52e src 2bd842fbf913
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 |  | errs 0/0
+EQUIVALENT  E fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 198 → 198, tex uploads/frame 1.61 → 1.61 |  | errs 0/0
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 193 → 193, tex uploads/frame 1.64 → 1.64 |  | errs 0/0
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.78 → 1.78 |  | errs 0/0
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 162 → 162, tex uploads/frame 1.82 → 1.82 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0

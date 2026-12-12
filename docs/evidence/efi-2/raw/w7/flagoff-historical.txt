@@ -1,0 +1,6 @@
+judges required: state,gl,px
+VERIFY candidate  @ 7c21830 vs baseline @ 91cc253 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+[lab] 91cc253 → artifact 91cc25384f9e src 8dcb2b73ee2c at http://localhost:4302/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 91cc25384f9e src 8dcb2b73ee2c
