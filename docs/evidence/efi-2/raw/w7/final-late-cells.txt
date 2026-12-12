@@ -1,0 +1,7 @@
+##### candidate eng=efi2,b2td, late (authored sector-8 hangar), state + pixels
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+EQUIVALENT  A late: state = gl ≠@0 px = | gl calls/frame 224 → 212, tex uploads/frame 1.38 → 0.38 | cache hit 73.5% (19274/26218), compiled 358, bypass 3644, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 12508 | errs 0/0
