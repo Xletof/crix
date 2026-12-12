@@ -340,6 +340,13 @@ check(throwRun.armedInField, 'the live field is powered by an ARMED device');
 const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(async () => {
   const gs = window.game.scene.getScene('Game');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // EFI-2 W5 repair (review): the Captain's update returns before his state clock while the player is not alive,
+  // so a player killed before or during the step froze it for the respawn (~700 ms, ~42 stepped frames) and the
+  // 60-frame loop ran out on a correct game. The player is kept alive for this section (god mode, then a live,
+  // full-hp player), and the loop asserts it below: alive on every stepped frame, and the step ended by itself.
+  (await import('/src/systems/debug.js')).setGodMode(true);
+  for (let i = 0; i < 100 && !gs.player?.alive; i++) await wait(50);
+  gs.player.hp = gs.player.hpMax;
   gs.arenaActive = false;
   gs.enemies.getChildren().slice().forEach((e) => gs._destroyEnemyFully?.(e) ?? e.destroy());
   const c = gs.spawnChampion(gs.player.x + 380, gs.player.y - 60, 'captain');
@@ -349,11 +356,12 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
   const g = window.game;
   g.loop.sleep();
   let t = performance.now();
-  // EFI-2 W5 harness repair (the lab's timing fixes, applied here): Phaser >= 3.60 advances EVERY tween from
-  // Date.now(), not from game.step's delta, and game.step does not advance game.loop. Unpinned, the step trace's
-  // tweened fades ran at the host's wall-clock speed, so how many trace images were still up 60 steps later
-  // depended on load (this check failed intermittently on every build). Date.now continues from the real clock and
-  // advances exactly one frame per step; game.loop advances with it. Restored when the loop wakes.
+  // EFI-2 W5 harness hygiene (the lab's timing fixes, applied here): Phaser >= 3.60 advances EVERY tween from
+  // Date.now(), not from game.step's delta, and game.step does not advance game.loop. The step's own objects (edge,
+  // thrust, traces, catch, counter) run on his `_clock` and do not depend on this; what does is every tweened
+  // object around them (his glyphs and intent signs), which unpinned ran at the host's wall-clock speed. Date.now
+  // continues from the real clock and advances exactly one frame per step; game.loop advances with it. Restored when
+  // the loop wakes. This is not what made the step-FX check intermittent: an unprotected player was (see above).
   const realNow = Date.now; let dn = realNow.call(Date);
   Date.now = () => dn;
   const adv = () => {
@@ -366,16 +374,22 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
   const body0 = { r: c.body.radius, w: c.body.width, speed: c.def.speed };
   // EFI-2 W5 repair: "no step FX is left" counted EVERY reaction object he owns, so what the fight did after the
   // step (a hit absorbed, an intent sign, his next discharge: AI draws and a 600 ms real-time wait decide it)
-  // failed it intermittently. It counts the step's own objects now (their roles; a trace's tint copy goes with its
-  // mass), and reports everything else he owns beside it. A trace that outlives the step still fails it.
+  // could fail it. It counts the step's own objects now and reports everything else he owns beside it. A step
+  // object is one with a step role, or an image painted from his own sheet: a trace's role-less blue `hint` copy
+  // is one (review finding 1: a role filter alone let a leaked hint escape). It also counts every such object
+  // created during the step that is still alive in the scene, whether or not it is still in his list, so a part
+  // dropped from the list without being destroyed is left behind too.
   const STEP_ROLES = new Set(['edge', 'thrust', 'trace', 'catch-edge', 'counter']);
-  const stepFx = () => c._reactFx.filter((o) => STEP_ROLES.has(o._role)).length;
+  const isStepObj = (o) => STEP_ROLES.has(o._role) || (o.type === 'Image' && String(o.texture?.key || '').startsWith('champ-captain'));
+  const born = new Set(); const list0 = c._reactFx;
+  list0.push = function (...a) { for (const o of a) born.add(o); return Array.prototype.push.apply(this, a); };
+  const stepFx = () => new Set([...c._reactFx.filter(isStepObj), ...[...born].filter((o) => isStepObj(o) && o.active && o.scene)]).size;
   const fx0 = stepFx();
   c._stepCd = 0; c._cap = 'hold'; c._stateMs = 0;
   const clock0 = c._clock;
   c._beginStep(gs.player, 'close', { x: c.x - 200, y: c.y, reach: 200 });
   c._stepCd = 1e9;
-  const S = [];
+  const S = []; const alive = []; let ended = false;
   const exposures = new Map();
   const bodyAt = [`${c.x},${c.y}`];
   let catchSeen = null;
@@ -393,9 +407,11 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
     const nTr = roles.filter((r) => r === 'trace').length;
     S.push({ cap: c._cap, roles, nTr, ks: c._reactFx.filter((o) => o._role === 'trace').map((o) => o._traceK),
       sinceCatch: catchSeen == null ? -1 : f - catchSeen, ringA: c.threatRing.alpha, ringX: c.threatRing.x - c.x });
-    if (c._cap !== 'step' && !stepFx()) break;
+    alive.push(!!gs.player?.alive);
+    if (c._cap !== 'step' && !stepFx()) { ended = true; break; }
   }
-  const afterStep = { fx: stepFx(), fx0, ringA: c.threatRing.alpha, allFx: c._reactFx.length,
+  delete list0.push;
+  const afterStep = { fx: stepFx(), fx0, ringA: c.threatRing.alpha, allFx: c._reactFx.length, ended, playerAliveAll: alive.every(Boolean), born: born.size,
     // what is left, and whether the actor's own clock ran (detail for a failure)
     left: c._reactFx.map((o) => o._role || o.type), cap: c._cap, frames: S.length, clockMs: Math.round(c._clock - clock0),
     caps: [...new Set(S.map((x) => x.cap))] };
@@ -460,6 +476,9 @@ check(!stepRun.edgeAfterStep,
   'the catch contour is gone on the frame the step ends — it never outlines the next pose');
 check(stepRun.death.upAtDeath === 3 && stepRun.death.orphans === 0,
   'a Captain killed mid-travel with three traces up leaves no trace image behind', JSON.stringify(stepRun.death));
+check(stepRun.after.playerAliveAll && stepRun.after.ended && stepRun.after.born > 0,
+  'precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen being made',
+  JSON.stringify({ alive: stepRun.after.playerAliveAll, ended: stepRun.after.ended, frames: stepRun.after.frames, born: stepRun.after.born }));
 check(stepRun.after.fx <= stepRun.after.fx0 && stepRun.after.ringA === 1 && stepRun.bodySame,
   'after the step no step FX is left, and his body and speed are untouched', JSON.stringify(stepRun.after));
 console.log(`  info  after the step (all of his reaction objects, step or not): ${JSON.stringify(stepRun.after)}`);

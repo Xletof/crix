@@ -12,9 +12,11 @@ advance `game.loop`, a Title left running contaminates the first frames, and a h
 `preRender`.
 
 Survey of `run-all` (EFI-2 W5; `docs/engineering/testing.md`, "Where the three clocks still leak"):
-- Only `smoke-captain-closeout` steps the loop by hand. It pinned neither `Date.now` nor `game.loop`, so its step
-  trace's tweened fades ran at the host's wall-clock speed. **Migrated**: `Date.now` continues from the real clock
-  and advances exactly one frame per step, and `game.loop` advances with it; both are restored when the loop wakes.
+- Only `smoke-captain-closeout` steps the loop by hand. It pinned neither `Date.now` nor `game.loop`, so the tweened
+  objects around the step (glyphs, intent signs) ran at the host's wall-clock speed. **Migrated**: `Date.now`
+  continues from the real clock and advances exactly one frame per step, and `game.loop` advances with it; both are
+  restored when the loop wakes. This is hygiene. The step's own objects run on the Captain's `_clock`, and the
+  step-FX check's intermittency had another cause, an unprotected player (§B; review finding 2).
 - The B-series parity suites (`smoke-b0` … `smoke-b2r10`, `smoke-bulwark`, `smoke-gait-v2`, `smoke-move-v2`, the
   roster smokes) and the `diag-*` / `shot-*` rigs that step pin `Date.now` but do not advance `game.loop`. They
   compare two arms under the same harness, so their verdicts stay internally consistent. **Not changed**: they are
@@ -28,13 +30,13 @@ below executed those old files against the same builds.
 Every A/B ran through `tests/exp/suite-mutant.mjs`. Each arm, the unpatched one included, runs on a private copy
 of the tree, served by an identity-checked dev server.
 
-| Suite | Defect in the assertion (fails on every build, or passes on the bug) | Repair | Game | Mutant (contract broken) | Old file on the mutant |
+| Suite | Defect in the assertion (a false failure on correct builds, or a pass on the bug; mechanism) | Repair | Game | Mutant (contract broken) | Old file on the mutant |
 |---|---|---|---|---|---|
 | `smoke-arcgrenade` §2(a) | counted every live hazard in the room, so another Captain's legitimate field failed it, and a Captain whose death cleared every hazard passed it | follows the dead Captain's own grenade; new §2(a2) with two Captains (victim's field gone, bystander's live) | PASS | `captain-keeps-field` FAIL; `captain-sweeps-all` FAIL | `captain-sweeps-all` **PASS** (escape) |
 | `smoke-captain-visual` | since tactical step v6 (`4ec5931`) a non-moving state plays idle, so 'advance' at zero velocity never walked; and frame 1 cannot tell a kept pose from a restarted cycle | the advancing velocity the state means; cycle set mid-way (frame 4); `beforeIdx > 1` asserted | PASS 17 | `captain-swap-restart` FAIL (#4 → #1) | **PASS** (escape) |
 | `smoke-captain-closeout` tick | read `hp0 − hp` on a player the injected Captain had often already killed (hp 0), so the tick removed "0" | player put at a known state first (full hp, no shield, no i-frames); guards recorded beside the reading | PASS 60 ×3 | `nade-tick-half` FAIL (23 vs 46) | FAIL (caught) |
 | `smoke-captain-closeout` step FX | counted every reaction object he owns, so what the AI did after the step failed it intermittently; with unpinned clocks the trace fades ran at host speed | step roles only (`edge`, `thrust`, `trace`, `catch-edge`, `counter`), everything else printed; clocks pinned (A) | PASS 60 ×3 | `captain-trace-sticks` FAIL (2 checks) | FAIL (caught by the catch check; the old step-FX check failed intermittently on the game, `raw/w5/ab2`) |
-| `smoke-captel` | a dead player's Supers are refused, so the casts silently did not happen and the count failed on every build | god mode from the session's start; each cast records whether the weapon accepted it, checked as a precondition | PASS 23 | `captel-one-super` FAIL | fails on the game too (2 of 22): cannot tell |
+| `smoke-captel` | a dead player's Supers are refused, so the casts silently did not happen and the count failed on most runs of both builds (HEAD 0 of 5, `feaca08` 1 of 4) | god mode from the session's start; each cast records whether the weapon accepted it, checked as a precondition | PASS 23 | `captel-one-super` FAIL | fails on the game too (2 of 22): cannot tell |
 | `smoke-champion-placement` | read `_spawnQueue` after the spawner had already taken tokens (how many depended on the frame rate) | records what the spawner takes, installed before `scene.start` in the same evaluate; authored queue = taken + remaining; precondition that the recorder preceded the first spawn | PASS 61 | `champion-slot-early` FAIL (8 checks) | fails on the game too (5 of 60): cannot tell |
 
 Raw: `raw/w5/ab1` … `ab4` (each with its `log.txt` and the runner script), `raw/w5/arcgrenade-ab.txt`; `ab3` also ran

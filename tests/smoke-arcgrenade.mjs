@@ -188,10 +188,14 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const hadFlight = !!c1._nade;
   const nade1 = c1._nade;
   const before = gs._hazards.length;
+  const preDeath = new Set(gs._hazards);
   c1.hp = 1; c1.damage(99999, null);
   await wait(200);
   const ownDead = !!nade1 && nade1.dead === true;
   const afterDeath = gs._hazards.filter((h) => !h.dead && h.owner === c1).length;
+  // EFI-2 review finding 4: a hazard his death CREATES and that no living actor owns (an owner-less death discharge,
+  // say) is his field outliving him too; the owner filter above would not see it.
+  const bornOrphans = gs._hazards.filter((h) => !h.dead && !preDeath.has(h) && !(h.owner && h.owner !== c1 && h.owner.alive)).length;
   const popAfterDeath = gs._hazards.filter((h) => !h.dead).length;   // diagnostic only: what the old check counted
 
   // (a2) ...and ONLY his: a death must not sweep another Captain's live field. Both throw through the real
@@ -227,12 +231,12 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const dragAfter = gs.player._envDrag;
   const moveMult = gs.player.moveMult;
 
-  return { hadFlight, before, ownDead, afterDeath, popAfterDeath, discrim, doubleOk, hadSecond, afterClear,
+  return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear,
     clearTwiceOk, dragAfter, moveMult };
 }));
-check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0,
+check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0 && sweep.bornOrphans === 0,
   "the Captain's death takes his own field with it",
-  `his grenade ${sweep.ownDead ? 'destroyed' : 'STILL LIVE'}, ${sweep.afterDeath} live hazards still owned by him (room total ${sweep.popAfterDeath})`);
+  `his grenade ${sweep.ownDead ? 'destroyed' : 'STILL LIVE'}, ${sweep.afterDeath} live hazards still owned by him, ${sweep.bornOrphans} made at his death owned by no living actor (room total ${sweep.popAfterDeath})`);
 check(sweep.discrim.bothThrew && sweep.discrim.victimFieldDead && sweep.discrim.bystanderFieldLive,
   "and ONLY his: another Captain's live field survives that death",
   JSON.stringify(sweep.discrim));

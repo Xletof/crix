@@ -75,3 +75,25 @@ INIT (1), so Title and boot frames were classed as `transition`. Fixed: only STA
 | 7 | git configuration (clean filters, `excludesFile`, `-diff`, replace objects) could hide a change. | Fixed: changes are decided by bytes against SCOPE_END's tree, and diffs are computed outside the repository without git config. Four self-test mutants escape v3 and none escapes v4. |
 | 8 | Self-test gaps. | Partly addressed: 28 verdicts including a positive control. |
 | 9 | The session's `stagepin` helper bypassed `--pin`'s refusals. | Fixed: replaced by a helper that runs the ledger's own `--pin` in a worktree of the staged state. |
+
+## 5. Test repairs (arcgrenade, captain-visual, captain-closeout, captel, champion-placement), W5
+
+The reviewer's verdicts: arcgrenade, captain-visual, captel and champion-placement are sound. The closeout tick
+repair is sound. The closeout step-FX repair was "not acceptable as is". It was reworked, and every reworked suite
+was run again, alone, against old and new mutants (`raw/w5/ab5/`).
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | MAJOR. The step-FX role filter let a trace's role-less blue `hint` copy leak unseen: a weaker contract than the old count-everything check. | Fixed: a step object is a step role OR an image painted from his own sheet, and every such object created during the step that is still alive in the scene counts, whether or not it is still in his list. New mutant `captain-hint-sticks` (only the mass is cleaned up). The previous repair (v1) is run against it to show the escape. |
+| 2 | MAJOR. The stepped run never set the player's state. A dead player freezes the Captain's state clock for the respawn, so the 60-frame budget could run out on a correct game: a passing rep reached 54/60. | Fixed: god mode for this section, a live full-hp player, and a new precondition (alive on every stepped frame; the step ended by itself inside the budget; its objects were seen being made). Game arm re-run ×5. |
+| 3 | MINOR. The clock-pinning rationale was wrong: step objects run on `_clock`, not tweens. | Corrected in the comment, `testing.md` and `tests.md` §A: pinning is hygiene for the tweened objects around the step; it did not fix the intermittency. |
+| 4 | MINOR. arcgrenade §2(a) asserted only hazards owned by him, so an owner-less hazard his death creates would pass. | Fixed: hazards created at his death that no living actor owns must be zero. New mutant `captain-death-orphan`; v1 is run against it. |
+| 5 | MINOR. "Fails on every build" overstated several cases (intermittent on both builds). | Reworded in code comments and `tests.md` to the observed rates and mechanisms. |
+| 6 | NOTE. One game rep for captel and placement. | Game arms re-run: placement ×5, captel ×4 more, arcgrenade ×3, closeout ×5. |
+| 7 | NOTE. `hookedEarly` was asserted for one snapshot pair only. | Fixed: asserted for every snapshot (exclusions and the seeded late cell included). |
+| 8 | NOTE. The loop now breaks when the step objects are gone, so the after-step checks see fewer frames. | Accepted: the death and orphan checks follow, and finding 1's alive-in-scene count covers a late re-emission of a sheet image. |
+| 9 | NOTE. captel's `acts.burstsBegun >= 0` check is always true (pre-existing). | Out of scope (a separate contract); listed in `tests.md` as a known vacuous check. |
+
+The reviewer confirmed: all 7 mutants match exactly once and are regression-shaped; the wrappers (placement queue
+recorder, closeout clock pinning, captel god mode, captain-visual velocity / frame) do not change what is
+measured or `Math.random`; the §7A survey's facts are accurate.

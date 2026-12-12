@@ -83,7 +83,7 @@ async function run(query, fn, seed = 4242) {
   await page.waitForTimeout(800);
   // EFI-2 W5 repair: the snapshot used to read `_spawnQueue` ~600 ms of real play after the wave began, by which
   // time `_nextEncounterType` had already shifted the leading tokens off it (how many depended on the harness
-  // frame rate), so every index-based check read a consumed queue — on every build. Record what the spawner takes
+  // frame rate), so the index-based checks read a consumed queue — intermittently, on both builds. Record what the spawner takes
   // from the queue and report the AUTHORED queue = taken + remaining. The recorder goes onto the Game scene
   // instance (Phaser builds it at boot) BEFORE the scene is started, in the same evaluate, so no spawn can precede
   // it whatever the frame rate (a first version polled for it after the start and lost the first token under load).
@@ -368,6 +368,13 @@ const C = '?nodlg=1&encdbg=1&room=hangar&sector=16&wave=3';
 const c1 = await run(C, async (page) => page.evaluate(snap), 4242);
 const c2 = await run(C, async (page) => page.evaluate(snap), 4242);
 const c3 = await run(C, async (page) => page.evaluate(snap), 90210);
+// EFI-2 review finding 7: every snapshot reads the authored queue through the same recorder, so every snapshot
+// (the exclusions' negative checks included) needs the recorder in place before its first spawn.
+{
+  const all = [['A', withCap], ['A nochamp', withoutCap], ...excl.map((e) => [e.label, e.r]), ['C 4242', c1], ['C 4242 again', c2], ['C 90210', c3]];
+  const late = all.filter(([, r]) => !r.hookedEarly).map(([l]) => l);
+  check(!late.length, 'precondition: the queue recorder preceded the first spawn in EVERY snapshot', late.length ? `late: ${late.join('; ')}` : `${all.length} snapshots`);
+}
 check(c1.enc === 'crossfire' && c1.placement?.champion === 'captain',
   'the late CROSSFIRE cell carries its authored placement', `${c1.enc}`);
 check(c1.queue.filter((t) => t === 'captain').length === 1, 'exactly one Captain token there too', c1.queue.join(','));

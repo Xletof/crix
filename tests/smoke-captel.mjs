@@ -154,7 +154,7 @@ const live = await run('?nodlg=1&champdbg=1&captel=1', async (page) => page.eval
   // independent of each other.
   // EFI-2 W5 repair: the page's injected Captain often killed the player BEFORE god mode was set, for good, and a
   // Super asked of a dead player is refused (`tryFireSuper` returns false), so casts silently did not happen and the
-  // count checks below failed on every build (identity-checked probe, docs/evidence/efi-2/raw/w5/). God mode is now
+  // count checks below failed on most runs of both builds (EFI: HEAD 0 of 5, feaca08 1 of 4; identity-checked probe, docs/evidence/efi-2/raw/w5/). God mode is now
   // set from the start of this session (run's godFromStart), and each cast records whether the weapon accepted it,
   // checked as a precondition separately from what the instrument counted.
   const accepted = [];

@@ -293,8 +293,9 @@ Each one showed up as a rare difference between runs of one build that looked li
 Run the same arm against itself under load before believing a DIFFERENT (`tests/lab/probes/`).
 
 **Where the three clocks still leak (EFI-2 W5 survey, 2026-12-11).** Of the `run-all` suites, only
-`smoke-captain-closeout` steps the loop by hand; it pinned neither `Date.now` nor `game.loop`, and its step-FX check
-read tween-driven fades at the host's speed. Migrated (EFI-2). The B-series parity suites (`smoke-b0` … `smoke-b2r10`,
+`smoke-captain-closeout` steps the loop by hand; it pinned neither `Date.now` nor `game.loop`, so the tweened objects
+around the step (glyphs, intent signs) ran at the host's speed. Migrated (EFI-2) as hygiene: the step's own objects
+run on the Captain's `_clock`, and the check's intermittency came from an unprotected player, not from the clocks. The B-series parity suites (`smoke-b0` … `smoke-b2r10`,
 `smoke-bulwark`, `smoke-gait-v2`, `smoke-move-v2`, the roster smokes) and the `diag-*` / `shot-*` rigs that step pin
 `Date.now` but do not advance `game.loop`; they compare two arms under the same harness, so their verdicts stay
 internally consistent. Not changed (they are gates for frozen systems); listed here so a new rig copies the lab.

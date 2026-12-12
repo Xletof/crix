@@ -70,10 +70,16 @@ export const SRC_MUTANTS = {
   // passed — measured, docs/evidence/efi-2/raw/w5/.)
   'captain-trace-sticks': { why: 'step FX left behind', patches: [{ file: 'src/entities/ShockCaptain.js', find: '      if (!u || !this.alive) {\n        for (const [o] of parts) { this._dropFx(o); o.destroy(); }\n        return;', replace: '      if (!u || !this.alive) {\n        return;' }] },
   // the Captain telemetry counts only the first Super cast of a session
+  // a trace's role-less blue hint copy is left behind (only the mass is cleaned up): a frozen ghost behind him.
+  // The step-FX role filter alone missed it (EFI-2 review finding 1)
+  'captain-hint-sticks': { why: 'trace hint left behind', patches: [{ file: 'src/entities/ShockCaptain.js', find: '      if (!u || !this.alive) {\n        for (const [o] of parts) { this._dropFx(o); o.destroy(); }\n        return;', replace: '      if (!u || !this.alive) {\n        this._dropFx(mass); mass.destroy();\n        return;' }] },
   'captel-one-super': { why: 'instrument miscounts Supers', patches: [{ file: 'src/systems/CaptainTelemetry.js', find: '    S.shots.superCasts++;', replace: '    if (S.shots.superCasts === 0) S.shots.superCasts++;' }] },
   // the Shock Captain's death no longer takes his own Arc Grenade field with him
   'captain-keeps-field': { why: 'ownership cleanup removed', patches: [{ file: 'src/entities/ShockCaptain.js', find: '    this._clearPlan();\n    this._dropGrenade();\n    this._endStep();\n    return super.die(...args);', replace: '    this._clearPlan();\n    this._endStep();\n    return super.die(...args);' }] },
   // his death sweeps EVERY hazard in the room, other Captains' fields included
+  // his death leaves an owner-less field behind (a death discharge that outlives him): the owner filter alone misses
+  // it; the repaired §2(a) counts hazards made at his death that no living actor owns (EFI-2 review finding 4)
+  'captain-death-orphan': { why: 'owner-less field outlives him', patches: [{ file: 'src/entities/ShockCaptain.js', find: '    this._clearPlan();\n    this._dropGrenade();\n    this._endStep();\n    return super.die(...args);', replace: '    this._clearPlan();\n    this._dropGrenade();\n    this.scene.spawnArcGrenade?.({ ...this.def.grenade, x: this.x, y: this.y, tx: this.x, ty: this.y, owner: null });\n    this._endStep();\n    return super.die(...args);' }] },
   'captain-sweeps-all': { why: 'over-removal', patches: [{ file: 'src/entities/ShockCaptain.js', find: '    this._clearPlan();\n    this._dropGrenade();\n    this._endStep();\n    return super.die(...args);', replace: '    this._clearPlan();\n    this._dropGrenade();\n    this.scene.clearHazards?.();\n    this._endStep();\n    return super.die(...args);' }] },
   // `?eng=hudtext` ignores fonts: re-renders the hp readout only on a colour change, so a font that lands after the
   // HUD drew its first frame is never picked up (the readout keeps the fallback glyphs until the hp next changes)

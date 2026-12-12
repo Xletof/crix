@@ -117,7 +117,9 @@ const model = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   c._aim = Math.PI / 2;
   c._cap = 'advance';
   // EFI-2 W5 repair: since tactical step v6 (4ec5931) a state that is not moving plays its idle, never a walk on the
-  // spot, so 'advance' at zero velocity gave idle and this check (written at f710abb) failed on every build. He is
+  // spot, so 'advance' gave idle whenever he happened to stand still at that instant, and this check (written at f710abb)
+  // failed intermittently (EFI's closing run: on HEAD and feaca08; it passed in EFI-2's ab1). Worse, it passed on a
+  // swap that restarts the cycle. He is
   // given the advancing velocity the state means, and the cycle is put MID-WAY (frame 4) so a swap that restarted
   // it (back to frame 1) cannot pass by coincidence — the old check read frame 1, where a restart looks the same.
   c.body.setVelocity(0, 120);
