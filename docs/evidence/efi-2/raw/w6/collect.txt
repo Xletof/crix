@@ -1,0 +1,8 @@
+[collect] dev server on :5173 serves /home/user/crix src 6f4e0c4455bc (HEAD 45a2b9fca10b, clean)
+smoke-arc                    … PASS  12s  pages 1  functions 828 (87% located in HEAD)
+smoke-arena                  … PASS  14s  pages 1  functions 854 (88% located in HEAD)
+smoke-boss                   … PASS  11s  pages 1  functions 769 (86% located in HEAD)
+smoke-boss-moves             … FAIL  67s  pages 1  functions 1020 (90% located in HEAD)
+smoke-camera                 … PASS  58s  pages 1  functions 1168 (91% located in HEAD)
+smoke-champion               … FAIL  47s  pages 2  functions 808 (87% located in HEAD)
+smoke-champion-placement     … 
