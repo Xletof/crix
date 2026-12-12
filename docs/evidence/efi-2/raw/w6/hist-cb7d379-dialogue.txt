@@ -6,3 +6,11 @@
   ok    and is HELD rather than dropped
 PASS: 22 checks — they speak, they do not repeat, and a stranger stays quiet
 --- arm reversed: Boss.js perPhase present: 0 (0 = reversed)
+  ok    and is HELD rather than dropped
+PASS: 22 checks — they speak, they do not repeat, and a stranger stays quiet
+--- arm reversed: Boss.js perPhase present: 0 (0 = reversed)
+  ok    and is HELD rather than dropped
+PASS: 22 checks — they speak, they do not repeat, and a stranger stays quiet
+--- arm clean: Boss.js perPhase present: 2 (0 = reversed)
+  ok    and is HELD rather than dropped
+PASS: 22 checks — they speak, they do not repeat, and a stranger stays quiet

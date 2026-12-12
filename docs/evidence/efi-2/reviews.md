@@ -126,3 +126,23 @@ Its findings were gaps in evidence and measurement:
 
 `src/` changed only in the opt-in recorder (`perfRecorder.js`, `perfExport.js`) and `engFlags.js` (a reporting
 function). Every final-source measurement was taken after that change.
+
+## 7. Impact map accuracy (`tests/impact/`), W6
+
+The reviewer was given the map after the collector fix (400b9b4), the validation output and the selector. It ran
+no browser and changed nothing.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | NOTE. The 400b9b4 fix is sound. The module body is never a span, and every hunk outside all AST functions goes to ALL. 2082 of 2095 spans end exactly at an AST function's end; the other 13 can only add suites. | No action. |
+| 2 | MAJOR. One run of nondeterministic suites is a sample. v1 and v2, on identical source, credited a different set of suites on 20% of shared spans, and nothing said so. | Fixed (9c2b042, f8c0a86). `merge-maps.mjs` unions maps of the same source, and the map now holds 2 runs (224 credits v2 lacked). Every printed selection states the run count and that coverage is a sample; `RISK` is in the selector's output. More runs narrow the gap but cannot close it. |
+| 3 | MAJOR. The savings claim was weaker than stated. 5 of the 7 planted defects were selected by the reader or owner rules, not by coverage. The historical mean included the rows that missed. | Fixed (9a59ee9). The mean counts only selections that held every expected suite, and each expected suite is attributed to the rule that selected it. `tests.md` §E states the savings with that breakdown. |
+| 4 | NOTE. The two historical misses are oracle artefacts. MINOR: the committed validation predated the labels. | Settled by runs. `smoke-dialogue` on the reversed `cb7d379` tree: PASS ×3, so it does not catch the change it was presumed to guard (`raw/w6/hist-cb7d379-dialogue.txt`). `c2de5ed` is comment-only. The validation was re-run after the labels. |
+| 5 | MAJOR. Non-src drift between the map and the base was invisible, and run-all suites added after the map were never selected. | Fixed (f8c0a86): an edited suite or helper selects its suites, an app-config change goes to ALL, and unseen run-all suites are always selected. Self-test cases A/B'd: each escapes cb9be6a. |
+| 6 | MINOR. Identical function text is credited to every copy. | Fixed: a hunk in a function whose text appears more than once in the file goes to ALL. Self-test case on `Hazard.js` `_shade`. |
+| 7 | MINOR (latent). An enclosing span ending at the same character (a curried arrow, a class field) could pass the innermost check. | Fixed: the innermost span must end where the function ends, across a name-only prefix. Self-test case on `p2aFx.js`. |
+| 8 | MINOR. Contract owners were incomplete, and out-of-universe readers were silently dropped. | Fixed: owners for every frozen system in CLAUDE.md, and out-of-universe suites that name the changed file are reported. |
+| 9 | NOTE. Some test-side dependencies are invisible: fixtures, double-quoted imports, `tests/exp/` transitive imports, Node-side transitive src imports. | Documented (`tests.md` §E limits). None affects a run-all suite today. |
+| 10 | NOTE. A partial map would drop suites silently. | Fixed: a universe suite with no collection record sends the selection to ALL. Self-test case. |
+| 11 | NOTE. Worker code is invisible to coverage. | Documented. `b2ThunderWorker.js` is absent from the map, so a change to it goes to ALL. |
+| 12 | NOTE. Timings of failed collections are short, and coverage is lost when a suite calls `process.exit`. | Documented. The minute figures are estimates from one collection's times. |
