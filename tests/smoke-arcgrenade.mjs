@@ -221,6 +221,8 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   gs.clearHazards();
   await wait(120);
   const afterClear = gs._hazards.filter((h) => !h.dead).length;
+  // diagnostic only (EFI-2 run-all A/B): what a live hazard here is, and whose
+  const clearWho = gs._hazards.filter((h) => !h.dead).map((h) => ({ cls: h.constructor?.name, phase: h.phase, owner: h.owner === c2 ? 'c2' : h.owner === c1 ? 'c1' : h.owner ? (h.owner.alive ? 'another live actor' : 'a dead actor') : 'none', ownerType: h.owner?.championType ?? h.owner?.constructor?.name ?? null, isC2Nade: h === c2._nade, wasNade2: h === nade2 }));
   let clearTwiceOk = true;
   try { gs.clearHazards(); nade2?.destroy(); } catch (e) { clearTwiceOk = false; }
 
@@ -231,7 +233,7 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const dragAfter = gs.player._envDrag;
   const moveMult = gs.player.moveMult;
 
-  return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear,
+  return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear, clearWho,
     clearTwiceOk, dragAfter, moveMult };
 }));
 check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0 && sweep.bornOrphans === 0,
@@ -243,7 +245,7 @@ check(sweep.discrim.bothThrew && sweep.discrim.victimFieldDead && sweep.discrim.
 check(sweep.doubleOk, 'tearing it down twice is a no-op, not an error');
 check(sweep.hadSecond && sweep.afterClear === 0,
   'a room change sweeps it — it is on the hazard list, not a private object',
-  `${sweep.afterClear} live hazards after clearHazards`);
+  `${sweep.afterClear} live hazards after clearHazards ${JSON.stringify(sweep.clearWho)}`);
 check(sweep.clearTwiceOk, 'the room sweep and the object sweep can both run, in any order');
 check(sweep.dragAfter === 1,
   'the movement penalty cannot leak — it is reset every frame by the consumer',

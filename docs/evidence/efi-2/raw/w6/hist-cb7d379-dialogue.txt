@@ -1,0 +1,5 @@
+##### tree: /tmp/claude-0/s/070818585972/scratchpad/selwt = map commit 5019954 with cb7d379's src change reversed:
+ src/entities/Boss.js           | 17 +----------------
+ tests/impact/coverage-map.json |  2 +-
+ 2 files changed, 2 insertions(+), 17 deletions(-)
+--- arm reversed: Boss.js perPhase present: 0 (0 = reversed)

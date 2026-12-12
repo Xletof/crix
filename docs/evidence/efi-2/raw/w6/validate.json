@@ -6,7 +6,7 @@
   "runs": 1,
   "fullSecs": 3457
  },
- "at": "2026-12-12T16:49:17.533Z",
+ "at": "2026-12-12T17:20:54.118Z",
  "rows": [
   {
    "name": "nade-tick-half",
@@ -224,7 +224,8 @@
      "reads src/data/encounters.js as source text",
      "executed the function containing src/data/encounters.js:408"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "fe08104 feat(champion): core feel ",
@@ -257,7 +258,8 @@
      "executed the function containing src/entities/ShockCaptain.js:1974",
      "executed the function containing src/entities/ShockCaptain.js:1994"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "12a6f38 feat(camera): Phase 3A.2 —",
@@ -289,7 +291,8 @@
      "executed the function containing src/systems/CameraDirector.js:278",
      "executed the function containing src/systems/CameraDirector.js:337"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "e43cc60 feat(arena): the console's",
@@ -332,7 +335,8 @@
      "executed the function containing src/scenes/GameScene.js:805",
      "executed the function containing src/scenes/PreloadScene.js:205"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "e3be569 docs+test: the ring A/B, m",
@@ -357,7 +361,8 @@
      "reads src/data/rooms.js as source text",
      "contract owner: arenas (src/data/rooms.js)"
     ]
-   }
+   },
+   "commentOnly": true
   },
   {
    "name": "0af4cf9 feat(arena): the shuttle j",
@@ -400,7 +405,8 @@
      "executed the function containing src/systems/pixelArt.js:4783",
      "executed the function containing src/systems/pixelArt.js:4786"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "ed2ca2e fix(vader): the orb's body",
@@ -429,7 +435,8 @@
      "executed the function containing src/scenes/GameScene.js:4842",
      "executed the function containing src/scenes/GameScene.js:4867"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "ae94ad8 fix(vader): one banner too",
@@ -459,7 +466,8 @@
      "its coverage collection did not exit 0 (always selected)",
      "executed the function containing src/scenes/GameScene.js:2947"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "3a6c544 fix(vader): the punish bon",
@@ -487,7 +495,8 @@
      "its coverage collection did not exit 0 (always selected)",
      "executed the function containing src/entities/Boss.js:270"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "cb7d379 fix(vader): phase 3 was es",
@@ -507,7 +516,8 @@
    "universe": 52,
    "secsSelected": 384,
    "secsFull": 3457,
-   "reasons": {}
+   "reasons": {},
+   "commentOnly": false
   },
   {
    "name": "aa151d5 feat(title): endless is th",
@@ -538,7 +548,8 @@
      "executed the function containing src/scenes/TitleScene.js:179",
      "executed the function containing src/scenes/TitleScene.js:212"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "d848e1d fix: BLOOD PACT pays out o",
@@ -566,7 +577,8 @@
      "executed the function containing src/scenes/GameScene.js:3330",
      "executed the function containing src/scenes/GameScene.js:3330"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "bb2f9b2 music: Vader's theme in oc",
@@ -599,7 +611,8 @@
      "executed the function containing src/systems/FX.js:1518",
      "executed the function containing src/systems/FX.js:1518"
     ]
-   }
+   },
+   "commentOnly": false
   },
   {
    "name": "915500c music: five combat drum va",
@@ -622,7 +635,8 @@
    "universe": 52,
    "secsSelected": 3457,
    "secsFull": 3457,
-   "reasons": {}
+   "reasons": {},
+   "commentOnly": false
   },
   {
    "name": "c2de5ed docs: rewrite the handover",
@@ -656,7 +670,8 @@
    "universe": 52,
    "secsSelected": 283,
    "secsFull": 3457,
-   "reasons": {}
+   "reasons": {},
+   "commentOnly": true
   }
  ],
  "tried": 15,

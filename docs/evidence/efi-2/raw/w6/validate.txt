@@ -1,4 +1,4 @@
-IMPACT VALIDATION | map 50199549fe (run-all, 52 suites, 1 run, full sequential 58 min) | 2026-12-12T16:49:04.422Z
+IMPACT VALIDATION | map 50199549fe (run-all, 52 suites, 1 run, full sequential 58 min) | 2026-12-12T17:20:39.710Z
 
 — planted defects (catching suite proven by a mutant A/B) —
 SELECTED  planted    nade-tick-half                     13/52 suites, 22 of 58 min | expect smoke-captain-closeout | why: reads src/systems/Hazard.js as source text
@@ -20,13 +20,16 @@ SELECTED  historical ed2ca2e fix(vader): the orb's body 51/52 suites, 57 of 58 m
 SELECTED  historical ae94ad8 fix(vader): one banner too 51/52 suites, 57 of 58 min | expect smoke-readability,smoke-vader | why: executed the function containing src/scenes/GameScene.js:2947; its coverage collection did not exit 0 (always selected)
 SELECTED  historical 3a6c544 fix(vader): the punish bon ALL suites, 58 of 58 min | expect smoke-vader | fallback: src/entities/Boss.js:106: change outside every function (top-level code)
 MISSED    historical cb7d379 fix(vader): phase 3 was es 7/52 suites, 6 of 58 min | expect smoke-dialogue | MISSED smoke-dialogue | why: 
+          the missed suite(s) never executed the changed code in the map run; whether they catch the reversal takes a run of them on it
 SELECTED  historical aa151d5 feat(title): endless is th ALL suites, 58 of 58 min | expect smoke-title | fallback: src/scenes/TitleScene.js:2: change outside every function (top-level code)
 SELECTED  historical d848e1d fix: BLOOD PACT pays out o ALL suites, 58 of 58 min | expect smoke-progress | fallback: src/data/upgrades.js:203: change outside every function (top-level code)
 SELECTED  historical bb2f9b2 music: Vader's theme in oc ALL suites, 58 of 58 min | expect smoke-music-tiers | fallback: src/config.js:587: change outside every function (top-level code)
 FALLBACK  historical 915500c music: five combat drum va ALL suites, 58 of 58 min | expect smoke-music-tiers | fallback: src/config.js:782: change outside every function (top-level code)
 MISSED    historical c2de5ed docs: rewrite the handover 4/52 suites, 5 of 58 min | expect smoke-arc,smoke-boost,smoke-cluster,smoke-debug,smoke-depth,smoke-flight,smoke-hum,smoke-leak | MISSED smoke-arc,smoke-boost,smoke-cluster,smoke-debug,smoke-depth,smoke-flight,smoke-hum,smoke-leak | why: 
+          the reversed change is comments and blank lines only: no suite can observe it
 
 planted: 7 changes, 7 expected suite selections — by evidence 7, by fallback 0, MISSED 0. Narrowed (no fallback) in 7/7; mean narrowed selection 24 min of 58 (sequential, map timings).
 
 historical: 15 changes, 27 expected suite selections — by evidence 17, by fallback 1, MISSED 9. Narrowed (no fallback) in 5/15; mean narrowed selection 32 min of 58 (sequential, map timings).
+  of the 9 MISSED: 8 in comment-only changes (unobservable), 1 in code changes (listed above, to be settled by a run)
 historical commits: 15 reversed and judged, 89 whose reverse no longer applies (skipped), 310 with no smoke-suite edit in the universe (not a case).

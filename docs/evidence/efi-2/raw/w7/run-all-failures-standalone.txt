@@ -18,3 +18,33 @@ rep 1 none                   rc=1 12s FAIL:
 rep 2 none                   rc=1 12s FAIL:
 rep 3 none                   rc=1 12s FAIL:
 ##### --suite=tests/smoke-pathing.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/pathing
+rep 1 none                   rc=1 12s FAIL: efficiency 1.01 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 2 none                   rc=1 12s FAIL: efficiency 1.01 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+rep 3 none                   rc=1 12s FAIL: efficiency 1.06 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+##### --suite=tests/smoke-vader.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/vader
+rep 1 none                   rc=1 78s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+      FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.344 (tape [[12,0,0],[13,0,0],[48,0,0.3563636363636363],[92,0.
+rep 2 none                   rc=1 80s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+      FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.344 (tape [[13,0,0],[14,0,0],[48,0,0.3362909090909091],[91,0.
+rep 3 none                   rc=1 80s FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+      FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.52 (tape [[13,0,0],[14,0,0],[54,0,0.48901818181818185],[109,0
+##### --suite=tests/smoke-champion.mjs --mutants=none --reps=1 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/champion
+rep 1 none                   rc=1 45s Node.js v22.23.5
+##### arcgrenade room sweep: the repaired file and the 91cc253 file, 5 more reps each, same tree
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/arcgrenade-new5
+rep 1 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 4 none                   rc=1 77s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards
+rep 5 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### --suite=tests/_ab-arcgrenade-old.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/arcgrenade-old5
+rep 1 none                   rc=0 75s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 77s PASS: 16 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=1 76s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+      FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+rep 4 none                   rc=1 76s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+      FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+rep 5 none                   rc=1 80s FAIL: 1 of 16 checks failed: the Captain's death takes his own field with it
+      FAIL  the Captain's death takes his own field with it — 1 live hazards after he died
+STANDALONE-DONE
