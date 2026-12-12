@@ -98,7 +98,15 @@ for (const h of log) {
   try { execFileSync('git', ['apply', '--3way', '--whitespace=nowarn', '-'], { cwd: wt, input: patch, stdio: ['pipe', 'ignore', 'ignore'] }); } catch (_) { skippedApply++; reset(); continue; }
   tried++;
   const subj = git(['log', '-1', '--format=%s', h]).trim();
-  rows.push(judge(`${h.slice(0, 7)} ${subj.slice(0, 26)}`, 'historical', suites, subj));
+  // A change whose changed lines are all `//` comments or blank cannot change what any suite observes: select.mjs
+  // ignores such lines for coverage, and a miss there is the oracle's (the commit's suite edits were unrelated),
+  // not the selector's. Labelled, still counted in MISSED.
+  const changed = patch.split('\n').filter((l) => /^[-+]/.test(l) && !/^(---|\+\+\+) /.test(l)).map((l) => l.slice(1).trim());
+  const commentOnly = changed.every((l) => l === '' || l.startsWith('//'));
+  const row = judge(`${h.slice(0, 7)} ${subj.slice(0, 26)}`, 'historical', suites, subj);
+  row.commentOnly = commentOnly;
+  if (row.missed.length) console.log(`          ${commentOnly ? 'the reversed change is comments and blank lines only: no suite can observe it' : 'the missed suite(s) never executed the changed code in the map run; whether they catch the reversal takes a run of them on it'}`);
+  rows.push(row);
 }
 reset();
 
@@ -109,6 +117,7 @@ for (const k of ['planted', 'historical']) {
   const narrowed = R.filter((r) => !r.all);
   const meanSel = narrowed.length ? narrowed.reduce((n, r) => n + r.secsSelected, 0) / narrowed.length : 0;
   console.log(`\n${k}: ${R.length} changes, ${exp} expected suite selections — by evidence ${ev}, by fallback ${fb}, MISSED ${ms}. Narrowed (no fallback) in ${narrowed.length}/${R.length}; mean narrowed selection ${Math.round(meanSel / 60)} min of ${Math.round(FULL / 60)} (sequential, map timings).`);
+  if (k === 'historical' && ms) { const co = R.filter((r) => r.commentOnly).reduce((n, r) => n + r.missed.length, 0); console.log(`  of the ${ms} MISSED: ${co} in comment-only changes (unobservable), ${ms - co} in code changes (listed above, to be settled by a run)`); }
 }
 console.log(`historical commits: ${tried} reversed and judged, ${skippedApply} whose reverse no longer applies (skipped), ${noSuite} with no smoke-suite edit in the universe (not a case).`);
 if (JSONOUT) fs.writeFileSync(path.resolve(JSONOUT), JSON.stringify({ map: { commit: map.commit, universe: map.universeKind, n: U.length, runs: map.runs, fullSecs: FULL }, at: new Date().toISOString(), rows, tried, skippedApply, noSuite }, null, 1));
