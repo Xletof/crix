@@ -1,0 +1,3 @@
+##### recorder judges perf=2 vs off
+judges required: state,gl,px
+VERIFY candidate  flag perf=2 @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pixels

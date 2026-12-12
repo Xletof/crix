@@ -1,0 +1,73 @@
+=== mutant perf-btn-lag
+FAIL  export: on resume PERF DATA is hidden by the first play frame, not by the next timer tick — {"before":"block","after":"block","running":true}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-eng-meta
+FAIL  meta: a reference session says so (no eng token in force; gfx not requested, not installed) — {"gfx":{"requested":false,"installed":false}}
+FAIL  meta: a candidate session lists the tokens in force and the ones that switched nothing on
+2 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-gfx-page
+FAIL  gfx: the cache is reported as requested and installed, its counters per session apart from per page — {"page":2801,"session":2801}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-pairing
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":1.7,"renderMs":2.3,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":13,"uploadKB":117,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.5,"renderMs":2.2,"inputMs":0,"inputEvents":0,"recorderMs":0.2,"draws":10,"uploads":2,"uploadKB":18,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+3 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-between
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":1,"uploadKB":9,"audioNodes":0}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":1.7,"renderMs":2.4,"inputMs":1.2,"inputEvents":1,"recorderMs":0.1,"draws":10,"uploads":37,"uploadKB":332,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+3 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-rate-wall
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 32.2 p50 16.67 p99 16.67 max 16.67 seconds 3
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-reset-partial
+FAIL  reset: a new session with nothing in it — session 25po-2
+FAIL  reset: K steps after a reset record exactly K-1 frames — play 220 + transition 42
+FAIL  rates: per-second rows are normalized (60.0 at 60 Hz) — [[0.8,"mixed",26.6,16.75,50.25,499.8,82.3],[2,"mixed",60,16.67,16.67,16.7,81],[3.3,"play",60,16.67,16.67,16.7,81.8]]
+FAIL  categories: steady play is "play", not transition / menu — {"play":220,"transition":42,"paused":0,"menu":5,"boot":0}
+FAIL  gfx: the cache is reported as requested and installed, its counters per session apart from per page — {"page":2801,"session":2801}
+FAIL  pairing: the next frame's own work is in the next record (its 12 uploads in the 50 ms record, no input) — {"updateMs":0.1,"renderMs":3.2,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":2,"uploads":0,"uploadKB":0,"audioNodes":0}
+FAIL  slow log: first / worst / recent lists, worst sorted slowest first — seen 5
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0.7}},"max":100,"frames":248}
+rc=1 REJECTED
+=== mutant perf-hidden
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":0,"seconds":0.7}},"max":16.67,"frames":20}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-hidden-delta
+FAIL  hidden: the spanning record is excluded; the hidden seconds come from the visibility timestamps — {"ex":{"interrupted":{"intervals":1,"seconds":0}},"max":16.67,"frames":19}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-pct-uncapped
+FAIL  rates: play fps is frames / play seconds, exactly 60.0 at 60 Hz; no percentile above the maximum — fps 60 p50 16.75 p99 16.75 max 16.67 seconds 3
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-restart-room
+FAIL  categories: Pause menu frames are "paused"; a restart opens a transition (0.5 s, renewed when its first room loads), then play; a restart is not a room change — {"play":57,"transition":43,"paused":19,"menu":0,"boot":0,"starts":1,"roomChanges":1}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-wave-object
+FAIL  context: the slow entry carries the play context as plain numbers (room, sector, wave index), never a game object — {"room":"hangar","sector":1,"wave":{"count":6,"maxAlive":8,"spawnRate":1000},"phase":"spawning","enemies":5,"hostile":1,"shots":0,"pellets":0,"tags":["input","uploads"]}
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-input-unwrapped
+FAIL  pairing: between-frame work belongs to the record whose interval contains it (24 uploads + the pointer event in the 100 ms record) — {"updateMs":0.5,"renderMs":2.3,"inputMs":0,"inputEvents":0,"recorderMs":0,"draws":10,"uploads":25,"uploadKB":225,"audioNodes":0}
+FAIL  input: the pointer handler is timed and tagged in its record — 0 ms, tags uploads
+2 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-store-always
+FAIL  export: a store with nothing new writes nothing; after new records it writes — true / true
+1 of 36 checks FAILED
+rc=1 REJECTED
+=== mutant perf-share-json-only
+FAIL  export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain)
+1 of 36 checks FAILED
+rc=1 REJECTED
+DONE
