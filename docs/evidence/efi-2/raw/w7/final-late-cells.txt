@@ -5,3 +5,18 @@ VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 600
 candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
 baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
 EQUIVALENT  A late: state = gl ≠@0 px = | gl calls/frame 224 → 212, tex uploads/frame 1.38 → 0.38 | cache hit 73.5% (19274/26218), compiled 358, bypass 3644, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 12508 | errs 0/0
+EQUIVALENT  E late: state = gl ≠@0 px = | gl calls/frame 226 → 214, tex uploads/frame 1.45 → 0.45 | cache hit 77.8% (17049/21909), compiled 255, bypass 2057, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 26, cached points 10994 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+##### gfx alone, late, all three judges
+judges required: state,gl,px
+VERIFY candidate  flag eng=gfx @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+EQUIVALENT  A late: state = gl = px = | gl calls/frame 224 → 224, tex uploads/frame 1.38 → 1.38 | cache hit 73.5% (19274/26218), compiled 358, bypass 3644, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 12508 | errs 0/0
+EQUIVALENT  E late: state = gl = px = | gl calls/frame 226 → 226, tex uploads/frame 1.45 → 1.45 | cache hit 77.8% (17049/21909), compiled 255, bypass 2057, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 26, cached points 10994 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
