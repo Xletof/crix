@@ -88,10 +88,20 @@ Over 30 quiesced restarts, V8 growth per restart:
 
 ### Integration gate (`npm run smoke`, `raw/w7/run-all.txt`)
 
-**45 of 52.** EFI's closing gate was 44 of 52.
+**45 of 52, NOT green.** EFI's closing gate was 44 of 52. None of the 7 failures is caused by EFI-2.
 
-The 7 failing suites are `boss-moves`, `champion`, `arcgrenade`, `captain-rifle`, `flight`, `pathing` and `vader`.
-Their standalone A/B is in `raw/w7/run-all-failures-standalone.txt`; PENDING.
+| Suite | Full run | Standalone, final source (`raw/w7/run-all-failures-standalone.txt`) | Previous builds (`raw/w7/run-all-failures-previous-builds.txt`) |
+|---|---|---|---|
+| `boss-moves` | FAIL | FAIL 2 of 3, a different check each time | FAIL on `feaca08` (3 of 3) and `91cc253` (2 of 3) |
+| `champion` | FAIL | crash (known) | crashes on `feaca08` too (EFI); retirement proposed |
+| `flight` | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
+| `pathing` | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
+| `vader` (the power cut) | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
+| `captain-rifle` | FAIL | PASS 3 of 3 | not needed (register #17) |
+| `arcgrenade` (room sweep) | FAIL | FAIL 1 of 5, then PASS 8 of 8 | a defective check: it counted the room's population, which the `champdbg` wave Captain changes on his own cooldown. Repaired under §7B, like the death check (`tests.md` §B) |
+
+The suite files of the four that fail everywhere are unchanged since both previous builds. At EFI's close,
+`pathing` passed standalone; today it fails on every build tested. Whatever changed is not in the source EFI-2 changed.
 
 ## Testing (`tests.md`)
 
