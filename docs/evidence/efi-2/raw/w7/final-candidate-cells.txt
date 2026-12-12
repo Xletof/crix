@@ -1,0 +1,11 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+EQUIVALENT  A fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.53 → 0.53 | cache hit 81.1% (18015/22200), compiled 352, bypass 2192, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 38, cached points 8819 | errs 0/0
+EQUIVALENT  E fire: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 | cache hit 88.5% (15954/18026), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
+EQUIVALENT  A late: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.53 → 0.53 | cache hit 81.1% (18015/22200), compiled 352, bypass 2192, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 38, cached points 8819 | errs 0/0
+EQUIVALENT  E late: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 | cache hit 88.5% (15954/18026), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
+EQUIVALENT  A super: state = gl ≠@0 px = | gl calls/frame 198 → 186, tex uploads/frame 1.61 → 0.61 | cache hit 83.9% (17642/21038), compiled 399, bypass 1682, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 25, cached points 10378 | errs 0/0
+EQUIVALENT  E super: state = gl ≠@0 px = | gl calls/frame 193 → 181, tex uploads/frame 1.64 → 0.64 | cache hit 88.2% (15779/17894), compiled 273, bypass 998, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 24, cached points 11139 | errs 0/0
