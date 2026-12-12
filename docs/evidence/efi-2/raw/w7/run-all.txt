@@ -1,0 +1,47 @@
+
+> frix@0.1.0 smoke
+> node tests/run-all.mjs
+
+identity: HEAD 6edd45ad8829 · src 6f4e0c4455bc · own dev server (this process) · started 2026-12-12T14:51:26.657Z
+smoke-arc        … PASS  12s
+smoke-arena      … PASS  14s
+smoke-boss       … PASS  11s
+smoke-boss-moves … FAIL  63s
+  ok    Vader HAS a move kit
+  ok    and a clock to fire it on
+  ok    SABER THROW sends the saber away from his hand
+  ok    and he is unarmed while it is gone
+  ok    and open when it comes back
+  ok    FORCE PULL drags the player against their input
+  ok    VANISH relocates him
+  ok    FORCE PUSH shoves the player
+  ok    and costs them a dash charge
+  FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
+  FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming
+  ok    his rotation has real variety from phase 1
+  ok    and VANISH is NOT on it — it is a reaction to being hurt, not a timer
+  ok    his charge now draws a LANE on the floor
+  ok    afterimages spawn
+  ok    and die to a single hit
+  ok    while the real one does not — that is how you tell them apart
+  ok    standing among them HURTS — they are a threat, not scenery
+FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+
+smoke-camera     … PASS  51s
+smoke-champion   … FAIL  50s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'phase')
+    at eval (eval at evaluate (:311:30), <anonymous>:21:14)
+    at async <anonymous>:337:30
+    at /home/user/crix/tests/smoke-champion.mjs:98:78
+    at run (/home/user/crix/tests/smoke-champion.mjs:39:21)
+    at async file:///home/user/crix/tests/smoke-champion.mjs:98:14 {
+  log: []
+}
+
+Node.js v22.23.5
+
+smoke-champion-placement … 
