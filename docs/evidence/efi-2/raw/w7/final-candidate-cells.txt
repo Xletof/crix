@@ -9,3 +9,20 @@ EQUIVALENT  A late: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uplo
 EQUIVALENT  E late: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 | cache hit 88.5% (15954/18026), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
 EQUIVALENT  A super: state = gl ≠@0 px = | gl calls/frame 198 → 186, tex uploads/frame 1.61 → 0.61 | cache hit 83.9% (17642/21038), compiled 399, bypass 1682, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 25, cached points 10378 | errs 0/0
 EQUIVALENT  E super: state = gl ≠@0 px = | gl calls/frame 193 → 181, tex uploads/frame 1.64 → 0.64 | cache hit 88.2% (15779/17894), compiled 273, bypass 998, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 24, cached points 11139 | errs 0/0
+EQUIVALENT  A restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.78 → 0.78 | cache hit 84.5% (13673/16180), compiled 429, bypass 636, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 5015 | errs 0/0
+EQUIVALENT  E restart: state = gl ≠@0 px = | gl calls/frame 162 → 150, tex uploads/frame 1.82 → 0.82 | cache hit 89.0% (12636/14194), compiled 261, bypass 420, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 5001 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 1200 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  A cycle: state = gl ≠@0 px = | gl calls/frame 181 → 170, tex uploads/frame 1.49 → 0.54 | cache hit 81.0% (33593/41497), compiled 673, bypass 3271, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":4}, live entries 32, cached points 6241 | errs 0/0
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  E cycle: state = gl ≠@0 px = | gl calls/frame 177 → 165, tex uploads/frame 1.49 → 0.54 | cache hit 85.5% (28636/33478), compiled 430, bypass 1801, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":4}, live entries 26, cached points 4193 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
