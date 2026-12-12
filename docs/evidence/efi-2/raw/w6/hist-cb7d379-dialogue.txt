@@ -3,3 +3,6 @@
  tests/impact/coverage-map.json |  2 +-
  2 files changed, 2 insertions(+), 17 deletions(-)
 --- arm reversed: Boss.js perPhase present: 0 (0 = reversed)
+  ok    and is HELD rather than dropped
+PASS: 22 checks — they speak, they do not repeat, and a stranger stays quiet
+--- arm reversed: Boss.js perPhase present: 0 (0 = reversed)

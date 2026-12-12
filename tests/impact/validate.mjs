@@ -114,9 +114,15 @@ const sum = (k) => rows.filter((r) => r.kind === k);
 for (const k of ['planted', 'historical']) {
   const R = sum(k); if (!R.length) continue;
   const exp = R.reduce((n, r) => n + r.expect.length, 0), ev = R.reduce((n, r) => n + r.byEvidence.length, 0), fb = R.reduce((n, r) => n + r.byFallback.length, 0), ms = R.reduce((n, r) => n + r.missed.length, 0);
-  const narrowed = R.filter((r) => !r.all);
+  // savings are claimed only where the selection held every expected suite (impact review 2, finding 3)
+  const narrowed = R.filter((r) => !r.all && !r.missed.length);
   const meanSel = narrowed.length ? narrowed.reduce((n, r) => n + r.secsSelected, 0) / narrowed.length : 0;
-  console.log(`\n${k}: ${R.length} changes, ${exp} expected suite selections — by evidence ${ev}, by fallback ${fb}, MISSED ${ms}. Narrowed (no fallback) in ${narrowed.length}/${R.length}; mean narrowed selection ${Math.round(meanSel / 60)} min of ${Math.round(FULL / 60)} (sequential, map timings).`);
+  console.log(`\n${k}: ${R.length} changes, ${exp} expected suite selections — by evidence ${ev}, by fallback ${fb}, MISSED ${ms}. Narrowed (no fallback, nothing missed) in ${narrowed.length}/${R.length}; their mean selection ${Math.round(meanSel / 60)} min of ${Math.round(FULL / 60)} (sequential, map timings).`);
+  // which rule selected each expected suite: coverage alone is the map's own evidence; readers and owners would
+  // select without any map (impact review 2, finding 3)
+  const by = { coverage: 0, 'source-text reader': 0, 'contract owner': 0, 'failed collection': 0, other: 0 };
+  for (const r of R) for (const s of r.byEvidence) { const w = (r.reasons[s] || []).join(' | '); by[/executed the function/.test(w) ? 'coverage' : /as source text|whole src/.test(w) ? 'source-text reader' : /contract owner/.test(w) ? 'contract owner' : /did not exit 0/.test(w) ? 'failed collection' : 'other']++; }
+  console.log(`  expected suites selected by evidence (coverage where it applied, else reader, else owner): ${Object.entries(by).filter(([, n]) => n).map(([k2, n]) => `${k2} ${n}`).join(', ')}`);
   if (k === 'historical' && ms) { const co = R.filter((r) => r.commentOnly).reduce((n, r) => n + r.missed.length, 0); console.log(`  of the ${ms} MISSED: ${co} in comment-only changes (unobservable), ${ms - co} in code changes (listed above, to be settled by a run)`); }
 }
 console.log(`historical commits: ${tried} reversed and judged, ${skippedApply} whose reverse no longer applies (skipped), ${noSuite} with no smoke-suite edit in the universe (not a case).`);
