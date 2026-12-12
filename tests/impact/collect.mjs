@@ -96,14 +96,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const secs = Math.round((Date.now() - t0) / 1000);
     const cov = fs.existsSync(rawFile) ? JSON.parse(fs.readFileSync(rawFile, 'utf8')) : { pages: 0, scripts: {} };
     const i = idx(name);
-    let fns = 0, mapped = 0;
+    let fns = 0, mapped = 0, tops = 0;
     for (const [url, spans] of Object.entries(cov.scripts)) {
       const f = 'src/' + url.split('/src/')[1];
       const src = await served(url), rf = raw(f);
       if (!map.files[f]) map.files[f] = { blob: rf === null ? null : sh(`git rev-parse HEAD:${f}`), spans: {}, unmapped: '0' };
       const F = map.files[f];
+      // The dev server appends an inline `//# sourceMappingURL=` comment to every module and rewrites its import
+      // lines, so the module's TOP-LEVEL range (0 → end of the served text) can never be found in the committed
+      // file. Before EFI-2's fix it was counted as an unlocated function: every suite was then "conservatively"
+      // selected for every file it loaded, and every selection was ALL (raw/w6/validate.txt, first run). The
+      // top-level range is not a function that can contain a hunk inside a function: select.mjs sends every change
+      // outside all functions to ALL anyway. It is recorded as "module loaded" (F.top) and never as a span.
+      const body = src ? src.replace(/\n?\/\/# sourceMappingURL=[^\n]*\s*$/, '') : null;
       for (const s of spans) {
         const [a, b] = s.split(':').map(Number); fns++;
+        if (body && a === 0 && b >= body.length) { F.top = setBit(F.top, i); mapped++; tops++; continue; }
         const text = src ? src.slice(a, b) : null;
         // locate the executed function's text in the committed file; every occurrence counts (conservative)
         let at = -1, hits = 0;
@@ -114,9 +122,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     stats.fns += fns; stats.mapped += mapped;
     const summary = (fs.readFileSync(path.join(logDir, `${name}.txt`), 'utf8').trimEnd().split('\n').filter(Boolean).pop() || '').slice(0, 160);
     const prev = map.suites[name];
-    map.suites[name] = { exit: code, secs, pages: cov.pages, covErrors: cov.errors || 0, fns, mapped, summary, runs: (prev?.runs || 0) + 1, exits: [...(prev?.exits || []), code] };
+    map.suites[name] = { exit: code, secs, pages: cov.pages, covErrors: cov.errors || 0, fns, mapped, modules: tops, summary, runs: (prev?.runs || 0) + 1, exits: [...(prev?.exits || []), code] };
     save();
-    console.log(`${code === 0 ? 'PASS' : code === 'timeout' ? 'TIMEOUT' : 'FAIL'}  ${secs}s  pages ${cov.pages}  functions ${fns} (${fns ? Math.round(100 * mapped / fns) : 0}% located in HEAD)`);
+    console.log(`${code === 0 ? 'PASS' : code === 'timeout' ? 'TIMEOUT' : 'FAIL'}  ${secs}s  pages ${cov.pages}  functions ${fns} (${fns ? Math.round(100 * mapped / fns) : 0}% located in HEAD; ${tops} module bodies, ${fns - mapped} unlocated)`);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
   await dev.close();
