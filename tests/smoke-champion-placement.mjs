@@ -81,7 +81,27 @@ async function run(query, fn, seed = 4242) {
   await page.waitForTimeout(4500);
   await page.mouse.click(360, 640);
   await page.waitForTimeout(800);
-  await page.evaluate((s) => window.game.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: s }), seed);
+  // EFI-2 W5 repair: the snapshot used to read `_spawnQueue` ~600 ms of real play after the wave began, by which
+  // time `_nextEncounterType` had already shifted the leading tokens off it (how many depended on the harness
+  // frame rate), so every index-based check read a consumed queue — on every build. Record what the spawner takes
+  // from the queue and report the AUTHORED queue = taken + remaining. The recorder goes onto the Game scene
+  // instance (Phaser builds it at boot) BEFORE the scene is started, in the same evaluate, so no spawn can precede
+  // it whatever the frame rate (a first version polled for it after the start and lost the first token under load).
+  // Observation only: the wrapper calls the game's own method and returns its result unchanged.
+  await page.evaluate((s) => {
+    const gs = window.game.scene.getScene('Game');
+    gs.__taken = []; gs.__takenFrom = null;
+    const orig = gs._nextEncounterType;
+    gs._nextEncounterType = function () {
+      const q = this._spawnQueue, n = q?.length ?? 0;
+      if (q !== this.__takenFrom) { this.__takenFrom = q; this.__taken = []; }   // a new wave's queue
+      const t = orig.call(this);
+      if (q && q.length === n - 1) this.__taken.push(t);
+      return t;
+    };
+    gs.__hookedEarly = typeof orig === 'function' && !gs.sys.isActive() && !gs._wave;   // in place before the scene runs
+    window.game.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: s });
+  }, seed);
   await page.waitForFunction(() => !!window.game?.scene?.getScene('Game')?.player, null, { timeout: 20000 });
   await page.waitForFunction(() => !!window.game.scene.getScene('Game')._wave, null, { timeout: 20000 });
   await page.waitForTimeout(600);
@@ -97,7 +117,9 @@ const snap = () => {
     room: gs.roomSpec?.id, sector: gs.sector, waveIdx: gs._waveIdx,
     enc: gs._encounter?.id ?? null,
     placement: gs._placement ? { ...gs._placement } : null,
-    queue: (gs._spawnQueue || []).slice(),
+    // the authored queue: tokens the spawner already took from THIS wave's queue, then what is left of it
+    queue: [...(gs.__takenFrom === gs._spawnQueue ? gs.__taken || [] : []), ...(gs._spawnQueue || [])],
+    taken: gs.__takenFrom === gs._spawnQueue ? (gs.__taken || []).length : 0, hookedEarly: !!gs.__hookedEarly,
     waveCount: gs._waveCount,
     maxAlive: gs.arenaCfg?.maxAlive, spawnRate: gs.arenaCfg?.spawnRate,
     champs: gs.enemies.getChildren().filter((e) => e.alive && e.isChampion).length,
@@ -189,6 +211,9 @@ const A = '?nodlg=1&encdbg=1&room=hangar&sector=8&wave=2';
 const withCap = await run(A, async (page) => page.evaluate(snap));
 const withoutCap = await run(A + '&nochamp=1', async (page) => page.evaluate(snap));
 
+check(withCap.hookedEarly && withoutCap.hookedEarly,
+  'the queue recorder was in place before the first spawn (the authored queue is complete)',
+  `taken ${withCap.taken} / ${withoutCap.taken}`);
 check(withCap.room === 'hangar' && withCap.sector === 8 && withCap.waveIdx === 1,
   '&wave=2 lands the harness on the placement cell', `${withCap.room} s${withCap.sector} w${withCap.waveIdx}`);
 check(withCap.enc === 'vanguard' && withoutCap.enc === 'vanguard',

@@ -116,7 +116,14 @@ const model = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   c._setBodyState();
   c._aim = Math.PI / 2;
   c._cap = 'advance';
+  // EFI-2 W5 repair: since tactical step v6 (4ec5931) a state that is not moving plays its idle, never a walk on the
+  // spot, so 'advance' at zero velocity gave idle and this check (written at f710abb) failed on every build. He is
+  // given the advancing velocity the state means, and the cycle is put MID-WAY (frame 4) so a swap that restarted
+  // it (back to frame 1) cannot pass by coincidence — the old check read frame 1, where a restart looks the same.
+  c.body.setVelocity(0, 120);
   c._applyAnim();
+  const fr = c.anims.currentAnim?.frames;
+  if (fr && fr.length > 4) c.anims.setCurrentFrame(fr[3]);
   const beforeKey = c.anims.currentAnim?.key ?? '';
   const beforeIdx = c.anims.currentFrame?.index ?? 0;
   c.armourBroken = true;
@@ -165,7 +172,7 @@ check(model.distinct === 4,
 check(model.onBody, 'and every anchor sits on the body rather than beside it',
   JSON.stringify(model.anchors));
 check(model.afterKey === 'captainbrk-walk-front' && model.beforeKey === 'captain-walk-front'
-  && model.afterIdx === model.beforeIdx,
+  && model.beforeIdx > 1 && model.afterIdx === model.beforeIdx,
   'a state change swaps the sheet and KEEPS the pose — the cycle is not restarted',
   `${model.beforeKey}#${model.beforeIdx} -> ${model.afterKey}#${model.afterIdx}`);
 check(model.arcBetween === false && model.arcDuring === true,

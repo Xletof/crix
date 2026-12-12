@@ -1,0 +1,26 @@
+{
+  "suite": "/home/user/crix/tests/_ab-captain-closeout-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "0a4666f2d5c1",
+      "code": 0,
+      "secs": 96,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-trace-sticks",
+      "srcHash": "d112eea4e235",
+      "code": 1,
+      "secs": 99,
+      "fails": [
+        "FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {\"first\":[0,1,2],\"at60\":3}",
+        "FAIL  after the step no step FX is left, and his body and speed are untouched — {\"fx\":8,\"fx0\":0,\"ringA\":1}"
+      ],
+      "last": "FAIL: 2 of 60 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step; after the step no ste"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "/home/user/crix/tests/smoke-restart.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 96,
+      "fails": [
+        "FAIL  enemy-hit has no duplicate handler after 4 restarts — 2 -> 6"
+      ],
+      "last": "FAIL: 1 of 16 checks failed: enemy-hit has no duplicate handler after 4 restarts"
+    }
+  ]
+}

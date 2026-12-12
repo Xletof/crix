@@ -1,0 +1,14 @@
+{
+  "suite": "/home/user/crix/tests/smoke-restart.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 89,
+      "fails": [],
+      "last": "Node.js v22.23.5"
+    }
+  ]
+}

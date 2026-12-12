@@ -1,0 +1,37 @@
+{
+  "suite": "/home/user/crix/tests/_ab-champion-placement-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 360,
+      "fails": [
+        "FAIL  EXACTLY ONE Captain token, in his authored lead slot — captain,shielded,shooter,shielded,shielded,shielded",
+        "FAIL  every other event is the SAME event, in the same order — no hidden reroll",
+        "FAIL  the shields still lead — VANGUARD opens as VANGUARD — captain,shielded,shooter",
+        "FAIL  exactly one Captain token there too",
+        "FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled"
+      ],
+      "last": "FAIL: 5 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, in the same order — no hidden reroll; th"
+    },
+    {
+      "rep": 1,
+      "mutant": "champion-slot-early",
+      "srcHash": "10efada0d15b",
+      "code": 1,
+      "secs": 359,
+      "fails": [
+        "FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored",
+        "FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded",
+        "FAIL  and cost fewer ORDINARY bodies — 0 vs 7",
+        "FAIL  every other event is the SAME event, in the same order — no hidden reroll",
+        "FAIL  exactly one Captain token there too — shooter",
+        "FAIL  THE SAME SEED REPRODUCES THE SAME WAVE, Captain included",
+        "FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled"
+      ],
+      "last": "FAIL: 7 of 60 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; EXACTLY ONE Captain token, in his authored lead sl"
+    }
+  ]
+}

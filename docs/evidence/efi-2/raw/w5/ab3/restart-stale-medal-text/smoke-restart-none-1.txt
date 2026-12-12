@@ -1,0 +1,21 @@
+[mutant-hook] planted stale-medal-text
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'drawImage')
+    at Frame2.updateUVs (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:121358:40)
+    at Frame2.setCutPosition (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:121070:33)
+    at Frame2.setSize (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:121111:26)
+    at Text2.updateText (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:47346:34)
+    at Text2.setText (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:46782:28)
+    at HUDScene._renderMedal (http://localhost:5173/src/systems/HUD.js:1792:7)
+    at HUDScene._drainMedals (http://localhost:5173/src/systems/HUD.js:1764:10)
+    at HUDScene.showMedal (http://localhost:5173/src/systems/HUD.js:1757:35)
+    at EventEmitter2.<anonymous> (http://localhost:5173/src/systems/HUD.js:534:62)
+    at EventEmitter2.emit (http://localhost:5173/node_modules/.vite/deps/phaser.js?v=d97228e3:98:45)
+    at /home/user/crix/tests/smoke-restart.mjs:92:27 {
+  log: []
+}
+
+Node.js v22.23.5

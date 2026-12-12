@@ -30,7 +30,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--autoplay-policy=no-user-gesture-required'],
 });
 
-async function run(query, fn) {
+async function run(query, fn, { godFromStart = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`page error (${query}): ${e}`));
   await page.goto(BASE + query);
@@ -39,6 +39,10 @@ async function run(query, fn) {
   await page.waitForTimeout(800);
   await page.evaluate(() => window.game.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 7788 }));
   await page.waitForFunction(() => !!window.game?.scene?.getScene('Game')?.player, null, { timeout: 20000 });
+  // EFI-2 W5: the live session's god mode used to be set only after the 2.2 s wait below, during which the injected
+  // Captain could kill the player for good (no respawn), so the session's Supers were refused. Set it as soon as the
+  // player exists, for that session only; the other sections are unchanged.
+  if (godFromStart) await page.evaluate(async () => (await import('/src/systems/debug.js')).setGodMode(true));
   await page.waitForTimeout(2200);
   const out = await fn(page);
   await page.close();
@@ -148,10 +152,17 @@ const live = await run('?nodlg=1&champdbg=1&captel=1', async (page) => page.eval
   // honest way to ask whether the instrument counts the weapon. Aimed west,
   // away from the Captain, so the cadence check and the attribution check stay
   // independent of each other.
+  // EFI-2 W5 repair: the page's injected Captain often killed the player BEFORE god mode was set, for good, and a
+  // Super asked of a dead player is refused (`tryFireSuper` returns false), so casts silently did not happen and the
+  // count checks below failed on every build (identity-checked probe, docs/evidence/efi-2/raw/w5/). God mode is now
+  // set from the start of this session (run's godFromStart), and each cast records whether the weapon accepted it,
+  // checked as a precondition separately from what the instrument counted.
+  const accepted = [];
   const fireSuper = async () => {
+    for (let i = 0; i < 100 && !gs.player?.alive; i++) await wait(50);
     gs.player.superCharge = 999;
     gs.player._suppressedMs = 0;
-    gs.player.tryFireSuper(Math.PI);
+    accepted.push(gs.player.tryFireSuper(Math.PI) === true);
     await wait(420);           // clear of SUPER_WINDUP_MS, so the blast lands
   };
   await fireSuper();
@@ -200,7 +211,7 @@ const live = await run('?nodlg=1&champdbg=1&captel=1', async (page) => page.eval
     sessionStartedOnSpawn: !!s0 && s0.spawnAt > 0,
     removed: Math.round(removed), attributed: Math.round(attributed),
     perSource, hits, cfgPellets, startDurability: Math.round(startDurability),
-    superCasts, superAt, superPellets,
+    superCasts, superAt, superPellets, accepted,
     armourBreakOnce: armourBreakAt !== null && armourBreakAt >= spawnAt,
     firstDamageBeforeBreak: firstDamageAt !== null && firstDamageAt <= armourBreakAt,
     acts,
@@ -211,7 +222,7 @@ const live = await run('?nodlg=1&champdbg=1&captel=1', async (page) => page.eval
       && fresh.shots.superCasts === 0,
     freshSpawnAfter: !!fresh && fresh.spawnAt >= (done?.deathAt ?? 0),
   };
-}));
+}), { godFromStart: true });
 
 check(live.sessionStartedOnSpawn, 'a session opens on champion-spawned');
 check(Math.abs(live.removed - live.attributed) <= 2,
@@ -234,6 +245,8 @@ check(live.perSource.primary > 500 && live.perSource.primary < 90000,
 check(live.attributed <= Math.round(live.startDurability) + 2,
   'and no source can exceed the durability the Captain ever had',
   `attributed ${live.attributed}, durability ${live.startDurability}`);
+check(live.accepted?.length === 2 && live.accepted.every(Boolean),
+  'precondition: both Supers were really cast (a live player, the weapon accepted each)', JSON.stringify(live.accepted));
 check(live.superCasts === 2 && live.superAt === 2,
   'the Super count is the real `player-fire-super` count',
   `${live.superCasts} casts, ${live.superAt} timestamps`);

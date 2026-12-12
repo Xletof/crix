@@ -1,0 +1,27 @@
+##### --suite=tests/smoke-captain-closeout.mjs --mutants=none --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/closeout-pinned
+rep 1 none                   rc=0 102s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### --suite=/tmp/claude-0/s/070818585972/scratchpad/diag/closeout-unpinned.mjs --mutants=none --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/closeout-unpinned
+rep 1 none                   rc=0 98s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### --suite=tests/smoke-champion-placement.mjs --mutants=none,champion-slot-early --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/champion-placement
+rep 1 none                   rc=0 144s PASS: 61 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+rep 1 champion-slot-early    rc=1 153s FAIL: 8 of 61 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; EXACTLY ON
+      FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded,captain,shooter,shielded,shooter,shielded,shielded,shielded
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  the shields still lead — VANGUARD opens as VANGUARD — shielded,captain,shooter
+      FAIL  the wave drains through the real spawner
+      FAIL  WAVE CLEAR WAITS FOR HIM — every ordinary enemy dead, Captain alive, wave still clearing — spawning
+      FAIL  the opposed shooters still open CROSSFIRE — shooter,captain,shooter
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+##### --suite=tests/smoke-restart.mjs --mutants=none --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/restart-none
+rep 1 none                   rc=0 93s PASS: 16 checks — restarts leave no duplicate handlers and no stale arena
+##### --suite=tests/smoke-restart.mjs --mutants=none --inpage=stale-enemy-hit --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/restart-stale-enemy-hit
+rep 1 none+inpage:stale-enemy-hit rc=1 96s FAIL: 1 of 16 checks failed: enemy-hit has no duplicate handler after 4 restarts
+      FAIL  enemy-hit has no duplicate handler after 4 restarts — 2 -> 6
+##### --suite=tests/smoke-restart.mjs --mutants=none --inpage=double-enemy-died --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/restart-double-enemy-died
+rep 1 none+inpage:double-enemy-died rc=1 93s FAIL: 2 of 16 checks failed: a kill fires exactly one enemy-died; a kill scores exactly once
+      FAIL  a kill fires exactly one enemy-died — 2 events
+      FAIL  a kill scores exactly once — grunt scored 225, expected 100 (a stacked handler multiplies this)
+##### --suite=tests/smoke-restart.mjs --mutants=none --inpage=stale-medal-text --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab3/restart-stale-medal-text
+rep 1 none+inpage:stale-medal-text rc=1 89s Node.js v22.23.5
+DONE

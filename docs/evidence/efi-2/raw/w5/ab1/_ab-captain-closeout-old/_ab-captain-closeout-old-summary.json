@@ -1,0 +1,34 @@
+{
+  "suite": "/home/user/crix/tests/_ab-captain-closeout-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 99,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 1,
+      "mutant": "nade-tick-half",
+      "srcHash": "63ffa8a97977",
+      "code": 1,
+      "secs": 100,
+      "fails": [
+        "FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {\"hitT\":170,\"removed\":23,\"co"
+      ],
+      "last": "FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-trace-sticks",
+      "srcHash": "94bf1a8d690f",
+      "code": 0,
+      "secs": 99,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    }
+  ]
+}

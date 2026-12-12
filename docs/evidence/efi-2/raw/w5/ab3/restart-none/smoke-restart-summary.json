@@ -1,0 +1,14 @@
+{
+  "suite": "/home/user/crix/tests/smoke-restart.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 93,
+      "fails": [],
+      "last": "PASS: 16 checks — restarts leave no duplicate handlers and no stale arena"
+    }
+  ]
+}

@@ -349,12 +349,30 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
   const g = window.game;
   g.loop.sleep();
   let t = performance.now();
-  const adv = () => { t += 1000 / 60; g.step(t, 1000 / 60); };
+  // EFI-2 W5 harness repair (the lab's timing fixes, applied here): Phaser >= 3.60 advances EVERY tween from
+  // Date.now(), not from game.step's delta, and game.step does not advance game.loop. Unpinned, the step trace's
+  // tweened fades ran at the host's wall-clock speed, so how many trace images were still up 60 steps later
+  // depended on load (this check failed intermittently on every build). Date.now continues from the real clock and
+  // advances exactly one frame per step; game.loop advances with it. Restored when the loop wakes.
+  const realNow = Date.now; let dn = realNow.call(Date);
+  Date.now = () => dn;
+  const adv = () => {
+    t += 1000 / 60; dn += 1000 / 60;
+    const L = g.loop; L.now = t; L.rawDelta = 1000 / 60; L.time += 1000 / 60; L.delta = 1000 / 60; L.lastTime = t; L.frame++;
+    g.step(t, 1000 / 60);
+  };
   adv();
   const ringCmds0 = c.threatRing.commandBuffer.length;
   const body0 = { r: c.body.radius, w: c.body.width, speed: c.def.speed };
-  const fx0 = c._reactFx.length;
+  // EFI-2 W5 repair: "no step FX is left" counted EVERY reaction object he owns, so what the fight did after the
+  // step (a hit absorbed, an intent sign, his next discharge: AI draws and a 600 ms real-time wait decide it)
+  // failed it intermittently. It counts the step's own objects now (their roles; a trace's tint copy goes with its
+  // mass), and reports everything else he owns beside it. A trace that outlives the step still fails it.
+  const STEP_ROLES = new Set(['edge', 'thrust', 'trace', 'catch-edge', 'counter']);
+  const stepFx = () => c._reactFx.filter((o) => STEP_ROLES.has(o._role)).length;
+  const fx0 = stepFx();
   c._stepCd = 0; c._cap = 'hold'; c._stateMs = 0;
+  const clock0 = c._clock;
   c._beginStep(gs.player, 'close', { x: c.x - 200, y: c.y, reach: 200 });
   c._stepCd = 1e9;
   const S = [];
@@ -375,9 +393,12 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
     const nTr = roles.filter((r) => r === 'trace').length;
     S.push({ cap: c._cap, roles, nTr, ks: c._reactFx.filter((o) => o._role === 'trace').map((o) => o._traceK),
       sinceCatch: catchSeen == null ? -1 : f - catchSeen, ringA: c.threatRing.alpha, ringX: c.threatRing.x - c.x });
-    if (c._cap !== 'step' && !c._reactFx.length) break;
+    if (c._cap !== 'step' && !stepFx()) break;
   }
-  const afterStep = { fx: c._reactFx.length, fx0, ringA: c.threatRing.alpha };
+  const afterStep = { fx: stepFx(), fx0, ringA: c.threatRing.alpha, allFx: c._reactFx.length,
+    // what is left, and whether the actor's own clock ran (detail for a failure)
+    left: c._reactFx.map((o) => o._role || o.type), cap: c._cap, frames: S.length, clockMs: Math.round(c._clock - clock0),
+    caps: [...new Set(S.map((x) => x.cap))] };
   const ringCmdsSame = c.threatRing.commandBuffer.length === ringCmds0;
   const bodySame = c.body.radius === body0.r && c.body.width === body0.w && c.def.speed === body0.speed;
   // DEATH MID-TRAVEL, with all three traces up: a real death, then nothing
@@ -395,6 +416,7 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
   for (let f = 0; f < 12; f++) adv();
   const orphans = gs.children.list.filter((o) => o.type === 'Image'
     && String(o.texture?.key || '').startsWith('champ-captain')).length;
+  Date.now = realNow;
   g.loop.wake();
   const seen = [...new Set(S.flatMap((x) => x.roles))];
   return {
@@ -440,6 +462,7 @@ check(stepRun.death.upAtDeath === 3 && stepRun.death.orphans === 0,
   'a Captain killed mid-travel with three traces up leaves no trace image behind', JSON.stringify(stepRun.death));
 check(stepRun.after.fx <= stepRun.after.fx0 && stepRun.after.ringA === 1 && stepRun.bodySame,
   'after the step no step FX is left, and his body and speed are untouched', JSON.stringify(stepRun.after));
+console.log(`  info  after the step (all of his reaction objects, step or not): ${JSON.stringify(stepRun.after)}`);
 
 // ── 4. THE BOUNDARY IS STILL THE RADIUS ────────────────────────────────────
 const edge = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(async () => {
@@ -500,12 +523,20 @@ const edge = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asyn
   });
   // ── THE SOURCE ANSWERS THE HIT, AND THE HIT IS UNCHANGED ─────────────────
   const pl = gs.player;
+  // EFI-2 W5 repair. The check read `hp0 - hp` from whatever state the page had reached: by this point of the page the
+  // injected Captain has often killed the player, and setting `alive = true` left hp at 0, so max(0, 0 - 46) removed
+  // nothing (identity-checked probe, docs/evidence/efi-2/raw/w5/). The player is put at a KNOWN state first — full
+  // hp, no shield, no i-frames — and what the tick removed is hp lost plus shield absorbed. The guards that would void
+  // a hit are recorded beside it.
+  pl.hp = pl.hpMax; pl.shieldHp = 0; pl.isDashing = false; pl._meleeAnimT = 0;
   const hp0 = pl.hp;
+  const sh0 = pl.shieldHp || 0;
   const godWas = pl._god;
   pl.setPosition(m.x, m.y); pl.alive = true;
   m.age = m.flightMs + m.armMs + 400; m._cool = 0; m._hitT = 0;
+  const guards = { hp0, shield: sh0, dashing: !!pl.isDashing, meleeT: pl._meleeAnimT || 0 };
   m.update(1);
-  const hitReact = { hitT: m._hitT, removed: hp0 - pl.hp, cool: m._cool };
+  const hitReact = { hitT: m._hitT, removed: (hp0 - pl.hp) + (sh0 - (pl.shieldHp || 0)), hpLost: hp0 - pl.hp, cool: m._cool, guards };
   // ── THE POWER-DOWN IS AFTER THE DANGER, IN ITS OWN PHASE ─────────────────
   pl.setPosition(m.x, m.y);
   m.age = m.flightMs + m.armMs + m.fieldMs + 20; m._cool = 0;

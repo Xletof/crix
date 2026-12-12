@@ -1,0 +1,16 @@
+##### --suite=tests/smoke-captain-closeout.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab4/closeout-repaired-none
+rep 1 none                   rc=0 96s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 2 none                   rc=0 98s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 3 none                   rc=0 95s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### --suite=tests/smoke-captain-closeout.mjs --mutants=nade-tick-half,captain-trace-sticks --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab4/closeout-repaired-mutants
+rep 1 nade-tick-half         rc=1 97s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":23,"hp
+rep 1 captain-trace-sticks   rc=1 97s FAIL: 2 of 60 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, no
+      FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {"first":[0,1,2],"at60":3}
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":3,"fx0":0,"ringA":1,"allFx":6,"left":["trace","Image","trace","I
+##### --suite=tests/_ab-captain-closeout-old.mjs --mutants=none,captain-trace-sticks --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab4/closeout-old
+rep 1 none                   rc=0 96s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 1 captain-trace-sticks   rc=1 99s FAIL: 2 of 60 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, no
+      FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {"first":[0,1,2],"at60":3}
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":8,"fx0":0,"ringA":1}
+DONE

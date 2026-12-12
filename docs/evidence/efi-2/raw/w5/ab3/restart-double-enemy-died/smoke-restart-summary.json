@@ -1,0 +1,17 @@
+{
+  "suite": "/home/user/crix/tests/smoke-restart.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 93,
+      "fails": [
+        "FAIL  a kill fires exactly one enemy-died — 2 events",
+        "FAIL  a kill scores exactly once — grunt scored 225, expected 100 (a stacked handler multiplies this)"
+      ],
+      "last": "FAIL: 2 of 16 checks failed: a kill fires exactly one enemy-died; a kill scores exactly once"
+    }
+  ]
+}

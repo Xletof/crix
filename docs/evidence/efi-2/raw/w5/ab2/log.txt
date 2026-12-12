@@ -1,0 +1,20 @@
+##### tests/smoke-captain-closeout.mjs :: none,nade-tick-half,captain-trace-sticks 
+rep 1 none                   rc=1 94s FAIL: 1 of 60 checks failed: after the step no step FX is left, and his body and speed are untouched
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":6,"fx0":0,"ringA":1}
+rep 1 nade-tick-half         rc=1 94s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":23,"hp
+rep 1 captain-trace-sticks   rc=1 96s FAIL: 2 of 60 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, no
+      FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {"first":[0,1,2],"at60":3}
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":6,"fx0":0,"ringA":1}
+##### tests/smoke-captel.mjs :: none,captel-one-super 
+rep 1 none                   rc=0 113s PASS: 23 checks — the instrument observes, reconciles, and changes nothing
+rep 1 captel-one-super       rc=1 112s FAIL: 1 of 23 checks failed: the Super count is the real `player-fire-super` count
+      FAIL  the Super count is the real `player-fire-super` count — 1 casts, 2 timestamps
+##### tests/_ab-captel-old.mjs :: none,captel-one-super 
+rep 1 none                   rc=1 117s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that rea
+      FAIL  the Super count is the real `player-fire-super` count — 1 casts, 1 timestamps
+      FAIL  pellets come from the blast that really happened, not from the authored number — 5 from 2 casts of 5
+rep 1 captel-one-super       rc=1 114s FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that rea
+      FAIL  the Super count is the real `player-fire-super` count — 0 casts, 0 timestamps
+      FAIL  pellets come from the blast that really happened, not from the authored number — 0 from 2 casts of 5
+##### tests/smoke-restart.mjs :: none 

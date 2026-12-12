@@ -1,0 +1,23 @@
+{
+  "suite": "/home/user/crix/tests/_ab-captain-visual-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 60,
+      "fails": [],
+      "last": "PASS: 17 checks — the damage is the model, the boundary is the radius"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-swap-restart",
+      "srcHash": "a6f91646a211",
+      "code": 0,
+      "secs": 59,
+      "fails": [],
+      "last": "PASS: 17 checks — the damage is the model, the boundary is the radius"
+    }
+  ]
+}

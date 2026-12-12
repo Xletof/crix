@@ -1,0 +1,25 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captel.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 113,
+      "fails": [],
+      "last": "PASS: 23 checks — the instrument observes, reconciles, and changes nothing"
+    },
+    {
+      "rep": 1,
+      "mutant": "captel-one-super",
+      "srcHash": "c2936e38c6cc",
+      "code": 1,
+      "secs": 112,
+      "fails": [
+        "FAIL  the Super count is the real `player-fire-super` count — 1 casts, 2 timestamps"
+      ],
+      "last": "FAIL: 1 of 23 checks failed: the Super count is the real `player-fire-super` count"
+    }
+  ]
+}

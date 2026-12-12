@@ -1,0 +1,14 @@
+{
+  "suite": "/tmp/claude-0/s/070818585972/scratchpad/diag/closeout-unpinned.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 98,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    }
+  ]
+}

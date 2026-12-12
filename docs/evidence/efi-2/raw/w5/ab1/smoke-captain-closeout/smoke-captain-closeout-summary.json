@@ -1,0 +1,36 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captain-closeout.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 112,
+      "fails": [
+        "FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {\"hitT\":170,\"removed\":0,\"hpL"
+      ],
+      "last": "FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence"
+    },
+    {
+      "rep": 1,
+      "mutant": "nade-tick-half",
+      "srcHash": "63ffa8a97977",
+      "code": 1,
+      "secs": 105,
+      "fails": [
+        "FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {\"hitT\":170,\"removed\":23,\"hp"
+      ],
+      "last": "FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-trace-sticks",
+      "srcHash": "94bf1a8d690f",
+      "code": 0,
+      "secs": 103,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    }
+  ]
+}

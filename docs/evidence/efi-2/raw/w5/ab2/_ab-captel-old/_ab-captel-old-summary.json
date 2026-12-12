@@ -1,0 +1,29 @@
+{
+  "suite": "/home/user/crix/tests/_ab-captel-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 117,
+      "fails": [
+        "FAIL  the Super count is the real `player-fire-super` count — 1 casts, 1 timestamps",
+        "FAIL  pellets come from the blast that really happened, not from the authored number — 5 from 2 casts of 5"
+      ],
+      "last": "FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not from the authored numb"
+    },
+    {
+      "rep": 1,
+      "mutant": "captel-one-super",
+      "srcHash": "c2936e38c6cc",
+      "code": 1,
+      "secs": 114,
+      "fails": [
+        "FAIL  the Super count is the real `player-fire-super` count — 0 casts, 0 timestamps",
+        "FAIL  pellets come from the blast that really happened, not from the authored number — 0 from 2 casts of 5"
+      ],
+      "last": "FAIL: 2 of 22 checks failed: the Super count is the real `player-fire-super` count; pellets come from the blast that really happened, not from the authored numb"
+    }
+  ]
+}

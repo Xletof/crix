@@ -1,0 +1,53 @@
+##### tests/smoke-captain-visual.mjs :: none,captain-swap-restart
+rep 1 none                   rc=0 52s PASS: 17 checks — the damage is the model, the boundary is the radius
+rep 1 captain-swap-restart   rc=1 55s FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS the pose — the cycle is not restarted
+      FAIL  a state change swaps the sheet and KEEPS the pose — the cycle is not restarted — captain-walk-front#4 -> captainbrk-walk-front#1
+##### tests/_ab-captain-visual-old.mjs :: none,captain-swap-restart
+rep 1 none                   rc=0 60s PASS: 17 checks — the damage is the model, the boundary is the radius
+rep 1 captain-swap-restart   rc=0 59s PASS: 17 checks — the damage is the model, the boundary is the radius
+##### tests/smoke-captain-closeout.mjs :: none,nade-tick-half,captain-trace-sticks
+rep 1 none                   rc=1 112s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":0,"hpL
+rep 1 nade-tick-half         rc=1 105s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":23,"hp
+rep 1 captain-trace-sticks   rc=0 103s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### tests/_ab-captain-closeout-old.mjs :: none,nade-tick-half,captain-trace-sticks
+rep 1 none                   rc=0 99s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 1 nade-tick-half         rc=1 100s FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":23,"co
+rep 1 captain-trace-sticks   rc=0 99s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### tests/smoke-champion-placement.mjs :: none,champion-slot-early
+rep 1 none                   rc=1 396s FAIL: 7 of 61 checks failed: the queue recorder was in place before the first spawn (the authored queue is complete); EX
+      FAIL  the queue recorder was in place before the first spawn (the authored queue is complete) — taken 1 / 1
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — captain,shielded,shooter,shielded,shielded,shielded
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  the shields still lead — VANGUARD opens as VANGUARD — captain,shielded,shooter
+      FAIL  exactly one Captain token there too — shooter,shooter,shooter,grunt,shooter,grunt,shooter
+      FAIL  THE SAME SEED REPRODUCES THE SAME WAVE, Captain included
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+rep 1 champion-slot-early    rc=1 362s FAIL: 9 of 61 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; the queue 
+      FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored
+      FAIL  the queue recorder was in place before the first spawn (the authored queue is complete) — taken 1 / 0
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded
+      FAIL  and cost fewer ORDINARY bodies — 0 vs 7
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  exactly one Captain token there too — shooter,grunt,shooter
+      FAIL  the opposed shooters still open CROSSFIRE — shooter,grunt,shooter
+      FAIL  THE SAME SEED REPRODUCES THE SAME WAVE, Captain included
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+##### tests/_ab-champion-placement-old.mjs :: none,champion-slot-early
+rep 1 none                   rc=1 360s FAIL: 5 of 60 checks failed: EXACTLY ONE Captain token, in his authored lead slot; every other event is the SAME event, 
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — captain,shielded,shooter,shielded,shielded,shielded
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  the shields still lead — VANGUARD opens as VANGUARD — captain,shielded,shooter
+      FAIL  exactly one Captain token there too
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+rep 1 champion-slot-early    rc=1 359s FAIL: 7 of 60 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; EXACTLY ON
+      FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded
+      FAIL  and cost fewer ORDINARY bodies — 0 vs 7
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  exactly one Captain token there too — shooter
+      FAIL  THE SAME SEED REPRODUCES THE SAME WAVE, Captain included
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+DONE

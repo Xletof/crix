@@ -1,0 +1,25 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captain-visual.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 0,
+      "secs": 52,
+      "fails": [],
+      "last": "PASS: 17 checks — the damage is the model, the boundary is the radius"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-swap-restart",
+      "srcHash": "a6f91646a211",
+      "code": 1,
+      "secs": 55,
+      "fails": [
+        "FAIL  a state change swaps the sheet and KEEPS the pose — the cycle is not restarted — captain-walk-front#4 -> captainbrk-walk-front#1"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a state change swaps the sheet and KEEPS the pose — the cycle is not restarted"
+    }
+  ]
+}

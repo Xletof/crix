@@ -1,0 +1,39 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captain-closeout.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "d39adb21892b",
+      "code": 1,
+      "secs": 94,
+      "fails": [
+        "FAIL  after the step no step FX is left, and his body and speed are untouched — {\"fx\":6,\"fx0\":0,\"ringA\":1}"
+      ],
+      "last": "FAIL: 1 of 60 checks failed: after the step no step FX is left, and his body and speed are untouched"
+    },
+    {
+      "rep": 1,
+      "mutant": "nade-tick-half",
+      "srcHash": "63ffa8a97977",
+      "code": 1,
+      "secs": 94,
+      "fails": [
+        "FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {\"hitT\":170,\"removed\":23,\"hp"
+      ],
+      "last": "FAIL: 1 of 60 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-trace-sticks",
+      "srcHash": "009580f714ce",
+      "code": 1,
+      "secs": 96,
+      "fails": [
+        "FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {\"first\":[0,1,2],\"at60\":3}",
+        "FAIL  after the step no step FX is left, and his body and speed are untouched — {\"fx\":6,\"fx0\":0,\"ringA\":1}"
+      ],
+      "last": "FAIL: 2 of 60 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step; after the step no ste"
+    }
+  ]
+}
