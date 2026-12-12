@@ -1,0 +1,4 @@
+##### build feaca08 (feaca08), served from /tmp/claude-0/s/070818585972/scratchpad/prev-feaca08 by Vite pid 30291
+rep 1 feaca08 smoke-boss-moves rc=1 61s FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+  FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)
+  FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack that was never coming

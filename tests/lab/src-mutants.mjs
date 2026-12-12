@@ -83,6 +83,9 @@ export const SRC_MUTANTS = {
   // his death leaves an owner-less field behind (a death discharge that outlives him): the owner filter alone misses
   // it; the repaired §2(a) counts hazards made at his death that no living actor owns (EFI-2 review finding 4)
   'captain-death-orphan': { why: 'owner-less field outlives him', patches: [{ file: 'src/entities/ShockCaptain.js', find: '    this._clearPlan();\n    this._dropGrenade();\n    this._endStep();\n    return super.die(...args);', replace: '    this._clearPlan();\n    this._dropGrenade();\n    this.scene.spawnArcGrenade?.({ ...this.def.grenade, x: this.x, y: this.y, tx: this.x, ty: this.y, owner: null });\n    this._endStep();\n    return super.die(...args);' }] },
+  // the room sweep misses arc grenades (they stay on the list, alive): the contract smoke-arcgrenade's room-sweep
+  // check guards (EFI-2 repair of that check)
+  'sweep-skips-nades': { why: 'room sweep misses arc fields', patches: [{ file: 'src/systems/Hazard.js', find: '    live.splice(0).forEach((h) => h.destroy());', replace: '    const keep = live.filter((h) => h instanceof ArcGrenade); live.splice(0).forEach((h) => { if (!(h instanceof ArcGrenade)) h.destroy(); }); live.push(...keep);' }] },
   'captain-sweeps-all': { why: 'over-removal', patches: [{ file: 'src/entities/ShockCaptain.js', find: '    this._clearPlan();\n    this._dropGrenade();\n    this._endStep();\n    return super.die(...args);', replace: '    this._clearPlan();\n    this._dropGrenade();\n    this.scene.clearHazards?.();\n    this._endStep();\n    return super.die(...args);' }] },
   // `?eng=hudtext` ignores fonts: re-renders the hp readout only on a colour change, so a font that lands after the
   // HUD drew its first frame is never picked up (the readout keeps the fallback glyphs until the hp next changes)

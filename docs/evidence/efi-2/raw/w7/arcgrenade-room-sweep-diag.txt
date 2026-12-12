@@ -1,1 +1,9 @@
 ##### smoke-arcgrenade (diagnostic message on the room-sweep check), HEAD tree
+rep 1 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=0 78s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 4 none                   rc=0 80s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 5 none                   rc=0 80s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 6 none                   rc=0 78s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 7 none                   rc=0 78s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 8 none                   rc=0 80s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
