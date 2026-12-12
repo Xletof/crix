@@ -1,3 +1,15 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag eng=efi2,b2td vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T12:49:18.337Z
+
+E dense — workload identical across all 6 runs: YES
+  render p50      3.300 → 1.300 ms (-60.6%)   reps base 3.3 3.4 3.3 | cand 1.3 1.3 1.3
+  render trim90   3.224 → 1.307 ms (-59.5%)
+  update p50      0.600 → 0.500 ms (-16.7%)
+  alloc MB/frame  3.686 → 0.953 (-74.2%)   reps base 3.692 3.67 3.696 | cand 0.952 0.953 0.953
+  minor GC /1k frames 361.1 → 120.0; minor GC pause ms /1k frames 134.3 → 65.1; major GCs/run 0.0 → 0.0
+  frame p50       4.000 → 1.800 ms (-55.0%); trim90 3.977 → 1.921 ms (-51.7%)   [update + render, CPU]
+  GL per frame    draws 11.4 → 11.4; tex uploads 1.62 → 0.62 (31.7 → 22.7 KB); buffer uploads 1657.8 → 1657.8 KB
+  cold start (first 60 frames) frame p50 3.000 → 1.533 ms, max 7.8 → 6.4 ms, tex uploads 75 → 15 (9345 → 8765 KB)
+  cache hit rate per run: 0.901 0.901 0.901
+  cache (last run) compiles 238, pipeline fallback 0, oversize 0, unsettled 0, bypass 959, declined 0, live entries 27, cached points 13168
