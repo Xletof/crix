@@ -2958,8 +2958,29 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
 - `validate.mjs` (EFI-2 §7E): planted defects whose catching suite is proven by a mutant A/B, and historical commits
   whose src change is reversed onto the map's tree, fed to the selector in a throwaway worktree. Reports selected by
   evidence / only by fallback / MISSED, with the selection's size and time (exit 1 if a planted catcher is missed).
-- `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser), 17 cases;
+- `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser), 22 cases;
   `--select=<rev>` judges the same cases with an older selector.
+- **EFI-2 additions:**
+  - **The map is BUILT:** 2 merged runs of the 52 run-all suites at src `6f4e0c4455bc`.
+  - **The collector records each module's top-level range as "module loaded" (`top`), never as a span.** The dev
+    server's appended source-map comment and rewritten imports made it unlocatable, and every selection was ALL.
+  - **`merge-maps.mjs a.json b.json --out=…`** unions maps of the same source (same src hash, universe and blobs;
+    otherwise it refuses). `--legacy=<i> --rewritten=<files>` handles a map from the collector before that fix.
+  - **Coverage is a sample:** two runs of identical source credited different suites on 20% of spans. Collect again
+    and merge to widen it; every printed selection states the run count.
+  - **The selector also goes to ALL for:**
+    - a function whose text appears twice in its file;
+    - a partial map;
+    - an innermost function whose own span did not run (an enclosing span that ends at the same character, as a
+      curried arrow's or a class field's does, does not count).
+  - **The selector also selects:**
+    - suites and helpers edited between the map and the base;
+    - run-all suites the map never saw.
+  - **The selector also reports** contract owners for every frozen system, and outside-universe suites that name
+    the changed file.
+  - **`validate.mjs`** labels each historical miss (comment-only, or code the suite never ran). It claims savings
+    only for complete selections, and attributes each expected suite to the rule that selected it.
+  - Results: `docs/evidence/efi-2/tests.md` §E. The four-tier workflow: §F.
 - `npm run smoke`, the phase suites and the HUMAN handset verdict stay the release gates, unchanged.
 
 ## EFI-2 tooling — experiments that know what they ran
