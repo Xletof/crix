@@ -1,0 +1,2 @@
+##### v2.2 suite on the game: must PASS
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab9/new-none
