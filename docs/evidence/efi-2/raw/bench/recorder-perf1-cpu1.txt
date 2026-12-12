@@ -1,3 +1,13 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag perf=1 vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T13:22:11.916Z
+
+E fire — workload identical across all 6 runs: YES
+  render p50      2.300 → 2.400 ms (4.3%)   reps base 2.3 2.3 2.4 | cand 2.3 2.3 2.5
+  render trim90   2.262 → 2.286 ms (1.1%)
+  update p50      0.600 → 0.600 ms (0.0%)
+  alloc MB/frame  2.422 → 2.408 (-0.6%)   reps base 2.419 2.422 2.426 | cand 2.425 2.397 2.401
+  minor GC /1k frames 297.2 → 293.3; minor GC pause ms /1k frames 115.0 → 117.2; major GCs/run 0.0 → 0.0
+  frame p50       3.000 → 3.000 ms (0.0%); trim90 2.950 → 2.968 ms (0.6%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.55 → 1.55 (29.5 → 29.5 KB); buffer uploads 1019.6 → 1019.6 KB
+  cold start (first 60 frames) frame p50 2.000 → 1.933 ms, max 7.1 → 7.5 ms, tex uploads 75 → 75 (9345 → 9345 KB)
