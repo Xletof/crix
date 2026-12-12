@@ -33,6 +33,7 @@ of the tree, served by an identity-checked dev server.
 | Suite | Defect in the assertion (a false failure on correct builds, or a pass on the bug; mechanism) | Repair | Game | Mutant (contract broken) | Old file on the mutant |
 |---|---|---|---|---|---|
 | `smoke-arcgrenade` §2(a) | counted every live hazard in the room, so another Captain's legitimate field failed it (intermittent on both builds), and a Captain whose death cleared every hazard passed it | follows the dead Captain's own grenade; §2(a2) with two Captains (victim's field gone, bystander's live); after review: hazards made at his death that no living actor owns must be zero | PASS 17 ×3 | `captain-keeps-field` FAIL (2); `captain-sweeps-all` FAIL (1); `captain-death-orphan` FAIL (2) | `captain-sweeps-all` **PASS** (old file); `captain-death-orphan` **PASS** (first repair, v1) |
+| `smoke-arcgrenade` §2(b) room sweep (2026-12-12) | counted every live hazard 120 ms after `clearHazards`, so the `champdbg` wave Captain's new grenade, thrown on his own cooldown in that window, failed a correct game (2 of 20 runs; the same defect class as §2(a)) | everything live BEFORE the sweep, his field included, must be dead after it; hazards born after the sweep are counted and named, not failed | PASS 17 ×5 (`raw/w5/ab6`) | `sweep-skips-nades` FAIL (his field still live) | FAIL on the mutant as well (the 91cc253 file); and a forced throw after the sweep: repaired PASS, the old count reads 1 (the wave Captain's grenade in flight): the false failure, made deterministic |
 | `smoke-captain-visual` | since tactical step v6 (`4ec5931`) a non-moving state plays idle, so 'advance' gave idle whenever he stood still at that instant (intermittent on both builds); and frame 1 cannot tell a kept pose from a restarted cycle | the advancing velocity the state means; cycle set mid-way (frame 4); `beforeIdx > 1` asserted | PASS 17 | `captain-swap-restart` FAIL (#4 → #1) | **PASS** (escape) |
 | `smoke-captain-closeout` tick | read `hp0 − hp` on a player the injected Captain had often already killed (hp 0), so the tick removed "0" | player put at a known state first (full hp, no shield, no i-frames); guards recorded beside the reading | PASS 61 ×5 | `nade-tick-half` FAIL (23 vs 46) | FAIL (caught) |
 | `smoke-captain-closeout` step FX | counted every reaction object he owns, so what the AI did after the step could fail it; the player was unprotected, and a death froze his state clock until the 60-frame budget ran out | step objects = step roles OR images from his own sheet, alive in the scene (the first repair's role filter let the trace `hint` leak, review finding 1); player kept alive, with a precondition (alive every frame; step ended by itself; objects seen made) | PASS 61 ×5 (27 frames every rep) | `captain-trace-sticks` FAIL (3); `captain-hint-sticks` FAIL (2) | `captain-hint-sticks` **PASS** (first repair, v1: the escape the review found) |
@@ -87,8 +88,119 @@ HUD.js widening is listed for HUMAN confirmation (`decisions.md`, decision 3).
 
 ## E. The impact map
 
-PENDING: filled in from the coverage collection and `tests/impact/validate.mjs` (running in the EFI-2 chain).
+### What it is
+
+`tests/impact/` holds four tools.
+
+- **`collect.mjs`** runs each of the 52 run-all suites under a V8 coverage hook (`cov-hook.mjs`). Each suite runs
+  on its own identity-checked dev server, and the collector records which functions of `src/` the suite executed,
+  as spans in the committed files.
+- **`merge-maps.mjs`** unions maps of the same source.
+- **`select.mjs`** turns a git diff into the suites to run. It explains every suite it picks and every fallback it
+  takes.
+- **`validate.mjs`** checks the selector against changes whose catching suite is known.
+
+The committed map (`tests/impact/coverage-map.json`) holds **2 runs** of the final source (src `6f4e0c4455bc`):
+
+| Measure | Value |
+|---|---|
+| Functions executed | 47,488 |
+| Located in the committed files | 100% |
+| Spans | 2,097 |
+| Suites whose collection failed in either run | boss-moves, champion, vanguard-front, pathing, vader. Each is always selected for any file it touched. |
+
+### How it was built, and what went wrong first (`failed-experiments.md` 17; `reviews.md` §7)
+
+1. **Map v1** (`raw/w6/collect-v1.txt`, `validate-v1.txt`) was safe but useless: every selection was 52 of 52.
+   - **Cause:** the dev server appends an inline source-map comment to every module and rewrites its import lines,
+     so a module's top-level range never matched the committed file and was counted as an unlocated function.
+   - **Fix:** 400b9b4.
+2. **Map v2** (`raw/w6/collect.txt`) located 100% of executed functions.
+3. **Independent review:** found the fix sound and raised 3 MAJORs.
+   - One run is a sample: v1 and v2 of identical source credited different suites on 20% of shared spans.
+   - The savings were overstated.
+   - Non-src drift went unnoticed.
+4. **After the review:**
+   - The map is the union of v1 and v2. v1's unlocated bits are kept only for `b2Audio.js`, the one module where
+     Vite rewrites text inside a function: every module was transformed in-process to find it.
+   - The selector gained seven protections. Each has a self-test case that escapes the previous selector
+     (`select-selftest.mjs`: 22 of 22 right; the 5 new cases escape `cb9be6a`).
+
+### Validation (`raw/w6/validate.txt`, `.json`; no browser)
+
+**Planted defects.** These are 7 source mutants whose catching suite was proven by a run: it fails on the mutant
+and passes on the game (§B).
+
+- All 7 catchers were selected by evidence. Coverage alone selected all 7; the reader and owner rules also applied
+  to 5.
+- None needed the fallback, and none was missed.
+- Mean selection: **26 of 59 minutes** (sequential, the map's own suite times), against the full run.
+
+**Historical commits.** 15 real commits' src changes were reversed onto the map's tree.
+
+| Outcome | Count |
+|---|---|
+| Expected suites selected by evidence | 17 (coverage 16, source-text reader 1) |
+| Selected only by the run-everything fallback | 1 |
+| MISSED | 9 |
+
+All 9 misses are oracle artefacts. The oracle is "the suites that commit edited":
+
+- **8 in `c2de5ed`:** its only src change is a comment in `FX.js`, and the 8 suites were files that commit added.
+- **1 in `cb7d379`:** a Vader cooldown change, committed together with a new narrative suite, `smoke-dialogue`.
+  That suite never runs the changed function. Run on the reversed tree it PASSES 3 of 3, so it does not catch the
+  change (`raw/w6/hist-cb7d379-dialogue.txt`).
+
+**Savings on history are small.**
+
+- 10 of 15 reversals touch top-level code (registries, `config.js` constants, room and encounter data), and those
+  rightly go to ALL.
+- Only 3 of 15 were narrowed with nothing missed, and their mean selection is 50 of 59 minutes.
+- In this repository most changes are data or constants. The selector saves time on changes inside functions.
+
+### Limits (stated wherever a selection is printed)
+
+- **Coverage is a sample.** A suite that did not reach the changed code in the map's 2 runs is not selected. More
+  runs narrow the gap and cannot close it.
+- **Invisible inputs:**
+  - test fixtures read as files, double-quoted imports, `tests/exp/` transitive imports and Node-side transitive
+    src imports are not seen (none affects a run-all suite today);
+  - Worker code is not covered, so a change to it goes to ALL.
+- **The map must describe the base.** A src change between the map and the base sends everything to ALL. Rebuild
+  with `node tests/impact/collect.mjs` (about 58 min, alone), then merge with the previous run if the source is
+  unchanged.
+- **It never replaces the release gate.** `npm run smoke` stays the gate.
 
 ## F. The four-tier workflow
 
-PENDING: filled in with measured times once the chain (collection, validation, run-all) completes.
+Each tier has a command, what it covers and what it costs here. Which tier gates what remains the HUMAN's decision
+(`decisions.md`, decision 7). Nothing was demoted: tier 4 is today's release gate, unchanged.
+
+| Tier | Command | Covers | Measured cost |
+|---|---|---|---|
+| 1. Contracts | `node tests/scope-sections.mjs` | frozen-file contracts: the scope ledger v4, the Enemy.js guard and section scopes (20 contracts) | **6.9 s**, no browser |
+| 2. Screens | `node tests/lab/pilot-restart-sim.mjs`; `node tests/lab/verify-candidate.mjs --flag=… --cfg=A,E --work=…`; `node tests/lab/perf-recorder-check.mjs` | the restart contract (16 checks) in a seeded sim; flag-off and candidate equivalence on three judges; the recorder (36 checks) | restart pilot **19 s** against `smoke-restart`'s 93 s; one verify cell 1–3 min |
+| 3. Selection | `node tests/impact/select.mjs` (diff against the map's commit, or `--base=<rev>`), then the `npm run smoke -- --only …` line it prints | the suites whose coverage, source-text reading, imports or frozen-system ownership touch the change | selector **0.1 s**; selection from 0 min (docs, lab) to the full 59 min (top-level change) |
+| 4. Gate | `npm run smoke` (52 suites, sequential, alone), the phase suites of `scope-sections.mjs`, then the HUMAN handset verdict | everything | **54 min** for run-all here (14:51 → 15:45, `raw/w7/run-all.txt`); a handset session about 45 min per phone |
+
+### Worked examples (from `raw/w6/validate.txt` and this session)
+
+1. **A change inside one Captain method** (the planted `captain-trace-sticks`, `ShockCaptain.js:1465`). Tier 1,
+   then tier 3: 15 of 52 suites, 28 minutes instead of 59. The selection includes `smoke-captain-closeout`, the
+   suite proven to catch it.
+2. **This phase's own changes after the final source.**
+   - `node tests/impact/select.mjs --base=7c21830` (0.1 s) picks 1 of 52 suites: `smoke-arcgrenade`, whose file
+     the room-sweep repair edited. Everything else since then is documentation, the lab or the impact tools, which
+     select nothing.
+   - Tier 1 plus one suite: about 7 s plus 77 s.
+3. **A constant in `config.js`** (historical `fe08104`, `12a6f38`, `bb2f9b2`). Tier 3 answers ALL: a top-level
+   change has no function to narrow to. Run tier 4.
+4. **A frozen file** (for example `src/entities/ShockCaptain.js`). Tier 3 always adds the system's contract
+   owners. Tier 4 and the HUMAN gate still apply to any behaviour change.
+
+**Measured savings.**
+
+- **Iteration:** a change inside functions costs 23–28 of 59 minutes in the planted cases (mean 26). A docs or lab change
+  costs 7 s instead of a full run.
+- **Release:** none, by design.
+- **Historical saving:** small (above), because most past changes were data or constants.
