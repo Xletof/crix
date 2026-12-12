@@ -39,6 +39,15 @@ know what they ran".
    review. A Game scene that was never started sits at Phaser status INIT (1), which the recorder read as "being
    built". Fixed: only START, LOADING and CREATING (2–4) count as being built.
 
+7b. **The `late` workload was the fire workload.** It was added in 3faea43 as "the AUTHORED late-sector composition
+   (hangar, sector 8)" with the query `room=hangar&sector=8`. The game honours `room=` and `sector=` only together
+   with `encdbg` (`debug.js` `parseEncDebugParams`). Found by reading chain v3's step 3b: the candidate's `late`
+   cells had exactly the same GL call counts and cache hits (18015/22200) as its `fire` cells. Every `late` cell
+   before the fix measured the ordinary opening fight. Now `encdbg=1&room=hangar&sector=8` ("overlay only, no
+   forcing"); every `late` cell was re-run after the fix (`raw/w7/final-late-cells.txt`). Rule kept: a new workload
+   must show in its own output that it reached the state it names (room, sector, enemy count), not just that its
+   query was passed.
+
 ## Checks that passed on the bug (A/B against the previous build)
 
 7. **`captain-trace-sticks` v1** only stopped the step trace's fade from reaching 0. The catch removes the trace

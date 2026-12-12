@@ -53,8 +53,10 @@ export const CFG = {
 export const WORK = {
   idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' }, gfxbound: { enc: '' },
   dense: { enc: 'encdbg=swarmTide&room=hangar&sector=8' },
-  // late: the AUTHORED composition of a deep run (hangar, sector 8): no debug encounter forced (EFI-2 §9)
-  late: { enc: 'room=hangar&sector=8' },
+  // late: the AUTHORED composition of a deep run (hangar, sector 8): no debug encounter forced (EFI-2 §9). The game
+  // honours room= / sector= only with encdbg (debug.js parseEncDebugParams); `encdbg=1` is "overlay only, no forcing".
+  // Without it (3faea43 to 7c21830) this workload was silently the ordinary fire workload (failed-experiments.md).
+  late: { enc: 'encdbg=1&room=hangar&sector=8' },
   super: { enc: '' }, melee: { enc: '' }, boss: { enc: '' }, restart: { enc: '' }, soak: { enc: '' }, regen: { enc: '' },
   // cycle: the lifecycle paths a run goes through (EFI-2 W2 review): per 600 ticks, the Pause menu (open 30 ticks),
   // a terminal hack opened and failed, a room transition, a Pause-menu-style restart
