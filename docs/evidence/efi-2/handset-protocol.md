@@ -67,7 +67,7 @@ the build, the phone (`meta.ua`, `screen`, `dpr`) and the session id.
    (Android's share sheet refuses `.json`). If sharing fails, **Download JSON** saves the file.
 4. Send the files back with the one-line notes, e.g. attached to the message that gives the verdict.
 
-Verified on the deployed build in desktop Chromium, for all three arms: PERF DATA hidden in play and shown in the
+Verified on the live deployed build (`dbcaeda`, `raw/deploy/live-dbcaeda`) in desktop Chromium, for all three arms: PERF DATA hidden in play and shown in the
 Pause menu, the session stored when Pause opens, and Download JSON gives a `crix-perf/2` file carrying the build
 stamp, `meta.eng` and `gfxCache`. Share JSON needs a phone's share sheet: it was verified by the recorder lab's
 fallbacks (`tests/lab/perf-recorder-check.mjs`), not on a handset.

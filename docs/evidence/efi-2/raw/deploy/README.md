@@ -10,4 +10,8 @@ errors; it screenshots each arm in play. Desktop Chromium, software GL: it verif
 - `local-3df90ac/`: `npm run build` of `3df90ac` (application source identical to `7c21830`), served by
   `vite preview`: PASS, 17 of 17 checks on each of the three arms. Screenshots looked at: R1 shows the R1 look;
   both B2-R10 arms show the V2C presentation and the B2 HUD.
-- The live run against `https://xletof.github.io/crix/` is recorded beside it once `FRIX` is deployed.
+- `live-dbcaeda/`: the live Pages build after `FRIX` was fast-forwarded `7239efb..dbcaeda` (Pages workflow run #330,
+  `49040746518`, success, 2026-12-12 23:34 UTC). PASS, 51 of 51 checks (17 per arm); every page and every export
+  carries the build stamp `dbcaeda 12-12 23:33`; the candidate resolves `b2td, gfx, hudtext, lc31` with nothing
+  ignored and installs the gfx cache, both references resolve nothing and do not. `deploy-check-output.txt` is the
+  full output.

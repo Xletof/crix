@@ -1,0 +1,59 @@
+
+## r1: https://xletof.github.io/crix/?perf=2
+  ok    served build stamp is the deployed commit — dbcaeda 12-12 23:33
+  ok    the page received the arm's query — ?perf=2
+  ok    resolved ?eng tokens — active [], ignored []
+  ok    gfx cache activation — installed false
+  ok    PERF DATA shown on the Title
+  ok    PERF DATA hidden in play
+  ok    PERF DATA shown in the Pause menu
+  ok    opening Pause stored the session on the device — ["crix-perf-v2-index","crix-perf-v2:mxl1y1b9-1"]
+  ok    the PERF DATA panel opens
+  ok    Download JSON produced a file that parses — crix-perf-dbcaeda_12-12_23_33-mxl1y1b9-1.json
+  ok    schema crix-perf/2 — crix-perf/2
+  ok    export carries the build stamp — dbcaeda 12-12 23:33
+  ok    export meta.eng — {"requested":[],"active":[],"ignored":[],"extraParamsIgnored":false}
+  ok    export gfxCache.installed — false
+  ok    play frames recorded — 348 frames, 16.2 fps
+  ok    a run start recorded — starts 1
+  ok    no page errors
+
+## b2r10: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&perf=2
+  ok    served build stamp is the deployed commit — dbcaeda 12-12 23:33
+  ok    the page received the arm's query — ?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&perf=2
+  ok    resolved ?eng tokens — active [], ignored []
+  ok    gfx cache activation — installed false
+  ok    PERF DATA shown on the Title
+  ok    PERF DATA hidden in play
+  ok    PERF DATA shown in the Pause menu
+  ok    opening Pause stored the session on the device — ["crix-perf-v2-index","crix-perf-v2:mxl1yqo8-1"]
+  ok    the PERF DATA panel opens
+  ok    Download JSON produced a file that parses — crix-perf-dbcaeda_12-12_23_33-mxl1yqo8-1.json
+  ok    schema crix-perf/2 — crix-perf/2
+  ok    export carries the build stamp — dbcaeda 12-12 23:33
+  ok    export meta.eng — {"requested":[],"active":[],"ignored":[],"extraParamsIgnored":false}
+  ok    export gfxCache.installed — false
+  ok    play frames recorded — 406 frames, 19.3 fps
+  ok    a run start recorded — starts 1
+  ok    no page errors
+
+## candidate: https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&eng=efi2,b2td&perf=2
+  ok    served build stamp is the deployed commit — dbcaeda 12-12 23:33
+  ok    the page received the arm's query — ?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&eng=efi2,b2td&perf=2
+  ok    resolved ?eng tokens — active ["b2td","gfx","hudtext","lc31"], ignored []
+  ok    gfx cache activation — installed true
+  ok    PERF DATA shown on the Title
+  ok    PERF DATA hidden in play
+  ok    PERF DATA shown in the Pause menu
+  ok    opening Pause stored the session on the device — ["crix-perf-v2-index","crix-perf-v2:mxl1zfqr-1"]
+  ok    the PERF DATA panel opens
+  ok    Download JSON produced a file that parses — crix-perf-dbcaeda_12-12_23_33-mxl1zfqr-1.json
+  ok    schema crix-perf/2 — crix-perf/2
+  ok    export carries the build stamp — dbcaeda 12-12 23:33
+  ok    export meta.eng — {"requested":["efi2,b2td"],"active":["lc31","hudtext","gfx","b2td"],"ignored":[],"extraParamsIgnored":false}
+  ok    export gfxCache.installed — true
+  ok    play frames recorded — 401 frames, 18.9 fps
+  ok    a run start recorded — starts 1
+  ok    no page errors
+
+PASS — deployment check of https://xletof.github.io/crix/ at dbcaeda

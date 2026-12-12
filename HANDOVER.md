@@ -98,6 +98,11 @@ command, fix the line.*
     font and WebGL-restoration behaviour only; the seven test-assertion repairs and the four-tier workflow accepted
     (impact selection is an iteration aid, not a replacement for full release verification); retirement of
     `smoke-champion` deferred. Not authorized: new optimizations, gameplay changes, default promotion, B3.
+  - **Deployed (2026-12-12):** `FRIX` fast-forwarded `7239efb..dbcaeda`; Pages workflow run #330 (`49040746518`)
+    succeeded at 23:34 UTC. The live build stamp is `dbcaeda 12-12 23:33`. Application source identical to
+    `7c21830`. Deployment check on the live site: PASS, 51 of 51 (build identity, resolved `?eng` tokens, gfx-cache
+    activation, PERF DATA export) on the three handset links (`docs/evidence/efi-2/raw/deploy/`). Later commits
+    (this record) are docs only and are not deployed: `FRIX` stays at the verified `dbcaeda`.
   - **What was not done:** no default moved, no handset result claimed, B3 not started. Final application source
     `7c21830`; later commits are tests, lab and docs only.
   - **Evidence and decisions:** `docs/evidence/efi-2/README.md` (executive report), `findings.md`, `tests.md`,
