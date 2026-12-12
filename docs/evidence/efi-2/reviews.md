@@ -146,3 +146,16 @@ no browser and changed nothing.
 | 10 | NOTE. A partial map would drop suites silently. | Fixed: a universe suite with no collection record sends the selection to ALL. Self-test case. |
 | 11 | NOTE. Worker code is invisible to coverage. | Documented. `b2ThunderWorker.js` is absent from the map, so a change to it goes to ALL. |
 | 12 | NOTE. Timings of failed collections are short, and coverage is lost when a suite calls `process.exit`. | Documented. The minute figures are estimates from one collection's times. |
+
+## 8. The arcgrenade room-sweep repair (3f78bde), W5 after the integration gate
+
+The reviewer had the commit, the AB6 evidence and the source. It ran nothing and changed nothing.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | MAJOR. The repaired check lost the old one's coverage of a hazard created by or during the sweep. A residual pushed back after the splice landed in "born after" and passed. In the game the room change is synchronous, so any post-sweep hazard is a leak, and c2 cannot throw again (9 s cooldown, a 420 ms wind-up). | Fixed (20d7c3a). A hazard born after the sweep fails unless a living actor other than the two Captains under test made it. New mutant `sweep-spawns-residual`: a field owned by his own living Captain, pushed back after the splice. AB7 below. |
+| 2 | MINOR. The mutant was faithful, but the old file also failed it, so the gap went untested. One run is thin. | AB7 runs the 3f78bde version on the residual mutant (expected to escape) beside v2 and the 91cc253 file. |
+| 3 | MAJOR (evidence). The mechanism is plausible but was not observed. The 2 failures predate the diagnostic, and the 8 diagnostic runs all passed. By elimination only the wave Captain can throw, and only if he was mid-wind-up when the sweep ran. The forced throw shows tolerance, not cause. | Accepted as stated. The claim is "established by elimination and reproduced on demand, not captured in a failing run". The check now names every post-sweep hazard and its owner, so a future failure identifies itself. |
+| 4 | MINOR. The rig calls `clearHazards` directly, never `_clearRoomEntities`, so an ordering bug in the real room change is invisible. | Documented. Out of this check's scope, as before. |
+| 5 | NOTE. `wait(120)` only sets how long "born after" has to fill. | No change. |
+| 6 | NOTE. Nothing asserted that `nade2` was on the list before the sweep. | Fixed: `nade2Listed` is now a condition. |
