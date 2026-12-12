@@ -1,7 +1,7 @@
 # EFI-2 commit and candidate manifest
 
-Generated from git (`git log 91cc253..`, oldest first). The base is `91cc253`, EFI's close. The final source is
-`7c21830`: every later commit changes only `tests/`, `docs/` or the coverage map. Trust `git` over this file.
+Generated from git (`git log 91cc253..83d1358`, oldest first; the commit that adds this file comes after it). The base is `91cc253`, EFI's close. The final source is
+`7c21830`: every later commit changes only `tests/` (the coverage map included), `docs/` or `HANDOVER.md`. Trust `git` over this file.
 
 ## Candidate tokens and their commits
 
@@ -81,3 +81,41 @@ Each line gives the commit, the top-level paths it touched, and its subject.
 - `abae855` [docs] EFI-2 evidence (PARTIAL): run-all integration gate in progress (chain v3 step 14)
 - `3b3709f` [docs] EFI-2 evidence (PARTIAL): run-all integration gate in progress (chain v3 step 14)
 - `f58ba77` [docs] EFI-2 evidence: run-all integration gate on 7c21830: 45/52 (chain v3 step 14)
+- `f89d2e7` [docs] EFI-2 docs: executive report draft and commit/candidate manifest
+- `cc56432` [docs] EFI-2 evidence (PARTIAL): late cells with the fixed workload (chain v4)
+- `49f9a23` [docs] EFI-2 evidence: late cells re-run with the fixed workload: 4/4 EQUIVALENT
+- `5019954` [docs] EFI-2 evidence (PARTIAL): quiesce leftovers probe in progress (chain v4)
+- `f867014` [docs] EFI-2 evidence: the 4 constant E bullets after quiesce are the player's own B2 bolts fired during settle
+- `d4b815e` [docs,tests] EFI-2 evidence (PARTIAL): coverage collection v2 in progress (chain v4); 100% of functions located so far
+- `c58c9bf` [docs,tests] EFI-2 evidence (PARTIAL): coverage collection v2 in progress (chain v4)
+- `b214a75` [docs,tests] EFI-2 evidence (PARTIAL): coverage collection v2 in progress (chain v4)
+- `b00f754` [docs,tests] EFI-2: impact coverage map v2 (collect fix) and its validation
+- `cb9be6a` [tests] impact validate: label each historical miss (comment-only change, or code the suite never ran)
+- `7360f21` [docs,tests] EFI-2 evidence (PARTIAL): run-all failures standalone in progress (chain v5); temporary A/B fixture
+- `f8c0a86` [tests] impact select: fixes from the EFI-2 impact-accuracy review, each with a self-test case A/B'd
+- `6af0208` [docs] EFI-2 evidence (PARTIAL): run-all failures standalone (chain v5)
+- `98bbf55` [docs] EFI-2 evidence (PARTIAL): run-all failures standalone (chain v5)
+- `61d592f` [docs,tests] EFI-2: run-all failures standalone (chain v5); arcgrenade room-sweep check reports what is live
+- `9a59ee9` [docs,tests] impact validate: savings only for complete selections; which rule selected each expected suite
+- `9c2b042` [tests] impact: merge-maps.mjs; the coverage map now holds 2 runs of the same source
+- `a44056a` [docs] EFI-2 docs: impact-accuracy review (reviews.md §7) with dispositions; cb7d379 dialogue runs
+- `3e911cf` [docs] EFI-2 evidence (PARTIAL): arcgrenade room-sweep diagnostics in progress (chain v7)
+- `3f78bde` [docs,tests] EFI-2 W5: repair arcgrenade's room-sweep check (population, not what the sweep owes); A/B queued
+- `c449f00` [docs] EFI-2 evidence: the suites failing standalone fail on feaca08 and 91cc253 too
+- `13966a1` [docs] EFI-2 docs: integration gate classified in the executive report
+- `528dd8c` [HANDOVER.md] HANDOVER §0: EFI-2 delivered, awaiting HUMAN review; registers #30 and #31 updated
+- `b4dc4c5` [docs,tests] EFI-2 evidence: AB6 for the arcgrenade room-sweep repair; validation v3 on the merged map
+- `c5a12b5` [docs] EFI-2 docs: tests.md §E (impact map) and §F (four-tier workflow) with measured times; review §7 finding 3 note
+- `4359a4b` [docs] EFI-2 docs: executive report testing and review sections final; integration gate row for the room-sweep repair
+- `2d488b5` [tests] tests/README: impact selection after EFI-2 (map built, merge-maps, review fixes)
+- `a0acc3a` [docs] testing.md: population vs contract (arcgrenade), and the Vite coverage trap behind the first impact map
+- `20d7c3a` [tests] EFI-2 W5: arcgrenade room sweep v2 after review — a hazard the sweep leaves behind fails again
+- `aeb028a` [docs] EFI-2 docs: reviews.md §8 (room-sweep repair review) with dispositions
+- `ab5d624` [docs] EFI-2 evidence (PARTIAL): AB7 in progress (chain v9)
+- `00d4d52` [docs,tests] EFI-2 W5: arcgrenade room sweep v2.1 after AB7 — the sweep is read before any tick, and a post-sweep hazard passes only as a bystander's own throw
+- `a28a3f2` [docs] EFI-2 evidence (PARTIAL): AB8 in progress (chain v10)
+- `7aa14a0` [HANDOVER.md,docs] EFI-2 evidence: AB7 and AB8 for the room-sweep repair; temporary fixtures removed
+- `a0498df` [tests] EFI-2 W5: arcgrenade room sweep v2.2 — read after at least 3 game ticks, not 120 ms of wall time (review 3)
+- `888392a` [docs] EFI-2 evidence (PARTIAL): AB9 in progress (chain v11)
+- `1c68375` [docs] EFI-2 evidence: AB9 — the room-sweep repair v2.2 catches the residual mutants in the forced bystander-first order where v2 escapes; review §8b
+- `83d1358` [docs] EFI-2 docs: reviews.md §8b (review of the room-sweep repair v2.1) with dispositions
