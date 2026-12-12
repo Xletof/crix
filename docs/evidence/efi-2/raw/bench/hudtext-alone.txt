@@ -1,3 +1,13 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag eng=hudtext vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T13:11:20.876Z
+
+E fire — workload identical across all 6 runs: YES
+  render p50      2.300 → 2.400 ms (4.3%)   reps base 2.4 2.3 2.3 | cand 2.4 2.3 2.4
+  render trim90   2.260 → 2.289 ms (1.3%)
+  update p50      0.600 → 0.500 ms (-16.7%)
+  alloc MB/frame  2.421 → 2.425 (0.2%)   reps base 2.417 2.417 2.429 | cand 2.424 2.424 2.426
+  minor GC /1k frames 296.7 → 303.3; minor GC pause ms /1k frames 119.2 → 121.9; major GCs/run 0.0 → 0.0
+  frame p50       3.000 → 2.900 ms (-3.3%); trim90 2.959 → 2.890 ms (-2.3%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.55 → 0.55 (29.5 → 20.5 KB); buffer uploads 1019.6 → 1019.6 KB
+  cold start (first 60 frames) frame p50 2.067 → 2.033 ms, max 8.5 → 7.4 ms, tex uploads 75 → 15 (9345 → 8765 KB)
