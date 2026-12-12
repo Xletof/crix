@@ -98,21 +98,38 @@ Over 30 quiesced restarts, V8 growth per restart:
 | `pathing` | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
 | `vader` (the power cut) | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
 | `captain-rifle` | FAIL | PASS 3 of 3 | not needed (register #17) |
-| `arcgrenade` (room sweep) | FAIL | FAIL 1 of 5, then PASS 8 of 8 | a defective check: it counted the room's population, which the `champdbg` wave Captain changes on his own cooldown. Repaired under §7B, like the death check (`tests.md` §B) |
+| `arcgrenade` (room sweep) | FAIL | FAIL 1 of 5, then PASS 8 of 8 | a defective check: it counted the room's population, which the `champdbg` wave Captain changes on his own cooldown. Repaired under §7B like the death check (`tests.md` §B): PASS ×5, the contract mutant FAILS, a forced throw reproduces the old false failure (`raw/w5/ab6`) |
 
 The suite files of the four that fail everywhere are unchanged since both previous builds. At EFI's close,
 `pathing` passed standalone; today it fails on every build tested. Whatever changed is not in the source EFI-2 changed.
 
 ## Testing (`tests.md`)
 
-- **Repairs:** six assertions in five suites. Each repaired assertion was shown to pass on the game and fail on a mutant of its
-  contract. Two first-version repairs that a mutant escaped were found by review and fixed.
+- **Repairs:** seven assertions in five suites. Each repaired assertion was shown to pass on the game and fail on
+  a mutant of its contract.
+  - Two first-version repairs that a mutant escaped were found by review and fixed.
+  - The seventh is arcgrenade's room-sweep check, repaired after the integration gate. It counted the room's
+    population, and a forced throw after the sweep reproduces the old false failure on demand.
 - **Classified, unchanged:** four further suites.
 - **Pilot:** the restart pilot covers all 16 `smoke-restart` checks in 19 s, against 93 s.
 - **Ledger:** v4 rejects every way a re-pin could widen a frozen-file exception that the self-test tries.
-- **Impact map:** built from real coverage of the 52 run-all suites and validated on planted defects and historical
-  commits (§E, PENDING).
-- **The four-tier workflow:** §F, PENDING.
+- **Impact map (§E):**
+  - Built from 2 merged coverage runs of the 52 run-all suites; 100% of executed functions are located. The first
+    map selected everything (`failed-experiments.md` 17).
+  - Planted defects: 7 of 7 caught by coverage, mean selection 26 of 59 min.
+  - History: the 9 misses are oracle artefacts, and the saving is small because most past changes were top-level
+    data or constants.
+  - Coverage is a sample: two runs of the same source disagreed on 20% of spans, and every selection says so.
+- **The four-tier workflow (§F):**
+
+  | Tier | What it runs | Time |
+  |---|---|---|
+  | 1 | contracts | 6.9 s |
+  | 2 | sims and lab screens | 19 s to a few minutes |
+  | 3 | the selector | 0.1 s, plus the suites it selects |
+  | 4 | `npm run smoke` | 54 min |
+
+  Then the HUMAN handset verdict. Nothing was demoted; which tier gates what is the HUMAN's call.
 
 ## Reviews (`reviews.md`)
 
@@ -126,8 +143,13 @@ Independent read-only reviewers covered:
 - the impact map;
 - integrated behaviour.
 
-Every finding has a disposition. No integrated-behaviour finding was a BLOCKER or MAJOR. Earlier reviews found
-BLOCKERs and MAJORs, which were fixed before integration.
+Every finding has a disposition.
+
+- No integrated-behaviour finding was a BLOCKER or MAJOR.
+- Earlier reviews found BLOCKERs and MAJORs, which were fixed before integration.
+- The impact-map review found 3 MAJORs: one coverage run is a sample, the savings were overstated, and non-src
+  drift went unnoticed. All three were fixed with self-test cases (`reviews.md` §7).
+- The arcgrenade room-sweep repair, made after the integration gate, has its own review (`reviews.md` §8).
 
 ## What failed or was corrected (`failed-experiments.md`)
 
