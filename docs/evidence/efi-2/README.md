@@ -1,10 +1,11 @@
 # EFI-2: Integration, Performance Recovery and Engineering Readiness. Executive report
 
-**Status: a candidate for HUMAN review.**
+**Status: accepted for opt-in device evaluation (HUMAN, 2026-12-12) and deployed to `FRIX` for physical
+evaluation.** The deployed commit and the Pages run are in `HANDOVER.md` §0; the deployment check is in
+`raw/deploy/`.
 
-- Nothing was promoted to a default.
-- `FRIX` was not moved, and nothing was deployed.
-- No handset result is claimed.
+- Nothing was promoted to a default: R1 is what a link without flags plays.
+- No handset result is claimed. Physical measurements and the HUMAN verdict are pending (`handset-protocol.md`).
 - B3 was not started.
 
 The integrated candidate is opt-in: the B2-R10 link + `&eng=efi2,b2td`.
@@ -162,16 +163,17 @@ The 17 entries include:
 
 Each is kept with how it was found.
 
-## HUMAN decisions (`decisions.md`)
+## HUMAN decisions (`decisions.md`, recorded 2026-12-12)
 
-1. Review the candidate on a handset (`handset-protocol.md`: iPhone 12 and Galaxy A08, ABBA order). Moving `FRIX`
-   is the HUMAN's decision.
-2. Whether the candidate carries `b2td`.
-3. Confirm or reject the widened HUD.js exception.
-4. Any default promotion. None is proposed before a handset verdict.
-5. Retire `smoke-champion`.
-6. The arcgrenade death-sweep repair, listed for visibility.
-7. Which tier gates what.
+- Accepted for opt-in device evaluation: `gfx`, `hudtext`, `lc31` and the separate `b2td` correction. Deployed to
+  `FRIX` for physical evaluation; not promoted.
+- The widened HUD.js exception: accepted for its reviewed font and WebGL-restoration behaviour only.
+- The seven test-assertion repairs and the four-tier workflow: accepted. Impact selection is an iteration aid, not a
+  replacement for full release verification.
+- The official full-suite result stays 45/52 with its classification; the later arcgrenade repair is validated
+  separately. No blanket green.
+- Retirement of `smoke-champion`: deferred. Default promotion: not authorized.
+- Pending: the handset measurements and the HUMAN verdict.
 
 ## Measured vs hypothesis
 

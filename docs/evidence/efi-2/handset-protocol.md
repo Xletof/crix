@@ -1,13 +1,15 @@
 # EFI-2 handset protocol: iPhone 12 and Galaxy A08
 
-**Prospective.** These links work once `FRIX` carries the EFI-2 build. Moving `FRIX` waits for HUMAN review (brief:
-"Moving FRIX or deploying the integrated candidate before HUMAN review" is not authorized). The live `FRIX` today
-is EFI's 7239efb: it has neither the `efi2` package nor recorder v2.
+**Deployed for physical evaluation** (HUMAN, EFI-2 deployment brief, 2026-12-12). `FRIX` carries the EFI-2 build;
+the deployed commit and the Pages run are recorded in `HANDOVER.md` §0. The build stamp at the Title's bottom right,
+and `meta.build` in every export, name the commit. Nothing is a default: R1 is what a link without flags plays.
 
 ## What is being compared
 
-The candidate must look, sound and play exactly like the B2-R10 reference; that is the lab's finding, on three
-judges (state, GL stream, pixels). The handset question is whether it runs better on a phone, and whether anything
+The candidate must look, sound and play exactly like the B2-R10 reference. The lab's finding: `gfx` alone matches
+the reference on all three judges, the measured GL stream included. The combined candidate matches it on state and
+on sampled pixels; its GL stream differs on purpose, because `hudtext` removes redundant texture uploads (the hp
+readout re-uploaded identical pixels every frame). The handset question is whether it runs better on a phone, and whether anything
 differs that the lab cannot see. A visible, audible or felt difference is a defect in the candidate: report it.
 Approval is the HUMAN's verdict, never a figure in the files.
 
@@ -46,8 +48,29 @@ The session is also kept on the phone (newest 4). PERF DATA on the Title or in t
 
 ## Order (ABBA, so warm-up and heat fall on both arms alike)
 
-Per phone: R1 · B2-R10 · candidate · candidate · B2-R10 · B2-R10 · candidate · candidate · B2-R10 · R1
-(10 sessions, about 45 minutes). With less time: B2-R10 · candidate · candidate · B2-R10.
+**Short protocol (about 20 minutes per phone):** B2-R10 · candidate · candidate · B2-R10. Four sessions, each as
+above. This is the minimum that gives a comparison: the two arms share the phone's warm-up and heat equally.
+
+**Complete protocol (about 45 minutes per phone):** R1 · B2-R10 · candidate · candidate · B2-R10 · B2-R10 ·
+candidate · candidate · B2-R10 · R1. Ten sessions; R1 at both ends gives the production default as context.
+
+Run either on each phone. Name nothing in the game: the export already carries the arm (`meta.flags`, `meta.eng`),
+the build, the phone (`meta.ua`, `screen`, `dpr`) and the session id.
+
+## Exporting the JSON
+
+1. Outside play: open the Pause menu (the button at the top right) or return to the Title. A **PERF DATA** button
+   appears at the top left. It is hidden during play.
+2. Press it. The panel shows the session's summary and, on top, **Share JSON**, **Download JSON**, Copy JSON and
+   Close. The four most recent sessions are kept on the phone and can be picked there.
+3. **Share JSON** opens the phone's share sheet. iPhone: a `.json` file. Android: the same JSON as a `.json.txt`
+   (Android's share sheet refuses `.json`). If sharing fails, **Download JSON** saves the file.
+4. Send the files back with the one-line notes, e.g. attached to the message that gives the verdict.
+
+Verified on the deployed build in desktop Chromium, for all three arms: PERF DATA hidden in play and shown in the
+Pause menu, the session stored when Pause opens, and Download JSON gives a `crix-perf/2` file carrying the build
+stamp, `meta.eng` and `gfxCache`. Share JSON needs a phone's share sheet: it was verified by the recorder lab's
+fallbacks (`tests/lab/perf-recorder-check.mjs`), not on a handset.
 
 ## What the files contain and do not contain
 

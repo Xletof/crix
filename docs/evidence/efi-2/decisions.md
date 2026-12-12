@@ -1,8 +1,27 @@
 # EFI-2: HUMAN decisions, frozen-file exceptions and risks
 
-Nothing here has been decided. EFI-2 moved no default and did not touch `FRIX`. It claims no handset result.
+EFI-2 moved no default. The HUMAN decisions of 2026-12-12 are recorded below, each with its exact scope. No handset
+result is claimed: physical measurements and the HUMAN verdict are pending.
 
-## HUMAN decisions requested
+## HUMAN decisions recorded (EFI-2 deployment brief, 2026-12-12)
+
+- **Opt-in device evaluation: ACCEPTED.** The independent review accepts EFI-2 for opt-in device evaluation,
+  including `gfx`, `hudtext`, `lc31` and the separately identified `b2td` correction. The existing opt-in candidate
+  is deployed to `FRIX` for physical evaluation (`handset-protocol.md`). This is not a promotion: R1 remains the
+  default, and no `?eng` token is on unless the link names it.
+- **HUD.js widened exception: ACCEPTED** for its reviewed font and WebGL-restoration behaviour only (decision 3
+  below; recorded in `tests/scope-authorizations.json`). Not general permission to modify HUD.js.
+- **Test-assertion repairs: ACCEPTED** (all seven, `tests.md` §B).
+- **Four-tier verification workflow: ACCEPTED.** Impact selection remains an iteration aid, not a replacement for
+  full release verification.
+- **The official full-suite result stays 45/52** with its classification (`README.md` §Integration gate). The later
+  arcgrenade room-sweep repair is validated separately (`tests.md` §B, AB7–AB9). No blanket green is claimed.
+- **Retirement of `smoke-champion`: DEFERRED.**
+- **Promotion of any candidate to a default: NOT AUTHORIZED.** It waits for the handset results and the HUMAN
+  verdict.
+- Not authorized: new optimizations, gameplay changes, default promotion, B3.
+
+## HUMAN decisions requested at EFI-2's close (answered above)
 
 1. **Review the integrated candidate on a handset** (`handset-protocol.md`). Moving `FRIX` to a build that carries
    EFI-2 is the HUMAN's call, because the brief forbids moving it before HUMAN review. Until then the protocol's
@@ -38,7 +57,7 @@ Nothing here has been decided. EFI-2 moved no default and did not touch `FRIX`. 
 |---|---|---|---|
 | `src/scenes/GameScene.js` | `lc31` | brief §1 (accepted EFI candidate) | shipped code path |
 | `src/systems/juice.js` | `lc31` | brief §1 | shipped code path |
-| `src/systems/HUD.js` | `lc31`, `hudtext` | brief §1, §4 (widened: decision 3) | shipped code path |
+| `src/systems/HUD.js` | `lc31`, `hudtext` | brief §1, §4 (widened: decision 3, HUMAN-accepted 2026-12-12 for the reviewed font and WebGL-restoration behaviour only) | shipped code path |
 | `src/systems/b2Flagship.js` | `b2td` | brief, B2 clause: "a separately identified exception … with its own commit and evidence" | shipped code path; NEVER_PIN exception, listed on every ledger run |
 
 Flag-off equivalence: every candidate file is identical in behaviour with no `?eng` and no `?perf`. This was shown on
