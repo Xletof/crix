@@ -1,0 +1,23 @@
+{
+  "suite": "/home/user/crix/tests/smoke-champion-placement.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "champion-slot-early",
+      "srcHash": "9c99557003d5",
+      "code": 1,
+      "secs": 152,
+      "fails": [
+        "FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored",
+        "FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded,captain,shooter,shielded,shooter,shielded,shielded,shielded",
+        "FAIL  every other event is the SAME event, in the same order — no hidden reroll",
+        "FAIL  the shields still lead — VANGUARD opens as VANGUARD — shielded,captain,shooter",
+        "FAIL  the wave drains through the real spawner",
+        "FAIL  WAVE CLEAR WAITS FOR HIM — every ordinary enemy dead, Captain alive, wave still clearing — spawning",
+        "FAIL  the opposed shooters still open CROSSFIRE — shooter,captain,shooter",
+        "FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled"
+      ],
+      "last": "FAIL: 8 of 62 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; EXACTLY ONE Captain token, in his authored lead sl"
+    }
+  ]
+}

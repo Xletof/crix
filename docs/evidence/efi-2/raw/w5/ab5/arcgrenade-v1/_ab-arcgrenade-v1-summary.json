@@ -1,0 +1,14 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-v1.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "captain-death-orphan",
+      "srcHash": "d9f5520ae084",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

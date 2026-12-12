@@ -1,0 +1,41 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captain-closeout.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "nade-tick-half",
+      "srcHash": "0b528ea52d77",
+      "code": 1,
+      "secs": 97,
+      "fails": [
+        "FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {\"hitT\":170,\"removed\":23,\"hp"
+      ],
+      "last": "FAIL: 1 of 61 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-trace-sticks",
+      "srcHash": "805747b31d07",
+      "code": 1,
+      "secs": 100,
+      "fails": [
+        "FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {\"first\":[0,1,2],\"at60\":3}",
+        "FAIL  precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen being made — {\"",
+        "FAIL  after the step no step FX is left, and his body and speed are untouched — {\"fx\":6,\"fx0\":0,\"ringA\":1,\"allFx\":6,\"ended\":false,\"playerAliveAll\":tru"
+      ],
+      "last": "FAIL: 3 of 61 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step; precondition: the pla"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-hint-sticks",
+      "srcHash": "45180d2f2799",
+      "code": 1,
+      "secs": 102,
+      "fails": [
+        "FAIL  precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen being made — {\"",
+        "FAIL  after the step no step FX is left, and his body and speed are untouched — {\"fx\":3,\"fx0\":0,\"ringA\":1,\"allFx\":3,\"ended\":false,\"playerAliveAll\":tru"
+      ],
+      "last": "FAIL: 2 of 61 checks failed: precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen be"
+    }
+  ]
+}

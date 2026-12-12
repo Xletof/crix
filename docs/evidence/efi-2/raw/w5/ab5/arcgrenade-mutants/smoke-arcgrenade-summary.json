@@ -1,0 +1,40 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "captain-keeps-field",
+      "srcHash": "c88f94eff511",
+      "code": 1,
+      "secs": 76,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — his grenade STILL LIVE, 1 live hazards still owned by him, 0 made at his death owned by no liv",
+        "FAIL  and ONLY his: another Captain's live field survives that death — {\"bothThrew\":true,\"victimFieldDead\":false,\"bystanderFieldLive\":true,\"pop\":3}"
+      ],
+      "last": "FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; and ONLY his: another Captain's live field survives that death"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-sweeps-all",
+      "srcHash": "f73f568d6a58",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  and ONLY his: another Captain's live field survives that death — {\"bothThrew\":true,\"victimFieldDead\":true,\"bystanderFieldLive\":false,\"pop\":0}"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: and ONLY his: another Captain's live field survives that death"
+    },
+    {
+      "rep": 1,
+      "mutant": "captain-death-orphan",
+      "srcHash": "d9f5520ae084",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — his grenade destroyed, 0 live hazards still owned by him, 1 made at his death owned by no livi",
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards"
+      ],
+      "last": "FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}

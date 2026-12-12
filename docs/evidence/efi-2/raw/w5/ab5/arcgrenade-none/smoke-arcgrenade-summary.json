@@ -1,0 +1,32 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 80,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 2,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 76,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 3,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 76,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

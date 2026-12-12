@@ -1,0 +1,50 @@
+{
+  "suite": "/home/user/crix/tests/smoke-champion-placement.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 140,
+      "fails": [],
+      "last": "PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle"
+    },
+    {
+      "rep": 2,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 139,
+      "fails": [],
+      "last": "PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle"
+    },
+    {
+      "rep": 3,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 138,
+      "fails": [],
+      "last": "PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle"
+    },
+    {
+      "rep": 4,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 138,
+      "fails": [],
+      "last": "PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle"
+    },
+    {
+      "rep": 5,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 138,
+      "fails": [],
+      "last": "PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+##### --suite=tests/smoke-captain-closeout.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/closeout-none
+rep 1 none                   rc=0 97s PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 2 none                   rc=0 98s PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 3 none                   rc=0 95s PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 4 none                   rc=0 96s PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+rep 5 none                   rc=0 95s PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### --suite=tests/smoke-captain-closeout.mjs --mutants=nade-tick-half,captain-trace-sticks,captain-hint-sticks --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/closeout-mutants
+rep 1 nade-tick-half         rc=1 97s FAIL: 1 of 61 checks failed: a damage tick makes the source react — and the tick itself is exactly the authored damage o
+      FAIL  a damage tick makes the source react — and the tick itself is exactly the authored damage on the authored cadence — {"hitT":170,"removed":23,"hp
+rep 1 captain-trace-sticks   rc=1 100s FAIL: 3 of 61 checks failed: the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, no
+      FAIL  the catch belongs to the body — oldest trace gone as it lands, at most one left 60ms in, none after the step — {"first":[0,1,2],"at60":3}
+      FAIL  precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen being made — {"
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":6,"fx0":0,"ringA":1,"allFx":6,"ended":false,"playerAliveAll":tru
+rep 1 captain-hint-sticks    rc=1 102s FAIL: 2 of 61 checks failed: precondition: the player was alive on every stepped frame, the step ended by itself inside 
+      FAIL  precondition: the player was alive on every stepped frame, the step ended by itself inside the budget, and its objects were seen being made — {"
+      FAIL  after the step no step FX is left, and his body and speed are untouched — {"fx":3,"fx0":0,"ringA":1,"allFx":3,"ended":false,"playerAliveAll":tru
+##### --suite=tests/_ab-closeout-v1.mjs --mutants=captain-hint-sticks --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/closeout-v1
+rep 1 captain-hint-sticks    rc=0 99s PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/arcgrenade-none
+rep 1 none                   rc=0 80s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=captain-keeps-field,captain-sweeps-all,captain-death-orphan --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/arcgrenade-mutants
+rep 1 captain-keeps-field    rc=1 76s FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; and ONLY his: another Captain's live field
+      FAIL  the Captain's death takes his own field with it — his grenade STILL LIVE, 1 live hazards still owned by him, 0 made at his death owned by no liv
+      FAIL  and ONLY his: another Captain's live field survives that death — {"bothThrew":true,"victimFieldDead":false,"bystanderFieldLive":true,"pop":3}
+rep 1 captain-sweeps-all     rc=1 75s FAIL: 1 of 17 checks failed: and ONLY his: another Captain's live field survives that death
+      FAIL  and ONLY his: another Captain's live field survives that death — {"bothThrew":true,"victimFieldDead":true,"bystanderFieldLive":false,"pop":0}
+rep 1 captain-death-orphan   rc=1 75s FAIL: 2 of 17 checks failed: the Captain's death takes his own field with it; a room change sweeps it — it is on the haz
+      FAIL  the Captain's death takes his own field with it — his grenade destroyed, 0 live hazards still owned by him, 1 made at his death owned by no livi
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards
+##### --suite=tests/_ab-arcgrenade-v1.mjs --mutants=captain-death-orphan --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/arcgrenade-v1
+rep 1 captain-death-orphan   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### --suite=tests/smoke-champion-placement.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/placement-none
+rep 1 none                   rc=0 140s PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+rep 2 none                   rc=0 139s PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+rep 3 none                   rc=0 138s PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+rep 4 none                   rc=0 138s PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+rep 5 none                   rc=0 138s PASS: 62 checks — the Captain is placed by authorship, consumes budget, and lives the real wave lifecycle
+##### --suite=tests/smoke-champion-placement.mjs --mutants=champion-slot-early --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/placement-mutant
+rep 1 champion-slot-early    rc=1 152s FAIL: 8 of 62 checks failed: the lead AHEAD of his slot is untouched — the archetype still opens as authored; EXACTLY ON
+      FAIL  the lead AHEAD of his slot is untouched — the archetype still opens as authored
+      FAIL  EXACTLY ONE Captain token, in his authored lead slot — shielded,captain,shooter,shielded,shooter,shielded,shielded,shielded
+      FAIL  every other event is the SAME event, in the same order — no hidden reroll
+      FAIL  the shields still lead — VANGUARD opens as VANGUARD — shielded,captain,shooter
+      FAIL  the wave drains through the real spawner
+      FAIL  WAVE CLEAR WAITS FOR HIM — every ordinary enemy dead, Captain alive, wave still clearing — spawning
+      FAIL  the opposed shooters still open CROSSFIRE — shooter,captain,shooter
+      FAIL  and a DIFFERENT seed still places him in the same cell, slot and budget — placement is authored, not rolled
+##### --suite=tests/smoke-captel.mjs --mutants=none --reps=4 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab5/captel-none
+rep 1 none                   rc=0 113s PASS: 23 checks — the instrument observes, reconciles, and changes nothing
+rep 2 none                   rc=0 112s PASS: 23 checks — the instrument observes, reconciles, and changes nothing
+rep 3 none                   rc=0 113s PASS: 23 checks — the instrument observes, reconciles, and changes nothing
+rep 4 none                   rc=0 113s PASS: 23 checks — the instrument observes, reconciles, and changes nothing
+AB5-DONE

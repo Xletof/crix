@@ -1,0 +1,14 @@
+{
+  "suite": "/home/user/crix/tests/_ab-closeout-v1.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "captain-hint-sticks",
+      "srcHash": "45180d2f2799",
+      "code": 0,
+      "secs": 99,
+      "fails": [],
+      "last": "PASS: 60 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    }
+  ]
+}

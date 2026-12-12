@@ -1,0 +1,50 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captain-closeout.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 97,
+      "fails": [],
+      "last": "PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 2,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 98,
+      "fails": [],
+      "last": "PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 3,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 95,
+      "fails": [],
+      "last": "PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 4,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 96,
+      "fails": [],
+      "last": "PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    },
+    {
+      "rep": 5,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 95,
+      "fails": [],
+      "last": "PASS: 61 checks — hard geometry, a device with a middle, and a promise that dies when it is kept"
+    }
+  ]
+}

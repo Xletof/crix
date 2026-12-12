@@ -1,0 +1,41 @@
+{
+  "suite": "/home/user/crix/tests/smoke-captel.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 113,
+      "fails": [],
+      "last": "PASS: 23 checks — the instrument observes, reconciles, and changes nothing"
+    },
+    {
+      "rep": 2,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 112,
+      "fails": [],
+      "last": "PASS: 23 checks — the instrument observes, reconciles, and changes nothing"
+    },
+    {
+      "rep": 3,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 113,
+      "fails": [],
+      "last": "PASS: 23 checks — the instrument observes, reconciles, and changes nothing"
+    },
+    {
+      "rep": 4,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 113,
+      "fails": [],
+      "last": "PASS: 23 checks — the instrument observes, reconciles, and changes nothing"
+    }
+  ]
+}
