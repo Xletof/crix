@@ -98,7 +98,7 @@ Over 30 quiesced restarts, V8 growth per restart:
 | `pathing` | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
 | `vader` (the power cut) | FAIL | FAIL 3 of 3 | FAIL 3 of 3 on both |
 | `captain-rifle` | FAIL | PASS 3 of 3 | not needed (register #17) |
-| `arcgrenade` (room sweep) | FAIL | FAIL 1 of 5, then PASS 8 of 8 | a defective check: it counted the room's population, which the `champdbg` wave Captain changes on his own cooldown. Repaired under §7B like the death check (`tests.md` §B): PASS ×5, the contract mutant FAILS, a forced throw reproduces the old false failure (`raw/w5/ab6`) |
+| `arcgrenade` (room sweep) | FAIL | FAIL 1 of 5, then PASS 8 of 8 | a defective check: it counted the room's population, which the `champdbg` wave Captain changes on his own cooldown. Repaired under §7B like the death check (`tests.md` §B). v2.1, after review §8 and AB7: PASS ×5, all three contract mutants FAIL, a forced legitimate throw passes where the old count reads 1 (`raw/w5/ab8`) |
 
 The suite files of the four that fail everywhere are unchanged since both previous builds. At EFI's close,
 `pathing` passed standalone; today it fails on every build tested. Whatever changed is not in the source EFI-2 changed.
@@ -109,7 +109,8 @@ The suite files of the four that fail everywhere are unchanged since both previo
   a mutant of its contract.
   - Two first-version repairs that a mutant escaped were found by review and fixed.
   - The seventh is arcgrenade's room-sweep check, repaired after the integration gate. It counted the room's
-    population, and a forced throw after the sweep reproduces the old false failure on demand.
+    population, and a forced throw after the sweep reproduces the old false failure on demand. Its first two
+    repairs each let a residual made by the sweep pass (review §8, AB7); v2.1 catches all three contract mutants.
 - **Classified, unchanged:** four further suites.
 - **Pilot:** the restart pilot covers all 16 `smoke-restart` checks in 19 s, against 93 s.
 - **Ledger:** v4 rejects every way a re-pin could widen a frozen-file exception that the self-test tries.

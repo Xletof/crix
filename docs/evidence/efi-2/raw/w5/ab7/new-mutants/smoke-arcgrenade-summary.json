@@ -1,0 +1,25 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-skips-nades",
+      "srcHash": "d19096075da3",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and STILL LIVE; 1 of 1 hazards live before the sweep"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    },
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 0,
+      "secs": 76,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

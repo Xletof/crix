@@ -110,7 +110,7 @@ command, fix the line.*
       restart.
   - **Testing (register #30):**
     - Repairs: six assertions in five suites repaired with mutant A/B, plus arcgrenade's room-sweep check
-      (2026-12-12).
+      (2026-12-12; v2.1 after review and AB7/AB8, `tests.md` §B).
     - Ledger v4: a re-pin cannot widen a frozen-file exception.
     - Impact map: built from 2 merged coverage runs of the 52 run-all suites and validated (`tests.md` §E; one run
       was shown to be a sample: 20% of spans differ between runs).

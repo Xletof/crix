@@ -324,7 +324,12 @@ internally consistent. Not changed (they are gates for frozen systems); listed h
   a Captain's death, and again after `clearHazards`. On `?champdbg=1` an injected wave Captain throws on his own
   cooldown, so a correct game failed whenever his new grenade landed in the window (both checks repaired in EFI-2).
   - The death check asks: is HIS field gone?
-  - The sweep check asks: is everything that was live before the sweep dead after it?
+  - The sweep check asks: is everything that was live before the sweep dead after it, is the list empty the
+    instant the synchronous sweep returns (read before any tick, so no actor can have added to it), and is every
+    hazard born later a living bystander's own current throw (`owner._nade === h`)?
+  - An ownership exemption is itself a hole: "owned by a living actor" let a residual that copied a bystander's
+    owner pass, and it was caught only on runs where the list happened to put the bystander's field first. A
+    mutant whose effect depends on list order needs the hard order exercised, not just one run.
 
 ## Coverage of a Vite dev server: what V8 reports is not the committed file (EFI-2, 2026-12-12)
 

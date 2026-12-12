@@ -1,0 +1,17 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-defers-residual",
+      "srcHash": "43d9adeeb4e0",
+      "code": 1,
+      "secs": 74,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — 1 live hazards after he died",
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards"
+      ],
+      "last": "FAIL: 2 of 16 checks failed: the Captain's death takes his own field with it; a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}

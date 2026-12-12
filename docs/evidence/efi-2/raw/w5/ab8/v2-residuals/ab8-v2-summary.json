@@ -1,0 +1,27 @@
+{
+  "suite": "/tmp/claude-0/s/070818585972/scratchpad/ab8-v2.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 of 1 hazards live before the sweep surv"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    },
+    {
+      "rep": 1,
+      "mutant": "sweep-defers-residual",
+      "srcHash": "43d9adeeb4e0",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 of 1 hazards live before the sweep surv"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}

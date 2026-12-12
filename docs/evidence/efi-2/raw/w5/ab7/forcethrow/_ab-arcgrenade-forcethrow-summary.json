@@ -1,0 +1,23 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-forcethrow.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 2,
+      "mutant": "none",
+      "srcHash": "6f4e0c4455bc",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

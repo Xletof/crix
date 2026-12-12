@@ -97,6 +97,21 @@ know what they ran".
       conservative.
     - **Result:** the map was re-collected and validated (`raw/w6/collect.txt`, `validate.txt`; `tests.md` §E).
 
+18. **The room-sweep repair v2 passed the mutant written to catch it.** Review §8 found that v1 (3f78bde) let a
+    hazard made by the sweep pass as "born after". v2 (20d7c3a) failed such a hazard unless a living actor other
+    than the two Captains under test owned it, and a new mutant, `sweep-spawns-residual`, pushed back a copy of
+    the first listed grenade after the sweep. In AB7 v2 PASSED that mutant.
+    - **Cause:** the copy keeps the first listed grenade's owner. When the `champdbg` wave Captain has a field down
+      at the sweep, that is often his, so the residual names a living bystander and the exemption let it through.
+      When only c2's field is listed, it names c2 and v2 catches it (AB8: v2 FAILS the same mutant). v2's catch
+      depended on list order.
+    - **Fix (00d4d52, v2.1):** the list is read synchronously as `clearHazards` returns, before any tick, so
+      anything live there was left or made by the sweep whoever owns it. A hazard born later passes only as its
+      living owner's current throw (`owner._nade === h`). A third mutant, `sweep-defers-residual`, makes the
+      residual one tick later and tests that rule alone.
+    - **Result (AB8):** v2.1 PASS ×5 on the game, FAILS all three mutants (each run with the wave Captain's field
+      listed, the hard order), and PASSES a forced legitimate throw ×2 (`raw/w5/ab7`, `raw/w5/ab8`).
+
 ## Equivalent mutants (declared, never counted as coverage)
 
 - `gfx-negzero`: signed zero is equivalent in Phaser 3.90; the reasoning is in `src-mutants.mjs`.

@@ -1,0 +1,16 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 1,
+      "secs": 74,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards"
+      ],
+      "last": "FAIL: 1 of 16 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}

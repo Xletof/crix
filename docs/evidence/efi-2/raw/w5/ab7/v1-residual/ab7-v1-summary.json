@@ -1,0 +1,14 @@
+{
+  "suite": "/tmp/claude-0/s/070818585972/scratchpad/ab7-v1.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}
