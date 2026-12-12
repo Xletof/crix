@@ -3,10 +3,10 @@
   "commit": "50199549fe3c458988434c956d9cdf00ea4259eb",
   "universe": "run-all",
   "n": 52,
-  "runs": 1,
-  "fullSecs": 3457
+  "runs": 2,
+  "fullSecs": 3528
  },
- "at": "2026-12-12T17:20:54.118Z",
+ "at": "2026-12-12T18:02:10.013Z",
  "rows": [
   {
    "name": "nade-tick-half",
@@ -22,10 +22,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 13,
+   "selected": 14,
    "universe": 52,
-   "secsSelected": 1348,
-   "secsFull": 3457,
+   "secsSelected": 1533,
+   "secsFull": 3528,
    "reasons": {
     "smoke-captain-closeout": [
      "reads src/systems/Hazard.js as source text",
@@ -47,10 +47,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 14,
+   "selected": 15,
    "universe": 52,
-   "secsSelected": 1473,
-   "secsFull": 3457,
+   "secsSelected": 1660,
+   "secsFull": 3528,
    "reasons": {
     "smoke-captain-closeout": [
      "reads src/entities/ShockCaptain.js as source text",
@@ -74,10 +74,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 15,
+   "selected": 16,
    "universe": 52,
-   "secsSelected": 1508,
-   "secsFull": 3457,
+   "secsSelected": 1696,
+   "secsFull": 3528,
    "reasons": {
     "smoke-captain-visual": [
      "contract owner: Shock Captain (src/entities/ShockCaptain.js)",
@@ -101,8 +101,8 @@
    "fallbacks": [],
    "selected": 13,
    "universe": 52,
-   "secsSelected": 1329,
-   "secsFull": 3457,
+   "secsSelected": 1365,
+   "secsFull": 3528,
    "reasons": {
     "smoke-champion-placement": [
      "reads src/data/encounters.js as source text",
@@ -124,10 +124,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 12,
+   "selected": 13,
    "universe": 52,
-   "secsSelected": 1245,
-   "secsFull": 3457,
+   "secsSelected": 1430,
+   "secsFull": 3528,
    "reasons": {
     "smoke-captel": [
      "contract owner: Shock Captain (src/systems/CaptainTelemetry.js)",
@@ -150,10 +150,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 15,
+   "selected": 16,
    "universe": 52,
-   "secsSelected": 1508,
-   "secsFull": 3457,
+   "secsSelected": 1696,
+   "secsFull": 3528,
    "reasons": {
     "smoke-arcgrenade": [
      "executed the function containing src/entities/ShockCaptain.js:2298"
@@ -174,10 +174,10 @@
    "missed": [],
    "all": false,
    "fallbacks": [],
-   "selected": 15,
+   "selected": 16,
    "universe": 52,
-   "secsSelected": 1508,
-   "secsFull": 3457,
+   "secsSelected": 1696,
+   "secsFull": 3528,
    "reasons": {
     "smoke-arcgrenade": [
      "executed the function containing src/entities/ShockCaptain.js:2298"
@@ -207,8 +207,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-champion-placement": [
      "reads src/data/encounters.js as source text",
@@ -247,8 +247,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-captain-rifle": [
      "reads src/config.js as source text",
@@ -280,8 +280,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-camera": [
      "reads src/config.js as source text",
@@ -316,8 +316,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-detention": [
      "reads src/data/rooms.js as source text",
@@ -354,8 +354,8 @@
    "fallbacks": [],
    "selected": 25,
    "universe": 52,
-   "secsSelected": 1949,
-   "secsFull": 3457,
+   "secsSelected": 2002,
+   "secsFull": 3528,
    "reasons": {
     "smoke-junction": [
      "reads src/data/rooms.js as source text",
@@ -386,8 +386,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-arena": [
      "reads src/data/rooms.js as source text",
@@ -424,8 +424,8 @@
    "fallbacks": [],
    "selected": 51,
    "universe": 52,
-   "secsSelected": 3444,
-   "secsFull": 3457,
+   "secsSelected": 3515,
+   "secsFull": 3528,
    "reasons": {
     "smoke-deflect": [
      "reads src/entities/Boss.js as source text",
@@ -456,8 +456,8 @@
    "fallbacks": [],
    "selected": 51,
    "universe": 52,
-   "secsSelected": 3444,
-   "secsFull": 3457,
+   "secsSelected": 3515,
+   "secsFull": 3528,
    "reasons": {
     "smoke-readability": [
      "executed the function containing src/scenes/GameScene.js:2947"
@@ -487,8 +487,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-vader": [
      "contract owner: Vader (src/entities/Boss.js)",
@@ -512,10 +512,10 @@
    ],
    "all": false,
    "fallbacks": [],
-   "selected": 7,
+   "selected": 8,
    "universe": 52,
-   "secsSelected": 384,
-   "secsFull": 3457,
+   "secsSelected": 558,
+   "secsFull": 3528,
    "reasons": {},
    "commentOnly": false
   },
@@ -537,8 +537,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-title": [
      "executed the function containing src/scenes/TitleScene.js:110",
@@ -569,8 +569,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-progress": [
      "reads src/data/upgrades.js as source text",
@@ -600,8 +600,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {
     "smoke-music-tiers": [
      "executed the function containing src/scenes/GameScene.js:5706",
@@ -633,8 +633,8 @@
    ],
    "selected": 52,
    "universe": 52,
-   "secsSelected": 3457,
-   "secsFull": 3457,
+   "secsSelected": 3528,
+   "secsFull": 3528,
    "reasons": {},
    "commentOnly": false
   },
@@ -666,10 +666,10 @@
    ],
    "all": false,
    "fallbacks": [],
-   "selected": 4,
+   "selected": 5,
    "universe": 52,
-   "secsSelected": 283,
-   "secsFull": 3457,
+   "secsSelected": 453,
+   "secsFull": 3528,
    "reasons": {},
    "commentOnly": true
   }

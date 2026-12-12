@@ -1,0 +1,18 @@
+{
+  "suite": "/home/user/crix/tests/_ab-arcgrenade-old.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-skips-nades",
+      "srcHash": "d19096075da3",
+      "code": 1,
+      "secs": 77,
+      "fails": [
+        "FAIL  the Captain's death takes his own field with it — 1 live hazards after he died",
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — 2 live hazards after clearHazards",
+        "FAIL  the movement penalty cannot leak — it is reset every frame by the consumer — _envDrag 0.62"
+      ],
+      "last": "FAIL: 3 of 16 checks failed: the Captain's death takes his own field with it; a room change sweeps it — it is on the hazard list, not a private object; the move"
+    }
+  ]
+}

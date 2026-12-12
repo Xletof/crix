@@ -1,0 +1,16 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-skips-nades",
+      "srcHash": "d19096075da3",
+      "code": 1,
+      "secs": 82,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field STILL LIVE; 1 of 1 hazards live before the sweep survived i"
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}
