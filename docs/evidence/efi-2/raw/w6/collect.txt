@@ -47,4 +47,10 @@ smoke-pathing                … FAIL  11s  pages 1  functions 762 (100% located
 smoke-progress               … PASS  17s  pages 1  functions 941 (100% located in HEAD; 105 module bodies, 0 unlocated)
 smoke-readability            … PASS  105s  pages 1  functions 1083 (100% located in HEAD; 105 module bodies, 0 unlocated)
 smoke-rng                    … PASS  28s  pages 1  functions 830 (100% located in HEAD; 105 module bodies, 0 unlocated)
-smoke-restart                … 
+smoke-restart                … PASS  98s  pages 1  functions 854 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-score                  … PASS  19s  pages 1  functions 856 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-title                  … PASS  13s  pages 1  functions 461 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-vader                  … FAIL  83s  pages 1  functions 1262 (100% located in HEAD; 105 module bodies, 0 unlocated)
+
+48/52 suites exited 0 under coverage — not 0: smoke-boss-moves, smoke-vanguard-front, smoke-pathing, smoke-vader
+functions executed: 47488, located in HEAD's files: 47488 (100.0%). Map: tests/impact/coverage-map.json

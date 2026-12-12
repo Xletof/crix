@@ -1,0 +1,665 @@
+{
+ "map": {
+  "commit": "50199549fe3c458988434c956d9cdf00ea4259eb",
+  "universe": "run-all",
+  "n": 52,
+  "runs": 1,
+  "fullSecs": 3457
+ },
+ "at": "2026-12-12T16:49:17.533Z",
+ "rows": [
+  {
+   "name": "nade-tick-half",
+   "kind": "planted",
+   "note": "raw/w5/ab4 (repaired file, 3 reps none PASS)",
+   "expect": [
+    "smoke-captain-closeout"
+   ],
+   "byEvidence": [
+    "smoke-captain-closeout"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 13,
+   "universe": 52,
+   "secsSelected": 1348,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-captain-closeout": [
+     "reads src/systems/Hazard.js as source text",
+     "executed the function containing src/systems/Hazard.js:654"
+    ]
+   }
+  },
+  {
+   "name": "captain-trace-sticks",
+   "kind": "planted",
+   "note": "raw/w5/ab4",
+   "expect": [
+    "smoke-captain-closeout"
+   ],
+   "byEvidence": [
+    "smoke-captain-closeout"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 14,
+   "universe": 52,
+   "secsSelected": 1473,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-captain-closeout": [
+     "reads src/entities/ShockCaptain.js as source text",
+     "contract owner: Shock Captain (src/entities/ShockCaptain.js)",
+     "executed the function containing src/entities/ShockCaptain.js:1465",
+     "executed the function containing src/entities/ShockCaptain.js:1465"
+    ]
+   }
+  },
+  {
+   "name": "captain-swap-restart",
+   "kind": "planted",
+   "note": "raw/w5/ab1",
+   "expect": [
+    "smoke-captain-visual"
+   ],
+   "byEvidence": [
+    "smoke-captain-visual"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 15,
+   "universe": 52,
+   "secsSelected": 1508,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-captain-visual": [
+     "contract owner: Shock Captain (src/entities/ShockCaptain.js)",
+     "executed the function containing src/entities/ShockCaptain.js:506"
+    ]
+   }
+  },
+  {
+   "name": "champion-slot-early",
+   "kind": "planted",
+   "note": "raw/w5/ab1",
+   "expect": [
+    "smoke-champion-placement"
+   ],
+   "byEvidence": [
+    "smoke-champion-placement"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 13,
+   "universe": 52,
+   "secsSelected": 1329,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-champion-placement": [
+     "reads src/data/encounters.js as source text",
+     "executed the function containing src/data/encounters.js:405"
+    ]
+   }
+  },
+  {
+   "name": "captel-one-super",
+   "kind": "planted",
+   "note": "raw/w5/ab2",
+   "expect": [
+    "smoke-captel"
+   ],
+   "byEvidence": [
+    "smoke-captel"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 12,
+   "universe": 52,
+   "secsSelected": 1245,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-captel": [
+     "contract owner: Shock Captain (src/systems/CaptainTelemetry.js)",
+     "executed the function containing src/systems/CaptainTelemetry.js:117",
+     "executed the function containing src/systems/CaptainTelemetry.js:117"
+    ]
+   }
+  },
+  {
+   "name": "captain-keeps-field",
+   "kind": "planted",
+   "note": "raw/w5/arcgrenade-ab.txt",
+   "expect": [
+    "smoke-arcgrenade"
+   ],
+   "byEvidence": [
+    "smoke-arcgrenade"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 15,
+   "universe": 52,
+   "secsSelected": 1508,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-arcgrenade": [
+     "executed the function containing src/entities/ShockCaptain.js:2298"
+    ]
+   }
+  },
+  {
+   "name": "captain-sweeps-all",
+   "kind": "planted",
+   "note": "raw/w5/arcgrenade-ab.txt",
+   "expect": [
+    "smoke-arcgrenade"
+   ],
+   "byEvidence": [
+    "smoke-arcgrenade"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 15,
+   "universe": 52,
+   "secsSelected": 1508,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-arcgrenade": [
+     "executed the function containing src/entities/ShockCaptain.js:2298"
+    ]
+   }
+  },
+  {
+   "name": "cc0d58c feat(roster): VANGUARD rei",
+   "kind": "historical",
+   "note": "feat(roster): VANGUARD reinforcement — one more guaranteed shield; surges never take the queue",
+   "expect": [
+    "smoke-champion-placement",
+    "smoke-vanguard-reinforce",
+    "smoke-vanguard-screen"
+   ],
+   "byEvidence": [
+    "smoke-champion-placement",
+    "smoke-vanguard-reinforce",
+    "smoke-vanguard-screen"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/data/encounters.js:378: change outside every function (top-level code)",
+    "src/scenes/GameScene.js:7005: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-champion-placement": [
+     "reads src/data/encounters.js as source text",
+     "executed the function containing src/data/encounters.js:408"
+    ],
+    "smoke-vanguard-reinforce": [
+     "reads src/data/encounters.js as source text",
+     "executed the function containing src/data/encounters.js:408",
+     "executed the function containing src/scenes/GameScene.js:7058",
+     "executed the function containing src/scenes/GameScene.js:7058"
+    ],
+    "smoke-vanguard-screen": [
+     "reads src/data/encounters.js as source text",
+     "executed the function containing src/data/encounters.js:408"
+    ]
+   }
+  },
+  {
+   "name": "fe08104 feat(champion): core feel ",
+   "kind": "historical",
+   "note": "feat(champion): core feel closeout — one monotonic sweep, and the last of the piston",
+   "expect": [
+    "smoke-captain-rifle"
+   ],
+   "byEvidence": [
+    "smoke-captain-rifle"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/config.js:1912: change outside every function (top-level code)",
+    "src/config.js:1932: change outside every function (top-level code)",
+    "src/entities/ShockCaptain.js:2033: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-captain-rifle": [
+     "reads src/config.js as source text",
+     "reads src/entities/ShockCaptain.js as source text",
+     "contract owner: Shock Captain (src/entities/ShockCaptain.js)",
+     "executed the function containing src/entities/ShockCaptain.js:1579",
+     "executed the function containing src/entities/ShockCaptain.js:1974",
+     "executed the function containing src/entities/ShockCaptain.js:1994"
+    ]
+   }
+  },
+  {
+   "name": "12a6f38 feat(camera): Phase 3A.2 —",
+   "kind": "historical",
+   "note": "feat(camera): Phase 3A.2 — a passive Vader gaze for quiet locomotion",
+   "expect": [
+    "smoke-camera"
+   ],
+   "byEvidence": [
+    "smoke-camera"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/config.js:1183: change outside every function (top-level code)",
+    "src/systems/CameraDirector.js:876: inside a function no suite executed in the map run"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-camera": [
+     "reads src/config.js as source text",
+     "contract owner: camera (src/systems/CameraDirector.js)",
+     "executed the function containing src/systems/CameraDirector.js:124",
+     "executed the function containing src/systems/CameraDirector.js:217",
+     "executed the function containing src/systems/CameraDirector.js:278",
+     "executed the function containing src/systems/CameraDirector.js:337"
+    ]
+   }
+  },
+  {
+   "name": "e43cc60 feat(arena): the console's",
+   "kind": "historical",
+   "note": "feat(arena): the console's light was drawn underneath the console",
+   "expect": [
+    "smoke-detention",
+    "smoke-junction"
+   ],
+   "byEvidence": [
+    "smoke-detention",
+    "smoke-junction"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/data/rooms.js:1110: change outside every function (top-level code)",
+    "src/data/rooms.js:1138: change outside every function (top-level code)",
+    "src/data/rooms.js:1327: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-detention": [
+     "reads src/data/rooms.js as source text",
+     "contract owner: arenas (src/data/rooms.js)",
+     "executed the function containing src/scenes/GameScene.js:656",
+     "executed the function containing src/scenes/GameScene.js:699",
+     "executed the function containing src/scenes/GameScene.js:805",
+     "executed the function containing src/scenes/PreloadScene.js:205"
+    ],
+    "smoke-junction": [
+     "reads src/data/rooms.js as source text",
+     "contract owner: arenas (src/data/rooms.js)",
+     "executed the function containing src/scenes/GameScene.js:656",
+     "executed the function containing src/scenes/GameScene.js:699",
+     "executed the function containing src/scenes/GameScene.js:805",
+     "executed the function containing src/scenes/PreloadScene.js:205"
+    ]
+   }
+  },
+  {
+   "name": "e3be569 docs+test: the ring A/B, m",
+   "kind": "historical",
+   "note": "docs+test: the ring A/B, measured, and the numbers corrected",
+   "expect": [
+    "smoke-junction"
+   ],
+   "byEvidence": [
+    "smoke-junction"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 25,
+   "universe": 52,
+   "secsSelected": 1949,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-junction": [
+     "reads src/data/rooms.js as source text",
+     "contract owner: arenas (src/data/rooms.js)"
+    ]
+   }
+  },
+  {
+   "name": "0af4cf9 feat(arena): the shuttle j",
+   "kind": "historical",
+   "note": "feat(arena): the shuttle joins the language, and comes up on the emergency bus",
+   "expect": [
+    "smoke-arena",
+    "smoke-hangar"
+   ],
+   "byEvidence": [
+    "smoke-arena",
+    "smoke-hangar"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/data/rooms.js:251: change outside every function (top-level code)",
+    "src/scenes/PreloadScene.js:25: change outside every function (top-level code)",
+    "src/systems/pixelArt.js:191: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-arena": [
+     "reads src/data/rooms.js as source text",
+     "contract owner: arenas (src/data/rooms.js)",
+     "executed the function containing src/scenes/PreloadScene.js:187",
+     "executed the function containing src/systems/pixelArt.js:4742",
+     "executed the function containing src/systems/pixelArt.js:4783",
+     "executed the function containing src/systems/pixelArt.js:4786"
+    ],
+    "smoke-hangar": [
+     "reads src/data/rooms.js as source text",
+     "contract owner: arenas (src/data/rooms.js)",
+     "executed the function containing src/scenes/PreloadScene.js:187",
+     "executed the function containing src/systems/pixelArt.js:4742",
+     "executed the function containing src/systems/pixelArt.js:4783",
+     "executed the function containing src/systems/pixelArt.js:4786"
+    ]
+   }
+  },
+  {
+   "name": "ed2ca2e fix(vader): the orb's body",
+   "kind": "historical",
+   "note": "fix(vader): the orb's body was one physics step behind its own sprite",
+   "expect": [
+    "smoke-deflect"
+   ],
+   "byEvidence": [
+    "smoke-deflect"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 51,
+   "universe": 52,
+   "secsSelected": 3444,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-deflect": [
+     "reads src/entities/Boss.js as source text",
+     "executed the function containing src/entities/Boss.js:304",
+     "executed the function containing src/scenes/GameScene.js:4802",
+     "executed the function containing src/scenes/GameScene.js:4842",
+     "executed the function containing src/scenes/GameScene.js:4842",
+     "executed the function containing src/scenes/GameScene.js:4867"
+    ]
+   }
+  },
+  {
+   "name": "ae94ad8 fix(vader): one banner too",
+   "kind": "historical",
+   "note": "fix(vader): one banner too many, and two instruments the stance broke",
+   "expect": [
+    "smoke-readability",
+    "smoke-vader"
+   ],
+   "byEvidence": [
+    "smoke-readability",
+    "smoke-vader"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": false,
+   "fallbacks": [],
+   "selected": 51,
+   "universe": 52,
+   "secsSelected": 3444,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-readability": [
+     "executed the function containing src/scenes/GameScene.js:2947"
+    ],
+    "smoke-vader": [
+     "its coverage collection did not exit 0 (always selected)",
+     "executed the function containing src/scenes/GameScene.js:2947"
+    ]
+   }
+  },
+  {
+   "name": "3a6c544 fix(vader): the punish bon",
+   "kind": "historical",
+   "note": "fix(vader): the punish bonus could KILL him in endless",
+   "expect": [
+    "smoke-vader"
+   ],
+   "byEvidence": [
+    "smoke-vader"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/entities/Boss.js:106: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-vader": [
+     "contract owner: Vader (src/entities/Boss.js)",
+     "its coverage collection did not exit 0 (always selected)",
+     "executed the function containing src/entities/Boss.js:270"
+    ]
+   }
+  },
+  {
+   "name": "cb7d379 fix(vader): phase 3 was es",
+   "kind": "historical",
+   "note": "fix(vader): phase 3 was escalating nothing, and add smoke-dialogue",
+   "expect": [
+    "smoke-dialogue"
+   ],
+   "byEvidence": [],
+   "byFallback": [],
+   "missed": [
+    "smoke-dialogue"
+   ],
+   "all": false,
+   "fallbacks": [],
+   "selected": 7,
+   "universe": 52,
+   "secsSelected": 384,
+   "secsFull": 3457,
+   "reasons": {}
+  },
+  {
+   "name": "aa151d5 feat(title): endless is th",
+   "kind": "historical",
+   "note": "feat(title): endless is the front door, and its record is on it",
+   "expect": [
+    "smoke-title"
+   ],
+   "byEvidence": [
+    "smoke-title"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/scenes/TitleScene.js:2: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-title": [
+     "executed the function containing src/scenes/TitleScene.js:110",
+     "executed the function containing src/scenes/TitleScene.js:123",
+     "executed the function containing src/scenes/TitleScene.js:139",
+     "executed the function containing src/scenes/TitleScene.js:177",
+     "executed the function containing src/scenes/TitleScene.js:179",
+     "executed the function containing src/scenes/TitleScene.js:212"
+    ]
+   }
+  },
+  {
+   "name": "d848e1d fix: BLOOD PACT pays out o",
+   "kind": "historical",
+   "note": "fix: BLOOD PACT pays out on every kill, and shows that it did",
+   "expect": [
+    "smoke-progress"
+   ],
+   "byEvidence": [
+    "smoke-progress"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/data/upgrades.js:203: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-progress": [
+     "reads src/data/upgrades.js as source text",
+     "executed the function containing src/scenes/GameScene.js:3330",
+     "executed the function containing src/scenes/GameScene.js:3330"
+    ]
+   }
+  },
+  {
+   "name": "bb2f9b2 music: Vader's theme in oc",
+   "kind": "historical",
+   "note": "music: Vader's theme in octaves, escalating with his phases",
+   "expect": [
+    "smoke-music-tiers"
+   ],
+   "byEvidence": [
+    "smoke-music-tiers"
+   ],
+   "byFallback": [],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/config.js:587: change outside every function (top-level code)",
+    "src/scenes/GameScene.js:20: change outside every function (top-level code)",
+    "src/systems/musicDirector.js:65: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {
+    "smoke-music-tiers": [
+     "executed the function containing src/scenes/GameScene.js:5706",
+     "executed the function containing src/systems/FX.js:1401",
+     "executed the function containing src/systems/FX.js:1427",
+     "executed the function containing src/systems/FX.js:1427",
+     "executed the function containing src/systems/FX.js:1518",
+     "executed the function containing src/systems/FX.js:1518"
+    ]
+   }
+  },
+  {
+   "name": "915500c music: five combat drum va",
+   "kind": "historical",
+   "note": "music: five combat drum variations instead of two",
+   "expect": [
+    "smoke-music-tiers"
+   ],
+   "byEvidence": [],
+   "byFallback": [
+    "smoke-music-tiers"
+   ],
+   "missed": [],
+   "all": true,
+   "fallbacks": [
+    "src/config.js:782: change outside every function (top-level code)",
+    "src/config.js:786: change outside every function (top-level code)"
+   ],
+   "selected": 52,
+   "universe": 52,
+   "secsSelected": 3457,
+   "secsFull": 3457,
+   "reasons": {}
+  },
+  {
+   "name": "c2de5ed docs: rewrite the handover",
+   "kind": "historical",
+   "note": "docs: rewrite the handover and preserve the smoke suite",
+   "expect": [
+    "smoke-arc",
+    "smoke-boost",
+    "smoke-cluster",
+    "smoke-debug",
+    "smoke-depth",
+    "smoke-flight",
+    "smoke-hum",
+    "smoke-leak"
+   ],
+   "byEvidence": [],
+   "byFallback": [],
+   "missed": [
+    "smoke-arc",
+    "smoke-boost",
+    "smoke-cluster",
+    "smoke-debug",
+    "smoke-depth",
+    "smoke-flight",
+    "smoke-hum",
+    "smoke-leak"
+   ],
+   "all": false,
+   "fallbacks": [],
+   "selected": 4,
+   "universe": 52,
+   "secsSelected": 283,
+   "secsFull": 3457,
+   "reasons": {}
+  }
+ ],
+ "tried": 15,
+ "skippedApply": 89,
+ "noSuite": 310
+}
