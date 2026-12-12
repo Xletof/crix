@@ -14,3 +14,7 @@ rep 1 none                   rc=0 112s PASS: 21 checks — one plan per commitme
 rep 2 none                   rc=0 112s PASS: 21 checks — one plan per commitment, drawn once, executed whole, never re-solved
 rep 3 none                   rc=0 113s PASS: 21 checks — one plan per commitment, drawn once, executed whole, never re-solved
 ##### --suite=tests/smoke-flight.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/flight
+rep 1 none                   rc=1 12s FAIL:
+rep 2 none                   rc=1 12s FAIL:
+rep 3 none                   rc=1 12s FAIL:
+##### --suite=tests/smoke-pathing.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/pathing
