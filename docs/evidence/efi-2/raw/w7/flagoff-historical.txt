@@ -6,3 +6,12 @@ candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
 baseline build:  artifact 91cc25384f9e src 8dcb2b73ee2c
 EQUIVALENT  C fire: state = gl = px = | gl calls/frame 202 → 202, tex uploads/frame 1.60 → 1.60 |  | errs 0/0
 EQUIVALENT  D fire: state = gl = px = | gl calls/frame 274 → 274, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+EQUIVALENT  H1 fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.48 → 1.48 |  | errs 0/0
+EQUIVALENT  H2 fire: state = gl = px = | gl calls/frame 187 → 187, tex uploads/frame 1.43 → 1.43 |  | errs 0/0
+EQUIVALENT  H3 fire: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.43 → 1.43 |  | errs 0/0
+EQUIVALENT  H4 fire: state = gl = px = | gl calls/frame 184 → 184, tex uploads/frame 1.43 → 1.43 |  | errs 0/0
+EQUIVALENT  H5 fire: state = gl = px = | gl calls/frame 189 → 189, tex uploads/frame 1.45 → 1.45 |  | errs 0/0
+EQUIVALENT  H6 fire: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 |  | errs 0/0
+
+all cells EQUIVALENT
+rc=0
