@@ -329,7 +329,9 @@ internally consistent. Not changed (they are gates for frozen systems); listed h
     hazard born later a living bystander's own current throw (`owner._nade === h`)?
   - An ownership exemption is itself a hole: "owned by a living actor" let a residual that copied a bystander's
     owner pass, and it was caught only on runs where the list happened to put the bystander's field first. A
-    mutant whose effect depends on list order needs the hard order exercised, not just one run.
+    mutant whose effect depends on list order needs the hard order forced, not met by chance.
+  - Wait for ticks, not wall time, before reading what a deferred effect leaves: at 6-20 fps, 120 ms can hold no
+    tick (`gs.game.loop.frame`).
 
 ## Coverage of a Vite dev server: what V8 reports is not the committed file (EFI-2, 2026-12-12)
 

@@ -1,0 +1,39 @@
+{
+  "suite": "/home/user/crix/tests/smoke-arcgrenade.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-skips-nades",
+      "srcHash": "d19096075da3",
+      "code": 1,
+      "secs": 74,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and STILL LIVE; 2 live on the list as the sweep retu",
+        "FAIL  the movement penalty cannot leak — it is reset every frame by the consumer — _envDrag 0.62"
+      ],
+      "last": "FAIL: 2 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object; the movement penalty cannot leak — it is reset every fram"
+    },
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 1,
+      "secs": 75,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 1 live on the list as the sweep returned "
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    },
+    {
+      "rep": 1,
+      "mutant": "sweep-defers-residual",
+      "srcHash": "43d9adeeb4e0",
+      "code": 1,
+      "secs": 74,
+      "fails": [
+        "FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 live on the list as the sweep returned "
+      ],
+      "last": "FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object"
+    }
+  ]
+}

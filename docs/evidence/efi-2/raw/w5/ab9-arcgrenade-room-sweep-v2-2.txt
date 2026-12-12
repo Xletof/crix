@@ -1,2 +1,37 @@
 ##### v2.2 suite on the game: must PASS
 ##### --suite=tests/smoke-arcgrenade.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab9/new-none
+rep 1 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 4 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 5 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### v2.2 suite on the three contract mutants: must FAIL
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=sweep-skips-nades,sweep-spawns-residual,sweep-defers-residual --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab9/new-mutants
+rep 1 sweep-skips-nades      rc=1 74s FAIL: 2 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object; the movement pena
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and STILL LIVE; 2 live on the list as the sweep retu
+      FAIL  the movement penalty cannot leak — it is reset every frame by the consumer — _envDrag 0.62
+rep 1 sweep-spawns-residual  rc=1 75s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 1 live on the list as the sweep returned 
+rep 1 sweep-defers-residual  rc=1 74s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 live on the list as the sweep returned 
+##### bystander-first fixture (wave Captain's grenade listed first), v2.2: game PASS, residual mutants FAIL
+##### --suite=tests/_ab-arcgrenade-bystanderfirst.mjs --mutants=none,sweep-spawns-residual,sweep-defers-residual --reps=2 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab9/bf-new
+rep 1 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 1 sweep-spawns-residual  rc=1 74s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 1 live on the list as the sweep returned 
+rep 1 sweep-defers-residual  rc=1 74s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 live on the list as the sweep returned 
+rep 2 none                   rc=0 74s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 sweep-spawns-residual  rc=1 75s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 1 live on the list as the sweep returned 
+rep 2 sweep-defers-residual  rc=1 75s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and swept; 0 live on the list as the sweep returned 
+##### bystander-first fixture, v2 (20d7c3a): expected to PASS the residual mutants (the AB7 escape, made deterministic)
+##### --suite=/tmp/claude-0/s/070818585972/scratchpad/ab9-v2-bystanderfirst.mjs --mutants=sweep-spawns-residual,sweep-defers-residual --reps=2 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab9/bf-v2
+rep 1 sweep-spawns-residual  rc=0 74s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 1 sweep-defers-residual  rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 sweep-spawns-residual  rc=0 73s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 sweep-defers-residual  rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+      2 PROBE first live grenade on the list before the sweep: bystander; 2 live before the sweep
+      8 PROBE first live grenade on the list before the sweep: bystander; 3 live before the sweep
+AB9-DONE

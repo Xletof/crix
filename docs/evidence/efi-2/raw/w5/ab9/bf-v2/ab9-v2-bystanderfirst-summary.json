@@ -1,0 +1,41 @@
+{
+  "suite": "/tmp/claude-0/s/070818585972/scratchpad/ab9-v2-bystanderfirst.mjs",
+  "rows": [
+    {
+      "rep": 1,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 0,
+      "secs": 74,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 1,
+      "mutant": "sweep-defers-residual",
+      "srcHash": "43d9adeeb4e0",
+      "code": 0,
+      "secs": 76,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 2,
+      "mutant": "sweep-spawns-residual",
+      "srcHash": "8516cc93ae86",
+      "code": 0,
+      "secs": 73,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    },
+    {
+      "rep": 2,
+      "mutant": "sweep-defers-residual",
+      "srcHash": "43d9adeeb4e0",
+      "code": 0,
+      "secs": 75,
+      "fails": [],
+      "last": "PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept"
+    }
+  ]
+}

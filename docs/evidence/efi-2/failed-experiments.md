@@ -109,8 +109,12 @@ know what they ran".
       anything live there was left or made by the sweep whoever owns it. A hazard born later passes only as its
       living owner's current throw (`owner._nade === h`). A third mutant, `sweep-defers-residual`, makes the
       residual one tick later and tests that rule alone.
-    - **Result (AB8):** v2.1 PASS ×5 on the game, FAILS all three mutants (each run with the wave Captain's field
-      listed, the hard order), and PASSES a forced legitimate throw ×2 (`raw/w5/ab7`, `raw/w5/ab8`).
+    - **Result (AB8):** v2.1 PASS ×5 on the game, FAILS all three mutants, and PASSES a forced legitimate throw ×2
+      (`raw/w5/ab7`, `raw/w5/ab8`). The hard order was present in those runs by chance only.
+    - **Review of v2.1 (§8b), v2.2 (a0498df):** the later reading waits for at least 3 game ticks, not 120 ms of
+      wall time, and AB9 forces the hard order: the wave Captain throws before c2, so his grenade is listed first
+      (confirmed in all 10 fixture runs). v2 PASSES both residual mutants ×2 there; v2.2 FAILS them ×2 and passes
+      the game ×2; on the plain suite v2.2 PASS ×5 and FAILS all three mutants (`raw/w5/ab9`).
 
 ## Equivalent mutants (declared, never counted as coverage)
 
