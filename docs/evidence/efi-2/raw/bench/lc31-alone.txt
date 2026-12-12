@@ -1,3 +1,23 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag eng=lc31 vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T13:13:46.410Z
+
+E restart — workload identical across all 6 runs: YES
+  render p50      1.100 → 1.100 ms (0.0%)   reps base 1.1 1.1 1.2 | cand 1.1 1.1 1.1
+  render trim90   1.120 → 1.089 ms (-2.7%)
+  update p50      0.500 → 0.400 ms (-20.0%)
+  alloc MB/frame  1.111 → 1.115 (0.4%)   reps base 1.11 1.111 1.113 | cand 1.123 1.107 1.116
+  minor GC /1k frames 102.2 → 103.9; minor GC pause ms /1k frames 59.6 → 54.1; major GCs/run 2.0 → 2.0
+  frame p50       1.700 → 1.600 ms (-5.9%); trim90 1.664 → 1.587 ms (-4.6%)   [update + render, CPU]
+  GL per frame    draws 7.7 → 7.7; tex uploads 1.87 → 1.87 (482.6 → 482.6 KB); buffer uploads 520.3 → 520.3 KB
+  cold start (first 60 frames) frame p50 1.200 → 1.167 ms, max 8.1 → 8.7 ms, tex uploads 285 → 285 (6227 → 6227 KB)
+
+A restart — workload identical across all 6 runs: YES
+  render p50      1.600 → 1.700 ms (6.2%)   reps base 1.6 1.7 1.6 | cand 1.7 1.7 1.7
+  render trim90   1.627 → 1.675 ms (2.9%)
+  update p50      0.400 → 0.400 ms (0.0%)
+  alloc MB/frame  1.842 → 1.848 (0.3%)   reps base 1.843 1.839 1.844 | cand 1.854 1.842 1.849
+  minor GC /1k frames 171.1 → 163.3; minor GC pause ms /1k frames 77.5 → 84.3; major GCs/run 1.3 → 1.0
+  frame p50       2.100 → 2.100 ms (0.0%); trim90 2.049 → 2.139 ms (4.4%)   [update + render, CPU]
+  GL per frame    draws 7.7 → 7.7; tex uploads 1.83 → 1.83 (395.5 → 395.5 KB); buffer uploads 867.1 → 867.1 KB
+  cold start (first 60 frames) frame p50 1.733 → 1.700 ms, max 8.0 → 8.7 ms, tex uploads 285 → 285 (6227 → 6227 KB)
