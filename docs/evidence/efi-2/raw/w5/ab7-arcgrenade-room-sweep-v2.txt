@@ -1,1 +1,22 @@
 ##### --suite=tests/smoke-arcgrenade.mjs --mutants=none --reps=5 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab7/new-none
+rep 1 none                   rc=0 77s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 79s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 3 none                   rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 4 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 5 none                   rc=0 78s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### --suite=tests/smoke-arcgrenade.mjs --mutants=sweep-skips-nades,sweep-spawns-residual --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab7/new-mutants
+rep 1 sweep-skips-nades      rc=1 75s FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — his field listed and STILL LIVE; 1 of 1 hazards live before the sweep
+rep 1 sweep-spawns-residual  rc=0 76s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### --suite=tests/_ab-arcgrenade-old.mjs --mutants=sweep-spawns-residual --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab7/old-residual
+rep 1 sweep-spawns-residual  rc=1 74s FAIL: 1 of 16 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+      FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards
+##### --suite=/tmp/claude-0/s/070818585972/scratchpad/ab7-v1.mjs --mutants=sweep-spawns-residual --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab7/v1-residual
+rep 1 sweep-spawns-residual  rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+##### forced throw by the live wave Captain right after the sweep (legitimate): v2 must PASS
+##### --suite=tests/_ab-arcgrenade-forcethrow.mjs --mutants=none --reps=2 --out=/tmp/claude-0/s/070818585972/scratchpad/w5-ab7/forcethrow
+rep 1 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+rep 2 none                   rc=0 75s PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+PROBE room sweep: repaired check PASS; the old check (room total === 0) would FAIL — room total 1, born after the sweep [{"cls":"ArcGrenade","phase":"flight","owner":"another live actor","ownerType":"ShockCaptain"}]
+PROBE room sweep: repaired check PASS; the old check (room total === 0) would FAIL — room total 1, born after the sweep [{"cls":"ArcGrenade","phase":"flight","owner":"another live actor","ownerType":"ShockCaptain"}]
+AB7-DONE

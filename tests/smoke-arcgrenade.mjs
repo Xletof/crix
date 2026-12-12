@@ -229,14 +229,20 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const nade2 = c2._nade;
   const preClear = gs._hazards.filter((h) => !h.dead);
   gs.clearHazards();
+  // THE SWEEP IS SYNCHRONOUS, SO ITS RESULT IS READ BEFORE ANY TICK (review 2, AB7): no actor can act between
+  // `clearHazards` returning and this line, so ANY live hazard on the list here was left or made by the sweep,
+  // whoever it names as owner. v2 read only after the wait and exempted living owners, and a residual copied from
+  // a bystander's field escaped it.
+  const atSweep = gs._hazards.filter((h) => !h.dead);
+  const atSweepWho = atSweep.map((h) => ({ cls: h.constructor?.name, phase: h.phase, listedBefore: preClear.includes(h), owner: h.owner === c2 ? 'c2' : h.owner === c1 ? 'c1' : h.owner ? (h.owner.alive ? 'another live actor' : 'a dead actor') : 'none', ownerType: h.owner?.championType ?? h.owner?.constructor?.name ?? null }));
   await wait(120);
   const sweptMissed = preClear.filter((h) => !h.dead).length;
   const nade2Dead = !!nade2 && nade2.dead === true;
   const bornAfter = gs._hazards.filter((h) => !h.dead && !preClear.includes(h));
-  const leftBySweep = bornAfter.filter((h) => !(h.owner && h.owner.alive && h.owner !== c2 && h.owner !== c1)).length;
+  const leftBySweep = bornAfter.filter((h) => !(h.owner && h.owner.alive && h.owner !== c2 && h.owner !== c1 && h.owner._nade === h)).length;   // legitimate only as a living bystander's own current throw
   const nade2Listed = !!nade2 && preClear.includes(nade2);
   const afterClear = gs._hazards.filter((h) => !h.dead).length;   // diagnostic: what the old check counted
-  const clearWho = bornAfter.map((h) => ({ cls: h.constructor?.name, phase: h.phase, owner: h.owner === c2 ? 'c2' : h.owner === c1 ? 'c1' : h.owner ? (h.owner.alive ? 'another live actor' : 'a dead actor') : 'none', ownerType: h.owner?.championType ?? h.owner?.constructor?.name ?? null }));
+  const clearWho = bornAfter.map((h) => ({ cls: h.constructor?.name, phase: h.phase, owner: h.owner === c2 ? 'c2' : h.owner === c1 ? 'c1' : h.owner ? (h.owner.alive ? 'another live actor' : 'a dead actor') : 'none', ownersThrow: !!h.owner && h.owner._nade === h, ownerType: h.owner?.championType ?? h.owner?.constructor?.name ?? null }));
   let clearTwiceOk = true;
   try { gs.clearHazards(); nade2?.destroy(); } catch (e) { clearTwiceOk = false; }
 
@@ -248,7 +254,7 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const moveMult = gs.player.moveMult;
 
   return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear, clearWho, preClearN: preClear.length, sweptMissed, nade2Dead, leftBySweep, nade2Listed,
-    clearTwiceOk, dragAfter, moveMult };
+    atSweepN: atSweep.length, atSweepWho, clearTwiceOk, dragAfter, moveMult };
 }));
 check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0 && sweep.bornOrphans === 0,
   "the Captain's death takes his own field with it",
@@ -257,9 +263,9 @@ check(sweep.discrim.bothThrew && sweep.discrim.victimFieldDead && sweep.discrim.
   "and ONLY his: another Captain's live field survives that death",
   JSON.stringify(sweep.discrim));
 check(sweep.doubleOk, 'tearing it down twice is a no-op, not an error');
-check(sweep.hadSecond && sweep.nade2Listed && sweep.nade2Dead && sweep.sweptMissed === 0 && sweep.leftBySweep === 0,
+check(sweep.hadSecond && sweep.nade2Listed && sweep.nade2Dead && sweep.atSweepN === 0 && sweep.sweptMissed === 0 && sweep.leftBySweep === 0,
   'a room change sweeps it — it is on the hazard list, not a private object',
-  `his field ${sweep.nade2Listed ? 'listed' : 'NOT ON THE LIST'} and ${sweep.nade2Dead ? 'swept' : 'STILL LIVE'}; ${sweep.sweptMissed} of ${sweep.preClearN} hazards live before the sweep survived it; ${sweep.leftBySweep} born after it and not a living bystander's; born after it: ${JSON.stringify(sweep.clearWho)} (room total ${sweep.afterClear})`);
+  `his field ${sweep.nade2Listed ? 'listed' : 'NOT ON THE LIST'} and ${sweep.nade2Dead ? 'swept' : 'STILL LIVE'}; ${sweep.atSweepN} live on the list as the sweep returned ${JSON.stringify(sweep.atSweepWho)}; ${sweep.sweptMissed} of ${sweep.preClearN} hazards live before the sweep survived it; ${sweep.leftBySweep} born after it and not a living bystander's; born after it: ${JSON.stringify(sweep.clearWho)} (room total ${sweep.afterClear})`);
 check(sweep.clearTwiceOk, 'the room sweep and the object sweep can both run, in any order');
 check(sweep.dragAfter === 1,
   'the movement penalty cannot leak — it is reset every frame by the consumer',
