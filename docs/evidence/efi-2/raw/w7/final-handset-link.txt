@@ -1,0 +1,5 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pixels
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
+baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc

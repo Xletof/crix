@@ -3,3 +3,14 @@ VERIFY candidate  flag eng=gfx @ 7c21830 vs baseline @ 7c21830 | ticks 600 | pix
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
 baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+EQUIVALENT  A boss: state = gl = px = | gl calls/frame 218 → 218, tex uploads/frame 1.70 → 1.70 | cache hit 82.0% (21328/26017), compiled 574, bypass 2095, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 36, cached points 11792 | errs 0/0
+EQUIVALENT  E boss: state = gl = px = | gl calls/frame 225 → 225, tex uploads/frame 1.84 → 1.84 | cache hit 86.7% (19832/22887), compiled 534, bypass 1245, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 29, cached points 10177 | errs 0/0
+EQUIVALENT  A melee: state = gl = px = | gl calls/frame 202 → 202, tex uploads/frame 1.65 → 1.65 | cache hit 83.5% (17354/20788), compiled 384, bypass 1464, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 25, cached points 13496 | errs 0/0
+EQUIVALENT  E melee: state = gl = px = | gl calls/frame 205 → 205, tex uploads/frame 1.61 → 1.61 | cache hit 88.0% (17548/19950), compiled 276, bypass 930, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 26, cached points 12008 | errs 0/0
+EQUIVALENT  A dense: state = gl = px = | gl calls/frame 195 → 195, tex uploads/frame 1.40 → 1.40 | cache hit 81.1% (21263/26212), compiled 352, bypass 2341, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 48, cached points 16500 | errs 0/0
+EQUIVALENT  E dense: state = gl = px = | gl calls/frame 200 → 200, tex uploads/frame 1.62 → 1.62 | cache hit 89.6% (18353/20489), compiled 234, bypass 884, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 26, cached points 15140 | errs 0/0
+EQUIVALENT  A late: state = gl = px = | gl calls/frame 188 → 188, tex uploads/frame 1.53 → 1.53 | cache hit 81.1% (18015/22200), compiled 352, bypass 2192, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 38, cached points 8819 | errs 0/0
+EQUIVALENT  E late: state = gl = px = | gl calls/frame 182 → 182, tex uploads/frame 1.46 → 1.46 | cache hit 88.5% (15954/18026), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
