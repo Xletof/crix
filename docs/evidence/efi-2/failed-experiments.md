@@ -83,6 +83,20 @@ know what they ran".
     per-room slope, so the E slopes stand. But the claim was wrong, and what the 4 are is identified separately
     (`findings.md` §memory).
 
+17. **The first coverage map was safe but useless.** In the first validation (`raw/w6/validate-v1.txt`), all 7
+    planted defects and all 27 expected historical selections were caught, with no misses. But every selection was
+    52 of 52 suites, so the selector saved nothing.
+    - **Cause:** over HTTP the dev server appends an inline `//# sourceMappingURL=` comment to every module and
+      rewrites its import lines. A module's top-level range therefore never matched the committed file, and
+      `collect.mjs` counted it as an unlocated function. The selector's conservative rule ("a suite that ran code
+      it could not locate in a changed file is always selected") then fired for every suite and every file it
+      loaded. About 105 of each suite's roughly 900 functions were such module bodies (88.4% "located").
+    - **How it was missed:** the dry run had used a synthetic map, which had no module bodies.
+    - **Fix (400b9b4):** a module's top-level range is recorded as "module loaded" and never as a span. A change
+      outside every function already selects ALL. Functions whose own text was rewritten stay unlocated and
+      conservative.
+    - **Result:** the map was re-collected and validated (`raw/w6/collect.txt`, `validate.txt`; `tests.md` §E).
+
 ## Equivalent mutants (declared, never counted as coverage)
 
 - `gfx-negzero`: signed zero is equivalent in Phaser 3.90; the reasoning is in `src-mutants.mjs`.
