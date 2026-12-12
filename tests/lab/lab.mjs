@@ -37,6 +37,14 @@ export const CFG = {
   C: { name: 'B1-G held trigger', q: `${VIS}&b1=G` },
   D: { name: 'B2-B flagship (original)', q: `${VIS}&b2=B` },
   E: { name: 'B2-R10 approved package', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1&b2ud=1` },
+  // Historical flags the HUMAN keeps for comparison (CLAUDE.md, Human gates). A candidate must stay compatible
+  // with them (EFI-2 §3); added after the ladder, which is unchanged.
+  H1: { name: 'pre-R1 baseline', q: 'baseline=legacy' },
+  H2: { name: 'V2C + P1 + P2-A', q: 'visualPilot=v2c&polish=p1&fxPilot=p2a' },
+  H3: { name: 'V2C + P1 + P2-A2', q: 'visualPilot=v2c&polish=p1&fxPilot=p2a2' },
+  H4: { name: 'Visual V2B', q: 'visualPilot=v2b' },
+  H5: { name: 'P2-A3 with the current muzzle', q: `${VIS}&muzzle=current` },
+  H6: { name: 'B2-R9 (before b2ud)', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1` },
 };
 export const WORK = {
   idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' }, gfxbound: { enc: '' },
