@@ -1,0 +1,8 @@
+[lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
+QUIESCE LEFTOVERS @ artifact 7c21830fb66f src 6f4e0c4455bc | flag (off) | 120 ticks fire, 2 restarts
+
+A run 0: enemies 0, hostile pools 4 (all named: true), active members left 0
+
+A run 1: enemies 0, hostile pools 4 (all named: true), active members left 0
+
+A run 2: enemies 0, hostile pools 4 (all named: true), active members left 0
