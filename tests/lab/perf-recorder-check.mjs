@@ -97,6 +97,21 @@ check('categories: steady play is "play", not transition / menu', pl.frames === 
 const ownRecords = Object.values(r1.categories).reduce((a, c) => a + c.frames, 0);
 check('own time: the recorder times itself, per record, for every record', r1.recorder.perRecordUs > 0 && r1.recorder.maxRecordUs >= r1.recorder.perRecordUs && Math.abs(r1.recorder.hookMs * 1000 / r1.recorder.perRecordUs - ownRecords) <= ownRecords * 0.05 + 2, JSON.stringify(r1.recorder));
 
+// ── what ran: the eng tokens in force and the gfx cache, per session (integrated review, findings 3 and 6) ──
+{
+  const rm = await page.evaluate(() => window.__crixPerf.report());
+  check('meta: a reference session says so (no eng token in force; gfx not requested, not installed)', Array.isArray(rm.meta.eng?.active) && rm.meta.eng.active.length === 0 && rm.gfxCache?.requested === false && rm.gfxCache?.installed === false, JSON.stringify({ eng: rm.meta.eng, gfx: rm.gfxCache && { requested: rm.gfxCache.requested, installed: rm.gfxCache.installed } }));
+  const { ctx: c6, page: p6 } = await boot(browser, { base: build.url, q: 'perf=2&eng=efi2,b2td,bogus' });
+  await p6.evaluate(() => { for (let i = 0; i < 60; i++) window.__step(); window.__crixPerf.reset(); for (let i = 0; i < 20; i++) window.__step(); });
+  const rc = await p6.evaluate(() => window.__crixPerf.report());
+  const act = [...(rc.meta.eng?.active || [])].sort().join(',');
+  check('meta: a candidate session lists the tokens in force and the ones that switched nothing on', act === 'b2td,gfx,hudtext,lc31' && JSON.stringify(rc.meta.eng.ignored) === '["bogus"]' && rc.meta.eng.requested[0] === 'efi2,b2td,bogus', JSON.stringify(rc.meta.eng));
+  const gp = rc.gfxCache?.sincePageLoad, gs = rc.gfxCache?.sinceSessionStart;
+  check('gfx: the cache is reported as requested and installed, its counters per session apart from per page', rc.gfxCache?.requested === true && rc.gfxCache?.installed === true && gp.hits > gs.hits && gs.hits > 0 && gs.hits + gs.misses + gs.bypass <= 20 * 400, JSON.stringify({ page: gp && gp.hits, session: gs && gs.hits }));
+  allErrs.push(...p6.__errs);
+  await c6.close();
+}
+
 // ── pairing + input + context: between-frame work vs the next frame's own work ──
 await reset();
 await step(5);
@@ -246,6 +261,18 @@ await ctx.close();
   const sh = await p2.evaluate(() => window.__shared && { name: window.__shared.name, type: window.__shared.type, schema: JSON.parse(window.__shared.text).schema });
   check('export: where only text can be shared (Android), Share sends the JSON as a .txt (text/plain)', sh?.type === 'text/plain' && /\.json\.txt$/.test(sh.name) && sh.schema === 'crix-perf/2', JSON.stringify(sh));
   check('overlay: shows normalized play figures', /play \d+s \d+f/.test(overlay), overlay);
+  // RESUME: the button is gone by the first play frame, before any timer tick could hide it (integrated review,
+  // finding 4: up to 250 ms of a visible button over the move stick's half of the screen)
+  await p2.evaluate(() => document.querySelector('#perf-panel [data-a="close"]')?.click());
+  await p2.waitForTimeout(400);
+  const resumed = await p2.evaluate(() => {
+    const g = window.__G, btn = document.getElementById('perf-btn');
+    const before = getComputedStyle(btn).display;
+    g.scene.stop('Pause'); g.scene.resume('Game'); g.scene.resume('HUD');
+    for (let i = 0; i < 2; i++) window.__step();       // synchronous: no timer can run inside this evaluate
+    return { before, after: getComputedStyle(btn).display, running: g.scene.isActive('Game') && !g.scene.isPaused('Game') };
+  });
+  check('export: on resume PERF DATA is hidden by the first play frame, not by the next timer tick', resumed.before === 'block' && resumed.running && resumed.after === 'none', JSON.stringify(resumed));
   allErrs.push(...p2.__errs);
   await c2.close();
 }

@@ -97,3 +97,32 @@ was run again, alone, against old and new mutants (`raw/w5/ab5/`).
 The reviewer confirmed: all 7 mutants match exactly once and are regression-shaped; the wrappers (placement queue
 recorder, closeout clock pinning, captel god mode, captain-visual velocity / frame) do not change what is
 measured or `Math.random`; the §7A survey's facts are accurate.
+
+## 6. Integrated behaviour (the handset link: B2-R10 + `eng=efi2,b2td` + `perf=2`)
+
+The reviewer read the whole integrated diff against Phaser 3.90 and found no BLOCKER or MAJOR interaction: "no
+interaction that changes gameplay, presentation, audio or frozen-system behaviour; lc31, b2td and gfx teardowns
+are correct together across restarts". It cleared:
+- gfx cache + recorder (disjoint wrapped objects; the replay issues the same pipeline calls in the same order);
+- context restore (Phaser keeps the same `gl` and pipelines; the cache holds pure geometry);
+- lc31 + b2td + gfx across restarts (no double or missing teardown; EventEmitter3 snapshots listeners);
+- flag parsing (b2td is a no-op without B2; prototype-named tokens are filtered);
+- the recorder with the candidate (no `Math.random`, no game events, its own storage keys);
+- the default path (every new branch gated).
+
+Its findings were gaps in evidence and measurement:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The SHIPPED cache module was never judged on boss, melee, dense or late (only EFI's prototype was), and those draw frozen systems' Graphics. | Run on the final source: `eng=gfx` vs off, A and E × boss, melee, dense, late, all three judges (`raw/w7/final-gfx-frozen-workloads.txt`). |
+| 2 | The exact handset link was never judged as one configuration. | New lab configs AP / EP (the reference links with `perf=2`); `eng=efi2,b2td` judged against them on fire, super, cycle (`raw/w7/final-handset-link.txt`). |
+| 3 | The PERF JSON could not prove which candidate tokens ran: only the raw query was recorded; a gfx decline looked like "not requested"; a mistyped link silently gave a reference session. | Fixed (recorder only): `meta.eng` records every `eng` parameter as given, the tokens in force and the tokens that switched nothing on; `gfxCache` is always reported (`requested`, `installed`, `declineReasons`). Checked, with mutant `perf-eng-meta`. |
+| 4 | With `perf` on, the PERF DATA button could stay up for up to 250 ms after RESUME and take a thumb's touch from the move stick. | Fixed: the recorder hides it synchronously when it closes the first play / transition record. Checked inside one synchronous evaluate (no timer can run), with mutant `perf-btn-lag`. |
+| 5 | `gs.hostileBullets` is a getter that allocates an array on every record. | Fixed: the four pools are read directly. |
+| 6 | gfx counters ran from page load, not per session. | Fixed: `sincePageLoad` and `sinceSessionStart`. Checked, with mutant `perf-gfx-page`. |
+| 7 | lc31 changes the ORDER of HUD shutdown work from the second restart (stale handlers no longer run before Phaser's own). | Already shown harmless: census v3 (every run's handler sequences equal run 0's) and the `cycle` workload's second restart are equal on all judges. Noted in `findings.md` §lifecycle. |
+| 8 | `vite.config.js` imports the serve-only identity plugin from `tests/exp/`: a later test refactor could break the Pages build. | Documented as a risk (`decisions.md`). The bundle itself is byte-identical (W0 self-test). |
+| 9 | `store()` on the Pause menu's first tick is a synchronous ~150 KB write. | Booked as `paused` and present in every `perf` arm; noted in the handset protocol. |
+
+`src/` changed only in the opt-in recorder (`perfRecorder.js`, `perfExport.js`) and `engFlags.js` (a reporting
+function). Every final-source measurement was taken after that change.

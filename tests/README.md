@@ -2955,6 +2955,9 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
   (frozen-file `git diff` lists, `readFileSync` greps, Node-side `import(new URL('../src/…'))`) is selected on any
   change to it, comments included; whole-tree readers (`-- src`, the ledger, b0-scope) on any src change.
   Tier 1 is always listed.
+- `validate.mjs` (EFI-2 §7E): planted defects whose catching suite is proven by a mutant A/B, and historical commits
+  whose src change is reversed onto the map's tree, fed to the selector in a throwaway worktree. Reports selected by
+  evidence / only by fallback / MISSED, with the selection's size and time (exit 1 if a planted catcher is missed).
 - `select-selftest.mjs` checks every rule on planted changes with a synthetic map (no browser), 17 cases;
   `--select=<rev>` judges the same cases with an older selector.
 - `npm run smoke`, the phase suites and the HUMAN handset verdict stay the release gates, unchanged.
@@ -2997,6 +3000,11 @@ what they ran".
     happen);
   - `--ua=android|iphone` (refuses unless Phaser chose its MobilePipeline);
   - the gfx line prints `unsettled` and `oversize`.
+- `lab.mjs` configurations added after the PERF-0 ladder: H1–H6 (historical comparison flags: pre-R1, P2-A, P2-A2,
+  V2B, the current muzzle, B2-R9) and AP / EP (the handset protocol's reference links with `perf=2`; the candidate
+  link is EP + `eng=efi2,b2td`).
+- `bench.mjs` also reports whole-frame CPU (update + render), draws and uploads per frame, the gfx cache's fallbacks
+  and size, and the cold-start window apart from the steady one.
 - `lab.mjs` workloads added: `late` (the authored late-sector composition, hangar sector 8, no debug encounter) and
   `cycle` (per 600 ticks: the Pause menu for 30 ticks, a terminal hack opened and failed, a room transition, a
   restart). `boot({ start: false })` leaves the Title up; `window.__startGame()` starts the run. The state judge
@@ -3011,11 +3019,12 @@ what they ran".
   substitutions, no legitimate listener removed, the complete candidate's sequences equal run 0's, the two tokens
   independent (what each removes adds up to what both remove), `b2td` without B2 identical to shipped. Population
   events (`anims:remove`) are reported, not compared.
-- `perf-recorder-check.mjs`: 32 checks of `?perf=1|2` (off and listener counts, reset, rates, percentile cap,
+- `perf-recorder-check.mjs`: 36 checks of `?perf=1|2` (off and listener counts, reset, rates, percentile cap, what
+  ran (`meta.eng`: tokens in force and ignored; the gfx cache requested / installed, per session and per page),
   categories on the Title / start / Pause / restart / room transition, between-frame work and input pairing,
   context, hidden page through Phaser's real pause / resume path, context loss, own time, storage per session and
-  only when changed, the KEEP cap, Share → download and → .txt fallbacks, B0 side by side). Each `perf-*` source
-  mutant must fail it.
+  only when changed, the KEEP cap, Share → download and → .txt fallbacks, PERF DATA hidden by the first play frame
+  after RESUME, B0 side by side). Each of the 15 `perf-*` source mutants must fail it.
 - `heap-retained.mjs` v2: retained memory per restart and per room transition at QUIESCED points after forced GC,
   as separate series (V8 heap, Blink heap and backing stores where Chromium reports them, DOM nodes, JS listeners),
   with the shipped arm always included; slopes and half-slopes, no threshold verdict. `--snapshots` takes three

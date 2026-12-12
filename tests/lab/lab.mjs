@@ -45,6 +45,10 @@ export const CFG = {
   H4: { name: 'Visual V2B', q: 'visualPilot=v2b' },
   H5: { name: 'P2-A3 with the current muzzle', q: `${VIS}&muzzle=current` },
   H6: { name: 'B2-R9 (before b2ud)', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1` },
+  // The handset protocol's measured sessions: the reference links with the recorder (perf=2). The candidate link is
+  // EP + `eng=efi2,b2td`, judged against EP itself (integrated review finding 2).
+  AP: { name: 'R1 reference + perf=2 (handset)', q: 'perf=2' },
+  EP: { name: 'B2-R10 reference + perf=2 (handset)', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1&b2ud=1&perf=2` },
 };
 export const WORK = {
   idle: { enc: '' }, move: { enc: '' }, fire: { enc: '' }, gfxbound: { enc: '' },

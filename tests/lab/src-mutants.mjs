@@ -57,6 +57,9 @@ export const SRC_MUTANTS = {
   // every store rewrites the session even when nothing new was recorded
   'perf-store-always': { why: 'store not gated on new records', patches: [{ file: X, find: '    if (id === storedId && ver === storedVersion) return false;          // nothing new since the last store\n', replace: '' }] },
   // Share offers only application/json, which Android's share sheet refuses (the phone then gets no share at all)
+  'perf-btn-lag': { why: 'PERF DATA outlives the menu by a timer tick', patches: [{ file: R, find: "    if ((cat === 'play' || cat === 'transition') && uiPlaying) uiPlaying();   // hide PERF DATA the moment play resumes\n", replace: '' }] },
+  'perf-eng-meta': { why: 'the export cannot show which candidate ran', patches: [{ file: R, find: 'meta: { ...meta, eng: engine, ua:', replace: 'meta: { ...meta, ua:' }] },
+  'perf-gfx-page': { why: 'gfx counters per page, not per session', patches: [{ file: R, find: '      for (const k of GFX_COUNTERS) d[k] = g[k] - (S.gfx0[k] || 0);', replace: '      for (const k of GFX_COUNTERS) d[k] = g[k];' }] },
   'perf-share-json-only': { why: 'no Android share', patches: [{ file: X, find: "[[fileName(rep), 'application/json'], [fileName(rep).replace(/\\.json$/, '.json.txt'), 'text/plain']]", replace: "[[fileName(rep), 'application/json']]" }] },
   // ── game-behaviour mutants for negative controls of browser suites (tests/exp/suite-mutant.mjs) ──
   // the Champion placement puts the Captain one slot EARLY (over a leading shield)

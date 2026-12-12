@@ -33,3 +33,11 @@ export function setEng(raw) {
 }
 export function isEng(token) { return eng.has(token); }
 export function engTokens() { return [...eng]; }
+// What a link asked for and what it got, for the PERF export (EFI-2 integrated review, finding 3): every `eng`
+// parameter as given (only the FIRST is read), the tokens in force, and the requested tokens that switched nothing
+// on (unknown names, or a `+` / `;` that made one unknown token). A mistyped link is visibly a reference session.
+export function engReport(params) {
+  const requested = params ? params.getAll('eng') : [];
+  const toks = String(requested[0] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return { requested, active: [...eng], ignored: toks.filter((t) => !PACKAGES[t] && !KNOWN.has(t)), extraParamsIgnored: requested.length > 1 };
+}

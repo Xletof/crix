@@ -46,10 +46,13 @@
 //   RESET            reset() starts a genuinely new session: every histogram, counter, time origin, the per-second
 //                    window, the open record, the slow logs, the recorder's own timing and the session id.
 import { installPerfExport } from './perfExport.js';
+import { engReport } from './engFlags.js';
+import { gfxCacheStats } from './gfxCache.js';
 
 const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
 const SLOW_MS = 33.4, SECS_CAP = 900, TRANSITION_MS = 500;
 const SLOW_FIRST = 50, SLOW_WORST = 100, SLOW_RECENT = 200;              // the slow log: first N, worst K, latest M
+const GFX_COUNTERS = ['hits', 'misses', 'compiles', 'bypass', 'declined', 'pipelineFallback', 'oversize', 'unsettled'];
 export const PERF_SCHEMA = 'crix-perf/2';
 export const CATEGORIES = ['play', 'transition', 'paused', 'menu', 'boot'];
 const TAGS = ['fire', 'super', 'brokenWings', 'dense', 'boss', 'bossMove', 'input', 'uploads', 'audioNodes'];
@@ -83,6 +86,7 @@ function newSession(now) {
   const tags = {}; for (const t of TAGS) tags[t] = { frames: 0, slow: 0 };
   return {
     id: `${Math.floor(Date.now()).toString(36)}-${(++sessionN).toString(36)}`, startedAt: new Date().toISOString(), t0: now,
+    gfx0: (() => { try { const g = gfxCacheStats(); return Object.fromEntries(GFX_COUNTERS.map((k) => [k, g[k]])); } catch (_) { return {}; } })(),
     cats, tags, interrupted: { n: 0, seconds: 0 }, slowSeen: 0, slowFirst: [], slowWorst: [], slowRecent: [], perSecond: [],
     sec: { frames: 0, ms: 0, h: H(), cat: null }, heap: { startMB: null, peakMB: null }, events: { starts: 0, roomChanges: 0 },
     own: { hookMs: 0, overlayMs: 0, records: 0, maxRecordMs: 0 }, version: 0,
@@ -107,6 +111,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
   let open = false, recHidden = false, recOwn = 0;
   let fDraws = 0, fUploads = 0, fUpBytes = 0, fAudio = 0, fIns = 0, fInMs = 0;
   let tPre = 0, upd = 0, tR0 = 0, ren = 0;
+  let uiPlaying = null;             // the export's synchronous hide (set once the export is installed)
   let hiddenAt = null;              // performance.now() when the page went hidden, while it is hidden
   let bootDone = false, lastPlayer = null, lastRoom = null, transitionMs = 0, runStarting = false;
   // the context of the record being closed (fields reused every frame)
@@ -181,7 +186,9 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     if (!gs || cat === 'menu' || cat === 'boot') { cRoom = cWave = cSector = cPhase = null; cEnemies = cHostile = cShots = cPellets = 0; return; }
     const P = gs.player;
     cEnemies = countActive(gs.enemies);
-    cHostile = 0; const hb = gs.hostileBullets; if (hb) for (let i = 0; i < hb.length; i++) cHostile += countActive(hb[i]);
+    // the four hostile pools read directly: GameScene's `hostileBullets` getter builds a new array per call
+    // (GameScene.js, hostileBullets; integrated review finding 5). Keep this list in step with that getter.
+    cHostile = countActive(gs.enemyBullets) + countActive(gs.deflectedBullets) + countActive(gs.bossSuperOrbs) + countActive(gs.captainBullets);
     cShots = countActive(gs.playerBullets) + countActive(gs.playerRifleBullets);
     cPellets = countActive(gs.playerSuperBullets);
     cRoom = gs.roomSpec?.key ?? gs.roomSpec?.id ?? null;
@@ -223,6 +230,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
     const cat = classify(interval);
     readContext(cat);
     let tags = cTags; if (fIns) tags |= BIT.input; if (fUploads) tags |= BIT.uploads; if (fAudio) tags |= BIT.audioNodes;
+    if ((cat === 'play' || cat === 'transition') && uiPlaying) uiPlaying();   // hide PERF DATA the moment play resumes
     const C = S.cats[cat];
     C.frames++; C.seconds += interval / 1000;
     hAdd(C.interval, interval); hAdd(C.update, upd); hAdd(C.render, ren); hAdd(C.input, fInMs); hAdd(C.draws, fDraws);
@@ -284,10 +292,17 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
   const report = () => {
     const cats = {}; for (const c of CATEGORIES) cats[c] = catReport(S.cats[c]);
     const heapNow = performance.memory ? r1(performance.memory.usedJSHeapSize / 1048576) : null;
-    let gfx = null; try { gfx = globalThis.__crixGfxCache?.() || null; } catch (_) { /* */ }
+    // the cache's counters whether or not it installed (a decline keeps its reasons), per page and since this session
+    // began (integrated review findings 3 and 6)
+    let gfx = null; try {
+      const g = gfxCacheStats(), d = {};
+      for (const k of GFX_COUNTERS) d[k] = g[k] - (S.gfx0[k] || 0);
+      gfx = { installed: g.installed, requested: engReport(null).active.includes('gfx'), declineReasons: g.declineReasons, entries: g.entries, points: g.points, sincePageLoad: Object.fromEntries(GFX_COUNTERS.map((k) => [k, g[k]])), sinceSessionStart: d };
+    } catch (_) { /* */ }
+    let engine = null; try { engine = engReport(globalThis.location ? new URLSearchParams(globalThis.location.search) : null); } catch (_) { /* */ }
     const hiddenNow = hiddenAt !== null ? (now() - hiddenAt) / 1000 : 0;
     return {
-      schema: PERF_SCHEMA, mode: String(mode), meta: { ...meta, ua: navigator.userAgent, dpr: globalThis.devicePixelRatio || null, screen: globalThis.screen ? `${screen.width}x${screen.height}` : null, cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null },
+      schema: PERF_SCHEMA, mode: String(mode), meta: { ...meta, eng: engine, ua: navigator.userAgent, dpr: globalThis.devicePixelRatio || null, screen: globalThis.screen ? `${screen.width}x${screen.height}` : null, cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null },
       session: { id: S.id, startedAt: S.startedAt, seconds: r1((now() - S.t0) / 1000), starts: S.events.starts, roomChanges: S.events.roomChanges },
       categories: cats,
       excluded: { interrupted: { intervals: S.interrupted.n, seconds: r1(S.interrupted.seconds + hiddenNow) } },
@@ -309,7 +324,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
   const api = { report, reset, live, version: () => S.version, sessionId: () => S.id, schema: PERF_SCHEMA };
   if (typeof window !== 'undefined') window.__crixPerf = api;
   // the handset export (PERF DATA, outside play); both modes, since a measurement is useless if it cannot leave the phone
-  try { api.ui = installPerfExport(api, game); } catch (_) { /* */ }
+  try { api.ui = installPerfExport(api, game); uiPlaying = api.ui?.playing || null; } catch (_) { /* */ }
 
   if (String(mode) !== '2' && typeof document !== 'undefined') {
     const el = document.createElement('pre');
@@ -351,5 +366,6 @@ export const DEFINITIONS = {
   heapMB: 'performance.memory.usedJSHeapSize where exposed (Chrome), coarse (browser-bucketed); null on browsers without it (Safari).',
   perSecond: 'Rows [t (s, wall clock since the session started), category (or mixed), fps, interval p50, p95, max (ms), heap MB]. A row closes once its records\' intervals sum to one second; fps = frames × 1000 / that sum. Hidden-page records are not in any row.',
   recorder: 'The recorder\'s own main-thread time: hookMs in its step hooks (perRecordUs on average, maxRecordUs at most per record), overlayMs in the ?perf=1 overlay timer.',
-  gfxCache: 'Graphics geometry cache counters (?eng=gfx) when installed, else null.',
+  gfxCache: 'Graphics geometry cache (?eng=gfx): requested (the link asked for it), installed (it is running; false with declineReasons when it refused, e.g. Canvas or another Phaser), live entries and cached points, and its counters since page load and since this session began.',
+  eng: 'meta.eng: every eng parameter as given (only the first is read), the candidate tokens in force, and requested tokens that switched nothing on. A session with active [] is a reference session, whatever its link says.',
 };

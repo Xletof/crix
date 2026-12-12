@@ -166,16 +166,20 @@ export function installPerfExport(api, game) {
   // The game comes from the installer: `window.game` exists only in dev builds, and the handset plays production.
   const sm = () => game?.scene;
   const active = (k) => { try { return !!sm()?.isActive(k); } catch (_) { return false; } };
-  let wasPause = false;
+  let wasPause = false, btnShown = false;
+  const showBtn = (v) => { if (v !== btnShown) { btnShown = v; btn.style.display = v ? 'block' : 'none'; } };
+  // Called by the recorder when it closes a play / transition record: the button never outlives the menu by up to a
+  // timer tick, where it would take a thumb's touch from the move stick (integrated review finding 4).
+  const playing = () => { if (btnShown) showBtn(false); };
   setInterval(() => {
     const pause = active('Pause');
     const outside = pause || active('GameOver') || (active('Title') && !active('Game'));
-    btn.style.display = outside && panel.style.display !== 'block' ? 'block' : 'none';
+    showBtn(outside && panel.style.display !== 'block');
     if (pause && !wasPause) store();      // the Pause menu opening is a quiet moment: keep a copy on the device
     wasPause = pause;
     if (!outside && panel.style.display === 'block') close();
   }, 250);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store(); });
   window.addEventListener('pagehide', store);
-  return { open, close, store, sessions };
+  return { open, close, store, sessions, playing };
 }

@@ -25,7 +25,7 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "93d67b5d0e29dd0375ff1fb424d3e6a2ffda1b621d0b8e8b1c59df5b112a1940"
+      "sha256": "3a521a65beccebaf8127a6685ed8b62e3b3efc60621a779b58f25f4bd03b8136"
     },
     "src/systems/gfxCache.js": {
       "new": true,
@@ -38,11 +38,11 @@
     },
     "src/systems/perfExport.js": {
       "new": true,
-      "sha256": "649e3830d594d9717fcfd7d54876dc08d36a9bbd9df704da4210e4e980d95c4f"
+      "sha256": "8f4392b3dbf10c3d15be508937b43b987767da0eee7a160713080b121bc59125"
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "4c605c50b97b1dd576a14c807447875789ef6a3d06b23ddf90e2d06e360d394f"
+      "sha256": "6e55616c97a97771176893a6304dbeed081d515db3edfd21ec7632ba77f4b221"
     }
   }
 }
