@@ -107,4 +107,136 @@ smoke-debug      … PASS  32s
 smoke-deflect    … PASS  42s
 smoke-depth      … PASS  11s
 smoke-dialogue   … PASS  25s
-smoke-duel       … 
+smoke-duel       … PASS  59s
+smoke-encdbg     … PASS  156s
+smoke-encounters … PASS  22s
+smoke-endless    … PASS  44s
+smoke-flight     … FAIL  12s
+    {
+      "sinuosity": 2.226,
+      "turnedDeg": 208,
+      "peakSpeed": 3013,
+      "peakHSpeed": 1226,
+      "peakVSpeed": 2752,
+      "arrivalSpeed": 2510,
+      "arrivalFrac": 0.833
+    }
+  ],
+  "avgSinuosity": 2.211,
+  "avgTurnedDeg": 190,
+  "maxTurnedDeg": 218,
+  "avgArrivalFrac": 0.702,
+  "avgPeakSpeed": 2626,
+  "maxHSpeed": 1370,
+  "maxVSpeed": 2752,
+  "maxFlamesSeen": 8
+}
+page errors: none
+
+FAIL:
+ - horizontal peak 1370px/s is over fragMaxSpeed — the cap is not holding
+ - vertical peak 2752px/s is over fragMaxSink — the descent is spiking again
+
+smoke-hangar     … PASS  14s
+smoke-hum        … PASS  9s
+smoke-junction   … PASS  16s
+smoke-detention  … PASS  34s
+smoke-leak       … PASS  13s
+smoke-march      … PASS  40s
+smoke-moves      … PASS  103s
+smoke-music-tiers … PASS  189s
+smoke-nemesis    … PASS  26s
+smoke-nemesis-fx … PASS  78s
+smoke-nemesis-kit … PASS  34s
+smoke-nemesis-memory … PASS  25s
+smoke-pathing    … FAIL  12s
+FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+
+smoke-progress   … PASS  17s
+smoke-readability … PASS  90s
+smoke-rng        … PASS  27s
+smoke-restart    … PASS  95s
+smoke-score      … PASS  19s
+smoke-title      … PASS  13s
+smoke-vader      … FAIL  81s
+  ok    the LIGHTS OUT saber treatment exists and is config-driven
+  ok    in normal light the approved saber is untouched — no glow layer is drawn
+  ok    and in the dark arena BOTH emissive layers come up
+  ok    both are ADDITIVE — light added to darkness, not paint laid over it
+  ok    the glow IS the blade's pose on the frame it appears — position and rotation, same frame
+  ok    the glow IS the blade's pose and still a beat later — position and rotation, same frame
+  ok    and so is the tight bloom — one pose, three layers, no second author
+  ok    the glow is VISUAL — nothing it added can be collided with
+  ok    the SABER THROW probe actually threw the blade
+  ok    while it is away he is genuinely unarmed
+  ok    and the light goes WITH the blade — no phantom glowing saber at his hand
+  ok    restoration takes the LIGHTS OUT-only treatment away with the darkness
+  ok    and destroying him removes the postupdate reader — no handler outlives the room
+  ok    FROZEN: the approved LIGHTS OUT cadence is untouched by this pass
+  ok    FROZEN: the arena material values and transition timings are untouched
+  ok    FROZEN: the vignette geometry is untouched
+  ok    FROZEN: SUPPRESSION lasts 4000ms
+  ok    FROZEN: every DEFLECTION timing is untouched
+  ok    FROZEN: the returned super travels at the player's own super speed, 1080
+  ok    FROZEN: the return damage schedule is 180 + 55 per pellet, over 5 pellets
+  ok    FROZEN: a full five-pellet super comes back as 455 — THIS is the delivered damage
+  ok    FROZEN: 620 is the CEILING and it is not reached — never report it as the damage
+  ok    FROZEN: Afterimages scheduling and clone count are untouched
+FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+
+
+────────────────────────────────────────────────────────────
+  ok   smoke-arc        PASS: pop above the burst, then cascade onto the pack
+  ok   smoke-arena      PASS: the arena pilot is art — geometry, collision, the darkness owner
+  ok   smoke-boss       PASS: phases fire once each at the configured thresholds and never rev
+ FAIL  smoke-boss-moves FAIL: 2 of 18 checks failed: a live move really does paint a zone (the
+  ok   smoke-camera     smoke-camera OK
+ FAIL  smoke-champion   Node.js v22.23.5
+  ok   smoke-champion-placement PASS: 62 checks — the Captain is placed by authorship, consumes budget
+  ok   smoke-vanguard-screen PASS: 22 checks — VANGUARD shields close to a screen; nothing else mov
+  ok   smoke-vanguard-front PASS: 30 checks — the VANGUARD front establishes before the backline, 
+  ok   smoke-vanguard-reinforce PASS: 26 checks — one more guaranteed shield, same budget, and the sur
+  ok   smoke-harrower   PASS: 28 checks — the Harrower moves, carves only by moving, cleans up
+  ok   smoke-captain    PASS: 38 checks — the Shock Captain moves, fights, breaks once, and st
+  ok   smoke-captain-state PASS: 29 checks — transitions fire once, the body carries the state, n
+  ok   smoke-captain-damage PASS: 9 checks — the number the player reads is the durability actuall
+ FAIL  smoke-arcgrenade FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the ha
+  ok   smoke-captel     PASS: 23 checks — the instrument observes, reconciles, and changes not
+  ok   smoke-captain-step PASS: 24 checks — pools authored, arithmetic unchanged, the step is ho
+ FAIL  smoke-captain-rifle FAIL: 1 of 21 checks failed: and the burst fires exactly the length it
+  ok   smoke-captain-visual PASS: 17 checks — the damage is the model, the boundary is the radius
+  ok   smoke-captain-closeout PASS: 61 checks — hard geometry, a device with a middle, and a promise
+  ok   smoke-boost      PASS: the burn sustains through the dive and stops after
+  ok   smoke-cluster    PASS: distinct locks, flat scale, no ground phase, lines clean up
+  ok   smoke-controls   PASS: the editor moves the real controls, persists, and resets
+  ok   smoke-debug      PASS: debug menu works and the HUD stays in sync
+  ok   smoke-deflect    PASS: 73 checks — he bats your fire back and keeps your power
+  ok   smoke-depth      PASS: draws over the room, no tumble
+  ok   smoke-dialogue   PASS: 22 checks — they speak, they do not repeat, and a stranger stays
+  ok   smoke-duel       PASS: 20 checks — a nemesis encounter is a duel, and the bomber surviv
+  ok   smoke-encdbg     PASS: 33 checks — the harness is debug-only, real-runtime, and cannot 
+  ok   smoke-encounters PASS: 25 checks — the encounter table is well-formed, wired, and not r
+  ok   smoke-endless    PASS: 20 checks — the climb reaches Vader, scales him, and carries on 
+ FAIL  smoke-flight      - vertical peak 2752px/s is over fragMaxSink — the descent is spiking
+  ok   smoke-hangar     PASS: the hangar is art — its geometry, its collision, the chamber and
+  ok   smoke-hum        PASS: hum carries in the phone-audible band and stops cleanly
+  ok   smoke-junction   smoke-junction OK
+  ok   smoke-detention  49 passed, 0 failed
+  ok   smoke-leak       PASS: primary fire is isolated from the cluster
+  ok   smoke-march      PASS  full 8-bar Imperial March phrase
+  ok   smoke-moves      PASS: 34 checks — the enemy performs the move, and beating it pays
+  ok   smoke-music-tiers PASS  tiers change the bed and the director tracks the situation
+  ok   smoke-nemesis    PASS: 20 checks — nemeses are named, composed, escalating and mechanic
+  ok   smoke-nemesis-fx PASS: 8 checks — the nemeses perform their moves, in their own colours
+  ok   smoke-nemesis-kit PASS: 25 checks — a nemesis looks and fights like its own enemy
+  ok   smoke-nemesis-memory PASS: 33 checks — the nemesis remembers, scars, dies once, and is repl
+ FAIL  smoke-pathing    FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, 
+  ok   smoke-progress   PASS: 43 checks — upgrades apply and stack, rooms tear down, stats per
+  ok   smoke-readability PASS: 19 checks — the attacks can be seen coming
+  ok   smoke-rng        PASS: 17 checks — runs are reproducible and the streams do not couple
+  ok   smoke-restart    PASS: 16 checks — restarts leave no duplicate handlers and no stale ar
+  ok   smoke-score      PASS: 41 checks — kills, chain multiplier and wave bonuses all score
+  ok   smoke-title      PASS: 15 checks — endless leads, and its record is the first thing you
+ FAIL  smoke-vader      FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+────────────────────────────────────────────────────────────
+45/52 passed
