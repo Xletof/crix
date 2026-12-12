@@ -1,0 +1,8 @@
+##### flag-off: final source (no ?eng, no ?perf) vs 91cc253
+judges required: state,gl,px
+VERIFY candidate  @ 1cc48d3 vs baseline @ 91cc253 | ticks 600 | pixels
+[identity] building 1cc48d3de4b1 from a clean worktree of 1cc48d3de4b1 …
+[lab] 1cc48d3 → artifact 1cc48d3de4b1 src 0a4666f2d5c1 at http://localhost:4301/
+[lab] 91cc253 → artifact 91cc25384f9e src 8dcb2b73ee2c at http://localhost:4302/
+candidate build: artifact 1cc48d3de4b1 src 0a4666f2d5c1
+baseline build:  artifact 91cc25384f9e src 8dcb2b73ee2c
