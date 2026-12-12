@@ -1,0 +1,1 @@
+##### --suite=tests/smoke-boss-moves.mjs --mutants=none --reps=3 --out=/tmp/claude-0/s/070818585972/scratchpad/w7-standalone/boss-moves
