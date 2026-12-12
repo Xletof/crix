@@ -44,4 +44,67 @@ page.evaluate: TypeError: Cannot read properties of null (reading 'phase')
 
 Node.js v22.23.5
 
-smoke-champion-placement … 
+smoke-champion-placement … PASS  145s
+smoke-vanguard-screen … PASS  173s
+smoke-vanguard-front … PASS  124s
+smoke-vanguard-reinforce … PASS  34s
+smoke-harrower   … PASS  181s
+smoke-captain    … PASS  206s
+smoke-captain-state … PASS  183s
+smoke-captain-damage … PASS  49s
+smoke-arcgrenade … FAIL  77s
+  ok    the real AI chooses to throw once the cooldown is clear
+  ok    the body performs it — a wind-up state and a release state, not a spawn
+  ok    it begins in FLIGHT: a real travelling object before it is ever a field
+  ok    it lands, arms with a tell, and only then goes live
+  ok    nothing is dangerous before the field is live — not the flight, not the arming
+  ok    the hit test never claims ground outside the drawn radius
+  ok    it travels — the landing point is not the hand it left
+  ok    the field announces itself when it opens
+  ok    the movement penalty is restrained — a slow, never a root
+  ok    the Captain's death takes his own field with it
+  ok    and ONLY his: another Captain's live field survives that death
+  ok    tearing it down twice is a no-op, not an error
+  FAIL  a room change sweeps it — it is on the hazard list, not a private object — 1 live hazards after clearHazards
+  ok    the room sweep and the object sweep can both run, in any order
+  ok    the movement penalty cannot leak — it is reset every frame by the consumer
+  ok    and it never touches the permanent upgrade multiplier
+  ok    normal Endless still has no Champion, and so no Arc Grenade
+FAIL: 1 of 17 checks failed: a room change sweeps it — it is on the hazard list, not a private object
+
+smoke-captel     … PASS  119s
+smoke-captain-step … PASS  110s
+smoke-captain-rifle … FAIL  114s
+  ok    the per-round intercept solver is GONE, not merely unused
+  ok    and the rifle cannot read the player's Super either
+  ok    the commitment is 3 to 6 rounds — variable, and still a controlled rifle
+  ok    and every authored length is inside that band
+  ok    the distribution is AUTHORED, not uniform — §18 forbids a flat roll
+  ok    ONE FREE CHOICE — which side the sweep starts on, and nothing else
+  ok    the corridor is bounded — a route is not an arena traversal
+  ok    he opened real commitments in a real fight
+  ok    ONE PLAN PER COMMITMENT, NEVER ONE PER ROUND — the whole point of the law
+  ok    every drawn length is inside 3-6
+  FAIL  and the burst fires exactly the length it drew — the count is decided ONCE — [5,4,3,5,4,4,4,3] against [5,4,3,5,4,4,4,5]
+  ok    the lengths actually VARY — a fixed three is what the handset rejected
+  ok    EVERY ROUND OF A BURST LIES ON THE ONE COMMITTED CORRIDOR, and stopping dead mid-burst does not move it
+  ok    each commitment carries exactly one named spray shape
+  ok    NO HOMING — a round in flight keeps the velocity it left with
+  ok    several multi-round bursts were observed end to end
+  ok    EVERY BURST SWEEPS ONE WAY — no round steps back along its own corridor
+  ok    and the corridor dies with the commitment — no plan outlives a brace or a burst
+  ok    a stationary player produces a STILL plan every time
+  ok    and that plan is the authored fan, not a corridor
+  ok    STANDING STILL IS NOT SAFE — every round is aimed inside the fan around them
+FAIL: 1 of 21 checks failed: and the burst fires exactly the length it drew — the count is decided ONCE
+
+smoke-captain-visual … PASS  48s
+smoke-captain-closeout … PASS  101s
+smoke-boost      … PASS  10s
+smoke-cluster    … PASS  12s
+smoke-controls   … PASS  25s
+smoke-debug      … PASS  32s
+smoke-deflect    … PASS  42s
+smoke-depth      … PASS  11s
+smoke-dialogue   … PASS  25s
+smoke-duel       … 
