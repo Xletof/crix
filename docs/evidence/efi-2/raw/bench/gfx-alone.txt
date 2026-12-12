@@ -1,3 +1,27 @@
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 build: artifact 7c21830fb66f src 6f4e0c4455bc
 BENCH 7c21830 | flag eng=gfx vs baseline | ticks 600 (+60 warm) | reps 3 | cpu x1 | 2026-12-12T13:06:28.430Z
+
+E fire — workload identical across all 6 runs: YES
+  render p50      2.200 → 0.900 ms (-59.1%)   reps base 2.2 2.2 2.2 | cand 0.9 0.9 1
+  render trim90   2.160 → 0.958 ms (-55.7%)
+  update p50      0.500 → 0.600 ms (20.0%)
+  alloc MB/frame  2.416 → 0.654 (-72.9%)   reps base 2.412 2.427 2.408 | cand 0.644 0.658 0.66
+  minor GC /1k frames 297.8 → 82.8; minor GC pause ms /1k frames 99.3 → 44.6; major GCs/run 0.0 → 0.0
+  frame p50       2.800 → 1.600 ms (-42.9%); trim90 2.767 → 1.608 ms (-41.9%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.55 → 1.55 (29.5 → 29.5 KB); buffer uploads 1019.6 → 1019.6 KB
+  cold start (first 60 frames) frame p50 1.867 → 1.300 ms, max 6.5 → 6.2 ms, tex uploads 75 → 75 (9345 → 9345 KB)
+  cache hit rate per run: 0.889 0.889 0.889
+  cache (last run) compiles 233, pipeline fallback 0, oversize 0, unsettled 0, bypass 1032, declined 0, live entries 26, cached points 8104
+
+A fire — workload identical across all 6 runs: YES
+  render p50      2.800 → 1.500 ms (-46.4%)   reps base 2.7 2.9 2.8 | cand 1.5 1.4 1.5
+  render trim90   2.757 → 1.478 ms (-46.4%)
+  update p50      0.600 → 0.500 ms (-16.7%)
+  alloc MB/frame  3.013 → 1.277 (-57.6%)   reps base 3.014 3.024 3.002 | cand 1.278 1.279 1.273
+  minor GC /1k frames 302.2 → 141.1; minor GC pause ms /1k frames 118.9 → 76.3; major GCs/run 1.0 → 1.0
+  frame p50       3.400 → 2.000 ms (-41.2%); trim90 3.421 → 2.106 ms (-38.4%)   [update + render, CPU]
+  GL per frame    draws 10.7 → 10.7; tex uploads 1.48 → 1.48 (17.8 → 17.8 KB); buffer uploads 1441.3 → 1441.3 KB
+  cold start (first 60 frames) frame p50 2.367 → 2.033 ms, max 6.7 → 6.2 ms, tex uploads 73 → 73 (9344 → 9344 KB)
+  cache hit rate per run: 0.796 0.796 0.796
+  cache (last run) compiles 363, pipeline fallback 0, oversize 0, unsettled 0, bypass 2813, declined 0, live entries 40, cached points 9131
