@@ -76,6 +76,13 @@ know what they ran".
 
 `findings.md` §memory reports what the v2 lab, which addresses 12–15, measured instead.
 
+16. **"Every quiesced measurement was empty" was true on config A only.** The v2 heap run's own output says, for
+    config E, "18 with enemies or bullets left" of 19 (and 31 of 31 in the 30-restart run), and it was first
+    summarised as 0 everywhere. The JSON shows what is left: 0 enemies and exactly 4 active members of the bullet
+    groups, in every measurement of every E arm (off, lc31, efi2+b2td). A constant cannot make a per-restart or
+    per-room slope, so the E slopes stand. But the claim was wrong, and what the 4 are is identified separately
+    (`findings.md` §memory).
+
 ## Equivalent mutants (declared, never counted as coverage)
 
 - `gfx-negzero`: signed zero is equivalent in Phaser 3.90; the reasoning is in `src-mutants.mjs`.
