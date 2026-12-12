@@ -2,4 +2,15 @@
 smoke-arc                    … PASS  12s  pages 1  functions 832 (100% located in HEAD; 105 module bodies, 0 unlocated)
 smoke-arena                  … PASS  14s  pages 1  functions 822 (100% located in HEAD; 105 module bodies, 0 unlocated)
 smoke-boss                   … PASS  11s  pages 1  functions 786 (100% located in HEAD; 105 module bodies, 0 unlocated)
-smoke-boss-moves             … 
+smoke-boss-moves             … FAIL  63s  pages 1  functions 1053 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-camera                 … PASS  54s  pages 1  functions 1154 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-champion               … PASS  161s  pages 6  functions 984 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-champion-placement     … PASS  149s  pages 18  functions 982 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-vanguard-screen        … PASS  179s  pages 6  functions 995 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-vanguard-front         … FAIL  126s  pages 12  functions 962 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-vanguard-reinforce     … PASS  35s  pages 4  functions 907 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-harrower               … PASS  178s  pages 6  functions 956 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-captain                … PASS  207s  pages 8  functions 1063 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-captain-state          … PASS  193s  pages 7  functions 1057 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-captain-damage         … PASS  50s  pages 2  functions 902 (100% located in HEAD; 105 module bodies, 0 unlocated)
+smoke-arcgrenade             … 
