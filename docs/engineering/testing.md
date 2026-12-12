@@ -320,3 +320,22 @@ internally consistent. Not changed (they are gates for frozen systems); listed h
 - **Read what was authored, not what is left of it.** `smoke-champion-placement` read `_spawnQueue` after the
   spawner had shifted tokens off it (how many depended on the frame rate); it now reconstructs the authored queue
   from what the spawner took plus what remains.
+- **Count what the contract owes, not the room's population.** `smoke-arcgrenade` counted every live hazard after
+  a Captain's death, and again after `clearHazards`. On `?champdbg=1` an injected wave Captain throws on his own
+  cooldown, so a correct game failed whenever his new grenade landed in the window (both checks repaired in EFI-2).
+  - The death check asks: is HIS field gone?
+  - The sweep check asks: is everything that was live before the sweep dead after it?
+
+## Coverage of a Vite dev server: what V8 reports is not the committed file (EFI-2, 2026-12-12)
+
+- **The served module differs from the committed one.** It ends with an inline `//# sourceMappingURL=` comment, its
+  import lines are rewritten, `main.js` gains an `import.meta.env` line, and `new URL(…, import.meta.url)` inside a
+  function is rewritten (`b2Audio.js`'s Worker).
+- **The top-level range is the trap.** V8 reports each module's top-level range (0 to the end of the served text),
+  so it can never be found in the committed file. The first coverage map counted it as an unlocated function, and
+  every selection became "run everything". `tests/impact/collect.mjs` now records it as "module loaded".
+- **To check which functions are rewritten**, transform every module in-process (`createServer({ middlewareMode
+  }).transformRequest`) and diff the lines against `git show HEAD:<file>`. In-process output has no source-map
+  comment; the HTTP response does.
+- **One coverage run is a sample.** Two runs of identical source credited different suites on 20% of shared spans.
+  Merge runs (`tests/impact/merge-maps.mjs`), and never present a selection as complete.
