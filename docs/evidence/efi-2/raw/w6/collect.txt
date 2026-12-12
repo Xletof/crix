@@ -5,4 +5,15 @@ smoke-boss                   … PASS  11s  pages 1  functions 769 (86% located 
 smoke-boss-moves             … FAIL  67s  pages 1  functions 1020 (90% located in HEAD)
 smoke-camera                 … PASS  58s  pages 1  functions 1168 (91% located in HEAD)
 smoke-champion               … FAIL  47s  pages 2  functions 808 (87% located in HEAD)
-smoke-champion-placement     … 
+smoke-champion-placement     … PASS  145s  pages 18  functions 981 (89% located in HEAD)
+smoke-vanguard-screen        … PASS  168s  pages 6  functions 996 (89% located in HEAD)
+smoke-vanguard-front         … PASS  124s  pages 12  functions 933 (89% located in HEAD)
+smoke-vanguard-reinforce     … PASS  36s  pages 4  functions 894 (88% located in HEAD)
+smoke-harrower               … PASS  187s  pages 6  functions 955 (89% located in HEAD)
+smoke-captain                … PASS  214s  pages 8  functions 1062 (90% located in HEAD)
+smoke-captain-state          … PASS  196s  pages 7  functions 1051 (90% located in HEAD)
+smoke-captain-damage         … PASS  51s  pages 2  functions 885 (88% located in HEAD)
+smoke-arcgrenade             … PASS  81s  pages 3  functions 953 (89% located in HEAD)
+smoke-captel                 … PASS  127s  pages 5  functions 957 (89% located in HEAD)
+smoke-captain-step           … PASS  116s  pages 4  functions 1033 (90% located in HEAD)
+smoke-captain-rifle          … 
