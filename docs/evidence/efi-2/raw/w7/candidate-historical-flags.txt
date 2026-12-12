@@ -3,3 +3,15 @@ VERIFY candidate  flag eng=efi2,b2td @ 7c21830 vs baseline @ 7c21830 | ticks 600
 [lab] 7c21830 → artifact 7c21830fb66f src 6f4e0c4455bc at http://localhost:4301/
 candidate build: artifact 7c21830fb66f src 6f4e0c4455bc
 baseline build:  artifact 7c21830fb66f src 6f4e0c4455bc
+EQUIVALENT  B fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.45 → 0.45 | cache hit 83.1% (18261/21978), compiled 317, bypass 1827, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 42, cached points 11739 | errs 0/0
+EQUIVALENT  C fire: state = gl ≠@0 px = | gl calls/frame 202 → 190, tex uploads/frame 1.60 → 0.60 | cache hit 85.8% (22579/26314), compiled 186, bypass 1942, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 42, cached points 18657 | errs 0/0
+EQUIVALENT  D fire: state = gl ≠@0 px = | gl calls/frame 274 → 262, tex uploads/frame 1.46 → 0.46 | cache hit 88.9% (16805/18895), compiled 235, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 10225 | errs 0/0
+EQUIVALENT  H1 fire: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.48 → 0.48 | cache hit 82.8% (17669/21352), compiled 350, bypass 1880, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 31, cached points 11388 | errs 0/0
+EQUIVALENT  H2 fire: state = gl ≠@0 px = | gl calls/frame 187 → 175, tex uploads/frame 1.43 → 0.43 | cache hit 83.2% (18200/21871), compiled 313, bypass 1819, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 40, cached points 11739 | errs 0/0
+EQUIVALENT  H3 fire: state = gl ≠@0 px = | gl calls/frame 188 → 176, tex uploads/frame 1.43 → 0.43 | cache hit 83.2% (18200/21874), compiled 313, bypass 1822, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 40, cached points 11739 | errs 0/0
+EQUIVALENT  H4 fire: state = gl ≠@0 px = | gl calls/frame 184 → 172, tex uploads/frame 1.43 → 0.43 | cache hit 81.8% (17605/21531), compiled 335, bypass 2034, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 35, cached points 9820 | errs 0/0
+EQUIVALENT  H5 fire: state = gl ≠@0 px = | gl calls/frame 189 → 177, tex uploads/frame 1.45 → 0.45 | cache hit 83.1% (18261/21978), compiled 317, bypass 1827, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 42, cached points 11739 | errs 0/0
+EQUIVALENT  H6 fire: state = gl ≠@0 px = | gl calls/frame 182 → 170, tex uploads/frame 1.46 → 0.46 | cache hit 88.5% (15954/18026), compiled 217, bypass 1030, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 27, cached points 8306 | errs 0/0
+
+all cells EQUIVALENT
+rc=0
