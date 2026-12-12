@@ -15,8 +15,11 @@
 //      change to that path (comments, renames and deletions included), and so is every suite importing that file;
 //      a directory literal covers its files; a test that reads the whole tree (`-- src`, the scope ledger,
 //      b0-scope) is selected on any src change. Coverage cannot see these: they read text, not run code.
-//   4. CONTRACT OWNERS: each frozen system names its owner suites; any code change in an owned file selects all of
-//      them, whatever coverage says.
+//   4. CONTRACT OWNERS: each frozen system of CLAUDE.md "Human gates" names its owner suites (OWNERS below; the
+//      list was completed after the EFI-2 impact review); any code change in an owned file selects all of them,
+//      whatever coverage says.
+//   COVERAGE IS A SAMPLE (EFI-2 review): suites are nondeterministic, and two collections of identical source
+//   credited different suites on 20% of spans. Every printed selection says how many runs the map holds.
 //
 // Rules (a suite is selected when ANY applies; ALL means every suite of the universe):
 //   - a src hunk inside a function: every suite that executed a function whose span contains the hunk; if the
@@ -29,6 +32,12 @@
 //     file, or a src file the map never saw: ALL;
 //   - a suite whose coverage collection did not exit 0, or recorded functions it could not locate in a changed
 //     file: always selected for that file;
+//   - (EFI-2 review 2) a hunk in a function whose text appears more than once in the file (coverage credits every
+//     copy): ALL; the innermost function's own span must end where it ends and start across a name-only prefix,
+//     so a curried arrow's or a class field's enclosing span does not count: otherwise ALL; a partial map (a
+//     universe suite never collected): ALL; a suite or test helper edited between the map's commit and the base:
+//     that suite / its importers; an app entry, build or dependency file changed in between: ALL; a run-all suite
+//     the map never saw: always selected;
 //   - index.html, public/, package*.json, vite.config.js, .github/, anything unrecognised: ALL;
 //   - docs, markdown, tests/lab/, tests/impact/, .claude/: nothing to run (they do not reach a suite's run);
 //   - comment-only and blank lines are ignored for COVERAGE selection (only `//` and blank lines: a line starting
@@ -59,7 +68,20 @@ export const OWNERS = [
   { system: 'Shock Captain', files: [/^src\/entities\/ShockCaptain\.js$/, /^src\/systems\/CaptainTelemetry\.js$/], suites: ['smoke-captain', 'smoke-captain-state', 'smoke-captain-damage', 'smoke-captain-step', 'smoke-captain-rifle', 'smoke-captain-visual', 'smoke-captain-closeout', 'smoke-captel'] },
   { system: 'scripted moves', files: [/^src\/systems\/MoveScript\.js$/, /^src\/systems\/Telegraph\.js$/], suites: ['smoke-moves', 'smoke-boss-moves'] },
   { system: 'B2 Super package (HUMAN-approved B2-R10)', files: [/^src\/systems\/b2[A-Za-z0-9]*\.js$/], suites: ['smoke-b2r10', 'smoke-b2r9', 'smoke-b2r8'] },
+  // added after the EFI-2 impact review (finding 8): the remaining frozen systems of CLAUDE.md "Human gates"
+  { system: 'roster visuals', files: [/^src\/systems\/(rosterPaint|rosterWeaponFx|gunnerMuzzle)\.js$/], suites: ['smoke-roster-2b', 'smoke-roster-gunner', 'smoke-roster-seams'] },
+  { system: 'movement v2.2 / gait v2', files: [/^src\/systems\/(actorMotion|rosterGait)\.js$/], suites: ['smoke-move-v2', 'smoke-gait-v2'] },
+  { system: 'Bulwark field, Demolisher, Bulwark stuck-B, free-Bulwark T2', files: [/^src\/systems\/(bulwark[A-Za-z]*|demolisherPayload|shieldContact)\.js$/], suites: ['smoke-bulwark', 'smoke-bulwark-stuck', 'smoke-bulwark-angle', 'smoke-demolisher', 'smoke-stuck-audit'] },
+  { system: 'Marksman stuck-B, Marksman T1', files: [/^src\/systems\/(marksman[A-Za-z]*|firingSpot)\.js$/], suites: ['smoke-marksman-stuck', 'smoke-marksman-angle', 'smoke-stuck-audit'] },
+  { system: 'R1 production default (the gameplay baseline)', files: [/^src\/systems\/debug\.js$/], suites: ['smoke-integration-r0', 'smoke-debug'] },
+  { system: 'Visual Identity V2C', files: [/^src\/systems\/(visualPilot|vpPaint|vpHangar)\.js$/], suites: ['smoke-visual-pilot'] },
+  { system: 'P1 combat polish', files: [/^src\/systems\/p1[A-Za-z]*\.js$/], suites: ['smoke-polish-p1'] },
+  { system: 'P2-A3 weapon presentation', files: [/^src\/systems\/(p2a[A-Za-z0-9]*)\.js$/], suites: ['smoke-fx-p2a3', 'smoke-fx-p2a2', 'smoke-fx-p2a'] },
 ];
+// Coverage comes from runs of NONDETERMINISTIC suites (AI cooldowns draw from Math.random; the harness runs at
+// 6-20 fps). EFI-2 measured two collections of the same source: 20% of shared spans credited a different set of
+// suites (review finding 2). A selection is a superset of what the map's runs observed, never of every run.
+export const RISK = 'coverage is a sample: a suite that did not reach this code in the map\'s run(s) is not selected; two runs of identical source disagreed on 20% of spans (EFI-2). Tier 3 iterates; `npm run smoke` gates.';
 
 const TIER1 = 'node tests/scope-sections.mjs';
 const NOTHING = [/^docs\//, /\.md$/, /^tests\/lab\//, /^tests\/impact\//, /^\.claude\//, /^HANDOVER/, /^tests\/scope-pins\.json$/];
@@ -97,6 +119,21 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
   const drift = map.commit === base ? '' : sh(`${GIT}${DIFF} --name-only -z ${map.commit} ${base} -- src`).split('\0').filter(Boolean);
   if (drift.length) ALL(`coverage map ${map.commit.slice(0, 7)} is stale for base ${String(base).slice(0, 7)}: ${drift.length} src file(s) changed in between (${drift.slice(0, 3).join(', ')}); rebuild the map`);
   const failedCollect = U.filter((s) => map.suites[s] && map.suites[s].exit !== 0);
+  // A map is partial if a suite of its universe has no collection record (collect --only): its suites would never
+  // be selected (review finding 10).
+  const uncollected = U.filter((s) => !map.suites[s]);
+  if (uncollected.length) ALL(`coverage map is partial: ${uncollected.length} suite(s) of its universe were never collected (${uncollected.slice(0, 3).join(', ')})`);
+  // Suites in today's universe that the map has never seen (added to run-all after it): always selected (finding 5).
+  let current = U; try { const ra = fs.readFileSync(path.join(root, 'tests/run-all.mjs'), 'utf8'); const i0 = ra.indexOf('const TESTS = ['); if (i0 >= 0 && map.universeKind === 'run-all') current = [...ra.slice(i0, ra.indexOf('];', i0)).matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]); } catch (_) { /* keep U */ }
+  const unseen = current.filter((s) => !U.includes(s));
+  // Non-src drift between the map and the base (finding 5): a suite or a test helper edited since the map was
+  // collected ran differently then; application config changes mean the whole map may describe another app.
+  const driftOther = map.commit === base ? [] : sh(`${GIT}${DIFF} --name-only -z ${map.commit} ${base}`).split('\0').filter((f) => f && !f.startsWith('src/'));
+  for (const f of driftOther) {
+    if (NOTHING.some((re) => re.test(f))) continue;
+    if (ALLPATHS.some((re) => re.test(f))) { ALL(`${f} changed between map ${map.commit.slice(0, 7)} and base ${String(base).slice(0, 7)} (application entry / build / dependency): rebuild the map`); continue; }
+    if (f.startsWith('tests/')) changed.push({ st: 'M', f, drift: true });
+  }
 
   // static import graph of tests/*.mjs
   const testFiles = fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.mjs'));
@@ -114,24 +151,28 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
       if (!lit && !r.whole) continue;
       const why = lit ? `reads ${lit} as source text` : 'reads the whole src tree through git (scope check)';
       const name = tf.replace(/\.mjs$/, '');
-      out.add([name, why]);
-      for (const s of importersOf(path.join('tests', tf))) out.add([s, `${why} (via ${tf})`]);
+      out.add([name, why, !!lit]);
+      for (const s of importersOf(path.join('tests', tf))) out.add([s, `${why} (via ${tf})`, !!lit]);
     }
     return [...out];
   };
 
-  for (const { st, f } of changed) {
+  for (const s of unseen) add(s, 'in run-all but not in the coverage map (added after it): always selected');
+  for (const { st, f, drift: dr } of changed) {
     if (NOTHING.some((re) => re.test(f))) continue;
     if (f.startsWith('tests/')) {
       const name = path.basename(f).replace(/\.mjs$/, '');
-      if (U.includes(name)) add(name, `its own file changed (${f})`);
-      for (const s of importersOf(f)) if (U.includes(s)) add(s, `imports ${f}`);
+      const when = dr ? ' since the map was collected' : '';
+      if (U.includes(name)) add(name, `its own file changed${when} (${f})`);
+      for (const s of importersOf(f)) if (U.includes(s)) add(s, `imports ${f}${when ? ', changed' + when : ''}`);
       continue;
     }
     if (ALLPATHS.some((re) => re.test(f))) { ALL(`${f}: application entry / build / dependency change`); continue; }
     if (!f.startsWith('src/')) { ALL(`${f}: unrecognised path`); continue; }
     for (const s of importersOf(f)) if (U.includes(s)) add(s, `imports ${f} directly`);
-    for (const [s, why] of readersOf(f)) if (U.includes(s)) add(s, why);
+    // outside the universe, a suite that NAMES this file is reported, like an owner (review 2, finding 8); the
+    // whole-tree scope checks outside it are not (they read every src change and would drown the list)
+    for (const [s, why, named] of readersOf(f)) if (U.includes(s) || (named && /^smoke-/.test(s))) add(s, why);
     for (const o of OWNERS) if (o.files.some((re) => re.test(f))) for (const s of o.suites) add(s, `contract owner: ${o.system} (${f})`);
     if (!f.endsWith('.js')) { ALL(`${f}: non-JS src file`); continue; }
     if (st !== 'M') { ALL(`${f}: ${st === 'A' ? 'new' : st === 'D' ? 'deleted' : `status ${st}`} src file`); continue; }
@@ -163,14 +204,24 @@ export function select({ base, head = null, mapPath, root = ROOT } = {}) {
       // the innermost function must itself have run: an executed span that contains the hunk and ends inside it
       // (V8 may start a method's range at its name or `async`, so the start is allowed up to 64 chars early)
       const [is, ie] = around.reduce((m, x) => (x[1] - x[0] < m[1] - m[0] ? x : m));
-      if (!hit.some((sp) => sp.b <= ie && sp.a >= is - 64)) { ALL(`${where}: its innermost function never ran in the map run (only an enclosing one did)`); continue; }
+      // The innermost function's OWN span must have run: it ends exactly where the function ends and starts at it
+      // or up to 64 chars earlier across a NAME-ONLY prefix (V8 starts a method at its name, `get`, `static` or
+      // `async`). A prefix holding `=`, `(` or `>` belongs to an enclosing function or to a class-field
+      // initialiser that ends at the same character (a curried arrow, a last class field): review finding 7.
+      const own = (sp) => sp.b === ie && sp.a <= is && sp.a >= is - 64 && /^[\s\w$#*]*$/.test(baseText.slice(sp.a, is));
+      if (!hit.some(own)) { ALL(`${where}: its innermost function never ran in the map run (only an enclosing one did)`); continue; }
+      // Identical function text elsewhere in the file: collect.mjs credits every copy, so a copy that never ran
+      // would inherit the other's suites (review finding 6). Run everything instead of guessing.
+      const ftext = baseText.slice(is, ie), copies = baseText.split(ftext).length - 1;
+      if (copies > 1) { ALL(`${where}: its function's text appears ${copies} times in ${f}; coverage cannot tell the copies apart`); continue; }
       for (const sp of hit) for (const s of bits(sp.m)) add(s, `executed the function containing ${where}`);
     }
   }
   const all = fallbacks.length > 0;
-  const selected = all ? [...U] : U.filter((s) => reasons.has(s));
-  const outside = [...reasons.keys()].filter((s) => !U.includes(s));
-  return { map: { commit: map.commit, built: map.built, universe: map.universeKind, runs: map.runs }, base, head: head || '(working tree)', all, fallbacks, selected, outside, reasons: Object.fromEntries(reasons), tier1: TIER1, skipped: U.filter((s) => !selected.includes(s)) };
+  const UU = [...U, ...unseen];
+  const selected = all ? UU : UU.filter((s) => reasons.has(s));
+  const outside = [...reasons.keys()].filter((s) => !UU.includes(s));
+  return { risk: RISK, unseen, map: { commit: map.commit, built: map.built, universe: map.universeKind, runs: map.runs }, base, head: head || '(working tree)', all, fallbacks, selected, outside, reasons: Object.fromEntries(reasons), tier1: TIER1, skipped: UU.filter((s) => !selected.includes(s)) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -180,9 +231,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (opt('json', false)) { console.log(JSON.stringify(r, null, 2)); process.exit(0); }
   console.log(`impact of ${r.base.slice(0, 10)} → ${r.head} | coverage map ${r.map.commit.slice(0, 7)} (${r.map.universe}, ${r.map.runs} run${r.map.runs > 1 ? 's' : ''})`);
   console.log(`always: ${r.tier1}  (frozen-file contracts, ~10 s)`);
+  console.log(`note: ${r.risk}`);
   if (r.all) { console.log(`\nRUN EVERYTHING (${r.selected.length} suites): conservative fallback —`); for (const w of r.fallbacks.slice(0, 12)) console.log(`  - ${w}`); if (r.fallbacks.length > 12) console.log(`  … ${r.fallbacks.length - 12} more`); }
   else {
-    console.log(`\n${r.selected.length} of ${r.selected.length + r.skipped.length} suites selected:`);
+    console.log(`\n${r.selected.length} of ${r.selected.length + r.skipped.length} suites selected (from ${r.map.runs} coverage run${r.map.runs > 1 ? 's' : ''}):`);
     for (const s of r.selected) console.log(`  ${s.padEnd(28)} ${r.reasons[s].join('; ')}`);
     if (r.selected.length) console.log(`\n  npm run smoke -- --only ${r.selected.join(',')}`);
   }
