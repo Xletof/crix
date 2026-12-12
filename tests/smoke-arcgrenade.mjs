@@ -219,8 +219,11 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   // check counted every live hazard 120 ms after the sweep, so the `champdbg` wave Captain's NEW grenade, thrown on
   // his own cooldown inside that window, failed a correct game (2 of 20 runs of the repaired file; the 91cc253
   // file shares the check). The contract is that the sweep reaches every hazard: everything live BEFORE it, his
-  // field included, is dead after it. A hazard born after the sweep belongs to a living actor and is not its
-  // business; it is counted and named for the record only.
+  // field included, is dead after it, AND the sweep leaves nothing behind. In the game the room change is one
+  // synchronous call (`_clearRoomEntities`: hazards, then every enemy), so a hazard born after it is a leak unless
+  // a LIVING actor other than the two Captains under test made it: here only the `champdbg` wave Captain can (c2
+  // is on a 9 s cooldown; c1 is dead). Review of the first version (reviews.md §8): it let a residual made by the
+  // sweep itself pass as "born after".
   const c2 = await spawn();
   const hadSecond = !!c2._nade;
   const nade2 = c2._nade;
@@ -230,6 +233,8 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const sweptMissed = preClear.filter((h) => !h.dead).length;
   const nade2Dead = !!nade2 && nade2.dead === true;
   const bornAfter = gs._hazards.filter((h) => !h.dead && !preClear.includes(h));
+  const leftBySweep = bornAfter.filter((h) => !(h.owner && h.owner.alive && h.owner !== c2 && h.owner !== c1)).length;
+  const nade2Listed = !!nade2 && preClear.includes(nade2);
   const afterClear = gs._hazards.filter((h) => !h.dead).length;   // diagnostic: what the old check counted
   const clearWho = bornAfter.map((h) => ({ cls: h.constructor?.name, phase: h.phase, owner: h.owner === c2 ? 'c2' : h.owner === c1 ? 'c1' : h.owner ? (h.owner.alive ? 'another live actor' : 'a dead actor') : 'none', ownerType: h.owner?.championType ?? h.owner?.constructor?.name ?? null }));
   let clearTwiceOk = true;
@@ -242,7 +247,7 @@ const sweep = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(asy
   const dragAfter = gs.player._envDrag;
   const moveMult = gs.player.moveMult;
 
-  return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear, clearWho, preClearN: preClear.length, sweptMissed, nade2Dead,
+  return { hadFlight, before, ownDead, afterDeath, bornOrphans, popAfterDeath, discrim, doubleOk, hadSecond, afterClear, clearWho, preClearN: preClear.length, sweptMissed, nade2Dead, leftBySweep, nade2Listed,
     clearTwiceOk, dragAfter, moveMult };
 }));
 check(sweep.hadFlight && sweep.ownDead && sweep.afterDeath === 0 && sweep.bornOrphans === 0,
@@ -252,9 +257,9 @@ check(sweep.discrim.bothThrew && sweep.discrim.victimFieldDead && sweep.discrim.
   "and ONLY his: another Captain's live field survives that death",
   JSON.stringify(sweep.discrim));
 check(sweep.doubleOk, 'tearing it down twice is a no-op, not an error');
-check(sweep.hadSecond && sweep.nade2Dead && sweep.sweptMissed === 0,
+check(sweep.hadSecond && sweep.nade2Listed && sweep.nade2Dead && sweep.sweptMissed === 0 && sweep.leftBySweep === 0,
   'a room change sweeps it — it is on the hazard list, not a private object',
-  `his field ${sweep.nade2Dead ? 'swept' : 'STILL LIVE'}; ${sweep.sweptMissed} of ${sweep.preClearN} hazards live before the sweep survived it; born after it (not the sweep's): ${JSON.stringify(sweep.clearWho)} (room total ${sweep.afterClear})`);
+  `his field ${sweep.nade2Listed ? 'listed' : 'NOT ON THE LIST'} and ${sweep.nade2Dead ? 'swept' : 'STILL LIVE'}; ${sweep.sweptMissed} of ${sweep.preClearN} hazards live before the sweep survived it; ${sweep.leftBySweep} born after it and not a living bystander's; born after it: ${JSON.stringify(sweep.clearWho)} (room total ${sweep.afterClear})`);
 check(sweep.clearTwiceOk, 'the room sweep and the object sweep can both run, in any order');
 check(sweep.dragAfter === 1,
   'the movement penalty cannot leak — it is reset every frame by the consumer',
