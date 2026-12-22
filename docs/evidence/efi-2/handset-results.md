@@ -1,12 +1,14 @@
 # EFI-2 handset results
 
-**Provenance.** The figures below were sent by the HUMAN on 2026-12-22, already summarised. The exported JSON files
-stay with the HUMAN and are not in the repository, so nothing here was recomputed from them. This is a record of
+**Provenance.** The figures below were first sent by the HUMAN on 2026-12-22, already summarised. Later that day the
+HUMAN gave this session the four iPhone 12 JSON files, and every figure in the iPhone table was confirmed against
+them (section 1a). The files are not in the repository. The Samsung files have not been seen. This is a record of
 measurements, not a verdict: the candidate is not approved, not frozen and not a default.
 
 ## 1. iPhone 12, short ABBA protocol: usable
 
-- iOS 18.7, Safari. Battery 70 %, Low Power off. The battery is not original and the screen has some glitches.
+- Safari 27.2. The user agent says "iPhone OS 18_7", but recent Safari versions freeze that field, so it does not
+  give the iOS version. Battery 70 %, Low Power off. The battery is not original and the screen has some glitches.
 - Build `dbcaeda` and the expected `meta.eng` on all four sessions. A fresh page for each.
 - Each session was played to the end of Sector 2, with **no Restart cycles** (`starts` = 1).
 
@@ -43,6 +45,22 @@ Session `mxydhn4r` (candidate) had one 254 ms frame, from a 240 ms touch handler
 - Restarts. `lc31` and `b2td` act when a run is torn down, so with no Restart cycle neither one's effect was
   exercised. The update, render and upload savings come from play.
 - GPU time, heat or battery drain: the recorder does not measure them.
+
+### 1a. Check of the four JSON files
+
+- Same key structure, definitions text, build stamp and link flags as the exports taken from the live `dbcaeda` site
+  at deployment (`raw/deploy/live-dbcaeda/`), and the right `meta.eng` for each arm.
+- Each session id encodes its own start time. The sessions run 07:16:44, 07:18:55, 07:21:14, 07:23:05 UTC without
+  overlap: B2-R10, candidate, candidate, B2-R10.
+- The figures agree with each other: frame counts, rates, slow-frame counts and maxima, tags, the per-second series
+  and the recorder's own cost. No inconsistency found. The files carry no signature, so this shows they are
+  consistent with genuine exports; it is not cryptographic proof.
+- `mxydhn4r`: the page was hidden for 10.1 s at the start, so its Title start was excluded and not measured. The
+  Title figures above come from the other three sessions.
+- Frames over 33.4 ms per minute of play: B2-R10 9.4 and 8.2, candidate 10.5 and 12.4. The candidate's are not
+  fewer. The counts are small and the fights differ, so this shows neither a gain nor a loss.
+- Clearing a sector's last wave costs one frame of 67 to 75 ms in both arms (129 ms once, on B2-R10), with about
+  4.7 MB of texture uploads. EFI-2 does not change it.
 
 ## 2. Samsung (Samsung Internet): not usable
 

@@ -103,8 +103,8 @@ command, fix the line.*
     `7c21830`. Deployment check on the live site: PASS, 51 of 51 (build identity, resolved `?eng` tokens, gfx-cache
     activation, PERF DATA export) on the three handset links (`docs/evidence/efi-2/raw/deploy/`). Later commits
     (this record) are docs only and are not deployed: `FRIX` stays at the verified `dbcaeda`.
-  - **First handset results (2026-12-22, `docs/evidence/efi-2/handset-results.md`; figures from the HUMAN, JSON not in
-    the repository):** iPhone 12, ABBA, four sessions on `dbcaeda`. Candidate vs B2-R10: update −52 %, render CPU
+  - **First handset results (2026-12-22, `docs/evidence/efi-2/handset-results.md`; figures from the HUMAN, confirmed
+    against the four JSON files, which are not in the repository):** iPhone 12, ABBA, four sessions on `dbcaeda`. Candidate vs B2-R10: update −52 %, render CPU
     −42 %, uploads −71 % per frame; fps (59.1) and p95 (21.25 ms) identical, both at the 60 Hz cap. HUMAN: "it was
     good both version". Restarts were not exercised, so `lc31` and `b2td` are untested on a phone. The Samsung run
     was not usable (battery about 10 %); a rerun is planned. This is not a verdict.
