@@ -1,7 +1,7 @@
 # EFI-2: HUMAN decisions, frozen-file exceptions and risks
 
-EFI-2 moved no default. The HUMAN decisions of 2026-12-12 are recorded below, each with its exact scope. No handset
-result is claimed: physical measurements and the HUMAN verdict are pending.
+EFI-2 moved no default. The HUMAN decisions of 2026-12-12 are recorded below, each with its exact scope. The first
+handset results are in `handset-results.md`; the HUMAN verdict is pending.
 
 ## HUMAN decisions recorded (EFI-2 deployment brief, 2026-12-12)
 

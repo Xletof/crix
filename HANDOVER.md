@@ -15,7 +15,7 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-12 (EFI-2 accepted for opt-in device evaluation and deployed to `FRIX`; awaiting handset measurements and the HUMAN verdict; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-22 (EFI-2 accepted for opt-in device evaluation and deployed to `FRIX`; first iPhone 12 results recorded; awaiting the Samsung rerun and the HUMAN verdict; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
@@ -91,7 +91,7 @@ command, fix the line.*
     - arcgrenade and captel fail intermittently on both builds; arcgrenade is newly seen, register #9.
     - Details: `docs/evidence/efi/raw/run-all-reruns/README.md`.
 - **EFI-2 — INTEGRATION, PERFORMANCE RECOVERY & ENGINEERING READINESS — ACCEPTED FOR OPT-IN DEVICE EVALUATION
-  (HUMAN, 2026-12-12), DEPLOYED TO `FRIX`; AWAITING HANDSET MEASUREMENTS AND THE HUMAN VERDICT.** Not approved, not
+  (HUMAN, 2026-12-12), DEPLOYED TO `FRIX`; IPHONE 12 MEASURED, AWAITING THE SAMSUNG RERUN AND THE HUMAN VERDICT.** Not approved, not
   frozen, not a default.
   - **HUMAN decisions (2026-12-12, `decisions.md`):** EFI-2 accepted for opt-in device evaluation, including `gfx`,
     `hudtext`, `lc31` and the separate `b2td` correction; the widened HUD.js exception accepted for its reviewed
@@ -103,7 +103,12 @@ command, fix the line.*
     `7c21830`. Deployment check on the live site: PASS, 51 of 51 (build identity, resolved `?eng` tokens, gfx-cache
     activation, PERF DATA export) on the three handset links (`docs/evidence/efi-2/raw/deploy/`). Later commits
     (this record) are docs only and are not deployed: `FRIX` stays at the verified `dbcaeda`.
-  - **What was not done:** no default moved, no handset result claimed, B3 not started. Final application source
+  - **First handset results (2026-12-22, `docs/evidence/efi-2/handset-results.md`; figures from the HUMAN, JSON not in
+    the repository):** iPhone 12, ABBA, four sessions on `dbcaeda`. Candidate vs B2-R10: update −52 %, render CPU
+    −42 %, uploads −71 % per frame; fps (59.1) and p95 (21.25 ms) identical, both at the 60 Hz cap. HUMAN: "it was
+    good both version". Restarts were not exercised, so `lc31` and `b2td` are untested on a phone. The Samsung run
+    was not usable (battery about 10 %); a rerun is planned. This is not a verdict.
+  - **What was not done:** no default moved, no approval claimed, B3 not started. Final application source
     `7c21830`; later commits are tests, lab and docs only.
   - **Evidence and decisions:** `docs/evidence/efi-2/README.md` (executive report), `findings.md`, `tests.md`,
     `reviews.md`, `decisions.md` (the HUMAN's decisions), `handset-protocol.md` (iPhone 12, Galaxy A08; the three

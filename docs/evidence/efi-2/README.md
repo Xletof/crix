@@ -5,7 +5,8 @@ evaluation.** The deployed commit and the Pages run are in `HANDOVER.md` §0; th
 `raw/deploy/`.
 
 - Nothing was promoted to a default: R1 is what a link without flags plays.
-- No handset result is claimed. Physical measurements and the HUMAN verdict are pending (`handset-protocol.md`).
+- First handset results (iPhone 12, 2026-12-22): `handset-results.md`. The Samsung rerun and the HUMAN verdict are
+  pending; no approval is claimed.
 - B3 was not started.
 
 The integrated candidate is opt-in: the B2-R10 link + `&eng=efi2,b2td`.
@@ -173,7 +174,7 @@ Each is kept with how it was found.
 - The official full-suite result stays 45/52 with its classification; the later arcgrenade repair is validated
   separately. No blanket green.
 - Retirement of `smoke-champion`: deferred. Default promotion: not authorized.
-- Pending: the handset measurements and the HUMAN verdict.
+- Pending: the Samsung rerun, the Restart cycles on a phone, and the HUMAN verdict (`handset-results.md`).
 
 ## Measured vs hypothesis
 
