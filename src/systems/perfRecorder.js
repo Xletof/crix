@@ -48,6 +48,9 @@
 import { installPerfExport } from './perfExport.js';
 import { engReport } from './engFlags.js';
 import { gfxCacheStats } from './gfxCache.js';
+import { texStats } from './texRaster.js';
+import { leanBootStats } from './leanBoot.js';
+import { floorStats } from './floorAhead.js';
 
 const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
 const SLOW_MS = 33.4, SECS_CAP = 900, TRANSITION_MS = 500;
@@ -300,9 +303,11 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
       gfx = { installed: g.installed, requested: engReport(null).active.includes('gfx'), declineReasons: g.declineReasons, entries: g.entries, points: g.points, sincePageLoad: Object.fromEntries(GFX_COUNTERS.map((k) => [k, g[k]])), sinceSessionStart: d };
     } catch (_) { /* */ }
     let engine = null; try { engine = engReport(globalThis.location ? new URLSearchParams(globalThis.location.search) : null); } catch (_) { /* */ }
+    // which renderer Phaser chose (perf-tex): 'canvas' means the browser gave the game no WebGL
+    const renderer = game.renderer?.gl ? 'webgl' : game.renderer ? 'canvas' : null;
     const hiddenNow = hiddenAt !== null ? (now() - hiddenAt) / 1000 : 0;
     return {
-      schema: PERF_SCHEMA, mode: String(mode), meta: { ...meta, eng: engine, ua: navigator.userAgent, dpr: globalThis.devicePixelRatio || null, screen: globalThis.screen ? `${screen.width}x${screen.height}` : null, cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null },
+      schema: PERF_SCHEMA, mode: String(mode), meta: { ...meta, eng: engine, renderer, ua: navigator.userAgent, dpr: globalThis.devicePixelRatio || null, screen: globalThis.screen ? `${screen.width}x${screen.height}` : null, cores: navigator.hardwareConcurrency || null, memoryGB: navigator.deviceMemory || null },
       session: { id: S.id, startedAt: S.startedAt, seconds: r1((now() - S.t0) / 1000), starts: S.events.starts, roomChanges: S.events.roomChanges },
       categories: cats,
       excluded: { interrupted: { intervals: S.interrupted.n, seconds: r1(S.interrupted.seconds + hiddenNow) } },
@@ -312,6 +317,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
       heapMB: { available: heapNow !== null, precision: heapNow !== null ? 'coarse (browser-bucketed)' : null, start: S.heap.startMB, peak: S.heap.peakMB, now: heapNow },
       recorder: { hookMs: r1(S.own.hookMs), overlayMs: r1(S.own.overlayMs), perRecordUs: S.own.records ? r1(S.own.hookMs * 1000 / S.own.records) : null, maxRecordUs: r1(S.own.maxRecordMs * 1000) },
       gfxCache: gfx,
+      candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats } },
       definitions: DEFINITIONS,
     };
   };
@@ -367,5 +373,7 @@ export const DEFINITIONS = {
   perSecond: 'Rows [t (s, wall clock since the session started), category (or mixed), fps, interval p50, p95, max (ms), heap MB]. A row closes once its records\' intervals sum to one second; fps = frames × 1000 / that sum. Hidden-page records are not in any row.',
   recorder: 'The recorder\'s own main-thread time: hookMs in its step hooks (perRecordUs on average, maxRecordUs at most per record), overlayMs in the ?perf=1 overlay timer.',
   gfxCache: 'Graphics geometry cache (?eng=gfx): requested (the link asked for it), installed (it is running; false with declineReasons when it refused, e.g. Canvas or another Phaser), live entries and cached points, and its counters since page load and since this session began.',
+  renderer: "meta.renderer: 'webgl', or 'canvas' when the browser gave the game no WebGL (then draws, uploads and gfxCache read zero because there is nothing to count).",
+  candidates: 'Counters since page load of the opt-in candidates ?eng=tex (textures at true resolution), nofx (unused effect pipelines not built) and floor (next floor painted in a worker): installed, why not (declineReasons), and what each did.',
   eng: 'meta.eng: every eng parameter as given (only the first is read), the candidate tokens in force, and requested tokens that switched nothing on. A session with active [] is a reference session, whatever its link says.',
 };

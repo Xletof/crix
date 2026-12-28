@@ -477,6 +477,10 @@ export async function run(page, o) {
         const u = new Uint32Array(pixBuf.buffer); let h1 = 0x811c9dc5; for (let k = 0; k < u.length; k++) h1 = Math.imul(h1 ^ u[k], 16777619) >>> 0;
         out.px.push(h1.toString(16));
         if (pxDumpAt === i) { out.pxDump = { w, h, data: Array.from(pixBuf) }; }
+      } else if (pixels && (render === true || render === 'render') && !g.renderer.gl) {
+        // Phaser's Canvas renderer (--no3d: WebGL unavailable): the game canvas itself
+        const cv = g.canvas, d = g.renderer.gameContext.getImageData(0, 0, cv.width, cv.height).data, u = new Uint32Array(d.buffer); let h1 = 0x811c9dc5; for (let k = 0; k < u.length; k++) h1 = Math.imul(h1 ^ u[k], 16777619) >>> 0;
+        out.px.push(h1.toString(16));
       }
       after();
       if (timing) { out.upd.push(+(tB - tA).toFixed(3)); out.ren.push(+(tC - tB).toFixed(3)); out.heap.push(performance.memory?.usedJSHeapSize || 0); }

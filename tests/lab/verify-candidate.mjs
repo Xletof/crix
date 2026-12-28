@@ -76,11 +76,13 @@ const fmt = (d) => `state ${d.st < 0 ? '=' : '≠@' + d.st} gl ${d.gl < 0 ? '=' 
 const candBuild = await openBuild(BASE), baseBuild = await openBuild(VSBASE);
 if (opt('vs-base', null)) requireDistinct(candBuild, baseBuild, !!opt('same-build', false));
 console.log(`candidate build: ${candBuild.label}\nbaseline build:  ${baseBuild.label}`);
-const browser = await launch();
+// --no3d: WebGL unavailable in both arms, so Phaser falls back to its Canvas renderer
+const browser = await launch({ extra: opt('no3d', false) ? ['--disable-3d-apis'] : [] });
 let fail = 0, mutantEscapes = 0;
 for (const w of works) for (const c of cfgs) {
   const base = await arm(browser, c, w, { url: VSBASE, flag: BASEFLAG });
   const cand = await arm(browser, c, w, { proto: PROTO, flag: FLAG });
+  if (PIX && !(base.px.length === TICKS && cand.px.length === TICKS)) { console.log(`REFUSED: ${base.px.length} / ${cand.px.length} frames read, ${TICKS} asked`); process.exit(3); }
   const d = judge(base, cand), ok = (!JUDGES.has('state') || d.st < 0) && (!JUDGES.has('gl') || d.gl < 0) && (!JUDGES.has('px') || d.px < 0);
   const tex = (r) => (r.pc.reduce((a, x) => a + x.tex, 0) / r.pc.length).toFixed(2);
   if (!ok) fail++;

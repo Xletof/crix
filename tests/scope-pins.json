@@ -54,7 +54,7 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "6e55616c97a97771176893a6304dbeed081d515db3edfd21ec7632ba77f4b221"
+      "sha256": "dfade3711e9426f80df0648053210b2d52cbbb0db8eaeb746df974d6c5228495"
     },
     "src/systems/texRaster.js": {
       "new": true,

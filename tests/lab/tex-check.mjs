@@ -6,6 +6,9 @@
 // each arena, byte for byte, two ways: the full-size image any reader gets (`getSourceImage`), and what is on the GPU
 // (read back through a framebuffer; a texture stored at 1/g scale is expanded g times first). Also compares every frame
 // rectangle and UV. Exact equality; no tolerance.
+// Then 400 textures drawn AT RANDOM (seeded; the same calls in both arms), because the art of the day does not exercise
+// every line of the recorder: mixed grids, odd edges, clears, out-of-canvas and empty rectangles, alpha, gradients,
+// repaints after a refresh, reads between writes.
 import { boot, launch, openBuild, CFG, opt } from './lab.mjs';
 const browser = await launch(); const build = await openBuild(opt('base', 'WORKTREE')); let bad = 0;
 const rooms = +opt('rooms', 4);
@@ -37,12 +40,43 @@ const digest = (page) => page.evaluate(() => {
   gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.deleteFramebuffer(fb);
   return { out, draws: window.__draws };
 });
+const random = (page) => page.evaluate(() => {
+  const g = window.__G; let a = 0x5eed; const R = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const int = (n) => Math.floor(R() * n), hex = (n) => Array.from({ length: n }, () => '0123456789abcdefABCDEF'[int(22)]).join('');
+  for (const k of Object.keys(g.textures.list)) if (!k.startsWith('__')) delete g.textures.list[k];   // this snapshot is of the random ones only
+  for (let i = 0; i < 400; i++) {
+    const grid = [1, 2, 3, 4, 4, 4, 6, 8][int(8)], W = grid * (1 + int(24)), H = grid * (1 + int(24)), t = g.textures.createCanvas(`rnd-${i}`, W, H), wild = i % 4 === 3;
+    const cell = (n) => grid * (int(n / grid + 4) - 2);                        // on the grid, sometimes outside
+    for (let pass = 0; pass <= int(3); pass++) {
+      const c = t.getContext(); c.fillStyle = '#' + hex(R() < 0.5 ? 3 : 6);
+      for (let n = 0; n < 4 + int(30); n++) {
+        if (R() < 0.5) c.fillStyle = '#' + hex(R() < 0.3 ? 3 : 6);
+        const x = cell(W), y = cell(H), odd = R() < 0.04, w = odd ? 1 + int(2 * grid) : cell(W), h = odd ? 1 + int(2 * grid) : cell(H);
+        if (R() < 0.12) c.clearRect(x, y, Math.max(0, w), Math.max(0, h)); else c.fillRect(x, y, Math.max(0, w), Math.max(0, h));
+        if (wild && R() < 0.12) switch (int(8)) {
+          case 0: c.fillStyle = `rgba(${int(256)},${int(256)},${int(256)},${R().toFixed(2)})`; break;
+          case 1: { const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#123'); gr.addColorStop(1, '#fed'); c.fillStyle = gr; break; }
+          case 2: c.globalAlpha = R(); break;
+          case 3: c.fillRect(x + 0.37, y, 5, 3); break;
+          case 4: c.beginPath(); c.arc(W / 2, H / 2, W / 3, 0, 7); c.fill(); break;
+          case 5: c.fillRect(W, H, -W / 2, -H / 2); break;
+          case 6: c.drawImage(t.getSourceImage(), 1, 0); break;
+          default: c.getImageData(0, 0, 1, 1); c.fillStyle = 'tomato';
+        }
+        if (R() < 0.01) t.getSourceImage();
+      }
+      t.refresh(); if (R() < 0.3) t.getSourceImage(); if (R() < 0.3) window.__touch = t.source[0].glTexture.webGLTexture;
+    }
+  }
+  g.events.emit('prerender', g.renderer, 0, 0);   // what is still pending goes up here, as before any frame
+});
 const one = async (q) => {
   const { page } = await boot(browser, { base: build, q, start: false, ua: 'android' }); const snaps = [];
   await page.evaluate(() => { window.__step(); }); snaps.push(['Title', await digest(page)]);
   await page.evaluate(() => { window.__startGame(); for (let i = 0; i < 30; i++) window.__step(); }); snaps.push(['room 1', await digest(page)]);
   for (let r = 2; r <= rooms; r++) { await page.evaluate(() => { window.__G.scene.getScene('Game')._transitionToNext(); for (let i = 0; i < 45; i++) window.__step(); }); snaps.push([`room ${r}`, await digest(page)]); }
   await page.evaluate(() => { const g = window.__G; g.scene.stop('HUD'); g.scene.stop('Game'); window.__startGame(); }); snaps.push(['restart', await digest(page)]);
+  await page.evaluate(() => { const g = window.__G; g.scene.stop('HUD'); g.scene.stop('Game'); }); await random(page); snaps.push(['drawn at random', await digest(page)]);
   const errs = page.__errs.slice(); await page.context().close(); return { snaps, errs };
 };
 await Promise.all(String(opt('cfg', 'A,E')).split(',').map(async (cfg) => {

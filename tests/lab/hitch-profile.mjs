@@ -46,7 +46,7 @@ async function load(row) {
   await ctx.addInitScript(LAB_INIT, { seed: 12345 });
   await ctx.addInitScript(() => {
     let last = 0; window.__gaps = [];
-    const tick = (t) => { const n = performance.now(); if (last) window.__gaps.push([+(n - last).toFixed(1), window.__pc.tex]); last = n; if (window.__gaps.length < 600) requestAnimationFrame(tick); };
+    const tick = (t) => { const n = performance.now(); if (last) window.__gaps.push([+(n - last).toFixed(1), window.__pc.tex]); last = n; if (!window.__titleAt && window.__g?.scene?.getScene('Title')?.sys?.isActive()) window.__titleAt = +n.toFixed(0); if (window.__gaps.length < 600) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
   const page = await ctx.newPage();
@@ -59,7 +59,7 @@ async function load(row) {
   await page.goto(`${build.url}?${['nodlg=1', q].filter(Boolean).join('&')}`);
   await page.waitForFunction(() => window.__g?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 120000 });
   await page.waitForTimeout(400);
-  const res = await page.evaluate(() => ({ pre: 0, total: null, worst: window.__gaps.map((x, i) => [i, ...x]).sort((a, b) => b[1] - a[1]).slice(0, 4), tex: window.__pc.tex, texMB: +(window.__pc.texBytes / 1048576).toFixed(1), textures: Object.keys(window.__g.textures.list).length }));
+  const res = await page.evaluate(() => ({ titleAt: window.__titleAt, pre: 0, total: null, worst: window.__gaps.map((x, i) => [i, ...x]).sort((a, b) => b[1] - a[1]).slice(0, 4), tex: window.__pc.tex, texMB: +(window.__pc.texBytes / 1048576).toFixed(1), textures: Object.keys(window.__g.textures.list).length }));
   if (prof) { const { profile } = await cdp.send('Profiler.stop'); res.profile = summarise(profile); }
   row.load = res; await ctx.close();
 }
@@ -110,7 +110,7 @@ for (let r = 0; r < reps; r++) {
 console.log(`\n${build.label}  cfg ${cfg}  eng=${eng || '-'}  cpu×${cpu}  (container)`);
 for (const name of Object.keys(all[0])) {
   console.log(`\n== ${name}`);
-  for (const row of all) { const x = row[name]; console.log(`  before ${x.pre} ms, total ${x.total} ms, uploads ${x.tex} (${x.texMB} MB); worst steps [i, ms, uploads, MB]: ${x.worst.map((w) => JSON.stringify(w)).join(' ')}`); }
+  for (const row of all) { const x = row[name]; console.log(`  ${x.titleAt ? `first frame after the Title at ${x.titleAt} ms, ` : ''}before ${x.pre} ms, total ${x.total} ms, uploads ${x.tex} (${x.texMB} MB); worst steps [i, ms, uploads, MB]: ${x.worst.map((w) => JSON.stringify(w)).join(' ')}`); }
   if (prof) {
     const p = all[all.length - 1][name].profile;
     console.log('  inclusive ms:'); for (const [n, ms] of p.incl.slice(0, top)) console.log(`    ${ms.toFixed(1).padStart(8)}  ${n}`);

@@ -1,7 +1,7 @@
 // SOURCE MUTANTS — deliberately broken versions of a candidate's REAL source, built as their own artifacts
 // (tests/exp/identity.mjs buildPatched; `--base=mutant:<name>`). A judge that cannot reject one of these cannot see
 // that class of defect. Each patch must match exactly once, or the mutant build is refused.
-const F = 'src/systems/gfxCache.js', R = 'src/systems/perfRecorder.js', X = 'src/systems/perfExport.js';
+const F = 'src/systems/gfxCache.js', R = 'src/systems/perfRecorder.js', X = 'src/systems/perfExport.js', TR = 'src/systems/texRaster.js', FA = 'src/systems/floorAhead.js';
 export const SRC_MUTANTS = {
   // never invalidates after the first copy: replays geometry the game has since changed
   'gfx-stale': { why: 'stale cache', patches: [{ file: F, find: '    const a = e.cmds, n = cb.length;\n    let i = 0;\n', replace: '    const a = e.cmds, n = cb.length;\n    if (a.length) return true;\n    let i = 0;\n' }] },
@@ -99,4 +99,17 @@ export const SRC_MUTANTS = {
   // `?eng=hudtext` without the WebGL-restore count: after a GPU reset that wiped the readout's canvas, the texture is
   // rebuilt blank and the readout stays blank until the hp changes (shipped: repaired on the next frame)
   'hudtext-norestore': { why: 'GPU reset leaves the readout blank', patches: [{ file: 'src/systems/HUD.js', find: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}|${hudGlRestores(this.game?.renderer)}`;', replace: '    const sig = `${fonts}|${ff?.size ?? 0}|${hudFontEvents()}`;' }] },
+  // ── eng=tex / eng=floor (perf-tex) ──
+  // the block size ignores widths and heights: a 2-pixel-wide line on a 4-pixel grid is lost or doubled
+  'tex-gcd': { why: 'block size not checked against every edge', patches: [{ file: TR, find: 'if (g > 1 && (x % g || y % g || w % g || h % g)) g = this.g = gcd(gcd(gcd(gcd(g, x), y), w), h);', replace: 'if (g > 1 && (x % g || y % g)) g = this.g = gcd(gcd(g, x), y);' }] },
+  // clearRect paints the current colour instead of transparency
+  'tex-clear': { why: 'clearRect recorded as a fill', patches: [{ file: TR, find: 'y1 - y, colour ? 0 : this._c);', replace: 'y1 - y, this._c);' }] },
+  // red and blue swapped
+  'tex-bgr': { why: 'colour channel order', patches: [{ file: TR, find: '((n & 0xff) << 16) | (n & 0xff00) | (n >> 16)', replace: '(n & 0xff) | (n & 0xff00) | ((n >> 16) << 16)' }] },
+  // what was recorded before a gradient or an alpha colour is lost when the texture falls back to a real canvas
+  'tex-demote': { why: 'fallback drops the recorded image', patches: [{ file: TR, find: 'if (!this._snap && !blankSoFar) paint(this, ctx);', replace: '' }] },
+  // a canvas is uploaded once and its later redraws never reach the GPU (texts freeze)
+  'tex-stale': { why: 'coalesced upload lost', patches: [{ file: TR, find: 'texStats.uploads++; process.call(w);', replace: 'if (w.__up) return; w.__up = true; texStats.uploads++; process.call(w);' }] },
+  // the prepared floor draws one random value fewer than the painter would have: the fight changes
+  'floor-draws': { why: 'random stream shifted by one', patches: [{ file: FA, find: 'for (let i = 0; i < f.draws; i++) Math.random();', replace: 'for (let i = 1; i < f.draws; i++) Math.random();' }] },
 };
