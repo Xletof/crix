@@ -10,6 +10,7 @@ import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
 import { setEng, isEng } from '../systems/engFlags.js';
 import { installGfxCache } from '../systems/gfxCache.js';
+import { installTexRaster } from '../systems/texRaster.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
@@ -96,6 +97,8 @@ export class BootScene extends Phaser.Scene {
     if (params.has('eng')) setEng(params.get('eng'));
     // `?eng=gfx` (or the efi2 package): Graphics geometry cache; it declines to install off WebGL or off Phaser 3.90.0.
     if (isEng('gfx')) installGfxCache(this.game);
+    // `?eng=tex`: pixel art rasterised and uploaded at its true resolution (systems/texRaster.js). Before Preload paints.
+    if (isEng('tex')) installTexRaster(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
     if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
