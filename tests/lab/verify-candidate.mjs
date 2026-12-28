@@ -19,6 +19,8 @@ const PROTOS = { gfxCache: gfxCacheInstaller };
 const BASE = String(opt('base', 'WORKTREE')), TICKS = +opt('ticks', 300), PIX = !!opt('pixels', false);
 const cfgs = String(opt('cfg', 'A,E')).split(','), works = String(opt('work', 'fire')).split(',');
 const PROTO = opt('proto', null), FLAG = opt('flag', null);
+// --base-flag=eng=…: flags the BASELINE arm carries too (a build compared with another build under the same link).
+const BASEFLAG = opt('base-flag', null);
 // --vs-base=URL: the baseline arm runs against another served build (e.g. the previous commit's bundle), to prove
 // that a build with candidates compiled in but switched off is identical to the build before it.
 const VSBASE = String(opt('vs-base', BASE));
@@ -63,7 +65,7 @@ async function arm(browser, c, w, { proto = null, mutate = null, flag = null, ur
   return r;
 }
 console.log(`judges required: ${[...JUDGES].join(',')}`);
-console.log(`VERIFY candidate ${PROTO ? 'proto ' + PROTO : ''}${FLAG ? ' flag ' + FLAG : ''} @ ${BASE} vs baseline @ ${VSBASE} | ticks ${TICKS}${PIX ? ' | pixels' : ''}${CTXLOSS ? ` | WebGL context lost at ${CTXLOSS[0]}, restored at ${CTXLOSS[1]} (each arm refuses unless both happened)` : ''}${UAOPT ? ` | UA ${UAOPT} (each arm refuses unless Phaser chose MobilePipeline)` : ''}`);
+console.log(`VERIFY candidate ${PROTO ? 'proto ' + PROTO : ''}${FLAG ? ' flag ' + FLAG : ''} @ ${BASE} vs baseline${BASEFLAG ? ' flag ' + BASEFLAG : ''} @ ${VSBASE} | ticks ${TICKS}${PIX ? ' | pixels' : ''}${CTXLOSS ? ` | WebGL context lost at ${CTXLOSS[0]}, restored at ${CTXLOSS[1]} (each arm refuses unless both happened)` : ''}${UAOPT ? ` | UA ${UAOPT} (each arm refuses unless Phaser chose MobilePipeline)` : ''}`);
 const judge = (a, b) => ({ st: firstDiff(a.st, b.st), gl: firstDiff(a.gl, b.gl), px: PIX ? firstDiff(a.px, b.px) : -1 });
 const fmt = (d) => `state ${d.st < 0 ? '=' : '≠@' + d.st} gl ${d.gl < 0 ? '=' : '≠@' + d.gl}${PIX ? ` px ${d.px < 0 ? '=' : '≠@' + d.px}` : ''}`;
 
@@ -74,7 +76,7 @@ console.log(`candidate build: ${candBuild.label}\nbaseline build:  ${baseBuild.l
 const browser = await launch();
 let fail = 0, mutantEscapes = 0;
 for (const w of works) for (const c of cfgs) {
-  const base = await arm(browser, c, w, { url: VSBASE });
+  const base = await arm(browser, c, w, { url: VSBASE, flag: BASEFLAG });
   const cand = await arm(browser, c, w, { proto: PROTO, flag: FLAG });
   const d = judge(base, cand), ok = (!JUDGES.has('state') || d.st < 0) && (!JUDGES.has('gl') || d.gl < 0) && (!JUDGES.has('px') || d.px < 0);
   const tex = (r) => (r.pc.reduce((a, x) => a + x.tex, 0) / r.pc.length).toFixed(2);

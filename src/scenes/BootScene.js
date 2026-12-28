@@ -11,6 +11,7 @@ import { CAMERA } from '../config.js';
 import { setEng, isEng } from '../systems/engFlags.js';
 import { installGfxCache } from '../systems/gfxCache.js';
 import { installTexRaster } from '../systems/texRaster.js';
+import '../systems/leanBoot.js';   // `?eng=nofx` acts before the game is constructed; without the token it does nothing
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
