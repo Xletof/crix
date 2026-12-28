@@ -22,11 +22,13 @@
 //   tex      — pixel art rasterised and uploaded at its true resolution, uploads coalesced to one per frame
 //              (systems/texRaster.js). Its own token, NOT part of `efi2`: no handset has measured it.
 //   nofx     — Phaser's PreFX / PostFX pipelines, which nothing here uses, are not built at boot (systems/leanBoot.js).
+//   floor    — the next room's floor is painted ahead of time in a Web Worker by the same painters
+//              (systems/floorAhead.js); loadRoom paints as shipped whenever one is not ready.
 //
 // PACKAGES name a FIXED set of tokens, so a link's meaning never changes when later candidates arrive:
 //   efi2     — lc31 + hudtext + gfx (the EFI-2 engineering performance candidate)
 // Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`, `?eng=efi2,b2td`). Unknown tokens are ignored.
-const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx']);
+const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor']);
 const PACKAGES = { efi2: ['lc31', 'hudtext', 'gfx'] };
 let eng = new Set();
 

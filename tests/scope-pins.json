@@ -4,8 +4,8 @@
   "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
     "src/scenes/BootScene.js": {
-      "sha256": "f400e513d99ddc899667527556162e3d795e7e4b5041e6e7a5b44cd3d7489ca4",
-      "plus": 14,
+      "sha256": "b6d7f26cf87466c1b38de192a0b9b954da022d66b3c8f314a036b9e08a5d843e",
+      "plus": 17,
       "minus": 0
     },
     "src/scenes/GameScene.js": {
@@ -25,7 +25,15 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "18efaafd00654b1378e99936440d387cbeb2ac3f6ce0a430cfa7a17e9686d7d3"
+      "sha256": "5b78586f0fd005d2d8c16a9ed27abfa63d6a4684e4447665d264953925bb9439"
+    },
+    "src/systems/floorAhead.js": {
+      "new": true,
+      "sha256": "2269f05f2deafed0ecfb75a40383ed650d39ddf65d3e8f907725ac99e6dbf794"
+    },
+    "src/systems/floorWorker.js": {
+      "new": true,
+      "sha256": "1a63fbaa0d67b5fa70b2aea8c4c14ac9653b0927dd47daa3c755a481129a3e0f"
     },
     "src/systems/gfxCache.js": {
       "new": true,

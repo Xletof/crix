@@ -87,7 +87,8 @@ for (let r = 0; r < reps; r++) {
       const s = [...out].map((x, i) => [i, ...x]).sort((a, b) => b[1] - a[1]).slice(0, 4);
       return { pre: +pre.toFixed(1), total: +out.reduce((a, x) => a + x[0], pre).toFixed(1), worst: s, tex: PC.tex - c0.tex, texMB: +((PC.texBytes - c0.texBytes) / 1048576).toFixed(1) };
     };
-    window.__settle = (n = 60) => { for (let i = 0; i < n; i++) window.__step(); };
+    // between phases; a floor being painted in the worker (eng=floor) gets the wall time a player's room would give it
+    window.__settle = async (n = 60) => { for (let i = 0; i < n; i++) window.__step(); const F = window.__crixFloor; if (F) { await new Promise((r) => setTimeout(r, 0)); await F.idle(); } };
   });
   await phase('runStart', () => window.__phase(40, () => window.__G.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 })));
   await page.evaluate(() => window.__settle(120));

@@ -274,6 +274,9 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
   // can tap, so whether the HUD baked in Orbitron or the fallback was a race: 3 of 28 boots with a faster boot, 0 of 28
   // without (perf-tex). Wait for them, except when a test holds the font files back on purpose (routes).
   if (!routes.length) await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].every((f) => f.status !== 'loading'), null, { timeout: 10000 });
+  // `eng=floor`: the first floor is painted in a worker while the Title is up; wait for it so that a run's first room
+  // load always finds it (a player's tap takes longer than the paint; the lab's start does not)
+  await page.evaluate(async () => { const F = window.__crixFloor; if (F) { for (let i = 0; i < 200 && !F.ready().length && !F.stats.failed && !F.stats.lastError; i++) await new Promise((r) => setTimeout(r, 25)); await F.idle(); } });
   // titleWaitMs: let the title screen run on the real rAF loop this long before the loop is put to sleep (default 0:
   // as soon as it is active). Used to test whether pre-fight wall-clock time leaks into the stepped run.
   if (titleWaitMs > 0) await page.waitForTimeout(titleWaitMs);
@@ -336,7 +339,7 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
 // run(page, { kind, ticks, render, state, gl, pixels, timing, census, sample })
 // Returns per-tick arrays the caller compares or summarises.
 export async function run(page, o) {
-  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null, pxDumpAt = null, ctxLoss = null }) => {
+  return page.evaluate(async ({ kind, ticks, seg, render = true, state = true, gl = false, pixels = false, timing = false, census = false, sample = 30, glLogAt = null, rawAt = null, pxDumpAt = null, ctxLoss = null, hideFloor = false }) => {
     const g = window.__G, PC = window.__pc, D = window.__gld;
     const gsOf = () => g.scene.getScene('Game');
     const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0; return h; };
@@ -445,6 +448,7 @@ export async function run(page, o) {
     if (timing) { g.events.on('prestep', onPre); g.events.on('poststep', onPost); g.events.on('postrender', onRen); }
     const glc = g.renderer?.gl;
     let pixBuf = null;
+    if (hideFloor) window.__hideFloor = () => { const G2 = gsOf(); if (!G2.__hf) { G2.__hf = true; const add = G2.add; const im = add.image; add.image = function (x, y, k, ...a) { const o = im.call(this, x, y, k, ...a); if (typeof k === 'string' && k.startsWith('backdrop-')) o.setVisible(false); return o; }; } for (const o of G2.children.list) if (o.texture?.key?.startsWith?.('backdrop-') && o.visible) o.setVisible(false); };
     const out = { st: [], gl: [], glCalls: [], px: [], upd: [], ren: [], pc: [], heap: [], census: [], restarts, cycle };
     const pc0 = () => ({ ...PC });
     // ctxLoss [loseAt, restoreAt]: a real WebGL context loss and restoration (WEBGL_lose_context) between two ticks.
@@ -456,6 +460,10 @@ export async function run(page, o) {
       if (loseExt && i === ctxLoss[0]) { loseExt.loseContext(); out.ctx.lost = await settle(true); }
       if (loseExt && i === ctxLoss[1]) { loseExt.restoreContext(); out.ctx.restored = await settle(false); }
       input(i);
+      // eng=floor: a floor being painted in the worker is given the wall time to arrive (a stepped loop never yields)
+      if (window.__crixFloor) await window.__crixFloor.idle();
+      // hideFloor: the room's backdrop image is not drawn, in any arm (an eng=floor floor has its own random scuffs)
+      if (hideFloor) window.__hideFloor();
       const before = pc0();
       // glLogAt: one frame (number) or an inclusive range [from, to]; a range returns out.glLogs = { frame: [calls] }
       const logThis = glLogAt !== null && (Array.isArray(glLogAt) ? i >= glLogAt[0] && i <= glLogAt[1] : i === glLogAt);

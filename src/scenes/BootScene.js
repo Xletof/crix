@@ -12,6 +12,7 @@ import { setEng, isEng } from '../systems/engFlags.js';
 import { installGfxCache } from '../systems/gfxCache.js';
 import { installTexRaster } from '../systems/texRaster.js';
 import '../systems/leanBoot.js';   // `?eng=nofx` acts before the game is constructed; without the token it does nothing
+import { installFloorAhead } from '../systems/floorAhead.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
@@ -100,6 +101,8 @@ export class BootScene extends Phaser.Scene {
     if (isEng('gfx')) installGfxCache(this.game);
     // `?eng=tex`: pixel art rasterised and uploaded at its true resolution (systems/texRaster.js). Before Preload paints.
     if (isEng('tex')) installTexRaster(this.game);
+    // `?eng=floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
+    if (isEng('floor')) installFloorAhead(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
     if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
