@@ -146,6 +146,10 @@ If it is Canvas:
 | B2-R10 reference | `https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&perf=2` |
 | Candidate | the same link + `&eng=efi2,b2td,tex,nofx,floor` |
 
+Deployed: `FRIX` at `941152a`, Pages run #331, success. Both links were run on the live site from the container
+(2026-12-28): build `941152a`, all tokens in force on the candidate and none on the reference, two prepared floors used,
+no errors.
+
 About 5 minutes per phone, each link in a fresh tab, reference first:
 
 1. Wait for the Title. Start a run and play for about 30 seconds.
