@@ -1,0 +1,9 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td,tex,nofx,floor @ WORKTREE vs baseline @ WORKTREE | ticks 100 | pixels
+[lab] WORKTREE → artifact wt-8df1425d48af (dirty) src 8df1425d48af at http://localhost:4304/
+candidate build: artifact wt-8df1425d48af (dirty) src 8df1425d48af
+baseline build:  artifact wt-8df1425d48af (dirty) src 8df1425d48af
+   E boss floors: {"installed":true,"declineReasons":{},"asked":3,"painted":3,"used":1,"missed":0,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  E boss: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 0.00 → 0.00 |  | errs 0/0
+
+all cells EQUIVALENT

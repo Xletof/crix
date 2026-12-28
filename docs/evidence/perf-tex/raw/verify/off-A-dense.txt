@@ -1,0 +1,9 @@
+judges required: state,gl,px
+VERIFY candidate  @ WORKTREE vs baseline @ d1803e0 | ticks 200 | pixels
+[lab] WORKTREE → artifact wt-8df1425d48af (dirty) src 8df1425d48af at http://localhost:4301/
+[lab] d1803e0 → artifact d1803e0881d6 src 6f4e0c4455bc at http://localhost:4302/
+candidate build: artifact wt-8df1425d48af (dirty) src 8df1425d48af
+baseline build:  artifact d1803e0881d6 src 6f4e0c4455bc
+EQUIVALENT  A dense: state = gl = px = | gl calls/frame 183 → 183, tex uploads/frame 1.35 → 1.35 |  | errs 0/0
+
+all cells EQUIVALENT

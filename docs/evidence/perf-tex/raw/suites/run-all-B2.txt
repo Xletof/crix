@@ -1,0 +1,62 @@
+identity: HEAD ace36b053dd5 · src 8df1425d48af · external dev server pid 23312 · started 2026-12-28T09:55:41.119Z
+smoke-junction   … PASS  16s
+smoke-detention  … PASS  34s
+smoke-leak       … PASS  13s
+smoke-march      … PASS  40s
+smoke-moves      … PASS  101s
+smoke-music-tiers … PASS  190s
+smoke-nemesis    … PASS  26s
+smoke-nemesis-fx … PASS  77s
+smoke-nemesis-kit … PASS  32s
+smoke-nemesis-memory … PASS  25s
+smoke-pathing    … FAIL  12s
+FAIL: efficiency 1.05 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+
+smoke-progress   … PASS  17s
+smoke-readability … PASS  90s
+smoke-restart    … PASS  93s
+smoke-vader      … FAIL  79s
+  ok    the LIGHTS OUT saber treatment exists and is config-driven
+  ok    in normal light the approved saber is untouched — no glow layer is drawn
+  ok    and in the dark arena BOTH emissive layers come up
+  ok    both are ADDITIVE — light added to darkness, not paint laid over it
+  ok    the glow IS the blade's pose on the frame it appears — position and rotation, same frame
+  ok    the glow IS the blade's pose and still a beat later — position and rotation, same frame
+  ok    and so is the tight bloom — one pose, three layers, no second author
+  ok    the glow is VISUAL — nothing it added can be collided with
+  ok    the SABER THROW probe actually threw the blade
+  ok    while it is away he is genuinely unarmed
+  ok    and the light goes WITH the blade — no phantom glowing saber at his hand
+  ok    restoration takes the LIGHTS OUT-only treatment away with the darkness
+  ok    and destroying him removes the postupdate reader — no handler outlives the room
+  ok    FROZEN: the approved LIGHTS OUT cadence is untouched by this pass
+  ok    FROZEN: the arena material values and transition timings are untouched
+  ok    FROZEN: the vignette geometry is untouched
+  ok    FROZEN: SUPPRESSION lasts 4000ms
+  ok    FROZEN: every DEFLECTION timing is untouched
+  ok    FROZEN: the returned super travels at the player's own super speed, 1080
+  ok    FROZEN: the return damage schedule is 180 + 55 per pellet, over 5 pellets
+  ok    FROZEN: a full five-pellet super comes back as 455 — THIS is the delivered damage
+  ok    FROZEN: 620 is the CEILING and it is not reached — never report it as the damage
+  ok    FROZEN: Afterimages scheduling and clone count are untouched
+FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+
+
+────────────────────────────────────────────────────────────
+  ok   smoke-junction   smoke-junction OK
+  ok   smoke-detention  49 passed, 0 failed
+  ok   smoke-leak       PASS: primary fire is isolated from the cluster
+  ok   smoke-march      PASS  full 8-bar Imperial March phrase
+  ok   smoke-moves      PASS: 34 checks — the enemy performs the move, and beating it pays
+  ok   smoke-music-tiers PASS  tiers change the bed and the director tracks the situation
+  ok   smoke-nemesis    PASS: 20 checks — nemeses are named, composed, escalating and mechanic
+  ok   smoke-nemesis-fx PASS: 8 checks — the nemeses perform their moves, in their own colours
+  ok   smoke-nemesis-kit PASS: 25 checks — a nemesis looks and fights like its own enemy
+  ok   smoke-nemesis-memory PASS: 33 checks — the nemesis remembers, scars, dies once, and is repl
+ FAIL  smoke-pathing    FAIL: efficiency 1.05 exceeds 1.0 — the sampler is dropping movement, 
+  ok   smoke-progress   PASS: 43 checks — upgrades apply and stack, rooms tear down, stats per
+  ok   smoke-readability PASS: 19 checks — the attacks can be seen coming
+  ok   smoke-restart    PASS: 16 checks — restarts leave no duplicate handlers and no stale ar
+ FAIL  smoke-vader      FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+────────────────────────────────────────────────────────────
+13/15 passed

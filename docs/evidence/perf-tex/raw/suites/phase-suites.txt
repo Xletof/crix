@@ -1,0 +1,20 @@
+b0 | 37/37 passed
+b1 | 63/63 passed
+b2 | 76/76 passed
+b2c | 42/42 passed
+b2r | 38/38 passed
+b2r10 | FAIL  every audio module is byte-identical to 803155a, the build the HUMAN approved (the Super kit, its worker, the kit factory, the rifle voice, the rifle presentation, |56/57 passed|FAILED:
+b2r2 | 62/62 passed
+b2r3 | 81/81 passed
+b2r4 | 97/97 passed
+b2r5 | 63/63 passed
+b2r6-4 | 3/3 passed
+b2r6 | FAIL  the d3ecad6 comparison needs --old=<url of the d3ecad6 build> (not given)|54/55 passed|FAILED:
+b2r7 | 58/58 passed
+b2r8 | 65/65 passed
+b2r9 | FAIL  every audio module is byte-identical to 803155a, the build the HUMAN approved (the Super kit, its worker, the kit factory, the rifle voice, the rifle presentation, |64/65 passed|FAILED:
+b2t | 37/37 passed
+fx-p2a | 71/71 passed
+fx-p2a2 | 65/65 passed
+fx-p2a3 | 85/85 passed
+stuck-audit | FAIL  src/ == the Phase 2D closure baseline 04cd882, apart from the eight Phase 3B / 3C / 3C-T1 / T2 opt-in files  — src/scenes/PreloadScene.js, src/systems/HUD.js, src|FAIL  GameScene.js differs from 04cd882 only by the four candidates' imports and their flag-gated installs  — +import { pilotTexFor, wearPilotSwarm } from '../systems/v|38 passed, 2 failed

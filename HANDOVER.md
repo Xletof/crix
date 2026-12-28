@@ -61,10 +61,14 @@ command, fix the line.*
   - `?eng=tex` (textures at true resolution, one upload per frame), `?eng=nofx` (unused effect pipelines not built),
     `?eng=floor` (next floor painted in a Web Worker; Vader's chamber is always painted as shipped). Each its own
     token, none part of `efi2`. No frozen file changed.
-  - **Container only, no phone figure:** worst restart frame about 4x shorter in WebGL and 6x in the Canvas renderer
-    (first restart 2x and 5x), page-load frame 1.7x, first run start 1.4x, room change 1.5x.
+  - **Container only, no phone figure:** worst restart frame 3 to 4x shorter in WebGL and 5 to 6x in the Canvas renderer
+    (one earlier WebGL run: first restart 2x), page-load frame 1.6x, first run start 1.3x. Room change 1.1x to 1.5x, not
+    proven; a sector's last clear unchanged.
   - **Same game:** flag off is identical to `d1803e0` (state, GL stream, pixels). Flag on is identical in state and
     pixels, except the Hangar floor: 15 pixels off by 1/255 (Chrome's `OffscreenCanvas` clips without anti-aliasing).
+  - **Full suite 44/52, not green, no failure traced to this work:** boss-moves, champion, flight, pathing, vader and
+    deflect fail on `d1803e0` too; captain-step passes standalone 3/3; vanguard-front fails 8 of 24 here and 11 of 24 on
+    `d1803e0`. Phase suites outside run-all: 16 of 19; b2r9, b2r10 (audio pin moved by EFI-2) and stuck-audit are older.
   - **Samsung renderer:** Canvas fallback is strongly suspected, not confirmed. Check: an oversized CRIX logo cut off at
     the right of the Title, or `meta.renderer` in a PERF export.
   - **Open HUMAN decisions:** a verdict on the candidates; whether to fix the Title's fallback font (register #32).

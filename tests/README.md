@@ -3071,3 +3071,6 @@ what they ran".
 - **`lab.boot` waits for the web fonts.** A lab run starts the fight as soon as the Title is up, faster than a player can
   tap, so a build that boots faster could draw the HUD in the fallback font: 3 of 28 boots with `eng=nofx`, 0 of 28
   without. It looked like an intermittent pixel difference at frame 0.
+- **`smoke-vanguard-front` and `smoke-boss-moves` judge unseeded fights.** The lane-separation check fails about 40% of
+  the time on any build (19 of 48), and boss-moves passes about 1 run in 14. "Fails alone here, passes there" over a
+  handful of runs proves nothing: repeat both builds at least 20 times, paired, under the same load.

@@ -1,0 +1,9 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td,tex,nofx,floor @ WORKTREE vs baseline @ WORKTREE | ticks 100 | pixels
+[lab] WORKTREE → artifact wt-8df1425d48af (dirty) src 8df1425d48af at http://localhost:4301/
+candidate build: artifact wt-8df1425d48af (dirty) src 8df1425d48af
+baseline build:  artifact wt-8df1425d48af (dirty) src 8df1425d48af
+   E gfxbound floors: {"installed":true,"declineReasons":{},"asked":3,"painted":3,"used":1,"missed":0,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  E gfxbound: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.17 → 0.09 | cache hit 82.2% (6032/7339), compiled 84, bypass 229, pipeline fallback 392, unsettled 189, oversize 0, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":4}, live entries 42, cached points 5561 | errs 0/0
+
+all cells EQUIVALENT

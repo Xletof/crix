@@ -1,0 +1,15 @@
+[lab] WORKTREE → artifact wt-8df1425d48af (dirty) src 8df1425d48af at http://localhost:4302/
+PASS  cfg A Title: 150 textures identical in image, GPU pixels and frames (107 stored small); draws 590/590
+PASS  cfg A room 1: 162 textures identical in image, GPU pixels and frames (108 stored small); draws 1790/1790
+PASS  cfg A room 2: 168 textures identical in image, GPU pixels and frames (108 stored small); draws 2561/2561
+PASS  cfg A room 3: 164 textures identical in image, GPU pixels and frames (108 stored small); draws 3054/3054
+PASS  cfg A room 4: 163 textures identical in image, GPU pixels and frames (108 stored small); draws 3652/3652
+PASS  cfg A restart: 163 textures identical in image, GPU pixels and frames (108 stored small); draws 4834/4834
+PASS  cfg A drawn at random: 404 textures identical in image, GPU pixels and frames (148 stored small); draws 4834/4834
+PASS  cfg E Title: 190 textures identical in image, GPU pixels and frames (127 stored small); draws 590/590
+PASS  cfg E room 1: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 1640/1640
+PASS  cfg E room 2: 223 textures identical in image, GPU pixels and frames (128 stored small); draws 2374/2374
+PASS  cfg E room 3: 220 textures identical in image, GPU pixels and frames (128 stored small); draws 2866/2866
+PASS  cfg E room 4: 219 textures identical in image, GPU pixels and frames (128 stored small); draws 3314/3314
+PASS  cfg E restart: 219 textures identical in image, GPU pixels and frames (128 stored small); draws 4346/4346
+PASS  cfg E drawn at random: 404 textures identical in image, GPU pixels and frames (148 stored small); draws 4346/4346

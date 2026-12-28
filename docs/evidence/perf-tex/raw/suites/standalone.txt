@@ -1,0 +1,34 @@
+st-captain-step-1 | PASS: 24 checks — pools authored, arithmetic unchanged, the step is honest, the armour speaks
+st-deflect-1 | PASS: 73 checks — he bats your fire back and keeps your power
+st-now-boss-moves-2 |   FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack th|FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+st-now-boss-moves-3 |   FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used to clear only the TIMERS, so the zone kept filling and flashing for an attack th|FAIL: 2 of 18 checks failed: a live move really does paint a zone (the control); and cancelling the move wipes it off the floor
+st-now-boss-moves-4 |   FAIL  FORCE PUSH shoves the player — moved 31px|FAIL: 1 of 18 checks failed: FORCE PUSH shoves the player
+st-now-captain-step-2 | PASS: 24 checks — pools authored, arithmetic unchanged, the step is honest, the armour speaks
+st-now-captain-step-3 | PASS: 24 checks — pools authored, arithmetic unchanged, the step is honest, the armour speaks
+st-now-deflect-2 | PASS: 73 checks — he bats your fire back and keeps your power
+st-now-deflect-3 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1316ms after the catch (deferred 2366ms in total), guard opened yes. A dropped oc|FAIL: 1 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand
+st-now-deflect-4 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1350ms after the catch (deferred 2417ms in total), guard opened yes. A dropped oc|FAIL: 1 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand
+st-now-deflect-5 |   FAIL  so ordinary movement is enough to survive it — player took no damage from the orb after a 420px sidestep at walking speed|FAIL: 2 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand; so ordinary movement is enough to survive it
+st-now-deflect-6 | PASS: 73 checks — he bats your fire back and keeps your power
+st-now-deflect-7 | PASS: 73 checks — he bats your fire back and keeps your power
+st-now-deflect-8 | PASS: 73 checks — he bats your fire back and keeps your power
+st-now-vanguard-front-1 | PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+st-now-vanguard-front-2 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 24px apart vs unlaned 2px|FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+st-now-vanguard-front-3 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 25px apart vs unlaned 49px|FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+st-prev-boss-moves-1 | PASS: 18 checks — Vader performs his own moves, and his copies bite
+st-prev-boss-moves-2 |   FAIL  and costs them a dash charge — spent 0 — the move deals no damage, so taking position AND options is the whole threat|FAIL: 1 of 18 checks failed: and costs them a dash charge
+st-prev-boss-moves-3 |   FAIL  and costs them a dash charge — spent 0 — the move deals no damage, so taking position AND options is the whole threat|FAIL: 1 of 18 checks failed: and costs them a dash charge
+st-prev-boss-moves-4 |   FAIL  and costs them a dash charge — spent 0 — the move deals no damage, so taking position AND options is the whole threat|FAIL: 1 of 18 checks failed: and costs them a dash charge
+st-prev-champion-1 | page.evaluate: TypeError: Cannot read properties of null (reading 'phase')
+st-prev-deflect-4 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1366ms after the catch (deferred 2466ms in total), guard opened yes. A dropped oc|FAIL: 1 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand
+st-prev-deflect-5 | PASS: 73 checks — he bats your fire back and keeps your power
+st-prev-deflect-6 | PASS: 73 checks — he bats your fire back and keeps your power
+st-prev-deflect-7 |   FAIL  so ordinary movement is enough to survive it — player took no damage from the orb after a 420px sidestep at walking speed|FAIL: 2 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand; so ordinary movement is enough to survive it
+st-prev-deflect-8 |   FAIL  so ordinary movement is enough to survive it — player took no damage from the orb after a 420px sidestep at walking speed|FAIL: 2 of 73 checks failed: the deferred DEFLECTION starts as soon as the blade is back in his hand; so ordinary movement is enough to survive it
+st-prev-flight-1 | FAIL:
+st-prev-pathing-1 | FAIL: efficiency 1.01 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+st-prev-vader-1 |   FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.27 (tape [[12,0,0],[13,0,0],[43,0,0.27956363636363635],[82,0.27,0.88],[119,|FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+st-prev-vanguard-front-1 | PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+st-prev-vanguard-front-2 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 27px apart vs unlaned 49px|FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+st-prev-vanguard-front-3 | PASS: 30 checks — the VANGUARD front establishes before the backline, and nothing else moved
+st-vanguard-front-1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 25px apart vs unlaned 2px|FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
