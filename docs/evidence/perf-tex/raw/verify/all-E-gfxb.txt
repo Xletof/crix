@@ -1,0 +1,8 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td,tex,nofx @ WORKTREE vs baseline @ WORKTREE | ticks 120 | pixels
+[lab] WORKTREE → artifact wt-7601763a3ddc (dirty) src 7601763a3ddc at http://localhost:4304/
+candidate build: artifact wt-7601763a3ddc (dirty) src 7601763a3ddc
+baseline build:  artifact wt-7601763a3ddc (dirty) src 7601763a3ddc
+EQUIVALENT  E gfxbound: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.14 → 0.07 | cache hit 81.8% (7066/8635), compiled 92, bypass 283, pipeline fallback 472, unsettled 225, oversize 0, declined {"too-many-points":1,"unknown-opcode":1,"operand":1,"save-restore":5}, live entries 42, cached points 5456 | errs 0/0
+
+all cells EQUIVALENT

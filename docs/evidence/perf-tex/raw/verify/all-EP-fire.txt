@@ -1,0 +1,8 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td,tex,nofx @ WORKTREE vs baseline @ WORKTREE | ticks 240 | pixels
+[lab] WORKTREE → artifact wt-7601763a3ddc (dirty) src 7601763a3ddc at http://localhost:4302/
+candidate build: artifact wt-7601763a3ddc (dirty) src 7601763a3ddc
+baseline build:  artifact wt-7601763a3ddc (dirty) src 7601763a3ddc
+EQUIVALENT  EP fire: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.43 → 0.20 | cache hit 87.2% (6603/7570), compiled 118, bypass 407, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 30, cached points 7074 | errs 0/0
+
+all cells EQUIVALENT

@@ -1,0 +1,6 @@
+PASS E hangar     worker vs main thread: 15 px differ (by at most 1/255), draws 160/160; used 1, draws taken 160, GPU vs image: canvas renderer, transparent 0, 1600x1400
+PASS E corridor   worker vs main thread: 0 px differ (by at most 0/255), draws 226/226; used 1, draws taken 226, GPU vs image: canvas renderer, transparent 0, 1400x1400
+PASS E detention  worker vs main thread: 0 px differ (by at most 0/255), draws 162/162; used 1, draws taken 162, GPU vs image: canvas renderer, transparent 0, 1600x1400
+PASS E vader      worker vs main thread: 938 px differ (by at most 7/255), draws 114/114; used never prepared, draws taken undefined, GPU vs image: undefined, transparent undefined, undefined
+     E stats {"installed":true,"declineReasons":{},"asked":7,"painted":7,"used":4,"missed":6,"stale":0,"failed":0,"lastError":null} errs 0 
+all PASS

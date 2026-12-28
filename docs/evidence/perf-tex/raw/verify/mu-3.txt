@@ -1,0 +1,11 @@
+judges required: state,px
+VERIFY candidate  flag eng=floor @ WORKTREE vs baseline @ WORKTREE | ticks 90 | pixels
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4303/
+candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
+baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+   E restart floors: {"installed":true,"declineReasons":{},"asked":8,"painted":8,"used":6,"missed":0,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  E restart: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 5.39 → 5.28 |  | errs 0/0
+[lab] mutant:floor-draws@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-floor-draws-d4c2cf9d (dirty) src d4c2cf9d35d8 at http://localhost:4304/
+   src mutant floor-draws      REJECTED: state ≠@0 gl = px ≠@0
+
+all cells EQUIVALENT; 0 mutant escape(s)

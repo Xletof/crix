@@ -1,0 +1,14 @@
+judges required: state,px
+VERIFY candidate  flag eng=tex @ WORKTREE vs baseline @ WORKTREE | ticks 90 | pixels
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4301/
+candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
+baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.19 → 1.10 |  | errs 0/0
+[lab] mutant:tex-bgr@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-tex-bgr-ff853ace (dirty) src ff853ace1307 at http://localhost:4305/
+   src mutant tex-bgr          REJECTED: state = gl = px ≠@0
+[lab] mutant:tex-demote@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-tex-demote-38cc9948 (dirty) src 38cc99481ac9 at http://localhost:4307/
+   src mutant tex-demote       REJECTED: state = gl = px ≠@0
+[lab] mutant:tex-stale@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-tex-stale-f2f4a5d2 (dirty) src f2f4a5d24521 at http://localhost:4308/
+   src mutant tex-stale        REJECTED: state = gl = px ≠@0
+
+all cells EQUIVALENT; 0 mutant escape(s)

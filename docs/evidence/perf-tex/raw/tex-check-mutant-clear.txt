@@ -1,0 +1,55 @@
+[lab] mutant:tex-clear → artifact mut-tex-clear-9bbf0015 (dirty) src 9bbf00152ea6 at http://localhost:4301/
+FAIL  cfg E Title: 190 textures identical in image, GPU pixels and frames (127 stored small); draws 590/590
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409
+FAIL  cfg E room 1: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 1640/1640
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409
+FAIL  cfg E room 2: 223 textures identical in image, GPU pixels and frames (128 stored small); draws 2374/2374
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409
+FAIL  cfg E room 3: 220 textures identical in image, GPU pixels and frames (128 stored small); draws 2866/2866
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409
+FAIL  cfg E room 4: 219 textures identical in image, GPU pixels and frames (128 stored small); draws 3314/3314
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409
+FAIL  cfg E restart: 219 textures identical in image, GPU pixels and frames (128 stored small); draws 4346/4346
+      22 differences: champ-captain-critical.gpu: 763e7f45baa73eb3 vs fd1d0a8583d5021b
+      champ-captain-critical.img: 6384x120:763e7f45baa73eb3 vs 6384x120:fd1d0a8583d5021b
+      prop-shuttle-glow.gpu: db41588ce07427c5 vs e141588c8438f80
+      prop-shuttle-glow.img: 400x360:33b4a4a155da68ea vs 400x360:e141588c8438f80
+      prop-shuttle-emer.gpu: 58b8afb44fb17533 vs b8afb471cf9d8d
+      prop-shuttle-emer.img: 400x360:8ac08be831601adc vs 400x360:b8afb471cf9d8d
+      prop-core-glow.gpu: 69fcf86ae41cae1a vs 5ffcf86a9b0a4409
+      prop-core-glow.img: 304x344:9e7bfda761313c9d vs 304x344:5ffcf86a9b0a4409

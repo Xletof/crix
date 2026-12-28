@@ -1,0 +1,9 @@
+judges required: state,gl,px
+VERIFY candidate  @ WORKTREE vs baseline @ d1803e0 | ticks 160 | pixels
+[lab] WORKTREE → artifact wt-7601763a3ddc (dirty) src 7601763a3ddc at http://localhost:4301/
+[lab] d1803e0 → artifact d1803e0881d6 src 6f4e0c4455bc at http://localhost:4304/
+candidate build: artifact wt-7601763a3ddc (dirty) src 7601763a3ddc
+baseline build:  artifact d1803e0881d6 src 6f4e0c4455bc
+EQUIVALENT  H1 fire: state = gl = px = | gl calls/frame 166 → 166, tex uploads/frame 1.33 → 1.33 |  | errs 0/0
+
+all cells EQUIVALENT

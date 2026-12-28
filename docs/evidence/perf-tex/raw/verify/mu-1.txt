@@ -1,0 +1,12 @@
+judges required: state,px
+VERIFY candidate  flag eng=tex @ WORKTREE vs baseline @ WORKTREE | ticks 90 | pixels
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4302/
+candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
+baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+EQUIVALENT  E super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.19 → 1.10 |  | errs 0/0
+[lab] mutant:tex-gcd@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-tex-gcd-7dc7f0ef (dirty) src 7dc7f0ef3a3f at http://localhost:4306/
+   src mutant tex-gcd          ESCAPED : state = gl = px =
+[lab] mutant:tex-clear@19a68578aadc05487ab0bad3aea57c9ccf7f174deaae864d038e0177b1e4b51c → artifact mut-tex-clear-9bbf0015 (dirty) src 9bbf00152ea6 at http://localhost:4308/
+   src mutant tex-clear        ESCAPED : state = gl = px =
+
+all cells EQUIVALENT; 2 mutant escape(s)

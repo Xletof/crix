@@ -1,0 +1,9 @@
+judges required: state,px
+VERIFY candidate  flag eng=floor @ WORKTREE vs baseline @ WORKTREE | ticks 240 | pixels
+[lab] WORKTREE → artifact wt-8f0b558d4a51 (dirty) src 8f0b558d4a51 at http://localhost:4302/
+candidate build: artifact wt-8f0b558d4a51 (dirty) src 8f0b558d4a51
+baseline build:  artifact wt-8f0b558d4a51 (dirty) src 8f0b558d4a51
+   A restart floors: {"installed":true,"declineReasons":{},"asked":8,"painted":8,"used":6,"missed":12,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  A restart: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 2.59 → 2.57 |  | errs 0/0
+
+all cells EQUIVALENT

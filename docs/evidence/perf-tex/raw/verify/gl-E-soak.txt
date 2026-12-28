@@ -1,0 +1,9 @@
+judges required: state,px
+VERIFY candidate  flag eng=efi2,b2td,tex,nofx,floor @ WORKTREE vs baseline @ WORKTREE | ticks 600 | pixels
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4302/
+candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
+baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+   EP soak floors: {"installed":true,"declineReasons":{},"asked":3,"painted":3,"used":1,"missed":0,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  EP soak: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.59 → 0.26 | cache hit 87.7% (17544/20014), compiled 311, bypass 968, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 26, cached points 11438 | errs 0/0
+
+all cells EQUIVALENT

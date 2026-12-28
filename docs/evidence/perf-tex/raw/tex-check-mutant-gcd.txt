@@ -1,0 +1,13 @@
+[lab] mutant:tex-gcd → artifact mut-tex-gcd-7dc7f0ef (dirty) src 7dc7f0ef3a3f at http://localhost:4302/
+PASS  cfg E Title: 190 textures identical in image, GPU pixels and frames (127 stored small); draws 590/590
+PASS  cfg E room 1: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 1640/1640
+PASS  cfg E restart: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 2667/2667
+FAIL  cfg E drawn at random: 404 textures identical in image, GPU pixels and frames (190 stored small); draws 2667/2667
+      82 differences: rnd-16.gpu: 3911a0dd76d2da9 vs dd4788b5921e4ecc
+      rnd-16.img: 66x12:3911a0dd76d2da9 vs 66x12:dd4788b5921e4ecc
+      rnd-18.gpu: 8cebde9579c14761 vs 67f34f75a2f76fd6
+      rnd-18.img: 42x26:8cebde9579c14761 vs 42x26:67f34f75a2f76fd6
+      rnd-29.gpu: dae52c81f05e04f9 vs 6d1012797f7d83a0
+      rnd-29.img: 48x48:dae52c81f05e04f9 vs 48x48:6d1012797f7d83a0
+      rnd-34.gpu: 330908cbf16c303c vs 744bdd854753c58f
+      rnd-34.img: 48x160:330908cbf16c303c vs 48x160:744bdd854753c58f

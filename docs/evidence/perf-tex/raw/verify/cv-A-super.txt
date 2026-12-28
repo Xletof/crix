@@ -1,0 +1,8 @@
+judges required: state,px
+VERIFY candidate  flag eng=tex,nofx @ WORKTREE vs baseline @ WORKTREE | ticks 150 | pixels
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4302/
+candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
+baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+EQUIVALENT  A super: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 0.00 → 0.00 |  | errs 0/0
+
+all cells EQUIVALENT

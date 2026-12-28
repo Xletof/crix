@@ -3053,3 +3053,21 @@ what they ran".
   alive at the third. Use a `+nomin` build for readable names.
 - `pilot-restart-sim.mjs`: the 16 `smoke-restart` checks in a seeded, stepped sim (about 30 s instead of a
   browser suite's minutes); `--mutant=stale-enemy-hit|double-enemy-died|stale-medal-text` must fail it.
+
+### Lab tools added with perf-tex (`tests/lab/`)
+
+- `hitch-profile.mjs`: the one-off stalls (page load, first run start, three restarts, a room change, a sector's last
+  clear): longest frame, uploads, and with `--profile` where the time goes (`--under=<fn> --depth=n` splits one function).
+  `--no3d` runs it without WebGL, so Phaser falls back to its Canvas renderer.
+- `tex-check.mjs`: `eng=tex` against shipped, every texture's image, GPU pixels, frames and UVs, byte for byte, then 400
+  textures drawn at random. The random ones matter: the `tex-gcd` mutant passes every real sprite.
+- `floor-check.mjs`: a worker's floor (`eng=floor`) against the main thread's, given the same random values, and that a
+  prepared floor is used and takes the same number of `Math.random` draws.
+- `texture-census.mjs`: the largest block size of each texture, and what the set weighs at its true resolution.
+- `font-race.mjs`: which Title texts were drawn before their web font had loaded.
+- `verify-candidate.mjs` additions: `--base-flag=` (flags the baseline arm carries too: without it a two-build
+  comparison under `eng=efi2` compares two different links), `--no3d` (Canvas renderer, pixels read from the game
+  canvas), `--hide-floor` (the backdrop is not drawn in either arm; needed for `eng=floor`).
+- **`lab.boot` waits for the web fonts.** A lab run starts the fight as soon as the Title is up, faster than a player can
+  tap, so a build that boots faster could draw the HUD in the fallback font: 3 of 28 boots with `eng=nofx`, 0 of 28
+  without. It looked like an intermittent pixel difference at frame 0.

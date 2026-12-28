@@ -1,0 +1,29 @@
+# Performance: textures, uploads and stalls
+
+**Status (2026-12-28):** the shipped default is unchanged. The candidates `?eng=tex`, `nofx`, `floor` and the `efi2`
+package are opt-in and have no HUMAN verdict (`HANDOVER.md` §0). Evidence: `docs/evidence/perf-tex/`,
+`docs/evidence/efi-2/`.
+
+## Invariants
+
+- A candidate never draws `Math.random`, or draws exactly as many values at the same point as what it replaces.
+- With its token absent a candidate constructs and wraps nothing. Prove it with `verify-candidate --vs-base=<previous>`.
+- Container times are not phone times. Counts (calls, uploads, bytes) carry over; milliseconds do not.
+- With `eng=tex` a texture's `glTexture` can be smaller than `source.width` × `source.height`. Read sizes from the
+  source or the frame, pixels from `getSourceImage()`.
+- Don't do main-thread work ahead of time during play to save it later: that moves a stall into the fight.
+
+## Trap ledger
+
+- **`document.fonts.ready` does not load fonts.** It resolves at once when nothing on the page uses them, and canvas text
+  is not "the page". Anything that draws canvas text first bakes in the fallback font.
+- **Chrome anti-aliases `clip()` on a page canvas and not on an `OffscreenCanvas`.** The same painter gives a different
+  hairline along a slanted clip, and 1/255 rounding differences under a clip made of several rectangles.
+- **Phaser's `textures.createCanvas` and `addUint8Array` call `textures.exists` themselves** (`checkKey`). A wrapper around
+  `exists` is asked again from inside its own answer.
+- **`GameScene.loadRoom` writes to the room spec** (`enemies[].behavior`, the first time a room loads), so a spec
+  compared before and after is not equal.
+- **Phaser compiles PreFX and PostFX at boot whether or not anything uses them:** 20 programs and 58.5 MB of
+  framebuffers, before the first scene, where no in-game recorder can see it.
+- **0 draws and 0 uploads in a PERF export means no WebGL**, not an idle GPU. `meta.renderer` names it.
+- **In the Canvas renderer, Text with a resolution above 1 draws oversized** (the Title logo, the combo counter).

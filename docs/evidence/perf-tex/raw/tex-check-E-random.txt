@@ -1,0 +1,5 @@
+[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4301/
+PASS  cfg E Title: 190 textures identical in image, GPU pixels and frames (127 stored small); draws 590/590
+PASS  cfg E room 1: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 1640/1640
+PASS  cfg E restart: 218 textures identical in image, GPU pixels and frames (128 stored small); draws 2667/2667
+PASS  cfg E drawn at random: 404 textures identical in image, GPU pixels and frames (148 stored small); draws 2667/2667
