@@ -3,4 +3,9 @@ PASS E corridor   worker vs main thread: 0 px differ (by at most 0/255), draws 2
 PASS E detention  worker vs main thread: 0 px differ (by at most 0/255), draws 162/162; used 1, draws taken 162, GPU vs image: 0, transparent 0, 1600x1400
 PASS E vader      worker vs main thread: 938 px differ (by at most 7/255), draws 114/114; used never prepared, draws taken undefined, GPU vs image: undefined, transparent undefined, undefined
      E stats {"installed":true,"declineReasons":{},"asked":7,"painted":7,"used":4,"missed":1,"stale":0,"failed":0,"lastError":null} errs 0 
+PASS A hangar     worker vs main thread: 15 px differ (by at most 1/255), draws 310/310; used 1, draws taken 310, GPU vs image: 0, transparent 0, 1600x1400
+PASS A corridor   worker vs main thread: 0 px differ (by at most 0/255), draws 226/226; used 1, draws taken 226, GPU vs image: 0, transparent 0, 1400x1400
+PASS A detention  worker vs main thread: 0 px differ (by at most 0/255), draws 162/162; used 1, draws taken 162, GPU vs image: 0, transparent 0, 1600x1400
+PASS A vader      worker vs main thread: 938 px differ (by at most 7/255), draws 114/114; used never prepared, draws taken undefined, GPU vs image: undefined, transparent undefined, undefined
+     A stats {"installed":true,"declineReasons":{},"asked":7,"painted":7,"used":4,"missed":1,"stale":0,"failed":0,"lastError":null} errs 0 
 all PASS

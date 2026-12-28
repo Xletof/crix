@@ -29,7 +29,7 @@
     },
     "src/systems/floorAhead.js": {
       "new": true,
-      "sha256": "2269f05f2deafed0ecfb75a40383ed650d39ddf65d3e8f907725ac99e6dbf794"
+      "sha256": "59e4541b97aa4a1970a102339179bbb1047a2121160a481055e5de5ea1f77943"
     },
     "src/systems/floorWorker.js": {
       "new": true,

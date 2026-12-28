@@ -1,10 +1,10 @@
 judges required: state,px
 VERIFY candidate  flag eng=efi2,b2td,tex,nofx,floor @ WORKTREE vs baseline @ WORKTREE | ticks 600 | pixels
-[lab] WORKTREE → artifact wt-19a68578aadc (dirty) src 19a68578aadc at http://localhost:4301/
-candidate build: artifact wt-19a68578aadc (dirty) src 19a68578aadc
-baseline build:  artifact wt-19a68578aadc (dirty) src 19a68578aadc
+[lab] WORKTREE → artifact wt-8df1425d48af (dirty) src 8df1425d48af at http://localhost:4303/
+candidate build: artifact wt-8df1425d48af (dirty) src 8df1425d48af
+baseline build:  artifact wt-8df1425d48af (dirty) src 8df1425d48af
    E cycle floors: {"installed":true,"declineReasons":{},"asked":6,"painted":6,"used":3,"missed":0,"stale":0,"failed":0,"lastError":null}
    cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor
-EQUIVALENT  E cycle: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.56 → 0.28 | cache hit 85.6% (15031/17554), compiled 240, bypass 854, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":2}, live entries 27, cached points 4597 | errs 0/0
+EQUIVALENT  E cycle: state = gl = px = | gl calls/frame 0 → 0, tex uploads/frame 1.56 → 0.28 | cache hit 85.6% (15023/17546), compiled 240, bypass 854, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":2}, live entries 27, cached points 4597 | errs 0/0
 
 all cells EQUIVALENT

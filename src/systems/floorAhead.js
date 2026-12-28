@@ -69,15 +69,15 @@ export function installFloorAhead(game) {
     pending.delete(data.id);
     if (r.done) r.done(data);
     else if (!data.ok) { floorStats.failed++; floorStats.lastError = data.why; }
-    else { floorStats.painted++; if (wanted.has(r.room)) ready.set(r.room, { print: r.print, draws: data.draws, w: data.w, h: data.h, px: data.px }); }
+    else { floorStats.painted++; if (wanted.has(r.room)) ready.set(r.room, { print: r.print, art: r.art, draws: data.draws, w: data.w, h: data.h, px: data.px }); }
     settled();
   };
 
   async function ask(spec, { draws = null, done = null } = {}) {
-    const id = ++seq, inp = inputs(spec), print = JSON.stringify(inp);
-    pending.set(id, { room: spec.id, print, done });
+    const id = ++seq, inp = inputs(spec), print = JSON.stringify(inp), keys = spriteKeys(textures, spec, inp.variant), art = keys.map((k) => textures.get(k));
+    pending.set(id, { room: spec.id, print, art, done });
     try {
-      const sprites = [], keys = spriteKeys(textures, spec, inp.variant), gone = [...sent.keys()].filter((k) => !textures.exists(k));
+      const sprites = [], gone = [...sent.keys()].filter((k) => !textures.exists(k));
       for (const k of keys) {
         const t = textures.get(k); if (sent.get(k) === t) continue;
         const img = t.getSourceImage(); if (!img?.width) continue;
@@ -114,7 +114,9 @@ export function installFloorAhead(game) {
     game.events.once(Phaser.Core.Events.POST_RENDER, () => { answered = false; if (!dead) plan(gs); });
     if (!f) { floorStats.missed++; return false; }
     ready.delete(spec.id);
-    if (f.print !== JSON.stringify(inputs(spec))) { floorStats.stale++; return false; }
+    // the same room data, and the very sprites its shadows were cast from (one painted since then makes it stale)
+    const inp = inputs(spec), art = spriteKeys(textures, spec, inp.variant).map((k) => textures.get(k));
+    if (f.print !== JSON.stringify(inp) || art.length !== f.art.length || art.some((t, i) => t !== f.art[i])) { floorStats.stale++; return false; }
     for (let i = 0; i < f.draws; i++) Math.random();
     if (webgl) textures.addUint8Array(key, new Uint8Array(f.px), f.w, f.h);
     else {
