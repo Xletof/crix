@@ -15,7 +15,7 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-22 (EFI-2 accepted for opt-in device evaluation and deployed to `FRIX`; first iPhone 12 results recorded; awaiting the Samsung rerun and the HUMAN verdict; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-28 (EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; the HUMAN will start performance work in a fresh session; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
@@ -25,8 +25,9 @@ command, fix the line.*
 
 - **The HUMAN's report, verbatim:** "our next target is optimizing performance because on my iPhone 12 and my
   Samsung Galaxy A08 the performance is not good like earlier builds."
-- **Handsets:** Apple iPhone 12 and Samsung Galaxy A08. Both are HUMAN-observed. No figure was given and none has
-  been measured.
+- **Handsets:** Apple iPhone 12 and Samsung Galaxy A08. **Both now have B2-R10 figures** (EFI-2 bullet below,
+  `docs/evidence/efi-2/handset-results.md`). The rest of this list, down to PERF-0, is as written on 2026-12-02,
+  before any phone was measured.
 - **What is known:** performance on both handsets is worse than on earlier builds, as the HUMAN plays it. Which
   build or link, which scenes and how much are NOT known.
 - **What is NOT known:** there is no measured handset baseline for the latest configuration (the B2 closure links
@@ -91,8 +92,8 @@ command, fix the line.*
     - arcgrenade and captel fail intermittently on both builds; arcgrenade is newly seen, register #9.
     - Details: `docs/evidence/efi/raw/run-all-reruns/README.md`.
 - **EFI-2 — INTEGRATION, PERFORMANCE RECOVERY & ENGINEERING READINESS — ACCEPTED FOR OPT-IN DEVICE EVALUATION
-  (HUMAN, 2026-12-12), DEPLOYED TO `FRIX`; IPHONE 12 MEASURED, AWAITING THE SAMSUNG RERUN AND THE HUMAN VERDICT.** Not approved, not
-  frozen, not a default.
+  (HUMAN, 2026-12-12), DEPLOYED TO `FRIX`; HANDSET ROUND CLOSED (HUMAN, 2026-12-28) WITHOUT A VERDICT.** Not approved, not
+  rejected, not frozen, not a default.
   - **HUMAN decisions (2026-12-12, `decisions.md`):** EFI-2 accepted for opt-in device evaluation, including `gfx`,
     `hudtext`, `lc31` and the separate `b2td` correction; the widened HUD.js exception accepted for its reviewed
     font and WebGL-restoration behaviour only; the seven test-assertion repairs and the four-tier workflow accepted
@@ -106,8 +107,16 @@ command, fix the line.*
   - **First handset results (2026-12-22, `docs/evidence/efi-2/handset-results.md`; figures from the HUMAN, confirmed
     against the four JSON files, which are not in the repository):** iPhone 12, ABBA, four sessions on `dbcaeda`. Candidate vs B2-R10: update −52 %, render CPU
     −42 %, uploads −71 % per frame; fps (59.1) and p95 (21.25 ms) identical, both at the 60 Hz cap. HUMAN: "it was
-    good both version". Restarts were not exercised, so `lc31` and `b2td` are untested on a phone. The Samsung run
-    was not usable (battery about 10 %); a rerun is planned. This is not a verdict.
+    good both version". This is not a verdict.
+  - **Round closed (HUMAN, 2026-12-28).** No more phone files will come. The Samsung gave one usable run, on B2-R10
+    only (relayed figures, file not seen here): 83.7 fps, p95 22.25 ms, render CPU 4.62 ms, a 1.2 s first run start
+    and 0.6 s per restart. Never measured on a phone: the candidate on the Samsung, and restarts on the candidate
+    (`lc31`, `b2td`).
+  - **For the next performance session:** the stalls EFI-2 does not touch are Title start (1.0–1.3 s, iPhone), run
+    start and room change (0.15–0.34 s, iPhone), a sector's last clear (about 70 ms, iPhone) and the Samsung's run
+    start and restarts. The Samsung's draws and uploads read 0, which suggests Phaser's Canvas renderer (inferred, not
+    confirmed): check that first, because `gfx` works only on WebGL. The HUMAN will brief this work in a fresh
+    session; none of it is authorized here.
   - **What was not done:** no default moved, no approval claimed, B3 not started. Final application source
     `7c21830`; later commits are tests, lab and docs only.
   - **Evidence and decisions:** `docs/evidence/efi-2/README.md` (executive report), `findings.md`, `tests.md`,

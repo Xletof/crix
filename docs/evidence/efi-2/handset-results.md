@@ -5,6 +5,9 @@ HUMAN gave this session the four iPhone 12 JSON files, and every figure in the i
 them (section 1a). The files are not in the repository. The Samsung files have not been seen. This is a record of
 measurements, not a verdict: the candidate is not approved, not frozen and not a default.
 
+**Round closed (HUMAN, 2026-12-28).** The HUMAN asked to close the Samsung test and this whole round, and will send no
+more phone files. Closing it is neither an approval nor a rejection of the candidate.
+
 ## 1. iPhone 12, short ABBA protocol: usable
 
 - Safari 27.2. The user agent says "iPhone OS 18_7", but recent Safari versions freeze that field, so it does not
@@ -62,13 +65,30 @@ Session `mxydhn4r` (candidate) had one 254 ms frame, from a 240 ms touch handler
 - Clearing a sector's last wave costs one frame of 67 to 75 ms in both arms (129 ms once, on B2-R10), with about
   4.7 MB of texture uploads. EFI-2 does not change it.
 
-## 2. Samsung (Samsung Internet): not usable
+## 2. Samsung (Samsung Internet): no comparison with the candidate
+
+### 2a. First run: not usable
 
 Battery at about 10 %. The same B2-R10 arm fell from 84 to 55 fps between sessions 1 and 4, so the phone changed more
-than any difference between the arms could be read against. The HUMAN plans to rerun it charged.
+than any difference between the arms could be read against.
 
-## Open
+### 2b. Final run, 2026-12-25: B2-R10 only
 
-- The Samsung rerun, charged.
-- The Restart cycles (protocol step 3), on either phone.
-- The HUMAN verdict.
+These figures were relayed from another of the HUMAN's Claude sessions. The file was not seen here, so they are not
+checked the way the iPhone files were.
+
+- 10:51 UTC, build `dbcaeda`, Samsung Internet 31, the B2-R10 link, `meta.eng` empty. There is no candidate run, so
+  the Samsung says nothing about what EFI-2 gains.
+- Play: 68.2 s, 83.7 fps, frame interval p50 11.25 ms and p95 22.25 ms, steady. Update mean 2.8 ms, render CPU mean
+  4.62 ms. 33 of 5,704 frames over 33.4 ms.
+- First run start: one frame of 1,203 ms (update 1,176 ms). Two restarts: 601 and 624 ms (update 597 and 618 ms).
+- Draws and uploads read 0 throughout. The recorder counts them on the WebGL context, so this suggests Phaser fell
+  back to its Canvas renderer (`src/main.js` asks for `Phaser.AUTO`). Inferred, not confirmed. If it is right, `gfx`
+  does nothing on this phone, because the cache installs only on WebGL (`src/systems/gfxCache.js`).
+
+## Not established when the round closed
+
+- Any candidate figure on the Samsung.
+- Which renderer the Samsung uses.
+- Restarts on the candidate, on any phone: `lc31` and `b2td` have lab evidence only.
+- A HUMAN verdict on EFI-2: none was given.

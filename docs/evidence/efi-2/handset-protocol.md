@@ -1,5 +1,7 @@
 # EFI-2 handset protocol: iPhone 12 and Galaxy A08
 
+**Round closed (HUMAN, 2026-12-28).** No further runs are awaited; results in `handset-results.md`. Kept for reuse.
+
 **Deployed for physical evaluation** (HUMAN, EFI-2 deployment brief, 2026-12-12). `FRIX` carries the EFI-2 build;
 the deployed commit and the Pages run are recorded in `HANDOVER.md` §0. The build stamp at the Title's bottom right,
 and `meta.build` in every export, name the commit. Nothing is a default: R1 is what a link without flags plays.
