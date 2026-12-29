@@ -14,9 +14,10 @@ export const RAMP = {
   fire: ['#ffffff', '#fff6c4', '#ffe07a', '#ffb43c', '#f47a20', '#c24a18', '#7a2a16', '#40201a'],
   smoke: ['#a39d96', '#807a74', '#605c58', '#474442', '#2f2d2d'],
   cyan: ['#ffffff', '#d9fbff', '#7fe8ff', '#2f9fe0', '#1b5fa8', '#153f73'],
-  dust: ['#9a968c', '#7c786f', '#5e5b55', '#454340'],
+  dust: ['#8b877e', '#736f67', '#5a5751', '#434140'],
   spark: ['#ffffff', '#fff0a8', '#ffc94a', '#e88420', '#8a4014'],
   blood: ['#b01a1a', '#8c1212', '#650d0d', '#470a0a'],
+  pool: ['#5a0e0e', '#4a0b0b', '#3a0909', '#2c0707'],
   oil: ['#3a372f', '#292721', '#1c1a16', '#141310'],
   ash: ['#ffd9a0', '#f08030', '#8a3a1c', '#3c3432', '#26242a'],
 };
@@ -65,11 +66,11 @@ export function blastFrame(k, f, seed = 1) {
     if (fv < -0.18) continue;                                                      // no noise lifts it into the shape
     const nz = noise(x + f * 0.8, y + f * 1.6, seed, Math.max(2.4, R / 5)), v = fv + (nz - 0.5) * 0.42;
     if (v < 0.04) continue;
-    if (eat && noise(x * 1.15, y * 1.15 + f, seed + 9, Math.max(2, R / 6.5)) * 0.75 + (1 - Math.min(1, v * 1.4)) * 0.45 < eat * 0.9) continue;
+    if (eat && noise(x * 1.15, y * 1.15 + f, seed + 9, Math.max(2, R / 6.5)) * 0.72 + Math.min(1, v * 1.4) * 0.5 < eat * 1.02) continue;      // from the rim in: a cloud shrinks, it does not leave its outline
     const heat = v * 0.95 + (nz - 0.5) * 0.35 - cool;                                // 1 = white, < -0.35 = smoke
     if (heat > -0.36) { const i = heat > 0.55 ? 0 : heat > 0.38 ? 1 : heat > 0.22 ? 2 : heat > 0.06 ? 3 : heat > -0.08 ? 4 : heat > -0.18 ? 5 : heat > -0.28 ? 6 : 7; px(x, y, RAMP.fire[i]); continue; }
     const lit = field(X - 1.2, Y - 1.6) - field(X + 1.2, Y + 1.6);                    // the slope toward the upper left
-    const s = Math.max(0, Math.min(4, Math.round(1.7 + lit * 5 + t * 1.1)));
+    const s = Math.max(0, Math.min(4, Math.round(1.7 + lit * 5 + t * 1.1 + Math.max(0, t - 0.6) * 3)));
     px(x, y, RAMP.smoke[s]);
   }
   // orphan cells read as dirt on the lens: drop them

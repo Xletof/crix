@@ -18,7 +18,11 @@ export const HERO = {};
 /** Fall sheets: texture key of a body → { key, w, h, cell, ox, oy, views } */
 export const FALLS = {};
 export const FALL_FRAMES = 6;                        // per view: two topples, lying, three stages of coming apart
-export const FALL_VIEWS = ['front', 'back', 'side', 'sideF'];
+// side: thrown on his back along the screen; sideF: on his face; up / down: thrown up or down it, on his back; upF /
+// downF: the same, face down
+export const FALL_VIEWS = ['front', 'back', 'side', 'sideF', 'up', 'down', 'upF', 'downF'];
+/** How far below his feet a frame of a fall reaches, in cells: a body going down toward the camera lands past them. */
+export const FALL_DROP = { down: [3, 9, 15, 15, 15, 15], downF: [3, 9, 15, 15, 15, 15] };
 
 /**
  * A sheet of cell grids as one texture, frames 0..n-1, `s` texture px per cell. With the engine's `tex` token on, the
@@ -115,10 +119,24 @@ function laid(src, F, floorY) {
   for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { const v = cellAt(r, b.x0 + x, b.y0 + Math.floor(((y + 0.5) * h) / H)); if (v) o.c[(floorY - H + 1 + y) * F + X + x] = v; }
   return outline(o, KEYLINE);
 }
+// thrown up or down the screen: turned `deg` off his feet and flattened to `k` of the height for the raised camera. Never
+// quite straight: a body lying exactly up the screen is a short man standing.
+function flat(src, deg, k, F, floorY) {
+  const N = Math.ceil(Math.hypot(src.w, src.h)) + 4, g = stripOutline(turn(src, deg, src.w / 2, src.h / 2, N, N, N / 2, N / 2, KEYLINE), KEYLINE), b = bounds(g), h = b.y1 - b.y0 + 1, w = b.x1 - b.x0 + 1, H = Math.max(6, Math.round(h * k)), o = cells(F, F), X = Math.round((F - w) / 2);
+  for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { const v = cellAt(g, b.x0 + x, b.y0 + Math.floor(((y + 0.5) * h) / H)); if (v) o.c[(floorY - H + 1 + y) * F + X + x] = v; }
+  return outline(o, KEYLINE);
+}
 function fallSheet(scene, texKey, frameOf, s) {
   const probe = readFrame(scene, texKey, frameOf.front, s), F = Math.ceil(Math.max(probe.w, probe.h) * 1.42), floorY = F - 5, frames = [];
   for (const view of FALL_VIEWS) {
-    let src = readFrame(scene, texKey, frameOf[view === 'sideF' ? 'side' : view], s);
+    if (/^(up|down)/.test(view)) {
+      // who shot him decides which side of him we saw: thrown away from the shot he was facing it, or he was struck from behind
+      const up = view[0] === 'u', F0 = readFrame(scene, texKey, frameOf.front, s), B0 = readFrame(scene, texKey, frameOf.back, s), face = /F$/.test(view), stood = dead(up !== face ? F0 : B0), top = dead(face ? B0 : F0);
+      const L = flat(top, up ? -46 : -134, 0.74, F, floorY);
+      frames.push(flat(stood, up ? -14 : 12, 0.88, F, floorY), up ? flat(stood, -32, 0.78, F, floorY) : flat(stood, -8, 0.56, F, floorY), L, thin(L, 0.3), thin(L, 0.58), thin(L, 0.82));
+      continue;
+    }
+    let src = dead(readFrame(scene, texKey, frameOf[view === 'sideF' ? 'side' : view], s));
     if (view === 'sideF') src = mirror(src);
     const b = bounds(src), cx = src.w / 2, cy = b.y1, up = scale2x(scale2x(stripOutline(src, KEYLINE)));
     frames.push(turn(src, -34, cx, cy, F, F, F / 2 + 3, floorY + 0.5, KEYLINE, up));
@@ -152,6 +170,18 @@ function paintEdges(scene) {
   }
 }
 
+// THE GUNS OF THE DEAD, turned on the grid: flat, at 45 degrees, at rest, and the rest pose coming apart. The other
+// angles are quarter turns of these.
+export function gunSheet(scene, key, s = 4) {
+  const id = `m1-gun-${key}`;
+  if (scene.textures.exists(id)) return id;
+  const src = dead(readFrame(scene, key, '__BASE', s)), F = Math.ceil(Math.hypot(src.w, src.h)) + 2, cx = src.w / 2, cy = src.h / 2, t = (deg) => (deg ? turn(src, deg, cx, cy, F, F, F / 2, F / 2, KEYLINE) : place(src, F, F, Math.floor((F - src.w) / 2), Math.floor((F - src.h) / 2))), rest = t(22);
+  sheet(scene, id, [t(0), t(45), rest, thin(rest, 0.3), thin(rest, 0.58), thin(rest, 0.82)], s, 6);
+  return id;
+}
+// every frame of a body with its lamps out, for the deaths that keep a frame he was standing in
+function deadSheet(scene, key, n, s, shell = false) { const f = []; for (let i = 0; i < n; i++) f.push(dead(readFrame(scene, key, i, s), shell)); sheet(scene, `m1-dead-${key}`, f, s, 8); }
+
 const ROLES = ['ro-gun-R', 'ro-gun-E', 'ro-rif-R', 'ro-rif-E', 'ro-mrk-R', 'ro-mrk-E', 'ro-blw-R', 'ro-blw-E', 'ro-dem-R', 'ro-dem-E', 'nem-brute', 'nem-demo', 'nem-marks'];
 
 export function paintMotion(scene) {
@@ -164,10 +194,10 @@ export function paintMotion(scene) {
   }
   paintEdges(scene);
   // stock sheets: 8 frames a facing, front / back / side
-  for (const k of ROLES) if (scene.textures.exists(k) && scene.textures.get(k).has(16)) fallSheet(scene, k, { front: 0, back: 8, side: 16 }, 4);
-  if (scene.textures.exists('vp-swarm')) swarmSheet(scene, 'vp-swarm', 6);
+  for (const k of ROLES) if (scene.textures.exists(k) && scene.textures.get(k).has(16)) { fallSheet(scene, k, { front: 0, back: 8, side: 16 }, 4); deadSheet(scene, k, scene.textures.get(k).frameTotal - 1, 4); }
+  if (scene.textures.exists('vp-swarm')) { swarmSheet(scene, 'vp-swarm', 6); deadSheet(scene, 'vp-swarm', scene.textures.get('vp-swarm').frameTotal - 1, 6, true); }
   // their weapons, unpowered
-  for (const k of ['gun', 'rif', 'mrk', 'blw']) for (const t of ['R', 'E']) { const key = `ro-w-${k}-${t}`; if (scene.textures.exists(key)) sheet(scene, `m1-dead-${key}`, [dead(readFrame(scene, key, '__BASE', 4))]); }
+  for (const k of ['gun', 'rif', 'mrk', 'blw']) for (const t of ['R', 'E']) { const key = `ro-w-${k}-${t}`; if (scene.textures.exists(key)) gunSheet(scene, key); }
   cellCache.clear();
 }
 export { RAMP };

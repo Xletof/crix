@@ -22,24 +22,29 @@ import { PLAYER } from '../config.js';
 import { isMotionM1 } from './debug.js';
 import { isLowQuality } from './FX.js';
 import { M1Fx, RAMPS, CELL } from './m1Fx.js';
-import { paintMotion, HERO, FALLS, FALL_FRAMES, FALL_VIEWS, readFrame } from './m1Paint.js';
+import { paintMotion, gunSheet, HERO, FALLS, FALL_FRAMES, FALL_VIEWS, FALL_DROP, readFrame } from './m1Paint.js';
 import { M1H } from './m1HeroPaint.js';
 import { blastSize } from './m1FxPaint.js';
 import { prng } from './m1Pixels.js';
 
 const EV = Phaser.Scenes.Events, TAU = Math.PI * 2;
-const JETTAIL = [0xbdf6ff, 0x59c8ff, 0x2f86d8, 0x1f5f9f, 0x1a4676];
 const HOX = (M1H.ox + 12) * 4, HOY = (M1H.oy + 13) * 4;      // where the approved frame's centre sits on an M1 frame
 // what a super pellet, a super pop or a nemesis move asks for: those looks are approved or out of scope
 const KEEP_BLAST = new Set([1.5, 1.1, 2.6, 1.4, 1.2]);
 export const M1 = {
-  dash: { launchMs: 42, beatMs: 52, brakeMs: [70, 60], ghostMs: 62, ghosts: 3 },
+  // ignite, legs out, then ONE held shape (only the cape beats); the stop: bite, rise, settle; `run` = the rise when he
+  // is already running on
+  slide: { goMs: 30, kickMs: 32, beatMs: 62, stopMs: [58, 62, 66], runMs: 44, echo: [24, 48], foldMs: 75 },
+  lungeGhost: { ms: 62, n: 3 },
   hurt: { snapMs: 70, ms: 170, whiteMs: 34 },
   idle: [560, 150, 430, 150],                                 // base, helmet down, shoulders down, helmet up
-  death: [80, 100, 90, 90, 170, 260],                         // then the last frame holds
-  slam: [130, 110],
+  // [frame, ms]: the arch, the knees go, the topple, his back hits the deck, he comes off it once, down, still
+  death: [[0, 80], [1, 100], [2, 80], [4, 45], [3, 120], [4, 150], [5, 240], [6, 1e9]],
+  slam: [140, 110],
+  // the first two strokes: wound up through the lunge, through the target as the hit lands, home `after` later
+  swing: { wind: 1.35, before: 55, after: 32, recoverMs: 46 },
   enemyHit: { snapMs: 60, ms: 135, whiteMs: 34 },
-  corpse: { ms: 5200, thinMs: 110, max: 12 },
+  corpse: { ms: 5200, thinMs: 110, max: 12, parts: 44, goMs: 120 },           // `max` counts the dead, `parts` the images
   shot: { drawnMs: 12, snapMs: 50, holdMs: 100, ms: 130, long: 1.6 },      // an enemy's own shot; `long` for the Marksman's rifle
   emergeMs: 230,
 };
@@ -50,6 +55,12 @@ const REWARDS = new Map([
   [0x28ff78, '-green'], [0x32dc64, '-green'], [0x3cff78, '-green'],  // door open, exit open, stealth kill
   [0x3cc8ff, '-cyan'], [0xdca03c, '-amber'],                        // healed, weapon found
 ]);
+
+// where the slide touches the deck, in cells from his centre, painted facing right: the lead heel and the rear knee
+const TOUCH = { side: [[15, 11], [1, 11]], down: [[13, 13], [1, 11]], up: [[14, 4], [1, 11]], front: [[12, 13], [-11, 9]], back: [[8, -3], [2, 11]] };
+
+// where the gun goes with a struck body, in cells, x along his facing (side) or the push (front, back)
+const HURT_GUN = { b: [[-2, 1], [-1, 1]], f: [[2, 2], [1, 1]], v: [[2, 2], [1, 1]] };
 
 let ctl = null;
 /** Called once from PreloadScene after the approved art is painted. No-op without the flag. */
@@ -78,7 +89,7 @@ export function armMotion(preload) {
 class Motion {
   constructor(scene) {
     this.scene = scene; this.clock = 0; this.rnd = prng(0x51a7);
-    this.dead = null; this.hitOn = null; this.melee = null; this.dashing = null; this.pHurt = null; this.lastBlast = null; this.playerDead = false;
+    this.dead = null; this.dying = []; this.hitOn = null; this.melee = null; this.dashing = null; this.pHurt = null; this.lastBlast = null; this.playerDead = false;
     this.bodies = []; this.pieces = []; this.freeImgs = []; this.saved = []; this.enemyData = new WeakMap();
     this.stats = { hero: {}, flinch: 0, breathe: 0, emerge: 0, falls: {}, cloaked: 0, restores: 0, foreign: 0, flashesSwallowed: 0 };
     const on = (ev, fn) => { scene.events.on(ev, fn); this.off.push(() => scene.events.off(ev, fn)); };
@@ -87,8 +98,9 @@ class Motion {
     on('player-dash', () => { this._catch('dash'); });
     on('player-hurt', (amt, dir) => { this.pHurt = { dir }; });
     on('player-dead', () => { this.playerDead = true; });
-    on('enemy-hit', (e) => { this.hitOn = e; });
-    on('enemy-died', (e) => { if (!e.isChampion) this.dead = this._snapshot(e); });
+    on('enemy-hit', (e) => { this.hitOn = e.isChampion || e === scene.boss ? null : e; });      // Vader and the Captain keep their own look
+    // a death can hold another inside it (a VOLATILE body's blast): each one keeps its own snapshot
+    on('enemy-died', (e) => { this.dying.push(this.dead = e.isChampion ? null : this._snapshot(e)); });
     on(EV.PRE_UPDATE, () => this.restore());
     on(EV.POST_UPDATE, (t, d) => this.early(d));                                  // after physics, before every other layer
     this._watchFx();
@@ -183,18 +195,18 @@ class Motion {
     on('player-hurt', (amt, dir) => { this.pHurt = null; this.onHurt(amt, dir); });
     on('player-dead', () => { this.playerDead = false; this.onDeath(); });
     on('enemy-hit', () => { this.hitOn = null; });
-    on('enemy-died', () => { const d = this.dead; this.dead = null; if (d) this.fall(d); });
-    on('player-melee-land', (dir, stage, fin) => { if (fin) this.slamAt = this.clock; });
+    on('enemy-died', () => { const d = this.dying.pop(); this.dead = this.dying[this.dying.length - 1] || null; if (d) this.fall(d); });
+    on('player-melee-land', (dir, stage, fin) => { if (fin) { this.slamAt = this.clock; this.slamDir = dir; } });
     on(EV.POST_UPDATE, (t, d) => this.late(d));
     this.edges = ['top', 'bottom', 'left', 'right'].map((k, i) => s.add.image(0, 0, i < 2 ? 'm1-edge-h' : 'm1-edge-v').setScrollFactor(0).setDepth(1970).setVisible(false).setName(`m1-edge-${k}`));
-    this.hero = { dashAt: -1e9, dashEnd: -1e9, was: false, hurtAt: -1e9, hurtDir: 0, deadAt: null, ghosts: 0, ghostAt: 0, idleT: 0 };
+    this.hero = { dashAt: -1e9, dashEnd: -1e9, meleeEnd: -1e9, firedAt: -1e9, was: false, view: 'side', flip: false, bit: true, rails: null, hurtAt: -1e9, hurtDir: 0, deadAt: null, ghosts: 0, ghostAt: 0, idleT: 0 };
     this.slamAt = -1e9; this.edgeAt = -1e9;
   }
   end() {
     for (const f of this.off) f();
     this.off.length = 0;
     this.px?.destroy();
-    this.saved.length = 0; this.bodies.length = this.pieces.length = this.freeImgs.length = 0;   // the display list destroys the images
+    this.saved.length = 0; this.bodies.length = this.pieces.length = this.freeImgs.length = 0; this.echo = null;   // the display list destroys the images
     // an unset `fx` watcher must not outlive the run
     const d = Object.getOwnPropertyDescriptor(this.scene, 'fx');
     if (d && d.set) Object.defineProperty(this.scene, 'fx', { configurable: true, enumerable: true, writable: true, value: undefined });
@@ -233,41 +245,58 @@ class Motion {
   // THE PROTAGONIST
   // ═════════════════════════════════════════════════════════════════════════
   onDash() {
-    const P = this.scene.player, H = this.hero, a = P.dashAngle, bx = -Math.cos(a), by = -Math.sin(a);
-    H.dashAt = this.clock; H.was = true; H.ghosts = 0; H.ghostAt = this.clock + 45;
-    // ignition: a cyan pool on the deck, dust thrown behind him, a short ring, and the pack's first cough
-    this.px.glow(P.x, P.y + 14, 84, 0x3fb4ff, 170, 0.2);
-    this.px.dust(P.x, P.y + 30, 10, 190, Math.atan2(by, bx), 0.75);
-    this.px.dust(P.x, P.y + 32, 5, 80);
-    this.px.ring(P.x, P.y + 26, { r0: 14, r1: 54, ms: 200, w: 1, ramp: [0xd9fbff, 0x7fe8ff, 0x2f7fb0, 0x24506e], squash: 0.6 });
-    this.px.sparks(P.x + bx * 18, P.y + by * 18, Math.atan2(by, bx), 0.5, 7, 330, RAMPS.jet, 12);
+    const P = this.scene.player, H = this.hero, a = P.dashAngle, c = Math.cos(a), s = Math.sin(a), ac = Math.abs(c), as = Math.abs(s);
+    H.dashAt = this.clock; H.was = true; H.bit = false; H.rails = null;
+    // eight ways: straight along the screen, straight up or down it, and the four diagonals between
+    H.view = as < 0.383 ? 'side' : ac < 0.383 ? (s > 0 ? 'front' : 'back') : s > 0 ? 'down' : 'up';
+    H.flip = ac > 0.12 ? c < 0 : P.flipX;
+    // ignition: one kick of the pack, dust thrown flat behind him, a short ring on the deck
+    const back = Math.atan2(-s, -c);
+    this.px.glow(P.x - c * 22, P.y + 30 - s * 14, 44, 0x3fb4ff, 110, 0.24);
+    this.px.dust(P.x - c * 16, P.y + 42 - s * 10, 7, 260, back, 0.42, 2);
+    this.px.ring(P.x, P.y + 38, { r0: 12, r1: 50, ms: 170, w: 1, ramp: [0xd9fbff, 0x7fe8ff, 0x2f7fb0, 0x24506e], squash: 0.55 });
+    this.px.sparks(P.x - c * 26, P.y + 26 - s * 18, back, 0.45, 9, 420, RAMPS.jet, 6);
+  }
+  // the lead boot digs in: everything he was carrying goes on ahead of him
+  _bite(P) {
+    const H = this.hero, a = P.dashAngle, c = Math.cos(a), s = Math.sin(a), [[lx, ly]] = TOUCH[H.view], x = P.x + (H.flip ? -lx : lx) * CELL * 0.75, y = P.y + ly * CELL;
+    H.bit = true; H.rails = null;
+    this.stats.bites = (this.stats.bites || 0) + 1;
+    // a wedge of dust and grit thrown forward off the sole, a hot contact point, and the front half of a ring
+    this.px.emit({ x, y, life: 70, ramp: [0xffffff, 0xfff2c8, 0xffc060], size: 4, end: 1, keep: true });
+    this.px.dust(x + c * 8, y + s * 4, 11, 330, a, 0.34, 2); this.px.dust(x - c * 6, y, 5, 120);
+    this.px.ring(P.x + c * 10, P.y + 40, { r0: 30, r1: 84, ms: 210, w: 2, ramp: [0xd8cfc0, 0xa79b8c, 0x6e665e, 0x45413e], squash: 0.6, dir: a, half: 0.8 });
+    this.px.sparks(x, y, a, 0.38, 12, 460, RAMPS.spark, 3);
+    this.px.chips(x, y, 4, [0x8d99a6, 0x5d6672, 0x3b424c], 200, a, 0.5);
+    this.px.scuff(x, y, a, 9);
   }
   onHurt(amt, dir) {
     const P = this.scene.player, H = this.hero;
     H.hurtAt = this.clock; H.hurtDir = typeof dir === 'number' ? dir : P.facing + Math.PI;
     this.edgeCol = null; this.edgeAt = this.clock; this.edgeDir = typeof dir === 'number' ? dir : null; this.edgeK = Math.min(1, 0.55 + (amt || 0) / 500);
-    if (P.hp > 0) { this.px.blood(P.x, P.y - 4, H.hurtDir, 5, RAMPS.blood, 150); this.px.sparks(P.x - Math.cos(H.hurtDir) * 14, P.y - Math.sin(H.hurtDir) * 14, H.hurtDir + Math.PI, 0.9, 5, 190); }
+    if (P.hp > 0) { this.px.blood(P.x + Math.cos(H.hurtDir) * 22, P.y + Math.sin(H.hurtDir) * 14, H.hurtDir, 6, RAMPS.blood, 190, 0.5); this.px.sparks(P.x - Math.cos(H.hurtDir) * 14, P.y - Math.sin(H.hurtDir) * 14, H.hurtDir + Math.PI, 0.9, 5, 190); }
   }
   onDeath() {
     const P = this.scene.player, H = this.hero, d = H.hurtDir, c = Math.cos(d);
     H.deadAt = this.clock; H.deadT = 0; H.deadFlip = c > 0;                          // painted falling left
     this.edgeCol = null; this.edgeAt = this.clock; this.edgeDir = null; this.edgeK = 1.6;
-    this.px.blood(P.x, P.y - 4, d, 14, RAMPS.blood, 230, 0.8);
-    const w = this.scene._p1Player?.weapon;
-    if (w) this._throw(w.texture.key, w.originX, w.originY, P.x, P.y, d + Math.PI, 85, 1e9);
+    this.px.blood(P.x + c * 22, P.y + Math.sin(d) * 14, d, 16, RAMPS.blood, 210, 0.7);
+    const w = this._gun();
+    if (w) this._throw(w, P.y + 34, d + Math.PI, 150, 1e9);
   }
   onLunge(dir, finisher) {
     const P = this.scene.player;
     this.hero.ghosts = finisher ? 1 : 0; this.hero.ghostAt = this.clock;
     this.px.dust(P.x, P.y + 30, finisher ? 9 : 6, 150, dir + Math.PI, 0.7);
   }
+  _may(k) { return this.rnd() < (k * this.dt) / 16.7; }                              // `k` per 60 Hz tick, whatever the screen runs at
   _flashed(spr) { if (spr) { const d = this._data(spr); d.flashAt = this.clock; } }
   _step(x, y) { this.px.emit({ x: x + this.px.r(-6, 6), y: y + 14, vx: this.px.r(-12, 12), vy: this.px.r(-4, 4), vz: this.px.r(10, 24), drag: 3, life: this.px.r(200, 320), ramp: RAMPS.dust, size: 2, end: 1, floor: true }); }
 
   // back at the door after a death: he comes down on the pack, and the old body's gun is gone
   _respawned(P) {
     for (const b of this.bodies) if (b.life > 1e8 && b.weapon) { b.life = 0; b.t = M1.corpse.thinMs * 4; }
-    this.slamAt = this.clock;
+    this.slamAt = this.clock + 150; this.slamDir = P.facing || 0;                  // the picture is still coming back up from black
     this.px.glow(P.x, P.y + 20, 90, 0x3fb4ff, 420, 0.18);
     this.px.ring(P.x, P.y + 28, { r0: 14, r1: 84, ms: 420, w: 1.6, ramp: RAMPS.jet, squash: 0.6 });
     this.px.dust(P.x, P.y + 30, 14, 170);
@@ -279,40 +308,54 @@ class Motion {
     if (!P.alive) {
       if (H.deadAt == null) return null;
       let t = H.deadT, i = 0;
-      while (i < M1.death.length && t >= M1.death[i]) t -= M1.death[i++];
-      const slide = Math.min(1, H.deadT / 420), sg = H.deadFlip ? 1 : -1;
-      return { f: `death-${Math.min(6, i)}`, flip: H.deadFlip, dx: Math.round((1 - (1 - slide) * (1 - slide)) * 4) * CELL * sg, hop: i === 2 || i === 3 ? CELL : 0, kind: 'death' };
+      while (t >= M1.death[i][1]) t -= M1.death[i++][1];
+      const f = M1.death[i][0], slide = Math.min(1, H.deadT / 520), sg = H.deadFlip ? 1 : -1;
+      // `death-3` is painted four cells off the deck: the one bounce rises into it and falls out of it
+      const hop = i === 2 ? CELL : f === 3 ? (Math.round(Math.sin((t / M1.death[i][1]) * Math.PI) * 3) - 2) * CELL : 0;
+      return { f: `death-${f}`, flip: H.deadFlip, dx: Math.round((1 - (1 - slide) * (1 - slide)) * 8) * CELL * sg, hop, kind: 'death' };
     }
     if (H.deadAt != null) { H.deadAt = null; this._respawned(P); }
-    const view = (a) => (Math.abs(cs(a)) >= 0.5 ? 'side' : Math.sin(a) > 0 ? 'front' : 'back');
-    // melee: the finisher turns him over, the first two casts put his weight behind the blade
-    if (P._meleeAnimT > 0 && P._meleeAnimStage >= 3 && c - this.slamAt > 400) {
-      const mp = P._meleeProgress(), k = Math.min(7, Math.floor((P._meleeFlipRad(mp) / TAU) * 8 + 1e-6)), left = cs(P._meleeCastDir) < 0;
-      return { f: `flip-${k}`, flip: left, hop: Math.round((Math.sin(mp * Math.PI) * 26) / CELL) * CELL, kind: 'flip' };
+    const view = (a) => (Math.abs(cs(a)) >= Math.SQRT1_2 - 1e-9 ? 'side' : Math.sin(a) > 0 ? 'front' : 'back');
+    const going = Math.hypot(P.body.velocity.x, P.body.velocity.y) > 120, firing = c - H.firedAt < 260;
+    // melee: the finisher turns him over, on the lunge's own clock: right way up as he touches down
+    if (P._meleeAnimT > 0 && P._meleeAnimStage >= 3 && P._meleeLungeMs > 0 && !P.isDashing) {
+      const u = this._blade(P) / TAU, k = Math.min(7, Math.floor(Math.abs(u) * 8 + 1e-6));
+      return { f: `flip-${k}`, flip: u < 0, hop: Math.round((Math.sin(Math.abs(u) * Math.PI) * 24) / CELL) * CELL, kind: 'flip' };
     }
-    const sl = c - this.slamAt;
-    if (sl < M1.slam[0] + M1.slam[1] && !P.isDashing) return { f: sl < M1.slam[0] ? 'slam-0' : 'slam-1', flip: cs(P._meleeCastDir ?? 0) < 0, hop: 0, kind: 'slam' };
-    if (P._meleeAnimT > 0) {
-      const d = P._meleeCastDir, v = view(d), off = P._meleeBladeOffset() / 1.35, flip = v === 'side' && cs(d) < 0;
+    const sl = Math.max(0, c - this.slamAt), sd = this.slamDir || 0;
+    if (sl < M1.slam[0] + M1.slam[1] && !P.isDashing && (P._meleeAnimT > 0 || !(going || firing || Math.cos(P.facing - sd) < 0.8))) {
+      const v = view(sd), flip = v === 'side' && cs(sd) < 0;
+      return { f: `slam-${v}-${sl < M1.slam[0] ? 0 : 1}`, flip, hop: 0, kind: 'slam', gun: v === 'side' ? [flip ? -1 : 1, 5] : v === 'front' ? [0, 4] : [0, 3] };
+    }
+    if (P._meleeAnimT > 0 && P._meleeAnimStage < 3 && !P.isDashing) {
+      H.meleeEnd = c; H.meleeView = view(P._meleeCastDir);
+      const d = P._meleeCastDir, v = H.meleeView, off = this._blade(P) / M1.swing.wind, flip = v === 'side' && cs(d) < 0;
       // blade offset > 0 is clockwise on screen: below him facing right, above him facing left
       const s = v === 'side' ? (flip ? -off : off) : off;
       const f = v === 'side' ? (s > 0.4 ? 'low' : s < -0.4 ? 'high' : 'mid') : Math.abs(s) < 0.4 ? 'mid' : (s > 0) === (v === 'front') ? 'l' : 'r';
-      return { f: `melee-${v}-${f}`, flip, hop: 0, kind: 'melee' };
+      return { f: `melee-${v}-${f}`, flip, hop: 0, kind: 'melee', s };
     }
-    if (P.isDashing || H.was) {
-      const a = P.dashAngle, v = view(a), flip = v === 'side' && cs(a) < 0;
-      if (P.isDashing) { const t = c - H.dashAt; return { f: `dash-${v}-${t < M1.dash.launchMs ? 0 : 1 + (Math.floor(t / M1.dash.beatMs) & 1)}`, flip, hop: t < M1.dash.launchMs ? 0 : CELL * 2, kind: 'dash', fly: t >= M1.dash.launchMs }; }
-      const t = c - H.dashEnd, moving = Math.hypot(P.body.velocity.x, P.body.velocity.y) > 120;
-      if (t < M1.dash.brakeMs[0]) return { f: `dash-${v}-3`, flip, hop: 0, kind: 'brake' };
-      if (t < M1.dash.brakeMs[0] + M1.dash.brakeMs[1] && !moving) return { f: `dash-${v}-4`, flip, hop: 0, kind: 'brake' };
+    if (c - H.meleeEnd < M1.swing.recoverMs && !going && !firing && !P.isDashing) return { f: `dash-${H.meleeView}-settle`, flip: H.meleeView === 'side' && cs(P._meleeCastDir) < 0, hop: 0, kind: 'melee' };
+    if ((P.isDashing || H.was) && !(H.hurtAt > H.dashEnd)) {
+      const v = H.view, S = M1.slide, flip = H.flip, dg = v === 'down' || v === 'up', way = flip ? -1 : 1;
+      if (P.isDashing) {
+        const t = c - H.dashAt;
+        if (t < S.goMs) return { f: `dash-${dg ? 'side' : v}-go`, flip, kind: 'slide', gun: [0, 3] };
+        if (t < S.goMs + S.kickMs) return { f: `dash-${v}-kick`, flip, kind: 'slide', gun: [0, 3] };
+        return { f: `dash-${v}-${Math.floor((t - S.goMs - S.kickMs) / S.beatMs) & 1 ? 'b' : 'a'}`, flip, kind: 'slide', gun: [v === 'back' ? 0 : -way, 3] };
+      }
+      const t = c - H.dashEnd, on = going, [bite, rise, settle] = S.stopMs;
+      if (t < bite) return { f: `dash-${v}-bite`, flip, kind: 'brake', gun: [way, 5] };
+      if (t < bite + (on ? S.runMs : rise)) return { f: `dash-${v}-rise`, flip, kind: 'brake', gun: [way, 1] };
+      if (t < bite + rise + settle && !on) return { f: `dash-${dg ? 'side' : v}-settle`, flip, kind: 'brake', gun: [0, 0] };
       H.was = false;
     }
     const ht = c - H.hurtAt;
     if (ht < M1.hurt.ms) {
       const base = P.anims?.currentAnim?.key || '', v = base.endsWith('back') ? 'back' : base.endsWith('front') ? 'front' : 'side', i = ht < M1.hurt.snapMs ? 0 : 1, push = cs(H.hurtDir) >= 0 ? 1 : -1;
-      if (v !== 'side') return { f: `hurt-${v}-${i}`, flip: push < 0, hop: 0, kind: 'hurt' };
-      const facing = P.flipX ? -1 : 1;
-      return { f: `hurt-side-${push === facing ? 'f' : 'b'}-${i}`, flip: P.flipX, hop: 0, kind: 'hurt' };
+      if (v !== 'side') return { f: `hurt-${v}-${i}`, flip: push < 0, hop: 0, kind: 'hurt', gun: [HURT_GUN.v[i][0] * push, HURT_GUN.v[i][1]] };
+      const facing = P.flipX ? -1 : 1, k = push === facing ? 'f' : 'b', q = HURT_GUN[k][i];
+      return { f: `hurt-side-${k}-${i}`, flip: P.flipX, hop: 0, kind: 'hurt', gun: [q[0] * facing, q[1]] };
     }
     const key = P.anims?.currentAnim?.key || '';
     if (key.startsWith('mando-idle')) {
@@ -324,25 +367,39 @@ class Motion {
     return null;
   }
 
+  // The blade's angle off the cast, on the lunge's clock. The shipped sweep is spread over the whole animation and eased
+  // out, so it was over well before the hit it belongs to: here it waits behind him while he closes in and goes through
+  // the target as the hit lands. The finisher makes one full turn, the way his body turns, and points along the cast as
+  // he touches down.
+  _blade(P) {
+    const dur = P._meleeAnimDur, W = M1.swing;
+    if (P._meleeAnimStage >= 3) return (Math.cos(P._meleeCastDir) < 0 ? -1 : 1) * TAU * Phaser.Math.Clamp(1 - P._meleeLungeMs / Math.max(1, dur - 140), 0, 1);
+    const L = dur - 90, t = dur - P._meleeAnimT, s0 = Math.max(0, L - W.before), u = Phaser.Math.Clamp((t - s0) / (L + W.after - s0), 0, 1), from = P._meleeAnimStage === 2 ? -W.wind : W.wind;
+    return u <= 0 ? from * (1 + 0.14 * (t / Math.max(1, s0))) : from * (1.14 * (1 - u) + u - 2 * u * u * (3 - 2 * u));
+  }
   // POST_UPDATE, first: the clock, then the hero's frame, so the shield's edge light (B2) follows the pose he shows
   early(delta) {
     const s = this.scene, P = s.player;
     if (!this.px || !P?.scene) return;
     // these live only while one event is being handled; a handler that threw must not leave the next frame cloaked
     if (this.dashing) { this.dashing.done(); this.dashing = null; }
-    this.pHurt = this.hitOn = this.dead = null; this.playerDead = false;
+    this.pHurt = this.hitOn = this.dead = null; this.dying.length = 0; this.playerDead = false;
     const scale = Phaser.Math.Clamp(s.time.timeScale, 0.12, 1), dt = Math.min(50, delta) * scale;
     this.dt = dt; this.clock += dt;
-    if (this.room !== s.decalRT) { this.room = s.decalRT; this._clearBodies(); this.px.forget(); }
+    if (this.room !== s.decalRT) { this.room = s.decalRT; this._clearBodies(); this.px.forget(); this.hero.rails = null; }
     const H = this.hero;
+    // his body sorted by where he stood before this step, his gun by where he stands now: running, one of them lost
+    P.setDepth(P.y);
+    P.glowRing?.setPosition(P.x, P.y).setDepth(P.y - 2);
     if (P.isDashing) { H.was = true; H.dashEnd = this.clock; }
+    if (P._wKickT > 0 || P._fireAnimTimer > 0) H.firedAt = this.clock;
     if (!P.alive) H.deadT = (H.deadT || 0) + Math.min(50, delta) * Math.max(0.5, scale);
     H.idleT = (P.anims?.currentAnim?.key || '').startsWith('mando-idle') ? H.idleT + dt : 0;
     const p = this.pose = this._heroPose();
     if (!p) { if (P.alive && P.tintFill) this._whiteOff(P, M1.hurt.whiteMs); return; }
     this._save(P);
     P.angle = 0; P.setScale(1);
-    if (P.tintFill && this.clock - (this._data(P).flashAt ?? -1e9) > M1.hurt.whiteMs) P.clearTint();
+    if (P.tintFill && (P.alive ? this.clock - (this._data(P).flashAt ?? -1e9) : H.deadT) > M1.hurt.whiteMs) P.clearTint();      // a death runs in slow motion, its white does not
     if (!p.f) return;
     const h = HERO[p.f], tex = s.textures.get(h.key);
     P.texture = tex; P.frame = tex.get(h.i);
@@ -367,49 +424,98 @@ class Motion {
   // round in flight. Anything of those inside it is drawn on top of it.
   _underTheFight(b) {
     const s = this.scene, R = (blastSize(b.k) / 2) * CELL;
-    let z = b.y + 24;
+    let z = b.y + 24, floor = 35;                                                       // 35: the shipped blast's own depth
     const under = (o, pad) => { if (Math.abs(o.x - b.x) < R + pad && Math.abs(o.y - b.y) < R + pad) z = Math.min(z, Math.min(o.y, o.depth > 30 ? o.depth : o.y) - 2); };
     if (s.player.alive) under(s.player, 24);
     for (const e of s.enemies.getChildren()) if (e.alive) under(e, 24);
-    for (const g of s.hostileBullets) for (const q of g?.getChildren?.() || []) if (q.active) under(q, 12);
-    b.img.setDepth(Math.max(35, z));                                                    // 35: the shipped blast's own depth
+    for (const g of s.hostileBullets) for (const q of g?.getChildren?.() || []) if (q.active && Math.abs(q.x - b.x) < R + 12 && Math.abs(q.y - b.y) < R + 12) { z = Math.min(z, q.depth - 1); floor = 0; }      // a round's own depth is 26
+    b.img.setDepth(Math.max(floor, z));
   }
   _heroExtras(P) {
-    const H = this.hero, p = this.pose, w = this.scene._p1Player?.weapon, c = this.clock;
-    if (w && p) {
-      if (p.kind === 'dash' && p.fly && !(P._wKickT > 0) && !(P._fireAnimTimer > 0)) w.setAlpha(0);       // both hands on the flight
-      else if (p.kind === 'flip') w.y -= p.hop;
-      else if (p.drop) w.y += p.drop;
+    const H = this.hero, p = this.pose, c = this.clock;
+    if (p) {
+      // on a shot the gun comes up to its true line, where the bolt leaves; otherwise it stays with the body that holds it
+      if (P._meleeAnimT > 0 && !P.isDashing) this._setBlade(P, p);
+      else if (p.gun && c - H.firedAt >= 260) this._moveGun(p.gun[0] * CELL, p.gun[1] * CELL);
+      else if (p.drop) this._moveGun(0, p.drop);
     }
-    if (P.isDashing) {
-      const a = P.dashAngle, bx = -Math.cos(a), by = -Math.sin(a), n = Math.max(1, Math.round(this.dt / 5)), v = P.body.speed || 900;
-      const side = Math.abs(Math.cos(a)) >= 0.5, two = !side, back = Math.atan2(by, bx), launch = this.clock - H.dashAt < M1.dash.launchMs;
-      const nx = P.x + bx * 30, ny = P.y + by * 26 + (side ? -20 : by > 0 ? 2 : -30), len = launch ? 60 : this.px.r(34, 50);
-      if (two) { this.px.flame(nx - 13, ny, back, len, 2.2); this.px.flame(nx + 13, ny, back, len, 2.2); } else this.px.flame(nx, ny, back, len, 2.8);
-      for (let i = 0; i < n; i++) {
-        // the plume is laid along this frame's travel, so it is a stream at any frame rate
-        const u = (i + this.rnd()) / n, d = len * 0.7 + (v * this.dt * u) / 1000, off = two ? (i & 1 ? 13 : -13) : 0, j = this.px.r(-7, 7);
-        this.px.emit({ x: nx + bx * d + off - by * j, y: ny + by * d + bx * j, vx: bx * this.px.r(30, 130) - by * j * 5, vy: by * this.px.r(30, 130) + bx * j * 5, life: this.px.r(120, 270), ramp: JETTAIL, size: this.rnd() < 0.45 ? 2 : 1, end: 1 });
-      }
-      if (this.rnd() < 0.55) this.px.dust(P.x + bx * 20, P.y + 32, 1, 60, Math.atan2(by, bx), 0.9);
-    }
-    if ((P.isDashing || P.isMeleeLunging) && H.ghosts < (P.isDashing ? M1.dash.ghosts : 3) && c >= H.ghostAt) { H.ghostAt = c + M1.dash.ghostMs; H.ghosts++; this._ghost(P); }
-    if (p?.kind === 'brake' && c - H.dashEnd < M1.dash.brakeMs[0]) { const a = P.dashAngle; this.px.dust(P.x + Math.cos(a) * 16, P.y + 32, 2, 120, a, 0.6); }
+    if (P.isDashing) this._slide(P, H, c - H.dashAt);
+    else if (H.was && !H.bit && P.alive) this._bite(P);
+    this._echoes(P, H, c);
+    if (P.isMeleeLunging && H.ghosts < M1.lungeGhost.n && c >= H.ghostAt) { H.ghostAt = c + M1.lungeGhost.ms; H.ghosts++; this._ghost(P); }
     if (!P.alive && H.deadAt != null) {
       P.glowRing?.setVisible(false);
       const t = H.deadT, sg = H.deadFlip ? 1 : -1;
-      if (!H.landed && t > 360) { H.landed = true; this.px.dust(P.x + sg * 16, P.y + 32, 14, 130); this.px.puddle(P.x + sg * 34, P.y + 34, 20); this.px.glow(P.x, P.y + 20, 60, 0x3fb4ff, 200, 0.12); }
-      if (H.landed && !H.pool && t > 900) { H.pool = true; this.px.puddle(P.x + sg * 36, P.y + 34, 30); }
+      if (!H.landed && t > 260) { H.landed = true; this.px.dust(P.x + sg * 16, P.y + 32, 14, 130); this.px.puddle(P.x + sg * 44, P.y + 34, 20); this.px.glow(P.x, P.y + 20, 60, 0x3fb4ff, 200, 0.12); }
+      if (H.landed === true && t > 425) { H.landed = 2; this.px.dust(P.x + sg * 26, P.y + 34, 7, 90); }
+      if (H.landed && !H.pool && t > 900) { H.pool = true; this.px.puddle(P.x + sg * 48, P.y + 34, 30); }
       // the pack coughs itself out
-      if (t > 420 && t < 2600 && this.rnd() < 0.16) this.px.sparks(P.x + sg * 24, P.y + 20, -Math.PI / 2, 1.2, 2, 150, RAMPS.jet, 6);
-      if (t > 420 && this.rnd() < 0.12) this.px.smoke(P.x + sg * 24, P.y + 20, 1, 6, 6);
+      if (t > 420 && t < 2600 && this._may(0.16)) this.px.sparks(P.x + sg * 38, P.y + 22, -Math.PI / 2, 1.2, 2, 150, RAMPS.jet, 6);
+      if (t > 420 && this._may(0.12)) this.px.smoke(P.x + sg * 38, P.y + 22, 1, 6, 6);
     } else if (H.landed || H.pool) { H.landed = H.pool = false; P.glowRing?.setVisible(true); }
     else if (P.alive && P.glowRing && !P.glowRing.visible) P.glowRing.setVisible(true);
+  }
+  // the blade in his hands: its grip rides the painted fist from the wind-up to the follow-through
+  _setBlade(P, p) {
+    const w = this._gun(), d = P._meleeCastDir;
+    if (!w || (p.kind !== 'melee' && p.kind !== 'flip' && p.kind !== 'slam')) return;
+    const slam = p.kind === 'slam', a = slam ? d : d + this._blade(P), c = Math.cos(a), s = Math.sin(a), v = p.f.split('-')[1], way = p.flip ? -1 : 1, R = PLAYER.radius - 8;
+    let x = 0, y = 0;
+    if (p.kind === 'flip') y = -p.hop;
+    else if (slam) { x = c * 12; y = v === 'side' ? 26 : v === 'front' ? 18 : 10; }
+    else if (v === 'side') { const q = p.s; x = way * CELL * (q > 0 ? 4.5 - 3.5 * q : 4.5 - 1.5 * q); y = CELL * (q > 0 ? 3 + q : 3 + 7 * q); }
+    else { x = c * 5 * CELL; y = v === 'front' ? 3 * CELL : 0; }
+    w.x = P.x + c * R + x; w.y = P.y + s * R + y; w.rotation = a;
+  }
+  // The gun he is drawn with: the P2-A2 loadout's own Image when that layer is up, P1's otherwise. Everything pinned to it
+  // (its glow, the power cell, a muzzle flash) is placed anew by its owner every frame, so all of it can be moved along.
+  _gun() { return this.scene._p2a?.loadout?.view || this.scene._p1Player?.weapon || null; }
+  _moveGun(dx, dy) {
+    const w = this._gun(), A = this.scene._p2a;
+    if (!w || (!dx && !dy)) return;
+    const mv = (o) => { if (o?.visible) { o.x += dx; o.y += dy; } };
+    w.x += dx; w.y += dy;
+    if (!A) return;
+    mv(A.heatGlow); mv(A.p2a3?.cell); mv(A.p2a3?.glow);
+    for (const f of A.flashes || []) { mv(f.img); mv(f.glow); }
+  }
+  // One tick of the slide: the pack's kick, then steel on steel. Rates are per second, so 60 and 120 Hz look the same.
+  _slide(P, H, t) {
+    const a = P.dashAngle, bx = -Math.cos(a), by = -Math.sin(a), back = Math.atan2(by, bx), px = this.px, S = M1.slide, [lead, knee] = TOUCH[H.view], sg = H.flip ? -1 : 1;
+    const X = (q) => P.x + q[0] * CELL * sg, Y = (q) => P.y + q[1] * CELL;
+    if (t < S.goMs + 14) {
+      const two = H.view === 'front' || H.view === 'back', nx = P.x + bx * 30, ny = P.y + by * 20 + (two ? (by > 0 ? 18 : -22) : 18), len = 52 - t * 0.5;
+      if (two) { px.flame(nx - 13, ny, back, len, 2.4); px.flame(nx + 13, ny, back, len, 2.4); } else px.flame(nx, ny, back, len, 3);
+    }
+    if (t < S.goMs) return;
+    // two bright lines on the deck, from the lead heel and the rear knee
+    const at = [X(lead), Y(lead), X(knee), Y(knee)];
+    if (H.rails && Math.hypot(at[0] - H.rails[0], at[1] - H.rails[1]) < 120) { px.skid(H.rails[0], H.rails[1], at[0], at[1], 1); px.skid(H.rails[2], H.rails[3], at[2], at[3], 2); }
+    H.rails = at;
+    H.owed = (H.owed || 0) + this.dt * 0.11;
+    for (; H.owed >= 1; H.owed--) {
+      const k = this.rnd() < 0.4 ? lead : knee, u = this.rnd() * this.dt * 0.95, v = px.r(90, 360), q = back + px.r(-0.42, 0.42);
+      px.emit({ x: X(k) + bx * u, y: Y(k) + by * u, z: px.r(0, 5), vx: Math.cos(q) * v, vy: Math.sin(q) * v * 0.8, vz: px.r(20, 110), g: 520, drag: 2.4, life: px.r(110, 270), ramp: RAMPS.spark, bounce: 0.3 });
+    }
+    if (this.rnd() < this.dt * 0.03) px.dust(X(knee) + bx * 30, Y(knee), 1, 70, back, 0.8);
+  }
+  // Speed, as two flat echoes of his own pose close behind him. They are tied to him, not stamped on the floor (stamps of a
+  // body this long pile up into a cloud), and when he stops they fold into him: the last thing to arrive is his own momentum.
+  _echoes(P, H, c) {
+    const S = M1.slide, on = P.isDashing && c - H.dashAt >= S.goMs, fold = P.isDashing ? 1 : 1 - (c - H.dashEnd) / S.foldMs, show = P.alive && P.visible && (on || (H.was && fold > 0 && c - H.dashAt > S.goMs));
+    if (!show) { if (this.echo?.[0].visible) for (const e of this.echo) e.setVisible(false); return; }
+    this.echo ||= S.echo.map((_, i) => this.scene.add.image(0, 0, P.texture.key).setName(`m1-echo-${i}`));
+    const bx = -Math.cos(P.dashAngle), by = -Math.sin(P.dashAngle);
+    for (const [i, e] of this.echo.entries()) {
+      const d = Math.round((S.echo[i] * fold) / CELL) * CELL;
+      e.setTexture(P.texture.key, P.frame.name).setPosition(P.x + bx * d, P.y + by * d).setFlipX(P.flipX).setDepth(P.depth - 3 - i).setAlpha(i ? 0.26 : 0.5).setTintFill(i ? 0x2b7fc0 : 0x59c8ff).setVisible(true);
+      e._displayOriginX = P._displayOriginX; e._displayOriginY = P._displayOriginY;
+    }
   }
   // an afterimage: his own pose in one flat colour, stepping down twice and gone; crisp, never a fade
   _ghost(P) {
     const g = this._img(P.texture.key, P.frame.name);
-    g.setPosition(P.x, P.y).setFlipX(P.flipX).setScale(P.scaleX, P.scaleY).setDepth(P.y - 2).setAlpha(0.5).setTintFill(0x2b8fd0);
+    g.setPosition(P.x, P.y).setFlipX(P.flipX).setScale(P.scaleX, P.scaleY).setDepth(P.depth - 2).setAlpha(0.5).setTintFill(0x2b8fd0);
     g._displayOriginX = P._displayOriginX; g._displayOriginY = P._displayOriginY;
     this.pieces.push({ img: g, y: P.y, t: 0, life: 210 });
   }
@@ -436,19 +542,20 @@ class Motion {
   // ═════════════════════════════════════════════════════════════════════════
   _slash(x, y, ang, radius, stage) {
     const fin = stage >= 3;
-    this.px.arc(x, y, ang, { radius: fin ? radius * 1.05 : radius, dir: stage === 2 ? 1 : -1, span: fin ? Math.PI * 1.7 : Math.PI * 0.95, thick: fin ? 6.2 : 4.6, sweep: fin ? 110 : 85, fade: fin ? 190 : 140 });
+    this.px.arc(x, y, ang, { radius: fin ? radius * 1.05 : radius, dir: stage === 2 ? 1 : -1, span: fin ? Math.PI * 1.7 : Math.PI * 0.95, thick: fin ? 4 : 4.6, sweep: fin ? 60 : 32, fade: fin ? 120 : 140 });
     if (!fin) { this.px.dust(x + Math.cos(ang) * 20, y + 30, 6, 130, ang, 0.8); this.px.glow(x + Math.cos(ang) * 40, y + Math.sin(ang) * 40, 74, 0x3fb4ff, 130, 0.13); }
     // sparks off the blade's edge as it passes
     for (let i = 0; i < (fin ? 14 : 7); i++) { const a = ang + this.px.r(-1.2, 1.2) * (fin ? 2 : 1); this.px.emit({ x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius, z: 4, vx: Math.cos(a) * this.px.r(40, 160), vy: Math.sin(a) * this.px.r(40, 160), life: this.px.r(120, 280), ramp: RAMPS.jet, size: 1, end: 1, drag: 3, delay: this.px.r(0, 80) }); }
   }
   _slam(x, y, radius) {
+    // the ring is the blow's true reach, from where it is dealt; what breaks, breaks under the boots he comes to rest on
+    const d = this.melee?.dir ?? 0, X = x + Math.cos(d) * 28, Y = y + Math.sin(d) * 28;
     this.px.glow(x, y + 16, radius * 0.8, 0x59c8ff, 220, 0.24);
     this.px.ring(x, y + 14, { r0: 20, r1: radius, ms: 330, w: 2.8, ramp: [0xffffff, 0xd9fbff, 0x7fe8ff, 0x2f9fe0, 0x1b5fa8] });
-    this.px.ring(x, y + 14, { r0: 12, r1: radius * 1.12, ms: 430, w: 1.6, ramp: [0x7fe8ff, 0x2f9fe0, 0x1b5fa8, 0x153f73], delay: 70 });
-    this.px.dust(x, y + 26, 22, 300);
-    this.px.chips(x, y + 18, 16, [0x8d99a6, 0x5d6672, 0x3b424c, 0x262b32], 260);
-    this.px.sparks(x, y + 14, 0, Math.PI, 12, 330, RAMPS.jet, 4);
-    this._cracks(x, y + 16, radius * 0.62);
+    this.px.dust(X, Y + 26, 22, 300);
+    this.px.chips(X, Y + 18, 16, [0x8d99a6, 0x5d6672, 0x3b424c, 0x262b32], 260);
+    this.px.sparks(X, Y + 14, 0, Math.PI, 12, 330, RAMPS.jet, 4);
+    this._cracks(X, Y + 16, radius * 0.62);
   }
   // the deck breaks: jagged cell lines from the epicentre, baked
   _cracks(x, y, r) {
@@ -475,12 +582,11 @@ class Motion {
   _data(e) { let d = this.enemyData.get(e); if (!d) { d = { born: this.clock, seed: this.rnd() }; this.enemyData.set(e, d); } return d; }
   _pushOf(e) {
     const B = this.lastBlast;
-    if (B && B.at === this.clock) return Math.atan2(e.y - B.y, e.x - B.x);
+    if (B && B.at === this.clock && Math.hypot(e.x - B.x, e.y - B.y) > 6) return Math.atan2(e.y - B.y, e.x - B.x);       // not from his own blast: that has no side
     if (this.melee && !this.melee.finisher) return this.melee.dir;
-    const v = e.body?.velocity;
-    if (v && Math.hypot(v.x, v.y) > 90) return Math.atan2(v.y, v.x);
-    const P = this.scene.player;
-    return Math.atan2(e.y - P.y, e.x - P.x);
+    const v = e.body?.velocity, P = this.scene.player, dx = e.x - P.x, dy = e.y - P.y;
+    if (v && Math.hypot(v.x, v.y) > 90 && v.x * dx + v.y * dy > 0) return Math.atan2(v.y, v.x);      // a charger is still coming on when the shot lands
+    return Math.atan2(dy, dx);
   }
   // a hit nobody else drew (melee, blast, Super): blood along the push
   _gash(e, count) {
@@ -577,13 +683,14 @@ class Motion {
   _snapshot(e) {
     const s = this.scene, src = s._dmgSrc, blast = this.lastBlast && this.lastBlast.at === this.clock && Math.hypot(this.lastBlast.x - e.x, this.lastBlast.y - e.y) < 260;
     const kind = e.enemyType === 'bomber' && !e._nemesis ? 'gib' : src === 'super' ? 'burn' : this.melee ? 'cut' : src === 'secondary' || src === 'volatile' || blast ? 'gib' : 'shot';
-    const w = e.weaponSprite, key = e.anims?.currentAnim?.key || '';
-    return { e, x: e.x, y: e.y, kind, push: this._pushOf(e), tex: e.texture.key, frame: e.frame.name, flip: e.flipX, scale: e._baseScale || 1, dox: e._displayOriginX, doy: e._displayOriginY,
+    // the shipped hit handler has already put him in his FRONT hurt frame: he dies as he was last drawn
+    const D = this._data(e), L = D.last?.[0] === e.texture ? D.last : [e.texture, e.frame, e.flipX], w = e.weaponSprite, key = D.key || e.anims?.currentAnim?.key || '';
+    return { e, x: e.x, y: e.y, kind, push: this._pushOf(e), tex: e.texture.key, frame: L[1].name, flip: L[2], scale: e._baseScale || 1, dox: e._displayOriginX, doy: e._displayOriginY,
       type: e.enemyType, vx: e.body?.velocity.x || 0, vy: e.body?.velocity.y || 0, aim: e._aim ?? 0, view: key.endsWith('back') ? 'back' : key.endsWith('front') ? 'front' : 'side',
-      weapon: w?.active && w.visible && w.texture.key !== '__MISSING' ? [w.texture.key, w.originX, w.originY] : null, seed: this._data(e).seed, fell: false, big: e._elite || e._miniBoss };
+      weapon: w?.active && w.visible && w.texture.key !== '__MISSING' ? w : null, seed: this._data(e).seed, fell: false, big: e._elite || e._miniBoss };
   }
   fall(d) {
-    d.fell = true;
+    d.fell = true; this.fallId = (this.fallId || 0) + 1;
     this.stats.falls[d.kind] = (this.stats.falls[d.kind] || 0) + 1;
     const blood = d.type === 'swarmling' ? RAMPS.oil : RAMPS.blood, sg = Math.cos(d.push) >= 0 ? 1 : -1;
     const sheet = FALLS[d.tex];
@@ -592,10 +699,15 @@ class Motion {
     else if (d.kind === 'gib') { this._gibs(d); this.px.blood(d.x, d.y, 0, 12, blood, 260, Math.PI); this.px.puddle(d.x, d.y + 28, 22, blood); }
     else if (sheet) { this._topple(d, sheet, sg); this.px.blood(d.x, d.y - 6, d.push, d.type === 'swarmling' ? 7 : 11, blood, 210); if (d.type === 'swarmling') this.px.sparks(d.x, d.y, d.push, 1, 8, 260); }
     else this._gibs(d);
-    if (d.weapon) this._throw(...d.weapon, d.x, d.y, d.push, d.kind === 'gib' ? 240 : 130, M1.corpse.ms);
-    // bodies are a trail, not a carpet: the oldest goes first
-    let n = 0; for (const b of this.bodies) if (!b.going) n++;
-    for (const b of this.bodies) { if (n <= M1.corpse.max) break; if (!b.going) { b.t = Math.max(b.t, b.life); b.going = true; n--; } }
+    if (d.weapon) this._throw(d.weapon, d.y + 34, d.push, d.kind === 'gib' ? 260 : 200, M1.corpse.ms);
+  }
+  // Bodies are a trail, not a carpet: the oldest DEAD goes first, all of him, one every `goMs`.
+  _budget() {
+    const dead = new Set(); let imgs = 0, old = null;
+    for (const b of this.bodies) { if (b.kind === 'burn' || b.life > 1e8 || b.going) continue; imgs++; dead.add(b.id); old ??= b.id; }
+    if ((dead.size <= M1.corpse.max && imgs <= M1.corpse.parts) || this.clock - (this.goneAt ?? -1e9) < M1.corpse.goMs) return;
+    this.goneAt = this.clock;
+    for (const b of this.bodies) if (b.id === old && b.kind !== 'burn') { b.t = Math.max(b.t, b.life); b.going = true; }
   }
   _img(key, frame) {
     const im = this.freeImgs.pop() || this.scene.add.image(0, 0, key, frame).setName('m1-body');
@@ -607,18 +719,19 @@ class Motion {
   // SHOT: thrown off the feet away from the bolt, a short flight, the landing, and he stays down
   _topple(d, sheet, sg) {
     // sheets are painted falling LEFT; struck in the back he goes down on his face
-    const behind = Math.cos(d.aim - d.push) > 0.25, view = d.view === 'side' ? (behind ? 'sideF' : 'side') : d.view;
+    const behind = Math.cos(d.aim - d.push) > 0.25, tall = !sheet.shell && Math.abs(Math.cos(d.push)) < 0.5, view = tall ? (Math.sin(d.push) < 0 ? 'up' : 'down') + (behind ? 'F' : '') : d.view === 'side' ? (behind ? 'sideF' : 'side') : d.view;
     const im = this._img(sheet.key, FALL_VIEWS.indexOf(view) * FALL_FRAMES), heavy = d.type === 'shielded' || d.big, sp = Phaser.Math.Clamp(Math.hypot(d.vx, d.vy), 90, 260) * (heavy ? 0.6 : 1);
-    im.setFlipX(sg > 0).setScale(d.scale).setPosition(d.x, d.y);
+    im.setFlipX(tall ? d.seed > 0.5 : sg > 0).setScale(d.scale).setPosition(d.x, d.y);
     im._displayOriginX = (sheet.F / 2) * sheet.cell; im._displayOriginY = sheet.oy * sheet.cell;
-    this.bodies.push({ img: im, kind: 'fall', base: FALL_VIEWS.indexOf(view) * FALL_FRAMES, x: d.x, y: d.y, z: 0, vx: Math.cos(d.push) * sp, vy: Math.sin(d.push) * sp * 0.7, t: 0, slow: heavy ? 1.45 : 1, life: M1.corpse.ms, blood: d.type === 'swarmling' ? RAMPS.oil : RAMPS.blood, sg, shell: sheet.shell, heavy, legs: d.seed });
+    this.bodies.push({ id: this.fallId, img: im, kind: 'fall', base: FALL_VIEWS.indexOf(view) * FALL_FRAMES, x: d.x, y: d.y, z: 0, vx: Math.cos(d.push) * sp, vy: Math.sin(d.push) * sp * 0.7, t: 0, slow: heavy ? 1.45 : 1, life: M1.corpse.ms, blood: d.type === 'swarmling' ? RAMPS.oil : RAMPS.blood, sg, shell: sheet.shell, heavy, tall: tall ? (view[0] === 'u' ? -1 : 1) : 0, oy: sheet.oy * sheet.cell, drop: FALL_DROP[view] });
   }
   // CUT: the trunk slides off the legs along the stroke; the legs stand a moment longer
+  _dark(d) { const k = `m1-dead-${d.tex}`; return this.scene.textures.exists(k) ? k : d.tex; }
   _cut(d, sg) {
-    const tex = this.scene.textures.get(d.tex), fr = tex.get(d.frame), cell = 4, H = fr.cutHeight / cell, y = Math.round(H * 0.6) * cell;
-    const part = (y0, y1, o) => { const im = this._img(d.tex, d.frame).setFlipX(d.flip).setScale(d.scale); im.setCrop(0, y0, fr.cutWidth, y1 - y0); const cy = (y0 + y1) / 2; im._displayOriginX = fr.cutWidth / 2; im._displayOriginY = cy; const off = (cy - d.doy) * d.scale; this.bodies.push({ img: im, kind: 'part', x: d.x, y: d.y + 34, z: 34 - off, floor: ((y1 - y0) / 2) * d.scale * 0.55, vx: 0, vy: 0, vz: 0, t: 0, life: M1.corpse.ms * 0.8, spin: 0, q: 0, blood: d.type === 'swarmling' ? RAMPS.oil : RAMPS.blood, ...o }); };
+    const key = this._dark(d), fr = this.scene.textures.get(d.tex).get(d.frame), cell = 4, H = fr.cutHeight / cell, y = Math.round(H * 0.6) * cell;
+    const part = (y0, y1, o) => { const im = this._img(key, d.frame).setFlipX(d.flip).setScale(d.scale); im.setCrop(0, y0, fr.cutWidth, y1 - y0); const cy = (y0 + y1) / 2; im._displayOriginX = fr.cutWidth / 2; im._displayOriginY = cy; const off = (cy - d.doy) * d.scale; this.bodies.push({ id: this.fallId, img: im, kind: 'part', x: d.x, y: d.y + 34, z: 34 - off, floor: ((y1 - y0) / 2) * d.scale * 0.55, vx: 0, vy: 0, vz: 0, t: 0, life: M1.corpse.ms * 0.8, spin: 0, q: 0, blood: d.type === 'swarmling' ? RAMPS.oil : RAMPS.blood, ...o }); };
     part(y, fr.cutHeight, { stand: 190, tip: -sg, vx: 0 });
-    part(0, y, { vx: Math.cos(d.push) * 150 + sg * 40, vy: Math.sin(d.push) * 90, vz: 150, spin: sg * 150, stop: 1 });
+    part(0, y, { vx: Math.cos(d.push) * 150 + sg * 40, vy: Math.sin(d.push) * 90, vz: 95, spin: sg * 210, stop: 1 });
     // the edge still glows where the blade went through
     const Y = d.y + (y - d.doy) * d.scale;
     for (let i = -4; i <= 4; i++) this.px.emit({ x: d.x + i * CELL, y: Y, life: this.px.r(260, 460), ramp: [0xffffff, 0xd9fbff, 0x7fe8ff, 0xf08030, 0x8a3a1c], size: 1, end: 1 });
@@ -629,25 +742,34 @@ class Motion {
     const fr = this.scene.textures.get(d.tex).get(d.frame), W = fr.cutWidth, H = fr.cutHeight, sw = d.type === 'swarmling';
     const cuts = sw ? [[0, 0, 0.5, 0.6], [0.5, 0, 0.5, 0.6], [0.2, 0.6, 0.6, 0.4]] : [[0.25, 0, 0.5, 0.42], [0.1, 0.42, 0.4, 0.28], [0.5, 0.42, 0.4, 0.28], [0.2, 0.68, 0.3, 0.32], [0.5, 0.68, 0.3, 0.32]];
     cuts.forEach(([x, y, w, h], i) => {
-      const q = (v) => Math.round(v / 4) * 4, cx = q(x * W), cy = q(y * H), cw = q(w * W), ch = q(h * H), im = this._img(d.tex, d.frame).setFlipX(d.flip).setScale(d.scale).setTint(0x8c8480);
-      im.setCrop(cx, cy, cw, ch); im._displayOriginX = d.flip ? cx + cw / 2 : cx + cw / 2; im._displayOriginY = cy + ch / 2;
+      const q = (v) => Math.round(v / 4) * 4, cx = q(x * W), cy = q(y * H), cw = q(w * W), ch = q(h * H), im = this._img(this._dark(d), d.frame).setFlipX(d.flip).setScale(d.scale).setTint(0x8c8480);
+      im.setCrop(cx, cy, cw, ch); im._displayOriginX = d.flip ? W - cx - cw / 2 : cx + cw / 2;      // a flipped frame is cropped from its other side
+      im._displayOriginY = cy + ch / 2;
       const a = d.push + this.px.r(-1.1, 1.1) + (i - cuts.length / 2) * 0.35, v = this.px.r(90, 230);
-      this.bodies.push({ img: im, kind: 'part', x: d.x + (cx + cw / 2 - W / 2) * (d.flip ? -1 : 1) * d.scale, y: d.y + 30, z: 30 - (cy + ch / 2 - d.doy) * d.scale, floor: (ch / 2) * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: this.px.r(170, 290), t: 0, life: M1.corpse.ms * 0.6, spin: this.px.r(50, 90) * (this.rnd() < 0.5 ? -1 : 1), q: 0, bounce: 0.35, smoke: true, blood: sw ? RAMPS.oil : RAMPS.blood });
+      this.bodies.push({ id: this.fallId, img: im, kind: 'part', x: d.x + (cx + cw / 2 - W / 2) * (d.flip ? -1 : 1) * d.scale, y: d.y + 30, z: 30 - (cy + ch / 2 - d.doy) * d.scale, floor: (ch / 2) * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: this.px.r(170, 290), t: 0, life: M1.corpse.ms * 0.6, spin: this.px.r(50, 90) * (this.rnd() < 0.5 ? -1 : 1), q: 0, bounce: 0.35, smoke: true, blood: sw ? RAMPS.oil : RAMPS.blood });
     });
   }
   // BURNT: the Super. The body chars where it stands and leaves from the head down, cell by cell, on the wind of it
   _burn(d) {
-    const im = this._img(d.tex, d.frame).setFlipX(d.flip).setScale(d.scale).setPosition(d.x, d.y).setTintFill(0x1a1210), cell = d.type === 'swarmling' && FALLS[d.tex] ? FALLS[d.tex].cell : 4;
+    const im = this._img(d.tex, d.frame).setFlipX(d.flip).setScale(d.scale).setPosition(d.x, d.y).setDepth(d.y).setTintFill(0xffffff), cell = d.type === 'swarmling' && FALLS[d.tex] ? FALLS[d.tex].cell : 4;
     im._displayOriginX = d.dox; im._displayOriginY = d.doy;
-    this.bodies.push({ img: im, kind: 'burn', d, cell, g: readFrame(this.scene, d.tex, d.frame, cell), row: 0, x: d.x, y: d.y, t: -70, life: 1e9 });
+    this.bodies.push({ id: this.fallId, img: im, kind: 'burn', d, cell, g: readFrame(this.scene, d.tex, d.frame, cell), row: 0, x: d.x, y: d.y, t: -90, life: 1e9 });
     this.px.glow(d.x, d.y + 20, 56, 0xff7a30, 260, 0.16);
     this.px.scorch(d.x, d.y + 32, 26);
   }
-  // his weapon leaves his hands
-  _throw(key, ox, oy, x, y, push, v, life) {
-    if (this.scene.textures.exists(`m1-dead-${key}`)) key = `m1-dead-${key}`;
-    const im = this._img(key).setOrigin(0.5), a = push + this.px.r(-0.7, 0.7);
-    this.bodies.push({ img: im, kind: 'part', weapon: true, x, y: y + 30, z: 34, floor: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 150, t: 0, life, spin: (this.rnd() < 0.5 ? -1 : 1) * 60, q: 0, eighth: true, bounce: 0.3, ang0: Math.round(this.rnd() * 7) * 45 });
+  // his weapon leaves his hands: from where they held it, at the nearest eighth of a turn
+  _throw(w, floorY, push, v, life) {
+    const key = gunSheet(this.scene, w.texture.key), fl = w.flipY ? -1 : 1, ox = (0.5 - w.originX) * w.width, oy = (0.5 - w.originY) * w.height * fl, c = Math.cos(w.rotation), s = Math.sin(w.rotation);
+    const x = w.x + ox * c - oy * s, cy = w.y + ox * s + oy * c, im = this._img(key, 0).setFlipY(fl < 0).setScale(Math.abs(w.scaleX) || 1), a = push + (this.rnd() < 0.5 ? -1 : 1) * this.px.r(0.8, 1.35);      // wide of him, not onto him
+    this.bodies.push({ id: this.fallId, img: im, kind: 'part', weapon: true, x, y: floorY, z: Math.max(6, floorY - cy), floor: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 105, t: 0, life, spin: this.rnd() < 0.5 ? -1 : 1, q: 0, bounce: 0.3, ang0: Math.round(w.rotation / (Math.PI / 4)) });
+  }
+  // eighths of a turn from two painted frames: flat and 45 degrees, the rest are quarter turns
+  _gunPose(b, over) {
+    const im = b.img;
+    const e = (((b.ang0 + b.spin * Math.floor(b.q / 62)) % 8) + 8) % 8, odd = e & 1;
+    // at rest it lies a little off the horizontal, muzzle toward the quarter it was turning through
+    if (b.down) { im.setFrame(over > 0 ? Math.min(5, 3 + Math.floor(over / M1.corpse.thinMs)) : 2, false, false).setAngle(0).setFlip(e > 2 && e < 6, e > 4); return; }
+    im.setFrame(odd, false, false).setAngle((im.flipY && odd ? e + 1 : e - odd) * 45);
   }
   _clearBodies() { for (const b of [...this.bodies, ...this.pieces]) this._drop(b.img); this.bodies.length = this.pieces.length = 0; }
 
@@ -656,6 +778,8 @@ class Motion {
     let w = 0;
     for (const p of this.pieces) { p.t += dt; if (p.t >= p.life) { this._drop(p.img); continue; } p.img.setAlpha(p.t < 70 ? 0.5 : p.t < 140 ? 0.3 : 0.15).setDepth(Math.min(p.y, this.scene.player.depth) - 2); this.pieces[w++] = p; }
     this.pieces.length = w; w = 0;
+    this._budget();
+    const B = this.scene.roomSpec?.bounds, x0 = 28, y0 = 28, x1 = (B?.w ?? 1e9) - 28, y1 = (B?.h ?? 1e9) - 40;
     for (const b of this.bodies) {
       b.t += dt;
       const im = b.img;
@@ -667,50 +791,60 @@ class Motion {
       this.bodies[w++] = b;
       if (b.kind === 'fall') {
         const t = b.t / b.slow, k = Math.exp(-(b.down ? 9 : 2.4) * s);
-        b.vx *= k; b.vy *= k; b.x += b.vx * s; b.y += b.vy * s;
+        b.vx *= k; b.vy *= k; b.x = Phaser.Math.Clamp(b.x + b.vx * s, x0, x1); b.y = Phaser.Math.Clamp(b.y + b.vy * s, y0, y1);
         const f = b.shell ? (t < 50 ? 0 : t < 105 ? 1 : 2) : t < 70 ? 0 : t < 135 ? 1 : 2;
         const hop = t < 135 ? Math.sin((t / 135) * Math.PI) * (b.heavy ? 6 : 14) : t < 235 ? Math.sin(((t - 135) / 100) * Math.PI) * (b.heavy ? 2 : 5) : 0;
-        if (f === 2 && !b.down) { b.down = true; this.px.dust(b.x + b.sg * 10, b.y + 30, b.heavy ? 14 : 8, b.heavy ? 150 : 100); if (b.heavy) this.px.ring(b.x, b.y + 30, { r0: 10, r1: 52, ms: 220, w: 1, ramp: RAMPS.dust, squash: 0.6 }); }
-        if (b.down && !b.p1 && t > 260) { b.p1 = true; this.px.puddle(b.x - b.sg * 6, b.y + 32, b.shell ? 12 : 15, b.blood); }
-        if (b.down && !b.p2 && t > 900) { b.p2 = true; if (!b.shell) this.px.puddle(b.x - b.sg * 6, b.y + 33, 25, b.blood); }
-        if (b.shell && t > 240 && t < 1400 && this.rnd() < 0.05) this.px.sparks(b.x, b.y + 10, -1.57, 1.2, 2, 120);
+        if (f === 2 && !b.down) { b.down = true; this.px.dust(b.x + (b.tall ? 0 : b.sg * 10), b.y + 30 + b.tall * 14, b.heavy ? 14 : 8, b.heavy ? 150 : 100); if (b.heavy) this.px.ring(b.x, b.y + 30, { r0: 10, r1: 52, ms: 220, w: 1, ramp: RAMPS.dust, squash: 0.6 }); }
+        if (b.down && !b.p1 && t > 260) { b.p1 = true; this.px.puddle(b.x - (b.tall ? 0 : b.sg * 6), b.y + (b.tall < 0 ? 14 : b.tall ? 62 : 32), b.shell ? 12 : 15, b.blood); }
+        if (b.down && !b.p2 && t > 900) { b.p2 = true; if (!b.shell) this.px.puddle(b.x - (b.tall ? 0 : b.sg * 6), b.y + (b.tall < 0 ? 12 : b.tall ? 64 : 33), 25, b.blood); }
+        if (b.shell && t > 240 && t < 1400 && this._may(0.05)) this.px.sparks(b.x, b.y + 10, -1.57, 1.2, 2, 120);
         im.setFrame(b.base + (over > 0 ? Math.min(FALL_FRAMES - 1, 3 + Math.floor(over / M1.corpse.thinMs)) : f), false, false);
-        im.setPosition(b.x, b.y - Math.round(hop / 2) * 2).setDepth(b.down ? 14 + b.y * 0.001 : b.y);
+        if (b.drop) im._displayOriginY = b.oy - b.drop[Math.min(5, f)] * CELL;
+        im.setPosition(b.x, b.y - Math.round(hop / 2) * 2).setDepth(b.down ? 9 + b.y * 0.0003 : b.y);      // the dead lie under every warning on the floor (10 to 13)
         if (t < 34) im.setTintFill(0xffffff); else if (t < 500) im.clearTint(); else im.setTint(t < 900 ? 0xb4b0b4 : 0x8a868c);
         continue;
       }
       // a loose part
       if (b.stand > 0) { b.stand -= dt; if (b.stand <= 0) { b.vx = b.tip * 34; b.vz = 40; b.spin = b.tip * 90; b.stop = 1; } }
       else if (!b.down) {
-        b.vz -= 700 * s; b.z += b.vz * s; b.x += b.vx * s; b.y += b.vy * s; b.q += dt;
-        if (b.smoke && b.z > 14 && b.t < 420 && this.rnd() < 0.3) this.px.emit({ x: b.x, y: b.y, z: b.z, vz: 14, life: 240, ramp: RAMPS.smoke, size: 2, end: 1 });
+        b.vz -= (b.smoke ? 760 : 1050) * s; b.z += b.vz * s; b.x = Phaser.Math.Clamp(b.x + b.vx * s, x0, x1); b.y = Phaser.Math.Clamp(b.y + b.vy * s, y0 + 20, y1 + 30); b.q += dt;
+        if (b.smoke && b.z > 14 && b.t < 420 && this._may(0.3)) this.px.emit({ x: b.x, y: b.y, z: b.z, vz: 14, life: 240, ramp: RAMPS.smoke, size: 2, end: 1 });
         if (b.z <= b.floor && b.vz < 0) {
           b.z = b.floor;
           if (b.bounce && b.vz < -90) { b.vz *= -b.bounce; b.vx *= 0.5; b.vy *= 0.5; this.px.dust(b.x, b.y, 2, 50); }
           else { b.down = true; if (!b.weapon) { this.px.dust(b.x, b.y, 4, 70); this.px.puddle(b.x, b.y + 2, 11, b.blood); } }
         }
       }
-      // turned in quarter steps, so its pixels stay square; a thrown weapon in eighths, like every held one
-      const step = b.eighth ? 45 : 90, turns = b.spin ? Math.min(b.stop ? 1 : 99, Math.floor(b.q / Math.abs(b.spin))) * Math.sign(b.spin) : 0;
-      let ang = turns * step + (b.ang0 || 0);
-      if (b.down) { if (b.stop) ang = 90 * Math.sign(b.spin); else if (b.weapon) ang = Math.round(ang / 90) * 90 + 22.5 * (b.ang0 % 2 ? 1 : -1); }
-      im.setPosition(b.x, b.y - Math.round(b.z / 2) * 2).setAngle(ang).setDepth(b.down ? 14 + b.y * 0.001 + (b.weapon ? 0.5 : 0) : b.y);
+      // turned in quarter steps, so its pixels stay square; a thrown weapon in eighths, from its own two painted angles
+      if (b.weapon) this._gunPose(b, over);
+      else {
+        const turns = b.spin ? Math.min(b.stop ? 1 : 99, Math.floor(b.q / Math.abs(b.spin))) * Math.sign(b.spin) : 0;
+        im.setAngle(b.down && b.stop ? 90 * Math.sign(b.spin) : turns * 90);
+        if (over > 0) im.setAlpha([0.7, 0.45, 0.2][Math.min(2, Math.floor(over / M1.corpse.thinMs))]);
+      }
+      im.setPosition(b.x, b.y - Math.round(b.z / 2) * 2).setDepth(b.down ? 9 + b.y * 0.0003 + (b.weapon ? 0.3 : 0) : b.y);
       if (b.down && !b.dimmed && !b.smoke) { b.dimmed = true; im.setTint(b.weapon ? 0xb8b8c0 : 0x9a969c); }
-      if (over > 0) im.setAlpha([0.7, 0.45, 0.2][Math.min(2, Math.floor(over / M1.corpse.thinMs))]);
     }
     this.bodies.length = w;
   }
   _burnStep(b) {
+    // white, orange, then char where he stands
+    const lit = b.t < -56 ? 0xffffff : b.t < -20 ? 0xf08a30 : 0x1a1210;
+    if (b.lit !== lit) { b.lit = lit; b.img.setTintFill(lit); }
     if (b.t < 0) return true;
-    const g = b.g, d = b.d, rows = Math.min(g.h, Math.floor(b.t / 13)), c = b.cell * d.scale, L = d.x - d.dox * d.scale, T = d.y - d.doy * d.scale;
+    const g = b.g, d = b.d, rows = Math.min(g.h, Math.floor(b.t / 13)), c = b.cell * d.scale, L = d.x - d.dox * d.scale, T = d.y - d.doy * d.scale, X = (x) => L + (d.flip ? g.w - 1 - x : x) * c;
     const keep = this.bodies.length > 6 ? 0.34 : 0.6;
     for (; b.row < rows; b.row++) for (let x = 0; x < g.w; x++) {
       if (!g.c[b.row * g.w + x] || this.rnd() > keep) continue;
-      const X = L + (d.flip ? g.w - 1 - x : x) * c;
-      this.px.emit({ x: X, y: d.y + 34, z: d.y + 34 - (T + b.row * c), vx: Math.cos(d.push) * this.px.r(20, 130), vy: Math.sin(d.push) * this.px.r(10, 70), vz: this.px.r(10, 90), drag: 1.2, life: this.px.r(260, 720), ramp: RAMPS.ash, size: 1, end: 1 });
+      this.px.emit({ x: X(x), y: d.y + 34, z: d.y + 34 - (T + b.row * c), vx: Math.cos(d.push) * this.px.r(20, 130), vy: Math.sin(d.push) * this.px.r(10, 70), vz: this.px.r(10, 90), drag: 1.2, life: this.px.r(260, 720), ramp: RAMPS.ash, size: 1, end: 1 });
     }
     if (rows >= g.h) return false;
     b.img.setCrop(0, rows * b.cell, g.w * b.cell, (g.h - rows) * b.cell);
+    // the edge it is eaten along: ragged, and still burning
+    for (let x = 0; x < g.w; x++) {
+      const n = Math.imul(x * 73 + (rows >> 1) * 37 + 11, 2654435761) >>> 30;
+      for (let j = 0; j <= n; j++) { const r = rows - j; if (r >= 0 && g.c[r * g.w + x]) this.px.dot(X(x), T + r * c, c, j === n ? (n > 1 ? 0xffd9a0 : 0xf08030) : j ? 0x1a1210 : 0x8a3a1c); }
+    }
     return true;
   }
 }

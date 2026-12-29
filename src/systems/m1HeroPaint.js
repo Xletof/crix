@@ -153,47 +153,46 @@ function sideUpright(g, o) {
   g.at(0, 0);
 }
 
-// THE FLIGHT POSE: thrown flat along the line of travel, pack on top, legs and cape trailing.
-const FLY_SIDE = [
-  '....................LHLL........',
-  '...................LHLLLL.......',
-  '...........LHLL....DLLLLLL......',
-  '..........SLLMMMS..DMMMVVY......',
-  '..........SMMMMMDLHLMMMMMV......',
-  '..........SDDDDDSMLLMMMMMV......',
-  '.....cc....SSSSSSMMMDMMMMV......',
-  '..ccCCCCccCCCUUUSDDDDDDDD.......',
-  '.cCCkkCCCCCCUUMMLLUMMMMLMBB.....',
-  'cCkk...kCCkUUUMMMMUDDDDDDBB.....',
-  'Ck......kuUUTTTtDDD.............',
-  '.......uuUUUUTTT................',
-  '...LMuuUUUUUUUU.................',
-  'BBBMMUUU..uUUU..................',
-  'BBBD.....LMUU...................',
-  'B......BBMM.....................',
-  '.......BBB......................',
+// THE SLIDE: feet first, leaning back, the lead boot out along the line of travel, the rear knee on the deck. In layers,
+// so a diagonal swings the lead leg and the cape while the body stays the same man. [x, y, rows] of each layer.
+const SLIDE_TRUNK = [
+  '.LM.LHLLM..........',
+  '.LMDMMMMLHMM.......',
+  '..LMDDDDMMMMS......',
+  '...LMDvUUDDDMS.....',
+  '....LMDvUUUUUDS....',
+  '.....LMDTTtTTUUu...',
+  '......SYvTTTUUUUu..',
 ];
-const FLY_SIDE_B = [
-  '....................LHLL........',
-  '...................LHLLLL.......',
-  '...........LHLL....DLLLLLL......',
-  '..........SLLMMMS..DMMMVVY......',
-  '..........SMMMMMDLHLMMMMMV......',
-  '..........SDDDDDSMLLMMMMMV......',
-  '.cc........SSSSSSMMMDMMMMV......',
-  'cCCCc...ccCCCUUUSDDDDDDDD.......',
-  'CkCCCccCCCCCUUMMLLUMMMMLMBB.....',
-  'k..kCCCCkCkUUUMMMMUDDDDDDBB.....',
-  '....kkk..uUUTTTtDDD.............',
-  '........uUUUUTTT................',
-  '.....LuuUUUUUUU.................',
-  '...BMMUUU.uUUU..................',
-  '..BBBMD..uUUU...................',
-  '..BB...LMMU.....................',
-  '......BBBM......................',
-  '......BB........................',
+const SLIDE_REAR = [
+  '.........vUUUUv',
+  '.BB..uUUUUUUUUU',
+  'BBBBuUUUUUULHMU',
+  'BBB......UUMMD.',
 ];
-function sideFly(g, f) { g.at(4, 9); g.art(0, 0, f ? FLY_SIDE_B : FLY_SIDE, P); g.at(0, 0); }
+const SLIDE_LEAD = {
+  side: [20, 25, ['.uu..........BB', 'UUUuuLHM....BBB', '.UUUUMMMUuuuBBB', '..UUU.DUUUUMMBB', '..........UMMB.']],
+  down: [19, 25, ['.uu...........', 'UUUuuu........', 'UUUUULHM......', '.UUUUMMMUu..BB', '..UU..DUUUuuBB', '........UUUMBB', '..........MMBB', '...........MB.']],
+  up: [20, 21, ['...........BB', '.........MMBB', '.......uuMMBB', '...LHMuUUUUBB', 'uuuMMMUUU....', 'UUUUDUU......', 'UUUUU........', '.UUU.........']],
+};
+const SLIDE_CAPE = {
+  side: [[0, 18, ['...cc......', '.cCCCCc....', 'cCCCCCCCcc.', 'kkCCCCCCCCc', '..cCCkkCCCC', 'cCCCCCCkkCC', 'CCkkkCCCCCC', 'k....kkkCCC', '........kkC']],
+    [0, 18, ['.......cc..', '..ccCCCCCc.', '.CCCCCCCCCc', 'cCCkkkCCCCC', 'kk.cCCCkCCC', '.cCCCCCCkCC', 'cCCkkCCCCCC', 'kk...kkCCCC', '........kkk']]],
+  down: [[0, 14, ['..cc........', '.cCCc.......', 'cCCCCCc.....', 'kCCCCCCCc...', 'cc.kCCCCCc..', 'CCCc.kCCCCc.', 'kCCCCckCCCCc', '.kkCCCCkCCCC', '....kCCCCCCC', '......kkCCCC']],
+    [0, 14, ['............', '...ccc......', '.cCCCCCc....', 'cCCkCCCCCc..', 'kk..kCCCCCc.', '.ccc.kCCCCCc', 'cCCCCckCCCCC', 'kkCCCCCkCCCC', '...kkCCCCCCC', '.......kkCCC']]],
+  up: [[0, 20, ['..........cc', '.......cCCCC', '....cCCCCCCC', '..cCCCCkCCCC', 'cCCCCkkCCCCC', 'CCkk.cCCCCCk', 'k..cCCCCCCk.', '..cCCCCkkk..', '..CCkk......']],
+    [0, 20, ['..........cc', '........cCCC', '.....cCCCCCC', '..cCCCCCkCCC', '.CCCCCkkCCCC', 'cCkkk.cCCCCC', 'k...cCCCCCk.', '...CCCCkkk..', '...kkk......']]],
+};
+function sideSlide(g, v, f) {
+  g.at(1, 0);
+  g.art(...SLIDE_CAPE[v][f], P);
+  if (v === 'up') g.art(...SLIDE_LEAD.up, P);                                  // away from the camera: behind him
+  g.art(7, 27, SLIDE_REAR, P);
+  if (v !== 'up') g.art(...SLIDE_LEAD[v], P);
+  g.art(7, 21, SLIDE_TRUNK, P);
+  helm(g, 'side', 11, 13);
+  g.at(0, 0);
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // FRONT / BACK
@@ -264,75 +263,81 @@ function packBack(g, x0, y0) {
   g.px(x0 + 3, y0 + 4, HS.mid); g.px(x0 + 4, y0 + 4, HS.dk);
 }
 
-// Flying at the camera: the helmet leads and hides the chest, the pauldrons spread, the cape opens behind him.
-const FLY_FRONT = [
-  '......LM......LM......',   // the pack's canister tops, over his shoulders
-  '......LD......LD......',
-  '.cC...LD..LHLL.LD..Cc.'.slice(0, 22),
-  'cCCC..LDLHLLLLLLD.CCCc',
-  'CCCCCCSLLLLLLLLDSCCCCC',
-  'CCkCCLHLYVVVVVVDMLLCCk',
-  '.CkCLHLLMMMVVMMDMMLLCk',
-  '.kkCMMMLMMMVVMMDMMMMCk',
-  '..kUDDDLMMMVVMMDDDDDk.',
-  '..UU.DDUDDDDDDDUDD.UU.',
-  '.MLUuMMMMUvvUMMMMUUMM.',
-  '.MMUUDMMDUUUUDMMDUUMM.',
-  '.BB..TTTTTttTTTTT..BB.',
-  '.B...uUMMUU.UUMMUU..B.',
-  '.....uUUU.....UUUU....',
-  '.....BBB.......BBB....',
+// Sliding at the camera, three-quarters on: leaning back up the screen, the lead leg reaching down it with the sole to us, the
+// cape streaming away behind his shoulder.
+const SLIDE_TOWARD_CAPE = [
+  ['..c...cc......', '.cCc.cCCc..c..', '.CCCcCCCCcCCc.', 'cCCCCCCCCCCCC.', 'CCCkCCCkCCCCCc', '.CCkCCCkCCkCCC', '.kCCkCCCkCkCCC', '..CCkCCCkCCkCC', '..kCCkCCCkCCCC', '...CCCkCCCkCCC', '...kCCCCCCkCCC', '....kCCCCCCCCC', '.....kCCCCCCCC', '......kkCCCCCC'],
+  ['........c.....', '..cc...cCCc...', '.cCCCc.CCCCcc.', 'cCCCCCcCCCCCC.', 'kCCCkCCCkCCCCc', '.kCCCkCCkCCkCC', '..CCCkCCCkCkCC', '..kCCCkCCkCCkC', '...CCCkCCCkCCC', '...kCCCkCCkCCC', '....CCCCCCkCCC', '....kCCCCCCCCC', '.....kCCCCCCCC', '......kkCCCCCC'],
 ];
-function frontFly(g, f) {
-  const rows = FLY_FRONT.slice();
-  if (f) { rows[2] = '......LD..LHLL.LD.....'.slice(0, 22); rows[3] = '.cCC..LDLHLLLLLLD.CCc.'; rows[4] = 'cCCCCCSLLLLLLLLDSCCCCc'; rows[6] = 'CCkCLHLLMMMVVMMDMMLLCk'; rows[7] = 'CkkCMMMLMMMVVMMDMMMMCC'; rows[8] = 'kk.UDDDLMMMVVMMDDDDDkk'; rows[14] = '.....uUUU.....UUUU....'; rows[15] = '....BBB.........BBB...'; }
-  g.at(9, 9); g.art(0, 0, rows, P); g.at(0, 0);
+const SLIDE_TOWARD_TRUNK = ['LHM.LHMMuuLHM.MHL.', 'MMMUMMMMvvMMMUMMM.', 'DDDUDDDMMDDDUUDDD.', '.MMvUUDDDDUUUUMMM.', '.BBMTTTTttTTTTUBBu', '....uUUUUUUUUUUUUU', '....vUUUvUUUUUUUUU'];
+const SLIDE_TOWARD_LEAD = ['UUUuu........', 'UUUUUULHM....', '.UUUUUMMMu...', '...UUUUUUUBBB', '......UUUBBBB', '........BSSDB', '........BBBBB', '........BSDSB', '.........BBB.'];
+const SLIDE_TOWARD_REAR = ['..uUUUUU', 'LHMUUUUU', 'MMDUUUv.', '.BBBv...', '.BBB....'];
+function towardSlide(g, f) {
+  g.at(1, 0);
+  g.art(1, 5, SLIDE_TOWARD_CAPE[f], P);
+  g.art(7, 26, SLIDE_TOWARD_REAR, P);
+  g.art(20, 24, SLIDE_TOWARD_LEAD, P);
+  g.art(8, 19, SLIDE_TOWARD_TRUNK, P);
+  helm(g, 'front', 10, 12);
+  g.at(0, 0);
 }
 
-// Flying away: the pack fills the view and both nozzles point at the camera; boots trail under it.
-const FLY_BACK = [
-  '........LHLL........',
-  '.....L.LHLLLL.......',
-  '.....DLMMMMMMD......',
-  '.....DLMMMMMMD......',
-  '..LHMLLDDDDDDDLMHL..',
-  '.LMMMULM.DDDDLMUMMML'.slice(0, 20),
-  '.DDDDULMSSSSLDUDDDD.',
-  '.UU.CCLDSDDSLDCC.UU.',
-  '.MM.CCLDSMDSLDCC.MM.',
-  '.BB.CCLDSSSSLDCC.BB.',
-  '....CCSSkCCkSSCCc...',
-  '...cCCkUUTTUUkCCC...',
-  '...cCk.uUU.UUu.kCc..'.slice(0, 20),
-  '...Ck..uMM.MMu..kC..',
-  '...k...BBB.BBB...k..',
-  '.......BBB.BBB......',
+// Sliding away, seen three-quarters from behind: the pack to the camera, the lead leg reaching up the screen from his hip, the
+// cape dragged down and behind. The seam mirrors it for the side he was facing.
+const SLIDE_AWAY_LEAD = ['.......BBB', '......BBBB', '......MMB.', '.....uMM..', '.....uUU..', '....uUUU..', '...LHMU...', '..uUMMU...', '..UUUU....', '.uUUUU....', '.UUUU.....', 'UUUUU.....', 'UUUU......'];
+const SLIDE_AWAY_REAR = ['.....vUUUUUU..', '.BB.uUUUUUUUu.', 'BBBuUUUUUUULHM', 'BBB.....UUUMMD'];
+const SLIDE_AWAY_TRUNK = ['LHM.HMSSSHM.LM...', 'MMMULDSMDLDUMMu..', 'DDDULDSSSLDUDDUu.', '.UU.LDSSSLDUUUUU.', '.MM.SSUTTSSTTUUUU', '.BB..YvTTTYtTUUUU', '.....vUUUUUUUUUU.'];
+const SLIDE_AWAY_CAPE = [
+  ['.........cC', '.......cCCC', '......cCCCC', '....ccCCCCC', '..cCCCCkCCC', '.cCCCCkCCCC', 'cCCCCkCCCCk', 'CCCkkCCCCk.', 'CCk.kCCCk..', 'kk...kkk...'],
+  ['.........cC', '........CCC', '.....ccCCCC', '...cCCCCCCC', '..CCCCkCCCC', '.cCCCkCCCCC', '.CCCkCCCCCk', 'cCCk.CCCCk.', 'CCk..kCCCk.', '.k....kCk..'],
 ];
-function backFly(g, f) {
-  const rows = FLY_BACK.slice();
-  if (f) { rows[10] = '...cCCSSkCCkSSCC....'; rows[11] = '..cCCCkUUTTUUkCCc...'; rows[12] = '..CCk..uUU.UUu.kCC..'; rows[13] = '..Ck...uMM.MMu..kCc.'; rows[14] = '..k....BBB.BBB...k..'; }
-  g.at(10, 6); g.art(0, 0, rows, P); g.at(0, 0);
+function awaySlide(g, f) {
+  g.at(0, 0);
+  g.art(20, 13, SLIDE_AWAY_LEAD, P);
+  g.art(1, 22, SLIDE_AWAY_CAPE[f], P);
+  g.art(9, 27, SLIDE_AWAY_REAR, P);
+  g.art(8, 21, SLIDE_AWAY_TRUNK, P);
+  helm(g, 'back', 9, 13);
 }
+
+// Braking: the cape does not know he has stopped. It swings on past his far side and falls back a beat later.
+const CAPE_PAST = {
+  bite: [[18, 25, ['.......ccc..', '...cCCCCCCc.', '.CCCCCCCCkCc', 'CCCCCkkCCk.k', '.kkk...kk...']]],
+  rise: [[19, 25, ['..........', '..cCCCCc..', 'CCCCCCCCc.', 'CCCCkCCkk.', 'kkk..kk...']]],
+};
+function capePast(g, k) { for (const [x, y, rows] of CAPE_PAST[k]) { g.at(0, 0); g.art(x, y, rows, P); } }
 
 export const M1_HERO_FRAMES = [];
 const F = (name, paint, light) => M1_HERO_FRAMES.push({ name, paint, light });
 
-// DASH — crouch and ignite, two flight beats, a braced slide, and the recovery
-F('dash-side-0', (g) => sideUpright(g, { b: 3, lean: 3, cape: 1, capeH: 8, hand: [15, 19], near: [[11, 20], [14, 21], [12, 22]], far: [[8, 20], [6, 21], [4, 22]] }), (g) => { flame(g, 13, 28, -1, 0.7, 6, 0, 3); });
-F('dash-side-1', (g) => sideFly(g, 0), (g) => { flame(g, 13, 13, -1, 0, 12, 0, 3); });
-F('dash-side-2', (g) => sideFly(g, 1), (g) => { flame(g, 13, 13, -1, 0, 10, 2, 3); });
-F('dash-side-3', (g) => sideUpright(g, { b: 2, lean: -3, head: -2, cape: -4, capeH: 8, hand: [15, 17], near: [[10, 19], [14, 20], [17, 22]], far: [[8, 19], [9, 21], [7, 22]] }));
-F('dash-side-4', (g) => sideUpright(g, { b: 1, lean: -1, cape: -2, hand: [16, 16], near: [[11, 18], [14, 20], [14, 22]], far: [[8, 18], [8, 20], [7, 22]] }));
-F('dash-front-0', (g) => { packTips(g, 3); frontUpright(g, { b: 3, hy: 1, flare: 1, hem: 22, legs: [[7, -1], [14, 1]], arms: { lhx: 2, lhy: 17, rhx: 20, rhy: 17 } }); }, (g) => { flame(g, 14, 14, 0, -1, 5, 0, 2); flame(g, 25, 14, 0, -1, 5, 1, 2); });
-F('dash-front-1', (g) => frontFly(g, 0), (g) => { flame(g, 15, 9, 0, -1, 8, 0, 3); flame(g, 24, 9, 0, -1, 8, 2, 3); });
-F('dash-front-2', (g) => frontFly(g, 1), (g) => { flame(g, 15, 9, 0, -1, 7, 1, 3); flame(g, 24, 9, 0, -1, 7, 3, 3); });
-F('dash-front-3', (g) => frontUpright(g, { b: 2, hy: -1, flare: 3, hem: 20, legs: [[7, -2], [14, 2]], arms: { lhx: 1, lhy: 15, rhx: 21, rhy: 15 } }));
-F('dash-front-4', (g) => frontUpright(g, { b: 1, flare: 1, legs: [[8, -1], [13, 1]], arms: { lhx: 3, lhy: 17, rhx: 19, rhy: 17 } }));
-F('dash-back-0', (g) => backUpright(g, { b: 3, hy: 1, flare: 1, hem: 22, legs: [[7, -1], [14, 1]], arms: { lhx: 2, lhy: 17, rhx: 20, rhy: 17 } }), (g) => { flame(g, 17, 28, 0, 1, 5, 0, 2); flame(g, 23, 28, 0, 1, 5, 1, 2); });
-F('dash-back-1', (g) => backFly(g, 0), (g) => { flame(g, 17, 17, 0, 1, 11, 0, 3); flame(g, 23, 17, 0, 1, 11, 2, 3); });
-F('dash-back-2', (g) => backFly(g, 1), (g) => { flame(g, 17, 17, 0, 1, 9, 1, 3); flame(g, 23, 17, 0, 1, 9, 3, 3); });
-F('dash-back-3', (g) => backUpright(g, { b: 2, hy: 1, flare: 3, hem: 20, legs: [[7, -2], [14, 2]], arms: { lhx: 1, lhy: 15, rhx: 21, rhy: 15 } }));
-F('dash-back-4', (g) => backUpright(g, { b: 1, flare: 1, hem: 21, legs: [[8, -1], [13, 1]], arms: { lhx: 3, lhy: 17, rhx: 19, rhy: 17 } }));
+// DASH — a slide: `go` pitched forward with the pack lit, `kick` the legs shoot out from under him, `a` / `b` the slide itself
+// (one held shape, only the cape moves), `bite` the lead boot digs in, `rise` his own weight swings him up over it and the
+// cape goes past him, `settle` the last bend of the knees. `down` and `up` are the diagonals, facing right.
+F('dash-side-go', (g) => sideUpright(g, { b: 4, lean: 5, head: 5, cape: 3, capeH: 8, hand: [17, 20], near: [[11, 21], [15, 21], [14, 22]], far: [[8, 21], [5, 21], [1, 22]] }), (g) => { flame(g, 11, 26, -1, 0.35, 8, 0, 3); });
+const KICK = { side: [22, 22], down: [21, 25], up: [21, 19] };
+for (const v of ['side', 'down', 'up']) {
+  const [kx, ky] = KICK[v], dy = v === 'side' ? 0 : v === 'down' ? 2 : -2;
+  F(`dash-${v}-kick`, (g) => sideUpright(g, { b: 6, lean: -2, head: -2, cape: 7, capeH: 7, hand: [15, 20], near: [[11, 22], [16, 21 + dy / 2], [kx - 1, ky - 1]], far: [[8, 22], [9, 22], [3, 22]] }));
+  F(`dash-${v}-a`, (g) => sideSlide(g, v, 0));
+  F(`dash-${v}-b`, (g) => sideSlide(g, v, 1));
+  F(`dash-${v}-bite`, (g) => { capePast(g, 'bite'); sideUpright(g, { b: 5, lean: -3, head: -2, cape: -1, capeH: 6, hand: [16, 19], near: [[11, 21], [17, 19 + dy / 2], [19, 22 + dy]], far: [[8, 21], [10, 23], [5, 22]] }); });
+  F(`dash-${v}-rise`, (g) => { capePast(g, 'rise'); sideUpright(g, { b: 3, lean: 3, head: 4, cape: -2, capeH: 7, hand: [18, 18], near: [[11, 20], [16, 20 + dy / 2], [16, 22 + dy]], far: [[8, 20], [8, 22], [5, 22]] }); });
+}
+F('dash-side-settle', (g) => sideUpright(g, { b: 1, lean: 1, head: 1, cape: -1, hand: [16, 16], near: [[11, 19], [14, 20], [14, 22]], far: [[8, 19], [8, 21], [7, 22]] }));
+F('dash-front-go', (g) => { packTips(g, 4); frontUpright(g, { b: 4, hy: 2, flare: 2, hem: 21, legs: [[7, -2], [14, 2]], arms: { lhx: 1, lhy: 15, rhx: 21, rhy: 15 } }); }, (g) => { flame(g, 14, 15, 0, -1, 7, 0, 2); flame(g, 25, 15, 0, -1, 7, 1, 2); });
+F('dash-front-kick', (g) => { towardSlide(g, 1); });
+F('dash-front-a', (g) => towardSlide(g, 0));
+F('dash-front-b', (g) => towardSlide(g, 1));
+F('dash-front-bite', (g) => frontUpright(g, { b: 4, hx: -1, hy: 1, cape: 1, flare: 4, hem: 23, legs: [[7, -2], [14, 5]], foot: 24, arms: { lhx: 0, lhy: 15, rhx: 22, rhy: 15 } }));
+F('dash-front-rise', (g) => frontUpright(g, { b: 2, hy: 1, flare: 3, hem: 22, legs: [[7, -1], [14, 1]], arms: { lhx: 2, lhy: 17, rhx: 20, rhy: 17 } }));
+F('dash-front-settle', (g) => frontUpright(g, { b: 1, flare: 1, arms: { lhx: 3, lhy: 18, rhx: 19, rhy: 18 } }));
+F('dash-back-go', (g) => backUpright(g, { b: 4, hy: 1, flare: 2, hem: 21, legs: [[7, -2], [14, 2]], arms: { lhx: 1, lhy: 15, rhx: 21, rhy: 15 } }), (g) => { flame(g, 17, 29, 0, 1, 5, 0, 3); flame(g, 23, 29, 0, 1, 5, 1, 3); });
+F('dash-back-kick', (g) => awaySlide(g, 1));
+F('dash-back-a', (g) => awaySlide(g, 0));
+F('dash-back-b', (g) => awaySlide(g, 1));
+F('dash-back-bite', (g) => backUpright(g, { b: 4, hx: -1, hy: 0, flare: 4, hem: 20, legs: [[7, -3], [14, 3]], arms: { lhx: 0, lhy: 14, rhx: 22, rhy: 14 } }));
+F('dash-back-rise', (g) => backUpright(g, { b: 2, hy: 0, flare: 3, hem: 20, legs: [[7, -1], [14, 1]], arms: { lhx: 2, lhy: 17, rhx: 20, rhy: 17 } }));
+F('dash-back-settle', (g) => backUpright(g, { b: 1, flare: 1, hem: 21, arms: { lhx: 3, lhy: 18, rhx: 19, rhy: 18 } }));
 
 // HURT — thrown away from the hit. `side-b` is struck from the front, `side-f` from behind; the front and back pairs
 // lean to screen right (the seam flips them for a hit from the other side). First the snap, then the catch.
@@ -390,7 +395,7 @@ function lie(g, x, y, o) {
 }
 const tilt = (g, paint, deg, dx, dy) => { const s = grid(); paint(s); s.outline(); const r = turn(s, deg, 19, 28, g.w, g.h, 19 + dx, 28 + dy, OUTLINE); for (let i = 0; i < r.c.length; i++) if (r.c[i] && r.c[i] !== OUTLINE) g.c[i] = r.c[i]; };
 F('death-0', (g) => sideUpright(g, { b: 1, lean: -5, head: -6, headY: 0, cape: 4, hand: [18, 9], near: [[11, 19], [15, 20], [16, 21]], far: [[8, 19], [7, 21], [6, 22]] }));
-F('death-1', (g) => sideUpright(g, { b: 4, lean: -5, head: -7, headY: 1, cape: 2, capeH: 7, hand: [17, 10], near: [[11, 21], [15, 20], [15, 22]], far: [[8, 21], [12, 21], [10, 22]] }));
+F('death-1', (g) => sideUpright(g, { b: 4, lean: -5, head: -7, headY: 1, cape: 2, capeH: 7, hand: [15, 12], near: [[11, 21], [15, 20], [15, 22]], far: [[8, 21], [12, 21], [10, 22]] }));
 F('death-2', (g) => tilt(g, (s) => sideUpright(s, { b: 2, lean: -2, head: -3, cape: -3, hand: [17, 10], near: [[11, 20], [15, 18], [18, 20]], far: [[8, 20], [12, 20], [14, 22]] }), -48, 2, 0));
 F('death-3', (g) => lie(g, 4, 11, { arms: 0, spill: -1 }));
 F('death-4', (g) => lie(g, 4, 15, { arms: 1, spill: -2 }));
@@ -400,13 +405,13 @@ F('death-6', (g) => lie(g, 4, 15, { arms: 1, slack: 1, dark: true, spill: -2 }))
 // MELEE — the body under the blade. Cast 1 sweeps the blade from low to high (side), cast 2 back down.
 F('melee-side-low', (g) => sideUpright(g, { b: 2, lean: 3, head: 3, cape: 1, hand: [14, 20], near: [[11, 20], [15, 20], [16, 22]], far: [[8, 20], [6, 21], [3, 22]] }));
 F('melee-side-mid', (g) => sideUpright(g, { b: 3, lean: 4, head: 4, cape: 4, capeH: 8, hand: [20, 16], near: [[11, 21], [16, 21], [18, 22]], far: [[8, 21], [5, 21], [1, 22]] }));
-F('melee-side-high', (g) => sideUpright(g, { b: 1, lean: 1, head: 0, cape: 2, hand: [16, 7], near: [[11, 19], [15, 20], [16, 22]], far: [[8, 19], [6, 21], [4, 22]] }));
-F('melee-front-l', (g) => frontUpright(g, { b: 2, tx: -1, hx: -2, flare: 2, hem: 21, legs: [[7, -2], [13, 2]], arms: { ly: 0, lhx: 0, lhy: 17, ry: 1, rhx: 13, rhy: 18 } }));
+F('melee-side-high', (g) => sideUpright(g, { b: 1, lean: 1, head: 0, cape: 2, hand: [18, 7], near: [[11, 19], [15, 20], [16, 22]], far: [[8, 19], [6, 21], [4, 22]] }));
+F('melee-front-l', (g) => frontUpright(g, { b: 2, tx: -1, hx: -2, flare: 2, hem: 21, legs: [[7, -2], [13, 2]], arms: { ly: 0, lhx: 2, lhy: 16, ry: 1, rhx: 13, rhy: 18 } }));
 F('melee-front-mid', (g) => frontUpright(g, { b: 3, hy: 1, flare: 3, hem: 20, legs: [[7, -2], [14, 2]], arms: { ly: 1, lhx: 9, lhy: 19, ry: 1, rhx: 13, rhy: 19 } }));
-F('melee-front-r', (g) => frontUpright(g, { b: 2, tx: 1, hx: 2, flare: 2, hem: 21, legs: [[8, -2], [14, 2]], arms: { ly: 1, lhx: 9, lhy: 18, ry: 0, rhx: 22, rhy: 17 } }));
-F('melee-back-l', (g) => backUpright(g, { b: 2, tx: -1, hx: -2, flare: 2, hem: 21, legs: [[7, -2], [13, 2]], arms: { ly: -1, lhx: -1, lhy: 12, ry: 0, rhx: 19, rhy: 18 } }));
+F('melee-front-r', (g) => frontUpright(g, { b: 2, tx: 1, hx: 2, flare: 2, hem: 21, legs: [[8, -2], [14, 2]], arms: { ly: 1, lhx: 9, lhy: 18, ry: 0, rhx: 20, rhy: 16 } }));
+F('melee-back-l', (g) => backUpright(g, { b: 2, tx: -1, hx: -2, flare: 2, hem: 21, legs: [[7, -2], [13, 2]], arms: { ly: -1, lhx: 2, lhy: 13, ry: 0, rhx: 19, rhy: 18 } }));
 F('melee-back-mid', (g) => backUpright(g, { b: 2, hy: -1, flare: 3, hem: 20, legs: [[7, -2], [14, 2]], arms: { ly: -1, lhx: 3, lhy: 10, ry: -1, rhx: 19, rhy: 10 } }));
-F('melee-back-r', (g) => backUpright(g, { b: 2, tx: 1, hx: 2, flare: 2, hem: 21, legs: [[8, -2], [14, 2]], arms: { ly: 0, lhx: 3, lhy: 18, ry: -1, rhx: 23, rhy: 12 } }));
+F('melee-back-r', (g) => backUpright(g, { b: 2, tx: 1, hx: 2, flare: 2, hem: 21, legs: [[8, -2], [14, 2]], arms: { ly: 0, lhx: 3, lhy: 18, ry: -1, rhx: 20, rhy: 13 } }));
 
 // THE FINISHER — a tucked somersault: one tucked body, turned on the grid (quarter turns lossless, eighths resampled)
 const TUCK = [
@@ -431,8 +436,12 @@ const tuck = (deg) => (g) => {
 };
 for (let k = 0; k < 8; k++) F(`flip-${k}`, tuck(k * 45));
 // the landing: one knee and one fist in the deck
-F('slam-0', (g) => sideUpright(g, { b: 6, lean: 4, head: 4, headY: 0, cape: -3, capeH: 6, hand: [17, 22], near: [[11, 21], [15, 20], [15, 22]], far: [[7, 22], [5, 22], [2, 22]] }));
-F('slam-1', (g) => sideUpright(g, { b: 5, lean: 3, head: 3, cape: 2, capeH: 7, hand: [16, 21], near: [[11, 21], [15, 20], [15, 22]], far: [[7, 22], [5, 22], [3, 22]] }));
+F('slam-side-0', (g) => sideUpright(g, { b: 6, lean: 4, head: 4, headY: 0, cape: -3, capeH: 6, hand: [17, 22], near: [[11, 21], [15, 20], [15, 22]], far: [[7, 22], [5, 22], [2, 22]] }));
+F('slam-side-1', (g) => sideUpright(g, { b: 5, lean: 3, head: 3, cape: 2, capeH: 7, hand: [16, 21], near: [[11, 21], [15, 20], [15, 22]], far: [[7, 22], [5, 22], [3, 22]] }));
+F('slam-front-0', (g) => { packTips(g, 5); frontUpright(g, { b: 5, tx: 0, hx: 1, hy: 1, flare: 4, hem: 22, legs: [[6, -2], [15, 2]], arms: { ly: 0, lhx: 3, lhy: 16, ry: 1, rhx: 20, rhy: 18 } }); });
+F('slam-front-1', (g) => frontUpright(g, { b: 4, hx: 1, flare: 3, hem: 23, legs: [[6, -1], [15, 1]], arms: { ly: 0, lhx: 3, lhy: 17, ry: 1, rhx: 20, rhy: 19 } }));
+F('slam-back-0', (g) => backUpright(g, { b: 5, hx: 1, hy: 1, flare: 4, hem: 22, legs: [[6, -2], [15, 2]], arms: { ly: 0, lhx: 3, lhy: 16, ry: 1, rhx: 20, rhy: 18 } }));
+F('slam-back-1', (g) => backUpright(g, { b: 4, hx: 1, flare: 3, hem: 22, legs: [[6, -1], [15, 1]], arms: { ly: 0, lhx: 3, lhy: 17, ry: 1, rhx: 20, rhy: 19 } }));
 
 /** One painted frame as a grid of '#rrggbb' cells (or null). */
 export function heroCell(f) {

@@ -73,23 +73,23 @@
     },
     "src/systems/m1Fx.js": {
       "new": true,
-      "sha256": "af7dedd87947f6d4b39777990a4f40d9ee0b3d8ff434bc3fff78ec4a4f8fce8e"
+      "sha256": "0f978a5c7427f00aa4566934d8a58bf932d46e27f712b6f87428aa84d84dbf9c"
     },
     "src/systems/m1FxPaint.js": {
       "new": true,
-      "sha256": "f1bef1da115554702b7db2cf92d3e269ed3aab9e4bd1aaf9a547ea8c85e8dcfc"
+      "sha256": "089e837d105da63a3f9304520f450bb2505433b92d0b5c1abfecf470afd2f683"
     },
     "src/systems/m1HeroPaint.js": {
       "new": true,
-      "sha256": "8c92422b04bc746ccf4efcc04961318ce2ce48b4617af051373d2b2b0b958957"
+      "sha256": "beaee417383bc75976edf63c4fbd5910cb214ac9d9b81019a9dfdb0692e13129"
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "3c9cf498e84165a481b0db224c26614f8c9ebd023175dd76b0be1d3d75de04d2"
+      "sha256": "36415f5ea466e29a6373af9689099ab52df3634e74330685c93552f78669b7c2"
     },
     "src/systems/m1Paint.js": {
       "new": true,
-      "sha256": "b8557eaffb5342f4f761fcf8ad097fafc6254f744c04dc4e734d61178deb31f3"
+      "sha256": "a2f05b9436d654bd21015be4c36c61afdd156e7675aae3a1696b9f4a491c72a0"
     },
     "src/systems/m1Pixels.js": {
       "new": true,
