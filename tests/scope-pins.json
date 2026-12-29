@@ -34,8 +34,8 @@
       "minus": 0
     },
     "src/systems/debug.js": {
-      "sha256": "c7420843174494388896e35c2a09956e12011d6b726b8dd6927c8bf5a80a345b",
-      "plus": 20,
+      "sha256": "43246b874ff2d9ec2e3dda15fe3f08346e38159095ca8b6d3f58d96412ab7e15",
+      "plus": 25,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -85,7 +85,7 @@
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "36415f5ea466e29a6373af9689099ab52df3634e74330685c93552f78669b7c2"
+      "sha256": "0ac3be9e45294bc8aa48c76bd1bfdf704424c317a37efdd21e9a51be3ef26941"
     },
     "src/systems/m1Paint.js": {
       "new": true,
@@ -94,6 +94,10 @@
     "src/systems/m1Pixels.js": {
       "new": true,
       "sha256": "14ea2f0652512eaeeaaaf48af9e62bd17ba1c88d5b3ba5c0b6821fde327ea9aa"
+    },
+    "src/systems/m1Voice.js": {
+      "new": true,
+      "sha256": "4677233b9f36b33ea1d290b884a9227a6849022ddf87c0712d689938dbf5bedb"
     },
     "src/systems/perfExport.js": {
       "new": true,

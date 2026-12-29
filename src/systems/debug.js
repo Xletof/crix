@@ -612,6 +612,7 @@ export function applyVisualFlags(params) {
   setFxPilot(params.get('fxPilot'));
   setMuzzleAB(params.get('muzzle'));
   setMotion(params.get('motion'));
+  setMotionSound(params.get('m1snd') !== '0');
 }
 
 // ── P1 — COMBAT VISUAL POLISH (`?visualPilot=v2c&polish=p1`) ───────────────
@@ -713,3 +714,7 @@ export function setMotion(v) { motion = MOTIONS.includes(v) ? v : null; }
 export function getMotionRequested() { return motion; }
 /** M1 is live: `motion=m1` AND P1 live. */
 export function isMotionM1() { return motion === 'm1' && isPolishP1(); }
+let motionSound = true;
+export function setMotionSound(on) { motionSound = on !== false; }
+/** M1's own sound (the slide's scrape and landing, `m1Voice.js`): on with M1, `&m1snd=0` silences it. */
+export function isMotionSound() { return isMotionM1() && motionSound; }

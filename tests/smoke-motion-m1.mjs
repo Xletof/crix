@@ -9,14 +9,17 @@
 //      tick — with dashes, melee chains, Supers, cluster, real damage and a player death; headless, rendered, LOW
 //   3  DRAW-TIME ONLY: after M1's restore every sprite's texture, frame, origin, flip, angle, scale, crop and tint is
 //      what A has at that tick (hashed over the same fights)
-//   4  THE HERO: each action shows its own frames; death lies down; no full-screen flash for dash, hit or finisher
-//   5  THE FALLS: per role and kind of kill a body is drawn ABOVE the floor (in A it is under it), stays, dissolves
+//   4  THE HERO: each action shows its own frames; the slide's beats in order, one landing on the tick he stops, his gun
+//      with him unless it is firing; death lies down; no full-screen flash for dash, hit or finisher
+//   5  THE FALLS: per role and kind of kill a body is drawn ABOVE the floor (in A it is under it) and under every warning,
+//      stays, dissolves; a death inside a death, the frame he falls from, the walls of the room
 //   6  HITS: white for two ticks, then a flinch in his own colours; no tick of the wrong facing after 140 ms
 //      and his own shot: the shoulders ride the gun back, a bite goes forward; the approved muzzle tick is A's to the pixel
 //   7  READABLE: a blast never draws over the player, a live enemy or a round in flight
-//   8  LIFE: restarts leak no listener, object or wrapper; bodies are capped and leave with the room
+//   8  LIFE: restarts leak no listener, object or wrapper; at most 12 dead on the floor, and they leave with the room
 //   9  NOT TOUCHED: Vader, the Shock Captain, the Super's own pops
-//  10  THE PREVIOUS BUILD: without the flag, the same fight and the same frames as `--old=URL` (a server of `e94794a`)
+//  10  THE PREVIOUS BUILD: without the flag, the same fight and the same frames as `--old=URL` (a server of an older build)
+//  11  THE SLIDE'S SOUND: one scrape and one landing a slide, no Math.random, thin over low, `m1snd=0` silent
 // `--selftest` injects, in B only, one Math.random draw per frame and one un-restored pose: sections 2 and 3 must FAIL.
 //
 // usage: node tests/smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--base=URL] [--old=URL]
@@ -162,7 +165,7 @@ if (on(2) || on(3)) {
 
 // ── 4. THE HERO ───────────────────────────────────────────────────────────
 // `tape`: what is on screen each tick, by name
-const TAPE = `window.__tape = (n, each) => { const gs = window.__gs, P = gs.player, N = window.__names, out = []; for (let i = 0; i < n; i++) { each?.(i); window.__adv(1); out.push({ i, f: N[P.texture.key + '/' + P.frame.name] || P.texture.key, ang: Math.round(P.angle), white: P.tintFill, dash: P.isDashing, flash: gs.cameras.main.flashEffect.isRunning }); } return out; };`;
+const TAPE = `window.__tape = (n, each) => { const gs = window.__gs, P = gs.player, N = window.__names, out = []; for (let i = 0; i < n; i++) { each?.(i); window.__adv(1); out.push({ i, f: N[P.texture.key + '/' + P.frame.name] || P.texture.key, ang: Math.round(P.angle), white: P.tintFill, dash: P.isDashing, flash: gs.cameras.main.flashEffect.isRunning, gun: (() => { const w = gs._p2a?.loadout?.view || gs._p1Player?.weapon; return w ? [Math.round(w.x - P.x), Math.round(w.y - P.y)] : null; })(), echo: gs.children.list.filter((o) => /^m1-echo/.test(o.name || '') && o.visible).length, bites: window.__ctl()?.stats.bites || 0 }); } return out; };`;
 async function stage(flags, x = 760, y = 810) {
   const p = await boot(flags);
   await p.evaluate(async ({ TAPE, x, y }) => {
@@ -182,6 +185,9 @@ if (on(4)) {
       for (const [k, key] of [['side', 'D'], ['front', 'S'], ['back', 'W']]) {
         window.__stage(760, 800); out[`dash-${k}`] = window.__tape(40, (i) => { K[key].isDown = i < 6; if (i === 2) { P.dashCharges = 3; P.tryDash(); } });
       }
+      // a slide fired from, and a slide out of a stroke
+      window.__stage(760, 800); out.slideFire = window.__tape(26, (i) => { K.D.isDown = i < 6; if (i === 2) { P.dashCharges = 3; P.tryDash(); } if (i > 4) { P.aiming = true; P.aim = 0; P.keyboardFire(); } }); P.aiming = false;
+      window.__stage(760, 800); out.meleeDash = window.__tape(40, (i) => { if (i === 2) { P.meleeCharge = 99; P.tryMeleeCombo(0); } if (i === 8) { K.D.isDown = true; P.dashCharges = 3; P.tryDash(); } if (i === 12) K.D.isDown = false; });
       window.__stage(760, 810); P.facing = 0; P.aim = 0;
       out.hurt = window.__tape(24, (i) => { if (i === 2) window.__hurt(120, Math.PI); });
       const edge = (n) => gs.children.list.find((o) => o.name === `m1-edge-${n}`);
@@ -201,9 +207,16 @@ if (on(4)) {
   };
   const [a, b] = await Promise.all([act(E), act(E + M)]);
   for (const v of ['side', 'front', 'back']) {
-    const q = seq(b[`dash-${v}`]), fr = [0, 1, 2, 3].every((k) => q.includes(`dash-${v}-${k}`));
-    check(`dash ${v}: launch, both flight beats and the brake are drawn, then his own frame again`, fr && q.indexOf(`dash-${v}-0`) < q.indexOf(`dash-${v}-1`) && q.lastIndexOf(`dash-${v}-3`) > q.lastIndexOf(`dash-${v}-2`) && /^(player|idle)/.test(q[q.length - 1]), q.join(' '));
+    const t = b[`dash-${v}`], q = seq(t), at = (n) => q.indexOf(`dash-${v}-${n}`), beats = ['go', 'kick', 'a', 'b', 'bite', 'rise', 'settle'].map(at);
+    check(`slide ${v}: go, kick, both ground beats, the bite, the rise and the settle, in that order, then his own frame`, beats.every((n, k) => n >= 0 && (!k || n > beats[k - 1])) && /^(player|idle)/.test(q[q.length - 1]), q.join(' '));
+    const end = t.findIndex((r, k) => k && t[k - 1].dash && !r.dash), bite = t.findIndex((r) => r.f === `dash-${v}-bite`);
+    check(`slide ${v}: the landing is on the tick he stops, once, and he is standing again within 250 ms`, end > 0 && Math.abs(bite - end) <= 1 && t[t.length - 1].bites - t[0].bites === 1 && t.slice(end + 15).every((r) => /^(player|idle)/.test(r.f)), `stops ${end}, bites ${bite}, ${t[t.length - 1].bites - t[0].bites} landing`);
+    check(`slide ${v}: two echoes while he slides, folded away soon after`, t.some((r) => r.dash && r.echo === 2) && t.slice(end + 8).every((r) => r.echo === 0), t.map((r) => r.echo).join(''));
   }
+  const S = b['dash-side'], S0 = a['dash-side'], low = S.map((r, k) => (r.dash && r.gun ? r.gun[1] - S0[k].gun[1] : 0));
+  check("the flagship's own gun rides down with him, and comes back", Math.max(...low) >= 6 && S[S.length - 1].gun.join() === S0[S0.length - 1].gun.join(), low.join(' '));
+  check('a gun that is firing stays on its true line, slide or no slide', b.slideFire.slice(8).every((r, k) => r.gun.join() === a.slideFire[k + 8].gun.join()), `${b.slideFire[12].gun} / ${a.slideFire[12].gun}`);
+  check('a dash out of a stroke is a slide', b.meleeDash.filter((r) => r.dash && r.f.startsWith('dash-side-')).length >= 8, seq(b.meleeDash).join(' '));
   check('dash: in flight he is not a rotated standing sprite (A leans him by angle, B draws upright frames)', a['dash-side'].some((r) => r.dash && Math.abs(r.ang) >= 5) && b['dash-side'].every((r) => !r.dash || r.ang === 0));
   for (const k of ['dash-side', 'hurt', 'death']) check(`${k}: no full-screen flash in B, one in A`, a[k].some((r) => r.flash) && !b[k].some((r) => r.flash));
   const fin = (t) => t.slice(54).some((r) => r.flash);
@@ -212,11 +225,11 @@ if (on(4)) {
   check('hit: the screen edge lights on the side it came from', b.edge.right > 0.5 && b.edge.left < b.edge.right / 2 && a.edge.right === 0, JSON.stringify(b.edge));
   check('WAVE CLEAR: green edges instead of a green screen (A: the whole screen), a hit outranks it, and the boss wash is untouched', a.wave.flash && a.wave.lit === null && !b.wave.flash && b.wave.lit === 'm1-edge-h-green' && b.wave.then === 'm1-edge-h' && a.vader && b.vader, JSON.stringify([a.wave, b.wave, a.vader, b.vader]));
   const ms = seq(b.melee);
-  check('melee: the first two strokes use the weight-shift poses, the finisher the somersault and the landing', ms.some((f) => /^melee-/.test(f)) && ms.filter((f) => /^flip-/.test(f)).length >= 4 && ms.includes('slam-0') && ms.includes('slam-1') && b.melee.every((r) => r.ang === 0), ms.join(' '));
+  check('melee: the first two strokes use the weight-shift poses, the finisher the somersault and the landing', ms.some((f) => /^melee-/.test(f)) && ms.filter((f) => /^flip-/.test(f)).length >= 4 && ms.includes('slam-side-0') && ms.includes('slam-side-1') && b.melee.every((r) => r.ang === 0), ms.join(' '));
   check('standing still he breathes', ['idle-side-1', 'idle-side-2', 'idle-side-3'].every((f) => seq(b.idle).includes(f)), seq(b.idle).join(' '));
   const dq = seq(b.death), first = dq.indexOf('death-0');
-  check('death: thrown, bounced, down, and he lies there until the respawn (A never leaves the standing sheet)', first > 0 && [0, 1, 2, 3, 4, 5, 6].every((k) => dq[first + k] === `death-${k}`) && b.death.filter((r) => r.f === 'death-6').length > 20 && a.death.every((r) => r.f === 'player'), dq.join(' '));
-  check('respawn: he lands (A: he is simply there)', dq.slice(first + 7).join(' ').startsWith('slam-0 slam-1') && b.alive, dq.slice(first + 7).join(' '));
+  check('death: thrown, bounced, down, and he lies there until the respawn (A never leaves the standing sheet)', first > 0 && [0, 1, 2, 4, 3, 4, 5, 6].every((n, k) => dq[first + k] === `death-${n}`) && b.death.filter((r) => r.f === 'death-6').length > 20 && a.death.every((r) => r.f === 'player'), dq.join(' '));
+  check('respawn: he lands (A: he is simply there)', dq.slice(first + 8).join(' ').startsWith('slam-side-0 slam-side-1') && b.alive, dq.slice(first + 8).join(' '));
 }
 
 // ── 5. THE FALLS ──────────────────────────────────────────────────────────
@@ -236,19 +249,42 @@ if (on(5)) {
         window.__adv(8);
         const after = window.__ctl()?.stats.falls || {}, kind = Object.keys(after).find((k) => after[k] !== (before[k] || 0));
         const early = bodies().map((o) => o.depth), corpse = e.scene ? { depth: e.depth, vis: e.visible } : null;
-        window.__adv(70); const mid = bodies().length; window.__adv(320); const end = bodies().length;
-        out.push({ type, src, dead: !e.alive, kind, n: early.length, low: Math.min(...early), corpse, mid, end });
+        window.__adv(70); const mid = bodies().length; window.__adv(50); const rest = bodies().map((o) => o.depth); window.__adv(270); const end = bodies().length;
+        out.push({ type, src, dead: !e.alive, kind, n: early.length, low: Math.min(...early), rest, corpse, mid, end });
       }
+      return out;
+    });
+    r.extra = await p.evaluate(() => {
+      const gs = window.__gs, C = window.__ctl(), out = {};
+      if (!C) return out;
+      window.__headless = true;
+      // a death inside a death: a VOLATILE body's blast kills his neighbour before his own handlers are done
+      window.__clear(); C._clearBodies(); window.__adv(5);
+      const v = gs.spawnEnemyAt('grunt', 780, 800), n = gs.spawnEnemyAt('shooter', 830, 800); window.__adv(16); n.hp = 1; v._volatile = { damage: 50, radius: 160 };
+      const f0 = { ...C.stats.falls }; gs._dmgSrc = 'primary'; v.damage(9999, 0); gs._dmgSrc = null; window.__adv(4);
+      out.nest = { both: !v.alive && !n.alive, falls: Object.values(C.stats.falls).reduce((x, y) => x + y, 0) - Object.values(f0).reduce((x, y) => x + y, 0), who: new Set(C.bodies.map((b) => b.id)).size, left: C.dying.length };
+      // the way he was facing when he was last drawn, not the front frame the hit handler puts up
+      window.__clear(); C._clearBodies(); out.view = [];
+      for (const [x, y] of [[760, 560], [760, 1000], [500, 810], [1020, 810]]) { const e = gs.spawnEnemyAt('grunt', x, y); window.__adv(24); const drawn = C._data(e).last?.[1]?.name, D = {}; const o = C.fall.bind(C); C.fall = (d) => { D.f = d.frame; o(d); }; e.damage(9999, 0); C.fall = o; out.view.push([drawn, D.f]); window.__adv(3); }
+      // and against the wall: no body leaves the room
+      window.__clear(); C._clearBodies(); const B = gs.roomSpec.bounds; for (const [x, y, q] of [[70, 700, Math.PI], [B.w - 70, 700, 0]]) { const e = gs.spawnEnemyAt('grunt', x, y); window.__adv(12); e.x = x; e.body.reset(x, y); gs._dmgSrc = 'secondary'; gs.fx.explosion(x - Math.cos(q) * 30, y, 2.2); e.damage(9999, 0); gs._dmgSrc = null; } window.__adv(60);
+      out.walls = { w: B.w, xs: C.bodies.map((b) => Math.round(b.x ?? b.img.x)) };
       return out;
     });
     await p.close(); return r;
   };
   const [a, b] = await Promise.all([kill(E), kill(E + M)]);
+  const X = b.extra;
+  check('B: a death inside a death (a VOLATILE body) gives both their own fall', X.nest.both && X.nest.falls === 2 && X.nest.who === 2 && X.nest.left === 0, JSON.stringify(X.nest));
+  check('B: a body falls from the frame he was last drawn in', X.view.every(([p, q]) => p != null && p === q), JSON.stringify(X.view));
+  check('B: no body or part leaves the room', X.walls.xs.length > 0 && X.walls.xs.every((x) => x >= 0 && x <= X.walls.w), JSON.stringify(X.walls));
   const vis = (r) => r.corpse && r.corpse.vis && r.corpse.depth > -10;
   check('A: the shipped corpse is drawn under the floor in every case (the defect this replaces)', a.every((r) => r.dead && !vis(r)), JSON.stringify(a[0].corpse));
   const want = (r) => (r.type === 'bomber' ? 'gib' : r.src === 'super' ? 'burn' : r.src === 'secondary' ? 'gib' : r.src === 'melee' ? 'cut' : 'shot');     // a Demolisher always goes up
-  const wrong = b.filter((r) => !r.dead || r.kind !== want(r) || r.n < 1 || r.low < 14);
+  const wrong = b.filter((r) => !r.dead || r.kind !== want(r) || r.n < 1 || r.low < 9);
   check(`B: ${b.length} kills (6 roles x blaster, Super, blast, blade): the right fall, drawn above the floor`, wrong.length === 0, wrong.map((r) => JSON.stringify(r)).slice(0, 3).join(' ') || [...new Set(b.map((r) => r.kind))].join(' '));
+  const flat = b.flatMap((r) => r.rest);
+  check('B: the dead lie over the painted floor and under every warning drawn on it (depth 9 to 10; telegraphs are 10 to 13)', flat.length > 20 && flat.every((d) => d >= 9 && d < 10), `${Math.min(...flat).toFixed(2)} to ${Math.max(...flat).toFixed(2)}` + b.filter((r) => r.rest.some((d) => d >= 10)).map((r) => ` ${r.type}/${r.src} ${r.rest.map(Math.round)}`).join(';'));
   check('B: a shot or cut body is still there after 1.3 s; every body is gone after 6.6 s', b.filter((r) => ['shot', 'cut', 'gib'].includes(r.kind)).every((r) => r.mid >= 1) && b.every((r) => r.end === 0), JSON.stringify(b.map((r) => r.end)));
 }
 
@@ -325,7 +361,7 @@ if (on(7)) {
           const R = b.img.displayWidth / 2, near = (o) => Math.abs(o.x - b.x) < R && Math.abs(o.y - b.y) < R;
           if (near(P) && b.img.depth >= P.depth) bad.push(`player ${b.img.depth} ${P.depth}`);
           if (e.alive && near(e) && b.img.depth >= e.depth) bad.push(`enemy ${b.img.depth} ${e.depth}`);
-          for (const g of gs.hostileBullets) for (const q of g?.getChildren?.() || []) if (q.active && near(q) && b.img.depth > q.y) bad.push(`round ${b.img.depth} ${q.y}`);
+          for (const g of gs.hostileBullets) for (const q of g?.getChildren?.() || []) if (q.active && near(q) && b.img.depth >= q.depth) bad.push(`round ${b.img.depth} ${q.depth}`);
         }
       }
     }
@@ -352,7 +388,7 @@ if (on(8)) {
     const gs = window.__gs, C = window.__ctl(); window.__clear(); C._clearBodies();
     for (let i = 0; i < 24; i++) { gs.spawnEnemyAt('grunt', 600 + (i % 6) * 60, 700 + (i % 4) * 50).damage(9999, 0); window.__adv(9); }
     window.__adv(40);
-    out.bodies = C.bodies.filter((b) => !b.going).length; out.images = gs.children.list.filter((o) => o.name === 'm1-body').length;
+    const live = C.bodies.filter((b) => !b.going); out.bodies = live.length; out.dead = new Set(live.map((b) => b.id)).size; out.images = gs.children.list.filter((o) => o.name === 'm1-body').length;
     // the next room: a new decal layer, a clean floor
     window.__clear(); const rt = gs.decalRT; gs.loadRoom(gs.roomSpec); window.__adv(3); out.room = { changed: gs.decalRT !== rt, bodies: C.bodies.length };
     out.parts = C.px.stats;
@@ -360,7 +396,7 @@ if (on(8)) {
   });
   const [s1, , , s4] = r.snaps;
   check('four restarts: the same listeners, wrappers and objects each time, and M1 live', s1.ev === s4.ev && s1.own === s4.own && s1.m1 === s4.m1 && r.snaps.every((s) => s.live && s.fx), s1.ev === s4.ev ? `${s1.m1} m1 objects` : `${s1.ev}\n${s4.ev}`);
-  check('24 kills in a row: bodies are capped (12), images pooled', r.bodies <= 13 && r.images <= 60, JSON.stringify({ bodies: r.bodies, images: r.images }));
+  check('24 kills in a row: at most 12 dead on the floor (44 pieces between them), images pooled', r.dead <= 12 && r.bodies <= 44 && r.images <= 60, JSON.stringify({ dead: r.dead, pieces: r.bodies, images: r.images }));
   check('a new room starts clean', r.room.changed && r.room.bodies === 0, JSON.stringify(r.room));
   check('particles stay inside their budget (460)', r.parts.peak <= 460, JSON.stringify(r.parts));
   await p.close();
@@ -395,6 +431,37 @@ if (on(9)) {
   check('the Shock Captain, standing, hit and dying: every frame as in A', a.captain === b.captain && a.capDead && b.capDead);
   check('Vader, entering, moving and hit: every frame as in A', a.vader === b.vader && a.vader.length > 1000);
   check("the Super's pops are still the approved ones", a.pops.every(Boolean) && b.pops.every(Boolean), JSON.stringify(b.pops));
+}
+
+// ── 11. THE SLIDE'S SOUND ─────────────────────────────────────────────────
+if (on(11)) {
+  console.log("\n== 11. the slide's sound");
+  const run = async (flags) => {
+    const p = await stage(flags);
+    const r = await p.evaluate(async () => {
+      const gs = window.__gs, P = gs.player, C = window.__ctl(), V = await window.__mod(/systems\/m1Voice\.js/), out = {};
+      window.dispatchEvent(new Event('pointerdown')); const x = window.__fxmod.__fxDebug().ctx; try { await Promise.race([x.resume(), new Promise((f) => setTimeout(f, 1500))]); } catch (_) { /* */ }
+      out.ctx = x?.state;
+      let n = 0; const mr = Math.random, tap = () => { n++; return mr(); };
+      const d = () => { P.dashCharges = 3; P.tryDash(); for (let i = 0; i < 30; i++) window.__adv(1); };
+      const sfx = window.__fxmod.SFX.dash; window.__fxmod.SFX.dash = () => {};
+      window.__stage(760, 810); const real = Math.random; Math.random = tap; for (const k of ['slide', 'bite']) C.voice[k](); C.voice.hush(); Math.random = real; out.draws = n;
+      Object.assign(C.voice.stats, { scrapes: 0, bites: 0 }); d(); window.__stage(760, 810); d(); out.stats = { ...C.voice.stats };
+      window.__fxmod.SFX.dash = sfx;
+      const rate = 48000, ren = async (f) => { const c = new OfflineAudioContext(1, rate * 0.6, rate); f(V.m1VoiceKit(c, c.destination)); return (await c.startRendering()).getChannelData(0); };
+      const rms = (q, i, j) => Math.sqrt(q.slice(i * rate, j * rate).reduce((s, v) => s + v * v, 0) / ((j - i) * rate)), peak = (q) => q.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+      const cross = (q, i, j) => { let k = 0; for (let t = i * rate + 1; t < j * rate; t++) if ((q[t | 0] >= 0) !== (q[(t | 0) - 1] >= 0)) k++; return k / (2 * (j - i)); };
+      const sc = await ren((k) => k.scrape(0.03).stop(0.24)), bi = await ren((k) => k.bite(0)), bi2 = await ren((k) => k.bite(0));
+      out.scrape = { peak: peak(sc), on: rms(sc, 0.08, 0.22), after: rms(sc, 0.34, 0.5), hz: cross(sc, 0.08, 0.22) }; out.bite = { peak: peak(bi), on: rms(bi, 0, 0.1), after: rms(bi, 0.3, 0.5), hz: cross(bi, 0.03, 0.1), same: bi.every((v, i) => Math.abs(v - bi2[i]) < 1e-6) };
+      return out;
+    });
+    await p.close(); return r;
+  };
+  const [b, off] = await Promise.all([run(E + M), run(`${E + M}&m1snd=0`)]);
+  check('one scrape and one landing to a slide, and no draw from the fight’s random stream', b.ctx === 'running' && b.stats.scrapes === 2 && b.stats.bites === 2 && b.draws === 0, JSON.stringify([b.ctx, b.stats, b.draws]));
+  check('&m1snd=0: silent', off.stats.scrapes === 0 && off.stats.bites === 0, JSON.stringify(off.stats));
+  check('the scrape is thin, bright and quiet, and stops when he does', b.scrape.peak < 0.15 && b.scrape.on > 0.008 && b.scrape.hz > 1200 && b.scrape.after < b.scrape.on / 50, JSON.stringify(b.scrape));
+  check('the landing is the louder of the two, low, short, and the same every time it is rendered', b.bite.peak < 0.6 && b.bite.on > b.scrape.on * 2 && b.bite.hz < 700 && b.bite.after < b.bite.on / 50 && b.bite.same, JSON.stringify(b.bite));
 }
 
 // ── 10. THE PREVIOUS BUILD ────────────────────────────────────────────────

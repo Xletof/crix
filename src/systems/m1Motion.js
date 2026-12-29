@@ -19,7 +19,8 @@
 // NOT TOUCHED: Vader, the Shock Captain, the Super, weapon fire and bullet impacts, the camera's own moves, arenas.
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
-import { isMotionM1 } from './debug.js';
+import { isMotionM1, isMotionSound } from './debug.js';
+import { createM1Voice } from './m1Voice.js';
 import { isLowQuality } from './FX.js';
 import { M1Fx, RAMPS, CELL } from './m1Fx.js';
 import { paintMotion, gunSheet, HERO, FALLS, FALL_FRAMES, FALL_VIEWS, FALL_DROP, readFrame } from './m1Paint.js';
@@ -188,6 +189,7 @@ class Motion {
   ready() {
     const s = this.scene;
     this.px = new M1Fx(s);
+    this.voice = createM1Voice(isMotionSound());
     this.room = s.decalRT;
     const on = (ev, fn) => { s.events.on(ev, fn); this.off.push(() => s.events.off(ev, fn)); };
     // these run AFTER the scene's handlers
@@ -205,6 +207,7 @@ class Motion {
   end() {
     for (const f of this.off) f();
     this.off.length = 0;
+    this.voice?.hush();
     this.px?.destroy();
     this.saved.length = 0; this.bodies.length = this.pieces.length = this.freeImgs.length = 0; this.echo = null;   // the display list destroys the images
     // an unset `fx` watcher must not outlive the run
@@ -247,6 +250,7 @@ class Motion {
   onDash() {
     const P = this.scene.player, H = this.hero, a = P.dashAngle, c = Math.cos(a), s = Math.sin(a), ac = Math.abs(c), as = Math.abs(s);
     H.dashAt = this.clock; H.was = true; H.bit = false; H.rails = null;
+    this.voice.slide();
     // eight ways: straight along the screen, straight up or down it, and the four diagonals between
     H.view = as < 0.383 ? 'side' : ac < 0.383 ? (s > 0 ? 'front' : 'back') : s > 0 ? 'down' : 'up';
     H.flip = ac > 0.12 ? c < 0 : P.flipX;
@@ -261,6 +265,7 @@ class Motion {
   _bite(P) {
     const H = this.hero, a = P.dashAngle, c = Math.cos(a), s = Math.sin(a), [[lx, ly]] = TOUCH[H.view], x = P.x + (H.flip ? -lx : lx) * CELL * 0.75, y = P.y + ly * CELL;
     H.bit = true; H.rails = null;
+    this.voice.bite();
     this.stats.bites = (this.stats.bites || 0) + 1;
     // a wedge of dust and grit thrown forward off the sole, a hot contact point, and the front half of a ring
     this.px.emit({ x, y, life: 70, ramp: [0xffffff, 0xfff2c8, 0xffc060], size: 4, end: 1, keep: true });
@@ -278,6 +283,7 @@ class Motion {
   }
   onDeath() {
     const P = this.scene.player, H = this.hero, d = H.hurtDir, c = Math.cos(d);
+    this.voice.hush();
     H.deadAt = this.clock; H.deadT = 0; H.deadFlip = c > 0;                          // painted falling left
     this.edgeCol = null; this.edgeAt = this.clock; this.edgeDir = null; this.edgeK = 1.6;
     this.px.blood(P.x + c * 22, P.y + Math.sin(d) * 14, d, 16, RAMPS.blood, 210, 0.7);
@@ -532,8 +538,9 @@ class Motion {
       const a = Math.min(1, this.edgeK) * (this.edgeDir == null ? 1 : dot > 0.35 ? 1 : 0.22) * (t < ms * 0.35 ? 1 : t < ms * 0.7 ? 0.6 : 0.3);
       const key = `m1-edge-${i < 2 ? 'h' : 'v'}${this.edgeCol || ''}`;
       if (e.texture.key !== key) e.setTexture(key);
-      const W = cam.width, h = cam.height, out = this.edgeCol != null ? 52 : 8;                 // a reward is a rim of light, not a wall
-      e.setOrigin(i === 3 ? 1 : 0, i === 1 ? 1 : 0).setFlip(i === 3, i === 1).setPosition(i === 3 ? W + out : -out, i === 1 ? h + out : -out).setAlpha(a * 0.85).setVisible(true);
+      // a reward is a rim of light, not a wall; and the rim belongs to the glass, so a punch of the camera must not crop it
+      const W = cam.width, h = cam.height, out = this.edgeCol != null ? 52 : 8, z = cam.zoom || 1, gx = (v) => W / 2 + (v - W / 2) / z, gy = (v) => h / 2 + (v - h / 2) / z;
+      e.setOrigin(i === 3 ? 1 : 0, i === 1 ? 1 : 0).setFlip(i === 3, i === 1).setPosition(gx(i === 3 ? W + out : -out), gy(i === 1 ? h + out : -out)).setScale(1 / z).setAlpha(a * 0.85).setVisible(true);
     }
   }
 
