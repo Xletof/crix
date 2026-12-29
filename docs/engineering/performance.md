@@ -28,3 +28,6 @@ package are opt-in and have no HUMAN verdict (`HANDOVER.md` §0). Evidence: `doc
   framebuffers, before the first scene, where no in-game recorder can see it.
 - **0 draws and 0 uploads in a PERF export means no WebGL**, not an idle GPU. `meta.renderer` names it.
 - **In the Canvas renderer, Text with a resolution above 1 draws oversized** (the Title logo, the combo counter).
+- **A GPU loss blanks every page 2D canvas**, `willReadFrequently` or not. `ImageBitmap` and `OffscreenCanvas` survive.
+  Art painted once at boot is gone unless something repaints it. A white game area with a sad face is the browser's
+  picture for a canvas whose context is lost, not a crashed page. Probe: `tests/lab/probes/gpu-loss.mjs`.

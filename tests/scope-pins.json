@@ -44,6 +44,10 @@
       "new": true,
       "sha256": "473b5400ca05f3f84668672cce09ef433fa707eecef3a6a4d72a764d60e58f21"
     },
+    "src/systems/gpuLog.js": {
+      "new": true,
+      "sha256": "69045ce5661bb1558e7a2317cc4bd8e764a947360eff31c7404afe2e54f500ca"
+    },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",
       "plus": 18,
@@ -59,7 +63,7 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "dfade3711e9426f80df0648053210b2d52cbbb0db8eaeb746df974d6c5228495"
+      "sha256": "748d8a1e380bab3010e399ee59544622f09419ce0179c0cc0fdb06d2622a9daa"
     },
     "src/systems/texRaster.js": {
       "new": true,

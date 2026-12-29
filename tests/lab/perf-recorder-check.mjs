@@ -25,6 +25,8 @@
 //              Pause menu stores the session; a store with nothing new writes nothing; at most KEEP sessions, one key
 //              each; Share falls back to a download where no file can be shared, and to a .txt (text/plain) where
 //              only that can be shared (Android); the JSON is crix-perf/2 and parses
+//   gpu log    one entry per page load with its renderer, one per context loss and recovery with the run count; it survives
+//              a reload, and a context that never came back shows as a loss with no recovery
 //   B0         with ?b0=1 too: both exist, and the recorder's store leaves every B0 key byte-identical
 //
 // usage: node tests/lab/perf-recorder-check.mjs [--base=WORKTREE]
@@ -275,6 +277,21 @@ await ctx.close();
   check('export: on resume PERF DATA is hidden by the first play frame, not by the next timer tick', resumed.before === 'block' && resumed.running && resumed.after === 'none', JSON.stringify(resumed));
   allErrs.push(...p2.__errs);
   await c2.close();
+}
+
+// ── the GPU log ──
+{
+  const { ctx: c5, page: p5 } = await boot(browser, { base: build.url, q: 'perf=2&eng=tex' });
+  const ev = await p5.evaluate(async () => {
+    const gl = window.__G.renderer.gl, x = gl.getExtension('WEBGL_lose_context'), wait = (t) => new Promise((r) => window.__G.canvas.addEventListener(t, r, { once: true }));
+    let w = wait('webglcontextlost'); x.loseContext(); await w; await new Promise((r) => setTimeout(r, 50)); w = wait('webglcontextrestored'); x.restoreContext(); await w; w = wait('webglcontextlost'); x.loseContext(); await w;
+    return window.__crixPerf.report().gpuLog;
+  });
+  await p5.reload(); await p5.waitForFunction(() => window.__crixPerf?.report().gpuLog.length >= 5, null, { timeout: 15000 }).catch(() => {});
+  const after = await p5.evaluate(() => window.__crixPerf.report().gpuLog);
+  check('gpu log: load, lost, restored, lost; a reload keeps them and adds its own load', ev.map((e) => e.what).join() === 'load,webglcontextlost,webglcontextrestored,webglcontextlost'
+    && ev[0].renderer === 'webgl' && ev[0].eng === 'tex' && typeof ev[1].runs === 'number' && after.length === 5 && JSON.stringify(after.slice(0, 4)) === JSON.stringify(ev) && after[4].what === 'load', JSON.stringify(after.map((e) => e.what)));
+  await c5.close();
 }
 
 // ── B0 + perf together: the recorder never touches B0's storage ──

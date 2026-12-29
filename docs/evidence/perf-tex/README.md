@@ -125,19 +125,10 @@ compares with. The other three each fail for a reason older than this work:
 
 `node tests/scope-sections.mjs`: 20 of 20. `perf-recorder-check`: 36 of 36.
 
-## Samsung Galaxy A08: is it running without WebGL?
+## Samsung Galaxy A08
 
-Its export shows 0 draws and 0 uploads for a whole session. With WebGL turned off, the container's export shows exactly
-the same. That fits Phaser having fallen back to its Canvas renderer. **Not confirmed on the phone.**
-
-**Quickest check: look at the title screen.** In the Canvas renderer the red CRIX logo is about twice as big and runs
-off the right edge, and the combo counter in play is oversized (`webgl-vs-canvas.png`: normal left, Canvas right, three
-pairs). For certainty, a PERF export from this build says `meta.renderer: "webgl"` or `"canvas"`.
-
-If it is Canvas:
-
-- `floor` still works there, and it is what helps restarts. `gfx` does nothing there.
-- Why the phone gives no WebGL is unknown. Check `get.webgl.org` in Samsung Internet and in Chrome on the same phone.
+**Answered 2026-12-29:** it runs WebGL until it loses its GPU, then falls back to the Canvas renderer: `gpu-loss.md`. The
+Canvas renderer shows an oversized CRIX logo cut off at the right (`webgl-vs-canvas.png`).
 
 ## On the phones
 

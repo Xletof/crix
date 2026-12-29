@@ -51,6 +51,7 @@ import { gfxCacheStats } from './gfxCache.js';
 import { texStats } from './texRaster.js';
 import { leanBootStats } from './leanBoot.js';
 import { floorStats } from './floorAhead.js';
+import { installGpuLog, gpuLog } from './gpuLog.js';
 
 const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
 const SLOW_MS = 33.4, SECS_CAP = 900, TRANSITION_MS = 500;
@@ -163,6 +164,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
   // ── classification and context: READS only ──
   const sm = game.scene;
   const gameScene = () => { try { return sm.getScene('Game'); } catch (_) { return null; } };
+  safe(installGpuLog)(game, { build: meta.build, state: () => ({ runs: S.events.starts, room: gameScene()?.roomSpec?.id || null }) });
   const classify = (interval) => {
     const gs = gameScene();
     // Phaser.Scenes: INIT 1 (also a scene that was never started: Systems.init sets it), START 2, LOADING 3,
@@ -318,6 +320,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
       recorder: { hookMs: r1(S.own.hookMs), overlayMs: r1(S.own.overlayMs), perRecordUs: S.own.records ? r1(S.own.hookMs * 1000 / S.own.records) : null, maxRecordUs: r1(S.own.maxRecordMs * 1000) },
       gfxCache: gfx,
       candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats } },
+      gpuLog: gpuLog(),
       definitions: DEFINITIONS,
     };
   };
@@ -375,5 +378,6 @@ export const DEFINITIONS = {
   gfxCache: 'Graphics geometry cache (?eng=gfx): requested (the link asked for it), installed (it is running; false with declineReasons when it refused, e.g. Canvas or another Phaser), live entries and cached points, and its counters since page load and since this session began.',
   renderer: "meta.renderer: 'webgl', or 'canvas' when the browser gave the game no WebGL (then draws, uploads and gfxCache read zero because there is nothing to count).",
   candidates: 'Counters since page load of the opt-in candidates ?eng=tex (textures at true resolution), nofx (unused effect pipelines not built) and floor (next floor painted in a worker): installed, why not (declineReasons), and what each did.',
+  gpuLog: 'The last 40 page loads and GPU events on this device, across reloads: the renderer each load got, and every loss and recovery of the graphics context, s seconds after that load, with the run count and room. Kept in localStorage because a run that ends in a white screen cannot be exported.',
   eng: 'meta.eng: every eng parameter as given (only the first is read), the candidate tokens in force, and requested tokens that switched nothing on. A session with active [] is a reference session, whatever its link says.',
 };
