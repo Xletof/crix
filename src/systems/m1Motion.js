@@ -17,6 +17,7 @@
 // start / create / shutdown events.
 //
 // NOT TOUCHED: Vader, the Shock Captain, the Super, weapon fire and bullet impacts, the camera's own moves, arenas.
+import { steadyClock } from './m1Clock.js';
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
 import { isMotionM1, isMotionSound } from './debug.js';
@@ -73,6 +74,7 @@ let ctl = null;
 /** Called once from PreloadScene after the approved art is painted. No-op without the flag. */
 export function armMotion(preload) {
   if (!isMotionM1()) return;
+  steadyClock(preload.game.loop);
   paintMotion(preload);
   const gs = preload.scene.get('Game');
   if (!gs || gs.__m1armed) return;
