@@ -5,6 +5,8 @@ and recovers; after a restart the page fails; after a reload the Title is oversi
 gone (circles only). On another try one run was exported and the next ended in a white screen. Which link each failure
 was on is not known. No export exists of a failed run.
 
+**Recovery built the same day, opt-in: `?eng=on,keep`, see `keep.md`.** The text below describes the game without it.
+
 ## What is established
 
 - **The A08 runs WebGL**, until it loses it. The export (`raw/a08/`, candidate link, all tokens in force) says
@@ -20,7 +22,7 @@ was on is not known. No export exists of a failed run.
 | white game area with a sad-face icon, dark page around it | WebGL after repeated GPU losses: the context never returns |
 
 - **Why sprites vanish:** they are painted once into 2D canvases at boot, and the browser blanks every page canvas on a GPU
-  loss. `willReadFrequently` does not prevent it (tried as an `eng=keep` candidate, dropped); `ImageBitmap` and
+  loss. `willReadFrequently` does not prevent it (tried and dropped); `ImageBitmap` and
   `OffscreenCanvas` contents survived in the same test.
 - **It is shipped behaviour, not new:** the build without any token loses its sprites the same way. With `eng=tex` the
   WebGL game gets them back after a single loss, because it keeps the art as numbers. In the Canvas renderer it does not.

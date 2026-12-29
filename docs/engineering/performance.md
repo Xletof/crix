@@ -31,3 +31,9 @@
 - **A GPU loss blanks every page 2D canvas**, `willReadFrequently` or not. `ImageBitmap` and `OffscreenCanvas` survive.
   Art painted once at boot is gone unless something repaints it. A white game area with a sad face is the browser's
   picture for a canvas whose context is lost, not a crashed page. Probe: `tests/lab/probes/gpu-loss.mjs`.
+- **`eng=keep` repairs that** (opt-in, `systems/gpuRecovery.js`, `docs/evidence/perf-tex/keep.md`). It finds art through three
+  doors: `texHooks` in `texRaster.js`, `CanvasPool.create` for Texts, and `textures.addCanvas`. A texture made any other way
+  is not repaired; `gpu-loss-check.mjs` names it.
+- **Each canvas gets its own `contextlost` and `contextrestored`**, before or after the WebGL ones, so repair per canvas.
+- **Chromium blocks WebGL after a second GPU loss in short order:** the lost context is never given back, and a new one is
+  refused for about two minutes. Only a page without that context can draw with WebGL again.
