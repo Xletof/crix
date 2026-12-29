@@ -74,6 +74,9 @@ command, fix the line.*
     sprites gone. Both reproduced by killing the browser's GPU process; shipped behaviour, no leak found. Cause on the
     phone unknown. `eng=floor` is SUSPECTED of a ~470 ms freeze 0.5 s after each restart. PERF exports now carry `gpuLog`.
     Next: the HUMAN's three-link A08 run (reference, candidate without `floor`, candidate with it).
+  - **PC PAIR AND iPHONE 12 CANDIDATE RUN (2026-12-29), HUMAN: "it was good"** (not recorded as an approval).
+    `docs/evidence/perf-tex/device-results.md`. PC: restarts 70 to 90 ms down to 21 ms or less, play at the screen's limit in
+    both arms. iPhone: 59.1 fps, no GPU loss, five clean restarts. The A08's restart freeze appears on neither.
   - **Title font FIXED for everyone (2026-12-29, HUMAN: "Fix the title font"):** register #32.
   - **Open HUMAN decision:** a verdict on the three candidates.
 - **B3 (the explosive shotgun) is DEFERRED** until mobile performance is recovered.

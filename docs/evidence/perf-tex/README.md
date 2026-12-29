@@ -4,7 +4,7 @@
 game must look, sound, play and feel the same.
 
 **Status:** three opt-in candidates, `?eng=tex`, `?eng=nofx`, `?eng=floor`. Nothing is a default and nothing is
-approved. **No phone has measured any of this.** Every time in this file is a CONTAINER time (desktop CPU, software GL)
+approved. Real devices: `device-results.md` (PC pair, iPhone 12 and Galaxy A08, 2026-12-29). Every time in this file is a CONTAINER time (desktop CPU, software GL)
 unless it says phone. Counts and byte sizes are exact and do not depend on the machine.
 
 ## The answer

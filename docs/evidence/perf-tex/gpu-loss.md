@@ -40,6 +40,7 @@ was on is not known. No export exists of a failed run.
   the game's own update, render and input take under 20 ms. The Title (446 ms) and the first run (345 ms) have one too.
   It is probably the "slow motion". All of them follow a floor request to `eng=floor`'s worker, so **`floor` is the
   suspect**, but the container shows no such freeze and no extra GPU work, so it is not proven.
+  Later the same day, neither a PC nor an iPhone 12 showed it with `floor` on (`device-results.md`).
 
 The restart's own frames in that export are 78 to 100 ms and 56 to 89 ms, where the Canvas session of 2026-12-25 on the
 reference link had one of 601 to 624 ms. Different renderers and links: not a clean before and after.
