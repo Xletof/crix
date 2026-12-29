@@ -44,8 +44,12 @@ export const M1 = {
   emergeMs: 230,
 };
 
-// the shipped reward washes, by colour: wave clear, room clear, door open, exit open, stealth kill, healed, weapon found
-const REWARDS = new Set([0x40ff80, 0x50ff96, 0x28ff78, 0x32dc64, 0x3cff78, 0x3cc8ff, 0xdca03c]);
+// the shipped reward washes, by colour -> the edge each one lights
+const REWARDS = new Map([
+  [0x40ff80, '-green'], [0x50ff96, '-green'],                       // wave clear, room clear
+  [0x28ff78, '-green'], [0x32dc64, '-green'], [0x3cff78, '-green'],  // door open, exit open, stealth kill
+  [0x3cc8ff, '-cyan'], [0xdca03c, '-amber'],                        // healed, weapon found
+]);
 
 let ctl = null;
 /** Called once from PreloadScene after the approved art is painted. No-op without the flag. */
@@ -152,7 +156,8 @@ class Motion {
       if (mine) { me.stats.flashesSwallowed++; return this; }
       // a reward (wave or room cleared, door open, healed, armed) lights the edges in its own colour: WAVE CLEAR! fires
       // on the last kill of the wave, and a whole-screen wash hid exactly the fall he was watching
-      if (REWARDS.has((r << 16) | (g << 8) | b)) { me._rewardEdge((r << 16) | (g << 8) | b); me.stats.flashesSwallowed++; return this; }
+      const reward = REWARDS.get((r << 16) | (g << 8) | b);
+      if (reward && me.edges) { me._rewardEdge(reward); me.stats.flashesSwallowed++; return this; }
       return o.call(this, ms, r, g, b, ...rest);
     };
   }
@@ -323,9 +328,12 @@ class Motion {
   early(delta) {
     const s = this.scene, P = s.player;
     if (!this.px || !P?.scene) return;
+    // these live only while one event is being handled; a handler that threw must not leave the next frame cloaked
+    if (this.dashing) { this.dashing.done(); this.dashing = null; }
+    this.pHurt = this.hitOn = this.dead = null; this.playerDead = false;
     const scale = Phaser.Math.Clamp(s.time.timeScale, 0.12, 1), dt = Math.min(50, delta) * scale;
     this.dt = dt; this.clock += dt;
-    if (this.room !== s.decalRT) { this.room = s.decalRT; this._clearBodies(); }
+    if (this.room !== s.decalRT) { this.room = s.decalRT; this._clearBodies(); this.px.forget(); }
     const H = this.hero;
     if (P.isDashing) { H.was = true; H.dashEnd = this.clock; }
     if (!P.alive) H.deadT = (H.deadT || 0) + Math.min(50, delta) * Math.max(0.5, scale);
@@ -416,9 +424,10 @@ class Motion {
       // which side it came from: a shot travelling right (+x) lights the LEFT edge
       const nx = [0, 0, -1, 1][i], ny = [-1, 1, 0, 0][i], dot = this.edgeDir == null ? 1 : -(Math.cos(this.edgeDir) * nx + Math.sin(this.edgeDir) * ny);
       const a = Math.min(1, this.edgeK) * (this.edgeDir == null ? 1 : dot > 0.35 ? 1 : 0.22) * (t < ms * 0.35 ? 1 : t < ms * 0.7 ? 0.6 : 0.3);
+      const key = `m1-edge-${i < 2 ? 'h' : 'v'}${this.edgeCol || ''}`;
+      if (e.texture.key !== key) e.setTexture(key);
       const W = cam.width, h = cam.height, out = this.edgeCol != null ? 52 : 8;                 // a reward is a rim of light, not a wall
       e.setOrigin(i === 3 ? 1 : 0, i === 1 ? 1 : 0).setFlip(i === 3, i === 1).setPosition(i === 3 ? W + out : -out, i === 1 ? h + out : -out).setAlpha(a * 0.85).setVisible(true);
-      if (this.edgeCol != null) e.setTintFill(this.edgeCol); else if (e.tintFill) e.clearTint();
     }
   }
 

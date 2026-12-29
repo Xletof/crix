@@ -61,16 +61,19 @@ tracers, the whole B2 Super and its pops, the Bulwark field, the camera, the are
 - **Without the flag nothing changed:** same fight, same frames as `e94794a` (section 10, `--old=`).
 - **The self-test** injects a random draw and an unrestored pose; both are caught.
 - Vader and the Shock Captain are drawn frame for frame as before.
+- **A GPU loss is survived** with `?eng=on,keep`: `tests/lab/gpu-loss-check.mjs --x=motion=m1`, 16/16 in WebGL and 13/13
+  in the Canvas renderer, every M1 texture back to the same bytes.
 
 Cost, container figures (software renderer: compare A with B only, not with a phone):
 
 | | shipped | M1 |
 |---|---|---|
-| frame, median | 5.4 ms | 5.6 ms |
-| draw calls per frame | 11.8 | 11.5 |
-| M1's own work per frame | | 0.17 ms mean, 0.7 ms p99 |
-| textures | | +34, 3.2 MB |
-| painting at load | | about 100 ms |
+| frame, median | 6.0 ms | 6.1 ms |
+| draw calls per frame | 11.8 | 11.4 |
+| M1's own work per frame | | 0.18 ms mean, 0.9 ms p99 |
+| textures | | +40, 3.3 MB |
+| painting at load | | about 105 ms |
+| passes into the floor texture, 25 s of heavy fighting | | 101, for 267 marks (they are queued and drawn together) |
 
 **Not measured: a phone.** The A08 is the one to watch, in a crowded wave.
 

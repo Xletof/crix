@@ -32,9 +32,9 @@ export class M1Fx {
   constructor(scene) {
     this.scene = scene;
     this.rnd = prng(0x4d31);
-    this.parts = []; this.rings = []; this.arcs = []; this.lights = []; this.blasts = []; this.pool = []; this.stains = []; this.flames = [];
+    this.parts = []; this.rings = []; this.arcs = []; this.lights = []; this.blasts = []; this.pool = []; this.stains = []; this.marks = []; this.flames = [];
     this.stainT = 0;
-    this.stats = { parts: 0, peak: 0, dropped: 0, blasts: 0, rings: 0, arcs: 0, stains: 0 };
+    this.stats = { parts: 0, peak: 0, dropped: 0, blasts: 0, rings: 0, arcs: 0, stains: 0, bakes: 0 };
     this.floor = scene.add.graphics().setDepth(DEPTH_FLOOR).setName('m1-floor');
     this.air = scene.add.graphics().setDepth(DEPTH_AIR).setName('m1-air');
     this.light = scene.add.graphics().setDepth(DEPTH_LIGHT).setBlendMode(Phaser.BlendModes.ADD).setName('m1-light');
@@ -128,13 +128,19 @@ export class M1Fx {
   }
 
   // ── marks on the floor (baked into the room's own decal texture) ─────────
-  _bake(paint) {
-    const s = this.scene;
+  // Queued, and drawn together at most eight times a second: each draw into the room-sized decal texture is a render
+  // pass of its own, the dearest thing here for a phone's GPU, and one body blown apart asks for half a dozen.
+  _bake(paint) { this.marks.push(paint); this.stats.stains++; }
+  _bakeMarks() {
+    const s = this.scene, list = this.marks; this.marks = [];
     if (!s.decalRT) return;
     const g = s.add.graphics();
-    paint(g); s._bakeDecal(g);
-    this.stats.stains++;
+    for (const paint of list) paint(g);
+    s._bakeDecal(g);
+    this.stats.bakes++;
   }
+  /** The room changed under it: marks still waiting belong to the old floor. */
+  forget() { this.marks.length = this.stains.length = 0; }
   scorch(x, y, r) {
     this._bake((g) => {
       const R = Math.round(r / CELL), X = snap(x), Y = snap(y);
@@ -171,10 +177,13 @@ export class M1Fx {
     this._flames(A);
     this._blasts(dt);
     this.stainT += dt;
-    if (this.stains.length && (this.stainT > 160 || this.stains.length > 40)) {
-      const list = this.stains; this.stains = []; this.stainT = 0;
+    if (this.stainT < 125 || !(this.stains.length || this.marks.length)) return;
+    this.stainT = 0;
+    if (this.stains.length) {
+      const list = this.stains; this.stains = [];
       this._bake((g) => { for (const [x, y, s, c] of list) { g.fillStyle(c, 0.8); g.fillRect(x, y, s * CELL, CELL); if (s > 1) g.fillRect(x + CELL, y + CELL, CELL, CELL); } });
     }
+    this._bakeMarks();
   }
   _parts(F, A, dt) {
     const s = dt / 1000, list = this.parts;

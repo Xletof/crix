@@ -47,5 +47,7 @@ P2-A / B2 layers are frozen. It listens to the Game scene's START / CREATE / SHU
   tick tears the flash off the barrel. The shoulders start one tick later.
 - **WAVE CLEAR! gives a 300 shield**, so a test hit right after it is absorbed and shows no hurt.
 - **A Demolisher beside the player detonates himself.** Place the player far away before killing one in a test.
+- **Marks on the floor are queued** (`_bake`): each draw into the room-sized `decalRT` is a render pass of its own.
+- **The Canvas renderer ignores tints.** A colour that carries meaning is painted (the four screen edges), never tinted.
 - **The camera's `flash` is shared.** M1 answers for the dash, hurt, death, finisher and reward colours only (`REWARDS`);
   anything else, the boss washes included, passes through.

@@ -142,12 +142,14 @@ function swarmSheet(scene, texKey, s) {
   FALLS[texKey] = { key, cell: s, F, oy: floorY - 5, shell: true };
 }
 
-// ── the hurt edge: ordered-dither red along one side of the screen ─────────
+// ── the screen's edge: ordered dither along one side; red for a hit, three colours for rewards ─────────
+// painted, not tinted: the Canvas renderer (a phone that lost its GPU) ignores tints, and a red WAVE CLEAR! would lie
 function paintEdges(scene) {
-  const red = word('#b3121a'), deep = word('#6e0b12');
-  const strip = (w, h, along) => { const g = cells(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = along === 'y' ? y / h : x / w, k = Math.pow(1 - d, 1.7) * 0.95; if ((dither[y & 3][x & 3] + 0.5) / 16 < k) g.c[y * w + x] = d < 0.18 ? deep : red; } return g; };
-  sheet(scene, 'm1-edge-h', [strip(184, 26, 'y')], 4, 1);
-  sheet(scene, 'm1-edge-v', [strip(26, 308, 'x')], 4, 1);
+  const strip = (w, h, along, red, deep) => { const g = cells(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = along === 'y' ? y / h : x / w, k = Math.pow(1 - d, 1.7) * 0.95; if ((dither[y & 3][x & 3] + 0.5) / 16 < k) g.c[y * w + x] = d < 0.18 ? deep : red; } return g; };
+  for (const [k, a, b] of [['', '#b3121a', '#6e0b12'], ['-green', '#40ff80', '#1f9e55'], ['-cyan', '#3cc8ff', '#1f6f9e'], ['-amber', '#dca03c', '#8a5f1c']]) {
+    sheet(scene, `m1-edge-h${k}`, [strip(184, 26, 'y', word(a), word(b))], 4, 1);
+    sheet(scene, `m1-edge-v${k}`, [strip(26, 308, 'x', word(a), word(b))], 4, 1);
+  }
 }
 
 const ROLES = ['ro-gun-R', 'ro-gun-E', 'ro-rif-R', 'ro-rif-E', 'ro-mrk-R', 'ro-mrk-E', 'ro-blw-R', 'ro-blw-E', 'ro-dem-R', 'ro-dem-E', 'nem-brute', 'nem-demo', 'nem-marks'];

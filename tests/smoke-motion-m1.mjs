@@ -187,7 +187,7 @@ if (on(4)) {
       const edge = (n) => gs.children.list.find((o) => o.name === `m1-edge-${n}`);
       window.__stage(760, 810); window.__hurt(120, Math.PI); window.__adv(2);
       out.edge = Object.fromEntries(['left', 'right', 'top'].map((n) => [n, edge(n)?.visible ? edge(n).alpha : 0]));      // travelling left: it came from the right
-      const lit = () => { const e = edge('top'); return e?.visible ? (e.tintFill ? e.tintTopLeft : 'hurt') : null; }, fl = gs.cameras.main.flashEffect, stop = () => { fl.reset(); window.__adv(50); };
+      const lit = () => { const e = edge('top'); return e?.visible ? e.texture.key : null; }, fl = gs.cameras.main.flashEffect, stop = () => { fl.reset(); window.__adv(50); };
       window.__stage(760, 810); stop(); gs._onWaveCleared(0); out.wave = { flash: fl.isRunning }; window.__adv(2); out.wave.lit = lit();
       P.shieldHp = 0; window.__hurt(120, Math.PI); window.__adv(1); out.wave.then = lit(); stop();                                       // a hit outranks the reward (its 300 shield aside)
       gs.cameras.main.flash(400, 255, 0, 0, true); out.vader = fl.isRunning; stop();                                    // VADER APPROACHES! keeps its wash
@@ -210,7 +210,7 @@ if (on(4)) {
   check('melee finisher: no full-screen flash in B, one in A', fin(a.melee) && !fin(b.melee));
   check('hit: the thrown-back pose, two beats, and at most three white ticks (A: more)', ['0', '1'].every((k) => b.hurt.some((r) => /^hurt-/.test(r.f) && r.f.endsWith(k))) && b.hurt.filter((r) => r.white).length <= 3 && a.hurt.filter((r) => r.white).length > b.hurt.filter((r) => r.white).length, `white ticks A ${a.hurt.filter((r) => r.white).length} B ${b.hurt.filter((r) => r.white).length}; ${seq(b.hurt).join(' ')}`);
   check('hit: the screen edge lights on the side it came from', b.edge.right > 0.5 && b.edge.left < b.edge.right / 2 && a.edge.right === 0, JSON.stringify(b.edge));
-  check('WAVE CLEAR: green edges instead of a green screen (A: the whole screen), a hit outranks it, and the boss wash is untouched', a.wave.flash && a.wave.lit === null && !b.wave.flash && b.wave.lit === 0x40ff80 && b.wave.then === 'hurt' && a.vader && b.vader, JSON.stringify([a.wave, b.wave, a.vader, b.vader]));
+  check('WAVE CLEAR: green edges instead of a green screen (A: the whole screen), a hit outranks it, and the boss wash is untouched', a.wave.flash && a.wave.lit === null && !b.wave.flash && b.wave.lit === 'm1-edge-h-green' && b.wave.then === 'm1-edge-h' && a.vader && b.vader, JSON.stringify([a.wave, b.wave, a.vader, b.vader]));
   const ms = seq(b.melee);
   check('melee: the first two strokes use the weight-shift poses, the finisher the somersault and the landing', ms.some((f) => /^melee-/.test(f)) && ms.filter((f) => /^flip-/.test(f)).length >= 4 && ms.includes('slam-0') && ms.includes('slam-1') && b.melee.every((r) => r.ang === 0), ms.join(' '));
   check('standing still he breathes', ['idle-side-1', 'idle-side-2', 'idle-side-3'].every((f) => seq(b.idle).includes(f)), seq(b.idle).join(' '));
