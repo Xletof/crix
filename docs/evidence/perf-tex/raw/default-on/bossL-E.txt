@@ -1,0 +1,10 @@
+judges required: state
+VERIFY candidate  flag eng=on @ WORKTREE vs baseline @ d70a5ee | ticks 1500
+[lab] WORKTREE → artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02 at http://localhost:4303/
+[lab] d70a5ee → artifact d70a5ee6a022 src 9918bfdbe2ff at http://localhost:4306/
+candidate build: artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02
+baseline build:  artifact d70a5ee6a022 src 9918bfdbe2ff
+   E boss floors: {"installed":true,"declineReasons":{},"asked":3,"painted":3,"used":1,"missed":0,"stale":0,"failed":0,"lastError":null}
+EQUIVALENT  E boss: state = gl = | gl calls/frame 0 → 0, tex uploads/frame 1.73 → 0.42 | cache hit 84.4% (44160/52339), compiled 1313, bypass 3412, pipeline fallback 0, unsettled 0, oversize 0, declined {}, live entries 44, cached points 9884 | errs 0/0
+
+all cells EQUIVALENT

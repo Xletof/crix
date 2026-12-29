@@ -82,6 +82,9 @@ gates below still apply.
   "THE GAMEPLAY BASELINE"). `?marksmanStuck=prog` and `?bulwarkStuck=prog` are
   not approved. Changing the default is its own human decision. Test rigs that
   compare against pre-R1 behaviour pin `baseline=legacy` (`bootPage` does).
+- The seven engine fixes (`systems/engFlags.js`: lc31, hudtext, gfx, b2td, tex,
+  nofx, floor) are ON by default by HUMAN decision (2026-12-29), whatever the
+  baseline. `?eng=off` runs without them; `?eng=<tokens>` runs exactly those.
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven

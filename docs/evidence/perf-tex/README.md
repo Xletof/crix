@@ -3,8 +3,8 @@
 **The HUMAN's brief:** a friend says "there's an obvious 10x–100x performance improvement hiding in here". Find it. The
 game must look, sound, play and feel the same.
 
-**Status:** three opt-in candidates, `?eng=tex`, `?eng=nofx`, `?eng=floor`. Nothing is a default and nothing is
-approved. Real devices: `device-results.md` (PC pair, iPhone 12 and Galaxy A08, 2026-12-29). Every time in this file is a CONTAINER time (desktop CPU, software GL)
+**Status:** `tex`, `nofx` and `floor` are ON BY DEFAULT since 2026-12-29 (`default-on.md`). The text below was written while
+they were opt-in: "no token" and "flag off" mean `?eng=off` today. Real devices: `device-results.md` (PC pair, iPhone 12 and Galaxy A08, 2026-12-29). Every time in this file is a CONTAINER time (desktop CPU, software GL)
 unless it says phone. Counts and byte sizes are exact and do not depend on the machine.
 
 ## The answer

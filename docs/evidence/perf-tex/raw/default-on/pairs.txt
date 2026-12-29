@@ -1,0 +1,117 @@
+boss-moves now 1 exit 0 | 
+boss-moves now 2 exit 1 |   FAIL  FORCE PUSH shoves the player — moved 34px FAIL: 1 of 18 checks failed: FORCE PUSH shoves the player 
+boss-moves now 3 exit 1 |   FAIL  VANISH relocates him — moved 6px FAIL: 1 of 18 checks failed: VANISH relocates him 
+boss-moves now 4 exit 1 |   FAIL  and costs them a dash charge — spent 0 — the move deals no damage, so taking position AND options is the whole threat FAIL: 1 of 18 checks failed: and costs t
+boss-moves prev 1 exit 0 | 
+boss-moves prev 2 exit 1 |   FAIL  VANISH relocates him — moved 8px FAIL: 1 of 18 checks failed: VANISH relocates him 
+boss-moves prev 3 exit 1 |   FAIL  FORCE PUSH shoves the player — moved 52px FAIL: 1 of 18 checks failed: FORCE PUSH shoves the player 
+boss-moves prev 4 exit 1 |   FAIL  a live move really does paint a zone (the control) — -1 telegraph(s)   FAIL  and cancelling the move wipes it off the floor — -1 left behind — cancel used t
+deflect now 1 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 60deg at u=0.25 (east), 66deg at u=1.242 (west). The drive is `1-k^2` for exactl
+deflect now 2 exit 0 | 
+deflect now 3 exit 0 | 
+deflect now 4 exit 0 | 
+deflect prev 1 exit 0 | 
+deflect prev 2 exit 0 | 
+deflect prev 3 exit 0 | 
+deflect prev 4 exit 0 | 
+done
+flight now 1 exit 1 | FAIL:  - horizontal peak 1467px/s is over fragMaxSpeed — the cap is not holding 
+flight now 2 exit 0 | 
+flight now 3 exit 1 | FAIL:  - horizontal peak 1476px/s is over fragMaxSpeed — the cap is not holding 
+flight now 4 exit 1 | FAIL:  - horizontal peak 1472px/s is over fragMaxSpeed — the cap is not holding 
+flight prev 1 exit 1 | FAIL:  - horizontal peak 1467px/s is over fragMaxSpeed — the cap is not holding 
+flight prev 2 exit 1 | FAIL:  - vertical peak 3304px/s is over fragMaxSink — the descent is spiking again 
+flight prev 3 exit 1 | FAIL:  - horizontal peak 1472px/s is over fragMaxSpeed — the cap is not holding 
+flight prev 4 exit 0 | 
+pathing now 1 exit 1 | FAIL: efficiency 1.03 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing now 2 exit 1 | FAIL: efficiency 1.01 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing now 3 exit 1 | FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing now 4 exit 0 | 
+pathing prev 1 exit 1 | FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing prev 2 exit 1 | FAIL: efficiency 1.04 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing prev 3 exit 1 | FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well 
+pathing prev 4 exit 0 | 
+readability now 1 exit 0 | 
+readability now 2 exit 0 | 
+readability now 3 exit 0 | 
+readability now 4 exit 1 |   FAIL  and his BODY visibly winds up — forcepull 0.003 FAIL: 1 of 19 checks failed: and his BODY visibly winds up 
+readability prev 1 exit 0 | 
+readability prev 2 exit 0 | 
+readability prev 3 exit 0 | 
+readability prev 4 exit 1 |   FAIL  he is PLANTED through his wind-up, not walking through it — forcepull 0px/s drift 47px — measured at 165px/s on the rejected build, which is why the anticipat
+vader now 1 exit 1 |   FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.496 (tape [[5,0,0],[11,0,0],[54,0,0.5378909090909092],[106,0.496,0.88],[156
+vader now 2 exit 0 | 
+vader now 3 exit 0 | 
+vader now 4 exit 1 |   FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.569 (tape [[6,0,0],[12,0,0],[58,0,0.6155636363636363],[124,0.569,0.88],[187
+vader prev 1 exit 0 | 
+vader prev 2 exit 0 | 
+vader prev 3 exit 1 |   FAIL  the power CUTS — it does not dim — the first frame with any change is already at 0.406 (tape [[13,0,0],[14,0,0],[52,0,0.42007272727272726],[104,0.406,0.88],[1
+vader prev 4 exit 0 | 
+vanguard-front now 1 exit 0 | 
+vanguard-front now 2 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 25px apart vs unlaned 2px FAIL: 1 of 30 checks failed: the opening lane
+vanguard-front now 3 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 26px apart vs unlaned 7px FAIL: 1 of 30 checks failed: the opening lane
+vanguard-front now 4 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 71px apart vs unlaned 47px FAIL: 1 of 30 checks failed: the opening lan
+vanguard-front prev 1 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 69px apart vs unlaned 3px FAIL: 1 of 30 checks failed: the opening lane
+vanguard-front prev 2 exit 0 | 
+vanguard-front prev 3 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 69px apart vs unlaned 1px FAIL: 1 of 30 checks failed: the opening lane
+vanguard-front prev 4 exit 1 |   FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 30px apart vs unlaned 4px FAIL: 1 of 30 checks failed: the opening lane
+
+deflect now 11 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 95deg at u=0.385 (east), 98deg at u=1 (west). The drive is `1-k^2` for exactly t
+deflect now 12 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 89deg at u=1.4 (east), 107deg at u=0.468 (west). The drive is `1-k^2` for exactl
+deflect now 13 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 109deg at u=0.359 (east), 78deg at u=0.384 (west). The drive is `1-k^2` for exac
+deflect now 14 exit 0 | 
+deflect now 15 exit 1 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1266ms after the catch (deferred 2416ms in total), guard opened yes. A dropped oc
+deflect now 16 exit 0 | 
+deflect now 17 exit 1 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1300ms after the catch (deferred 2416ms in total), guard opened yes. A dropped oc
+deflect now 18 exit 0 | 
+deflect now 19 exit 0 | 
+deflect now 20 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 58deg at u=1.825 (east), 58deg at u=0.237 (west). The drive is `1-k^2` for exact
+deflect prev 11 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 94deg at u=1.467 (east), 87deg at u=0.32 (west). The drive is `1-k^2` for exactl
+deflect prev 12 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 78deg at u=0.231 (east), 79deg at u=1.317 (west). The drive is `1-k^2` for exact
+deflect prev 13 exit 0 | 
+deflect prev 14 exit 0 | 
+deflect prev 15 exit 0 | 
+deflect prev 16 exit 0 | 
+deflect prev 17 exit 0 | 
+deflect prev 18 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 59deg at u=1.208 (east), 58deg at u=0.205 (west). The drive is `1-k^2` for exact
+deflect prev 19 exit 0 | 
+deflect prev 20 exit 0 | 
+done
+
+deflect now 21 exit 0 | 
+deflect now 22 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 57deg at u=1.2 (east), 58deg at u=0.263 (west). The drive is `1-k^2` for exactly
+deflect now 23 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 60deg at u=0.237 (east), 59deg at u=1.208 (west). The drive is `1-k^2` for exact
+deflect now 24 exit 0 | 
+deflect now 25 exit 0 | 
+deflect now 26 exit 0 | 
+deflect now 27 exit 1 |   FAIL  no second saber was conjured to do it — 1 / 2 saber sprites in the display list at the peak of the throw: [{"x":850,"y":800,"his":true}] / [{"x":750,"y":800,"hi
+deflect now 28 exit 0 | 
+deflect now 29 exit 0 | 
+deflect now 30 exit 0 | 
+deflect now 31 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 59deg at u=1.208 (east), 62deg at u=0.333 (west). The drive is `1-k^2` for exact
+deflect now 32 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 57deg at u=1.2 (east), 58deg at u=0.34 (west). The drive is `1-k^2` for exactly 
+deflect now 33 exit 0 | 
+deflect now 34 exit 1 |   FAIL  so ordinary movement is enough to survive it — player took no damage from the orb after a 420px sidestep at walking speed FAIL: 1 of 73 checks failed: so ordina
+deflect now 35 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 62deg at u=0.333 (east), 75deg at u=1.792 (west). The drive is `1-k^2` for exact
+deflect now 36 exit 1 |   FAIL  the deferred DEFLECTION starts as soon as the blade is back in his hand — tell 1216ms after the catch (deferred 2366ms in total), guard opened yes. A dropped oc
+deflect now 37 exit 0 | 
+deflect now 38 exit 0 | 
+deflect prev 21 exit 0 | 
+deflect prev 22 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 59deg at u=1.208 (east), 65deg at u=0.25 (west). The drive is `1-k^2` for exactl
+deflect prev 23 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 60deg at u=0.333 (east), 63deg at u=1.225 (west). The drive is `1-k^2` for exact
+deflect prev 24 exit 0 | 
+deflect prev 25 exit 0 | 
+deflect prev 26 exit 0 | 
+deflect prev 27 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 57deg at u=1.817 (east), 65deg at u=0.231 (west). The drive is `1-k^2` for exact
+deflect prev 28 exit 0 | 
+deflect prev 29 exit 0 | 
+deflect prev 30 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 71deg at u=0.237 (east), 63deg at u=1.225 (west). The drive is `1-k^2` for exact
+deflect prev 31 exit 1 |   FAIL  ...and that is a different direction from "at the player", so the check above bites — the heading diverged 0deg from the bearing to the player once they side-st
+deflect prev 32 exit 0 | 
+deflect prev 33 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 67deg at u=0.218 (east), 63deg at u=1.225 (west). The drive is `1-k^2` for exact
+deflect prev 34 exit 0 | 
+deflect prev 35 exit 1 |   FAIL  and the blade is travelling FASTEST as it arrives there — peak per-frame travel 58deg at u=1.792 (east), 60deg at u=0.282 (west). The drive is `1-k^2` for exact
+deflect prev 36 exit 0 | 
+deflect prev 37 exit 0 | 
+deflect prev 38 exit 0 | 
+done

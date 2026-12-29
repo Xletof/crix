@@ -15,7 +15,7 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-29 (Title font fixed on the HUMAN's instruction, shipped default; perf-tex: three opt-in stall candidates delivered, `?eng=tex`, `nofx`, `floor`, no handset figure and no verdict; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-29 (the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
@@ -53,8 +53,17 @@ command, fix the line.*
   - Optimization must preserve every approved or frozen system (CLAUDE.md "Human gates"; the B2 package as
     approved 2026-12-02 above).
   - Performance work that changes how an approved system looks, sounds or plays needs the HUMAN's say.
-- **PERF-TEX — THE STALLS: THREE OPT-IN CANDIDATES (2026-12-28), AWAITING HANDSET RUNS AND A HUMAN VERDICT.** Not
-  approved, not frozen, not a default. Evidence: `docs/evidence/perf-tex/README.md`.
+- **THE ENGINE FIXES ARE THE DEFAULT (2026-12-29, HUMAN: "Make fixes the default").** All seven tokens: `lc31`, `hudtext`,
+  `gfx`, `b2td`, `tex`, `nofx`, `floor`. Evidence: `docs/evidence/perf-tex/default-on.md`.
+  - No `eng` parameter = all seven. `?eng=off` = the game without them. `?eng=<tokens>` = exactly those, so older links that
+    name tokens keep their meaning. **Older reference links (no `eng`) now run WITH the fixes: add `&eng=off`.**
+  - Decided with the A08's freeze after a restart unexplained (`floor` suspected) and its GPU loss open (register #33). The
+    link without `floor`: `?eng=efi2,b2td,tex,nofx`.
+  - The gameplay default (R1) and the opt-in presentation packages (V2C, P1, P2-A3, B2) are unchanged.
+  - Full suite 45/52, not green: boss-moves, flight, pathing, vanguard-front, readability, vader and deflect, and all seven
+    fail on the previous build too.
+- **PERF-TEX — THE STALLS (2026-12-28):** where `tex`, `nofx` and `floor` come from. Evidence:
+  `docs/evidence/perf-tex/README.md`. Written while they were opt-in; "flag off" below is `?eng=off` today.
   - **Finding:** all pixel art is painted and uploaded at 4×4 canvas pixels per art pixel: 50.8 of the 58.2 MB of
     texture at the Title is 16 times redundant. Restarts repaint the Hangar floor on the main thread. Phaser builds 20
     effect shaders and 58.5 MB of framebuffers that nothing uses.
@@ -73,12 +82,11 @@ command, fix the line.*
     It runs WebGL (79.6 fps in the one export), then fails: white screen, or, after a reload into the Canvas renderer,
     sprites gone. Both reproduced by killing the browser's GPU process; shipped behaviour, no leak found. Cause on the
     phone unknown. `eng=floor` is SUSPECTED of a ~470 ms freeze 0.5 s after each restart. PERF exports now carry `gpuLog`.
-    Next: the HUMAN's three-link A08 run (reference, candidate without `floor`, candidate with it).
+    Next, if the HUMAN tests that phone again: `eng=off`, `eng=efi2,b2td,tex,nofx` and no `eng`, one export each.
   - **PC PAIR AND iPHONE 12 CANDIDATE RUN (2026-12-29), HUMAN: "it was good"** (not recorded as an approval).
     `docs/evidence/perf-tex/device-results.md`. PC: restarts 70 to 90 ms down to 21 ms or less, play at the screen's limit in
     both arms. iPhone: 59.1 fps, no GPU loss, five clean restarts. The A08's restart freeze appears on neither.
   - **Title font FIXED for everyone (2026-12-29, HUMAN: "Fix the title font"):** register #32.
-  - **Open HUMAN decision:** a verdict on the three candidates.
 - **B3 (the explosive shotgun) is DEFERRED** until mobile performance is recovered.
 - **Supporting engineering task:** the testing-infrastructure audit (UNRESOLVED-WORK REGISTER #30). Test iteration is
   too expensive (R9's `run-all` took 68m48s). Audit only: no assertion, frozen contract or historical evidence may be
@@ -148,7 +156,7 @@ command, fix the line.*
   - **Evidence and decisions:** `docs/evidence/efi-2/README.md` (executive report), `findings.md`, `tests.md`,
     `reviews.md`, `decisions.md` (the HUMAN's decisions), `handset-protocol.md` (iPhone 12, Galaxy A08; the three
     links, the short and the complete ABBA protocol, and how to export the JSON).
-  - **The candidate, opt-in only:** the B2-R10 link + `&eng=efi2,b2td`.
+  - **The candidate then (part of the default since 2026-12-29):** the B2-R10 link + `&eng=efi2,b2td`.
     - `efi2` = `lc31` + `hudtext` + `gfx`. `gfx` is the Graphics geometry cache, now integrated.
     - `b2td` is the separate B2 teardown exception, its own commit `0870d6a`.
     - Recorder: `?perf=1|2`, with an in-game Export JSON on Pause and game over.

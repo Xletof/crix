@@ -1,0 +1,10 @@
+judges required: state,gl,px
+VERIFY candidate  flag eng=off @ WORKTREE vs baseline @ d70a5ee | ticks 100 | pixels
+[identity] building wt-b0c30cb7ec02 from the working tree …
+[lab] WORKTREE → artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02 at http://localhost:4301/
+[lab] d70a5ee → artifact d70a5ee6a022 src 9918bfdbe2ff at http://localhost:4302/
+candidate build: artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02
+baseline build:  artifact d70a5ee6a022 src 9918bfdbe2ff
+EQUIVALENT  A fire: state = gl = px = | gl calls/frame 169 → 169, tex uploads/frame 1.22 → 1.22 |  | errs 0/0
+
+all cells EQUIVALENT

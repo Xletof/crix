@@ -1,0 +1,121 @@
+identity: HEAD 307edd144a4e · src b0c30cb7ec02 · external dev server pid 15330 · started 2026-12-29T10:10:54.444Z
+smoke-arc        … PASS  13s
+smoke-arena      … PASS  14s
+smoke-boss       … PASS  11s
+smoke-boss-moves … FAIL  45s
+  ok    Vader HAS a move kit
+  ok    and a clock to fire it on
+  ok    SABER THROW sends the saber away from his hand
+  ok    and he is unarmed while it is gone
+  ok    and open when it comes back
+  ok    FORCE PULL drags the player against their input
+  ok    VANISH relocates him
+  FAIL  FORCE PUSH shoves the player — moved 27px
+  ok    and costs them a dash charge
+  ok    a live move really does paint a zone (the control)
+  ok    and cancelling the move wipes it off the floor
+  ok    his rotation has real variety from phase 1
+  ok    and VANISH is NOT on it — it is a reaction to being hurt, not a timer
+  ok    his charge now draws a LANE on the floor
+  ok    afterimages spawn
+  ok    and die to a single hit
+  ok    while the real one does not — that is how you tell them apart
+  ok    standing among them HURTS — they are a threat, not scenery
+FAIL: 1 of 18 checks failed: FORCE PUSH shoves the player
+
+smoke-camera     … PASS  40s
+smoke-champion   … PASS  86s
+smoke-champion-placement … PASS  150s
+smoke-vanguard-screen … PASS  102s
+smoke-vanguard-front … FAIL  131s
+  ok    the wave still clears normally
+  ok    &nofront=1: no staging, no slots, no lanes
+  ok    &nofront=1 leaves the 140px close screen ON
+  ok    &nofront=1: the third event follows on the ordinary cadence
+  ok    THE VANGUARD QUEUE IS IDENTICAL with and without the staging — content and order
+  FAIL  the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned) — laned 28px apart vs unlaned 33px
+  ok    the front releases when both opening shields are inside establishPx
+  ok    killing an opening shield BREACHES the front and the backline releases
+  ok    a shield killed before the second even exists still releases (no deadlock)
+  ok    both opening shields destroyed quickly: no deadlock
+  ok    a player kiting away cannot freeze the wave — the timeout releases
+  ok    and the timeout runs from the second shield's MATERIALISATION, on game time
+  ok    a SURGE during the hold neither releases, re-arms nor resets the front
+  ok    surge shields are VANGUARD screens but never opening-pair members
+  ok    an ordinary room start still has the room's authored opening enemies
+  ok    &wave=2 starts WITHOUT them — every living enemy came from this wave's own spawner
+  ok    CROSSFIRE + Captain: no front staging, placement intact
+  ok    a non-VANGUARD wave never arms it
+
+  natural timeline (wall ms from wave start): {"s1":1733,"s2":2416,"second":2416,"release":5350,"gate3":5350,"captain":6000} release=timeout after 3008ms of GAME time from the 2nd shield
+  pair at hold: laned {"da":136,"db":131,"lateral":28,"apart":28,"lanes":[null,null]} vs unlaned 33px apart · lateral at release 140px
+  nofront gap event2->event3: 650ms (spawnRate 616)
+  kite: timeout after 2967ms · establish: 233ms after 2nd shield
+FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at the close hold (vs the same pair unlaned)
+
+smoke-vanguard-reinforce … PASS  36s
+smoke-harrower   … PASS  109s
+smoke-arcgrenade … PASS  39s
+smoke-controls   … PASS  26s
+smoke-debug      … PASS  32s
+smoke-deflect    … FAIL  31s
+  ok    and NOTHING ever slows it — it is thrown, it does not run down
+  ok    it is still alive well past the old settle window
+  ok    the hand-drawn body sits ON its own sprite, not one physics step behind it
+  ok    the speed change did NOT move the hitbox
+  ok    the launch beat is carved OUT of the approved anticipation, not added to it
+  ok    the flight effect is actually running while the orb is in the air
+  ok    every remnant lies along the orb's REAL velocity
+  ok    ...and that is a different direction from "at the player", so the check above bites
+  ok    the wake is bounded — three reused remnants, not a growing tail
+  ok    and the corona is alive around it in flight
+  ok    and it is a different, much bigger class of object
+  ok    the orb is actually observed in flight
+  ok    and it never steers, even after the player walks out of its way
+  ok    so ordinary movement is enough to survive it
+  ok    and it is in hostileBullets, so every sweep of incoming fire sees it
+  ok    an orb inside the world keeps flying
+  ok    and one that leaves the world is cleaned up
+  ok    and its wake goes with it
+  ok    its range is a backstop, not the thing that ends the flight
+  ok    a room teardown is staged with an orb actually in the air
+  ok    and the room teardown takes it, and its wake, with everything else
+  ok    and a throw interrupted by his wound does not leave the saber owned
+  ok    the held-energy graphic dies with the boss who was holding it
+FAIL: 1 of 73 checks failed: and the blade is travelling FASTEST as it arrives there
+
+smoke-depth      … PASS  12s
+smoke-dialogue   … PASS  15s
+smoke-duel       … PASS  48s
+smoke-encdbg     … PASS  78s
+smoke-encounters … PASS  11s
+smoke-rng        … PASS  16s
+smoke-score      … PASS  20s
+smoke-title      … PASS  12s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-arc        PASS: pop above the burst, then cascade onto the pack
+  ok   smoke-arena      PASS: the arena pilot is art — geometry, collision, the darkness owner
+  ok   smoke-boss       PASS: phases fire once each at the configured thresholds and never rev
+ FAIL  smoke-boss-moves FAIL: 1 of 18 checks failed: FORCE PUSH shoves the player
+  ok   smoke-camera     smoke-camera OK
+  ok   smoke-champion   PASS: 36 checks — the Champion is authored, placed, cleaned up, and de
+  ok   smoke-champion-placement PASS: 62 checks — the Captain is placed by authorship, consumes budget
+  ok   smoke-vanguard-screen PASS: 22 checks — VANGUARD shields close to a screen; nothing else mov
+ FAIL  smoke-vanguard-front FAIL: 1 of 30 checks failed: the opening lanes SEPARATE the pair at th
+  ok   smoke-vanguard-reinforce PASS: 26 checks — one more guaranteed shield, same budget, and the sur
+  ok   smoke-harrower   PASS: 28 checks — the Harrower moves, carves only by moving, cleans up
+  ok   smoke-arcgrenade PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+  ok   smoke-controls   PASS: the editor moves the real controls, persists, and resets
+  ok   smoke-debug      PASS: debug menu works and the HUD stays in sync
+ FAIL  smoke-deflect    FAIL: 1 of 73 checks failed: and the blade is travelling FASTEST as it
+  ok   smoke-depth      PASS: draws over the room, no tumble
+  ok   smoke-dialogue   PASS: 22 checks — they speak, they do not repeat, and a stranger stays
+  ok   smoke-duel       PASS: 20 checks — a nemesis encounter is a duel, and the bomber surviv
+  ok   smoke-encdbg     PASS: 33 checks — the harness is debug-only, real-runtime, and cannot 
+  ok   smoke-encounters PASS: 25 checks — the encounter table is well-formed, wired, and not r
+  ok   smoke-rng        PASS: 17 checks — runs are reproducible and the streams do not couple
+  ok   smoke-score      PASS: 41 checks — kills, chain multiplier and wave bonuses all score
+  ok   smoke-title      PASS: 15 checks — endless leads, and its record is the first thing you
+────────────────────────────────────────────────────────────
+20/23 passed

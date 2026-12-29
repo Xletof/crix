@@ -15,7 +15,7 @@ touches matching code; otherwise open what the task needs.
 | [`champion.md`](champion.md) | Champion doctrine, the frozen Shock Captain, Arc Grenade, hazards, rejected candidates | `ShockCaptain.js`, `Champion.js`, `Harrower.js`, `Hazard.js` |
 | [`encounters.md`](encounters.md) | wave composition, Champion placement, VANGUARD, `?encdbg` harness | `encounters.js`, `GameScene._resolveEncounter` |
 | [`environment.md`](environment.md) | the four frozen arenas, EnvLight, colour rules, pixel shape language; the opt-in Visual Identity V2 Hangar pass | `rooms.js`, `EnvLight.js`, `consoleKit.js`, `pixelArt.js`, `vpHangar.js` |
-| [`performance.md`](performance.md) | textures at true resolution, uploads, stalls, boot cost, the opt-in `?eng=` candidates | `engFlags.js`, `texRaster.js`, `floorAhead.js`, `leanBoot.js`, `gfxCache.js` |
+| [`performance.md`](performance.md) | textures at true resolution, uploads, stalls, boot cost, the engine fixes (`?eng=`) | `engFlags.js`, `texRaster.js`, `floorAhead.js`, `leanBoot.js`, `gfxCache.js` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |
 | [`design-doctrine.md`](design-doctrine.md) | deciding changes: HUMAN requirements vs interpretations, authorizing new mechanics, signature geometry; the outcome-driven method (adopted 2026-12-11) | — |
 

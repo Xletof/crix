@@ -1,0 +1,58 @@
+identity: HEAD 307edd144a4e · src b0c30cb7ec02 · external dev server pid 15330 · started 2026-12-29T10:10:54.444Z
+smoke-captain    … PASS  111s
+smoke-captain-state … PASS  106s
+smoke-captain-damage … PASS  26s
+smoke-captel     … PASS  63s
+smoke-captain-step … PASS  66s
+smoke-captain-rifle … PASS  81s
+smoke-captain-visual … PASS  26s
+smoke-captain-closeout … PASS  54s
+smoke-boost      … PASS  10s
+smoke-cluster    … PASS  13s
+smoke-endless    … PASS  36s
+smoke-flight     … FAIL  12s
+    {
+      "sinuosity": 1.624,
+      "turnedDeg": 162,
+      "peakSpeed": 3605,
+      "peakHSpeed": 1467,
+      "peakVSpeed": 3293,
+      "arrivalSpeed": 3007,
+      "arrivalFrac": 0.834
+    }
+  ],
+  "avgSinuosity": 2.26,
+  "avgTurnedDeg": 190,
+  "maxTurnedDeg": 220,
+  "avgArrivalFrac": 0.86,
+  "avgPeakSpeed": 2782,
+  "maxHSpeed": 1467,
+  "maxVSpeed": 3293,
+  "maxFlamesSeen": 8
+}
+page errors: none
+
+FAIL:
+ - horizontal peak 1467px/s is over fragMaxSpeed — the cap is not holding
+ - vertical peak 3293px/s is over fragMaxSink — the descent is spiking again
+
+smoke-hangar     … PASS  14s
+smoke-hum        … PASS  9s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-captain    PASS: 38 checks — the Shock Captain moves, fights, breaks once, and st
+  ok   smoke-captain-state PASS: 29 checks — transitions fire once, the body carries the state, n
+  ok   smoke-captain-damage PASS: 9 checks — the number the player reads is the durability actuall
+  ok   smoke-captel     PASS: 23 checks — the instrument observes, reconciles, and changes not
+  ok   smoke-captain-step PASS: 24 checks — pools authored, arithmetic unchanged, the step is ho
+  ok   smoke-captain-rifle PASS: 21 checks — one plan per commitment, drawn once, executed whole,
+  ok   smoke-captain-visual PASS: 17 checks — the damage is the model, the boundary is the radius
+  ok   smoke-captain-closeout PASS: 61 checks — hard geometry, a device with a middle, and a promise
+  ok   smoke-boost      PASS: the burn sustains through the dive and stops after
+  ok   smoke-cluster    PASS: distinct locks, flat scale, no ground phase, lines clean up
+  ok   smoke-endless    PASS: 20 checks — the climb reaches Vader, scales him, and carries on 
+ FAIL  smoke-flight      - vertical peak 3293px/s is over fragMaxSink — the descent is spiking
+  ok   smoke-hangar     PASS: the hangar is art — its geometry, its collision, the chamber and
+  ok   smoke-hum        PASS: hum carries in the phone-audible band and stops cleanly
+────────────────────────────────────────────────────────────
+13/14 passed

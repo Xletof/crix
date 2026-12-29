@@ -3015,6 +3015,9 @@ what they ran".
 - `src-mutants.mjs`: source mutants (gfx cache, recorder, Captain / Champion / grenade / captel contracts).
   Every patch must match exactly once. `expect: 'equivalent'` marks a mutant that must be ACCEPTED (it changes
   cost only, or is equivalent by stated reasoning); it is never counted as coverage.
+- **`eng` in the lab (2026-12-29).** The engine fixes are on by default, and the suites in `tests/*.mjs` run with them. The
+  lab does not: `boot()` adds `eng=off` to any link that names no `eng`, so a reference arm is still the game without
+  the fixes. `--flag=eng=on` asks for the defaults; `boot({ bare: true })` opens the link exactly as a player gets it.
 - `verify-candidate.mjs` additions:
   - `--src-mutants=a,b`;
   - `--ctx-loss=<lose>,<restore>` (WebGL context loss and restore at those ticks; refuses if the loss did not

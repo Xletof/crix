@@ -1,0 +1,11 @@
+judges required: state
+VERIFY candidate  flag eng=on @ WORKTREE vs baseline @ d70a5ee | ticks 1200
+[lab] WORKTREE → artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02 at http://localhost:4302/
+[lab] d70a5ee → artifact d70a5ee6a022 src 9918bfdbe2ff at http://localhost:4305/
+candidate build: artifact wt-b0c30cb7ec02 (dirty) src b0c30cb7ec02
+baseline build:  artifact d70a5ee6a022 src 9918bfdbe2ff
+   E cycle floors: {"installed":true,"declineReasons":{},"asked":9,"painted":9,"used":5,"missed":0,"stale":0,"failed":0,"lastError":null}
+   cycle paths (candidate arm): pause:100 hack:200:1 room:300:hangar roomNow:400:corridor restart:500:corridor pause:700 hack:800:1 room:900:hangar roomNow:1000:corridor restart:1100:corridor
+EQUIVALENT  E cycle: state = gl = | gl calls/frame 0 → 0, tex uploads/frame 1.49 → 0.24 | cache hit 85.6% (28788/33630), compiled 430, bypass 1801, pipeline fallback 0, unsettled 0, oversize 0, declined {"operand":4}, live entries 26, cached points 4193 | errs 0/0
+
+all cells EQUIVALENT
