@@ -34,8 +34,8 @@ command, fix the line.*
 - **Audit, films, numbers, phone questions:** `docs/evidence/motion-m1/README.md`. **The quality bar and how the layer
   works:** `docs/engineering/motion.md`. **Suite:** `tests/smoke-motion-m1.mjs`.
 - **Link:** the B2-R10 closure link plus `&motion=m1` (written out in the evidence README).
-- **Full suite 47/52, not green:** boss-moves, vader, pathing, readability, captain-step. All five also fail on `e94794a`
-  (reruns in the evidence README).
+- **Full suite 47/52, not green:** boss-moves, vader, pathing, readability, captain-step. None is new: each also
+  fails on `e94794a`, vader only in that code's own full run (table in the evidence README).
 - **Open:** the phone verdict; the cost on the A08 (not measured); the two default-build defects it found (register #35,
   #36).
 

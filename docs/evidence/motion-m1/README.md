@@ -69,8 +69,8 @@ its own and against `e94794a`:
 
 | suite | fails | on `e94794a` |
 |---|---|---|
-| boss-moves | FORCE PUSH costs no dash charge (unseeded, known) | known failure, passes now and then on both builds |
-| vader | the power CUTS (known); passed 1 of 2 reruns | known failure, passes now and then on both builds |
+| boss-moves | FORCE PUSH: the shove or its dash charge (unseeded fight, known); 3 of 4 reruns | 3 of 4 |
+| vader | the power CUTS (a sampling check, known); 1 of 4 reruns | 0 of 3 today; it failed in that code's own full run (`perf-tex/keep.md`) |
 | pathing | the sampler reads an efficiency over 1.0, 4 of 4 | 3 of 3 |
 | readability | thrown saber's return, 45 px; 2 of 4 | 5 of 6 with three running at once, 0 of 3 alone |
 | captain-step | a step after a Super; 2 of 4 | 1 of 3 |
