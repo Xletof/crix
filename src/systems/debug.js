@@ -611,6 +611,7 @@ export function applyVisualFlags(params) {
   setPolish(params.get('polish'));
   setFxPilot(params.get('fxPilot'));
   setMuzzleAB(params.get('muzzle'));
+  setMotion(params.get('motion'));
 }
 
 // ── P1 — COMBAT VISUAL POLISH (`?visualPilot=v2c&polish=p1`) ───────────────
@@ -693,3 +694,22 @@ export function setMuzzleAB(v) { muzzleAB = MUZZLE_AB.includes(v) ? v : null; }
 export function getMuzzleABRequested() { return muzzleAB; }
 /** The STANDARD discharge's sharp variant is live: P2-A3 live, unless `muzzle=current`. */
 export function isMuzzleSharp() { return isFxP2A3() && muzzleAB !== 'current'; }
+
+// ── M1 — MOTION & IMPACT (`?visualPilot=v2c&polish=p1&motion=m1`) ──────────
+//
+// HUMAN-AUTHORIZED OPT-IN PRESENTATION CANDIDATE (2026-12-29: "audit and
+// overhaul the visual effects and animations. More animations for enemies and
+// player"), NOT A DEFAULT. New frames and pixel effects for the hero's dash,
+// breathing, hits, melee and death and for every ordinary enemy's hits and
+// falls (`systems/m1Motion.js`). Combines with `fxPilot` and `b2…` links.
+// TIED TO P1: its poses are drawn in the V2C design and carry the P1 weapon,
+// so with anything else the parameter is ignored. PRESENTATION ONLY: a seeded
+// fight is tick-for-tick identical with and without it
+// (`tests/smoke-motion-m1.mjs`).
+const MOTIONS = ['m1'];
+let motion = null;
+export function setMotion(v) { motion = MOTIONS.includes(v) ? v : null; }
+/** The `motion` parameter as given ('m1' | null), honoured or not. */
+export function getMotionRequested() { return motion; }
+/** M1 is live: `motion=m1` AND P1 live. */
+export function isMotionM1() { return motion === 'm1' && isPolishP1(); }

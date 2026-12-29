@@ -1,0 +1,171 @@
+// M1 — TEXTURES (`&motion=m1`). Paints the protagonist's motion sheets, the blasts, the hurt edge and, from the
+// APPROVED roster frames themselves, each role's fall. Runs once, from PreloadScene, on new `m1-*` keys only.
+//
+// Nothing approved is repainted: the roster, swarm and hero sheets are only READ. The fall frames are those sheets'
+// own cells turned on the 4 px grid (m1Pixels.js), so a dead Gunner is the same Gunner.
+import { SpriteSheet } from './pixelArt.js';
+import { M1H, M1_HERO_FRAMES, heroCell } from './m1HeroPaint.js';
+import { RAMP, BLAST, blastFrame, blastSize } from './m1FxPaint.js';
+import { cells, cellAt, place, rot90, scale2x, stripOutline, outline, turn, bounds } from './m1Pixels.js';
+
+const KEYLINE = 0xff0a0706;                          // '#06070a' as 0xAABBGGRR
+const word = (h) => { const n = parseInt(h.slice(1), 16); return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
+const words = (g) => ({ w: g.w, h: g.h, c: g.c.map((v) => (typeof v === 'string' ? word(v) : v || 0)) });
+const hex = (v) => `#${((v & 255) << 16 | (v & 0xff00) | ((v >> 16) & 255)).toString(16).padStart(6, '0')}`;
+
+/** Every hero frame by name: { key, i }. Filled by `paintMotionM1`. */
+export const HERO = {};
+/** Fall sheets: texture key of a body → { key, w, h, cell, ox, oy, views } */
+export const FALLS = {};
+export const FALL_FRAMES = 6;                        // per view: two topples, lying, three stages of coming apart
+export const FALL_VIEWS = ['front', 'back', 'side', 'sideF'];
+
+/**
+ * A sheet of cell grids as one texture, frames 0..n-1, `s` texture px per cell. With the engine's `tex` token on, the
+ * cells ARE the texture's true resolution, so they are handed over as numbers; otherwise they are painted as runs.
+ */
+function sheet(scene, key, frames, s = 4, cols = 12) {
+  const w = frames[0].w, h = frames[0].h, C = Math.min(cols, frames.length), R = Math.ceil(frames.length / C), W = w * C, H = h * R;
+  const px = new Uint32Array(W * H);
+  frames.forEach((f, i) => { const X = (i % C) * w, Y = Math.floor(i / C) * h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f.c[y * w + x]; if (v) px[(Y + y) * W + X + x] = v; } });
+  const tex = scene.textures.createCanvas(key, W * s, H * s), ras = tex._raster;
+  if (tex._crixLogical && ras && !ras.n && !ras.px) { ras.px = px; ras.g = ras.g0 = s; }
+  else {
+    const c = tex.getContext();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W;) { const v = px[y * W + x]; let n = 1; while (x + n < W && px[y * W + x + n] === v) n++; if (v) { c.fillStyle = hex(v); c.fillRect(x * s, y * s, n * s, s); } x += n; }
+  }
+  tex.refresh();
+  frames.forEach((_, i) => tex.add(i, 0, (i % C) * w * s, Math.floor(i / C) * h * s, w * s, h * s));
+  return tex;
+}
+
+const cellCache = new Map();
+/** One frame of a painted sheet as cells (0xAABBGGRR), read once. `s` = texture px per cell. */
+export function readFrame(scene, key, name, s = 4) {
+  const id = `${key}/${name}`;
+  if (cellCache.has(id)) return cellCache.get(id);
+  const tex = scene.textures.get(key), fr = tex.get(name), w = Math.round(fr.cutWidth / s), h = Math.round(fr.cutHeight / s), g = cells(w, h), ras = tex._raster;
+  if (tex._crixLogical && ras?.px && !ras.n && s % ras.g === 0) {
+    const k = s / ras.g, W = tex.width / ras.g, X = fr.cutX / ras.g, Y = fr.cutY / ras.g;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g.c[y * w + x] = ras.px[(Y + y * k) * W + X + x * k];
+  } else {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingEnabled = false;
+    c.drawImage(tex.getSourceImage(), fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, w, h);
+    const d = new Uint32Array(c.getImageData(0, 0, w, h).data.buffer);
+    for (let i = 0; i < d.length; i++) g.c[i] = d[i] >>> 24 ? d[i] : 0;
+  }
+  cellCache.set(id, g);
+  return g;
+}
+
+// ── the protagonist ────────────────────────────────────────────────────────
+// One sheet per action. They go through SpriteSheet at 4 px per cell because the shield's edge light (b2Reactor.js)
+// reads the hero's frame as pixels and expects that grain.
+function paintHero(scene) {
+  const groups = {};
+  for (const f of M1_HERO_FRAMES) (groups[f.name.split('-')[0]] ||= []).push([f.name, heroCell(f)]);
+  groups.idle = idleFrames(scene);
+  for (const [k, list] of Object.entries(groups)) {
+    const key = `m1-hero-${k}`, ss = new SpriteSheet(scene, key, M1H.w, M1H.h, list.length, 4);
+    list.forEach(([name, g], i) => {
+      ss.frame(i); HERO[name] = { key, i };
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w;) { const v = g.c[y * g.w + x]; let n = 1; while (x + n < g.w && g.c[y * g.w + x + n] === v) n++; if (v) ss.rect(x, y, n, 1, typeof v === 'string' ? v : hex(v)); x += n; }
+    });
+    ss.finish();
+  }
+}
+// BREATHING, from the approved standing frames: the helmet settles, then the shoulders, then they rise in turn.
+// `sh` drops everything above the belt by a cell; `hd` moves the helmet alone.
+function idleFrames(scene) {
+  const out = [];
+  ['front', 'back', 'side'].forEach((dir, di) => {
+    const src = readFrame(scene, 'player', di * 8);
+    const pose = (sh, hd) => {
+      const o = cells(src.w, src.h), HX0 = dir === 'side' ? 7 : 6, HX1 = 17, HY = 10, isHead = (x, y) => y <= HY && x >= HX0 && x <= HX1 && !(dir === 'side' && x < 8 && y > 8);
+      const put = (test, dy, skip) => { for (let y = src.h - 1; y >= 0; y--) for (let x = 0; x < src.w; x++) { const v = src.c[y * src.w + x]; if (!v || !test(x, y) || y === skip) continue; const Y = y + dy(y); if (Y >= 0 && Y < src.h) o.c[Y * src.w + x] = v; } };
+      put((x, y) => !isHead(x, y), (y) => (sh && y < 16 ? 1 : 0), sh ? 16 : -1);
+      put(isHead, () => hd, -1);
+      return place(o, M1H.w, M1H.h, M1H.ox, M1H.oy);
+    };
+    out.push([`idle-${dir}-1`, pose(0, 1)], [`idle-${dir}-2`, pose(1, 1)], [`idle-${dir}-3`, pose(1, 0)]);
+  });
+  return out;
+}
+
+// ── the roster's falls ─────────────────────────────────────────────────────
+const dither = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const thin = (g, k) => { const o = cells(g.w, g.h, Array.from(g.c)); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (dither[y & 3][x & 3] < k * 16) o.c[y * g.w + x] = 0; return o; };
+const mirror = (g) => { const o = cells(g.w, g.h); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) o.c[y * g.w + x] = g.c[y * g.w + (g.w - 1 - x)]; return o; };
+// THE DEAD GO DARK: small green points in the dark mean enemy fire here, so lamps and optics go out with their owner
+// (and the skitter's shell loses most of its green).
+function dead(g, shell = false) {
+  const o = cells(g.w, g.h, Array.from(g.c));
+  for (let i = 0; i < o.c.length; i++) {
+    const v = o.c[i]; if (!v) continue;
+    const r = v & 255, G = (v >> 8) & 255, b = (v >> 16) & 255;
+    if (shell) { if (G > r + 24 && G > b + 24) { const l = (r * 2 + G * 3 + b) / 6; o.c[i] = (0xff000000 | (Math.round(l * 0.42 + b * 0.3) << 16) | (Math.round(l * 0.5 + G * 0.22) << 8) | Math.round(l * 0.5 + r * 0.2)) >>> 0; } }
+    else if ((G > r + 34 && G > b + 34 && G > 70) || (r > 170 && b > 170 && G < 150)) o.c[i] = 0xff241d1c;
+  }
+  return o;
+}
+// laid down head-left, the body's width foreshortened to about 3/4 for the game's raised camera
+function laid(src, F, floorY) {
+  const r = rot90(stripOutline(src, KEYLINE), 3), b = bounds(r), h = b.y1 - b.y0 + 1, H = Math.max(6, Math.round(h * 0.76)), o = cells(F, F), w = b.x1 - b.x0 + 1, X = Math.round((F - w) / 2);
+  for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { const v = cellAt(r, b.x0 + x, b.y0 + Math.floor(((y + 0.5) * h) / H)); if (v) o.c[(floorY - H + 1 + y) * F + X + x] = v; }
+  return outline(o, KEYLINE);
+}
+function fallSheet(scene, texKey, frameOf, s) {
+  const probe = readFrame(scene, texKey, frameOf.front, s), F = Math.ceil(Math.max(probe.w, probe.h) * 1.42), floorY = F - 5, frames = [];
+  for (const view of FALL_VIEWS) {
+    let src = readFrame(scene, texKey, frameOf[view === 'sideF' ? 'side' : view], s);
+    if (view === 'sideF') src = mirror(src);
+    const b = bounds(src), cx = src.w / 2, cy = b.y1, up = scale2x(scale2x(stripOutline(src, KEYLINE)));
+    frames.push(turn(src, -34, cx, cy, F, F, F / 2 + 3, floorY + 0.5, KEYLINE, up));
+    frames.push(turn(src, -64, cx, cy, F, F, F / 2 + 8, floorY - 2.5, KEYLINE, up));
+    // thrown off his feet he lands on his back, face up; struck from behind, face down
+    const L = dead(laid(view === 'side' ? readFrame(scene, texKey, frameOf.front, s) : view === 'sideF' ? readFrame(scene, texKey, frameOf.back, s) : src, F, floorY));
+    frames.push(L, thin(L, 0.3), thin(L, 0.58), thin(L, 0.82));
+  }
+  const key = `m1-fall-${texKey}`;
+  sheet(scene, key, frames, s, 12);
+  FALLS[texKey] = { key, cell: s, F, oy: floorY - (probe.h / 2 - (probe.h - 1 - bounds(probe).y1)) + 1 };
+}
+// the skitter drone goes over on its shell
+function swarmSheet(scene, texKey, s) {
+  const src = readFrame(scene, texKey, 0, s), F = 22, floorY = F - 4, up = scale2x(scale2x(stripOutline(src, KEYLINE))), frames = [];
+  const over = (q) => { const r = rot90(src, q), b = bounds(r), w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1; return place(r, F, F, Math.round((F - w) / 2) - b.x0, floorY - h + 1 - b.y0); };
+  const L = dead(over(2), true), one = [turn(src, -50, src.w / 2, src.h / 2, F, F, F / 2, floorY - 6, KEYLINE, up), over(3), L, thin(L, 0.3), thin(L, 0.58), thin(L, 0.82)];
+  for (let v = 0; v < FALL_VIEWS.length; v++) frames.push(...one);
+  const key = `m1-fall-${texKey}`;
+  sheet(scene, key, frames, s, 12);
+  FALLS[texKey] = { key, cell: s, F, oy: floorY - 5, shell: true };
+}
+
+// ── the hurt edge: ordered-dither red along one side of the screen ─────────
+function paintEdges(scene) {
+  const red = word('#b3121a'), deep = word('#6e0b12');
+  const strip = (w, h, along) => { const g = cells(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = along === 'y' ? y / h : x / w, k = Math.pow(1 - d, 1.7) * 0.95; if ((dither[y & 3][x & 3] + 0.5) / 16 < k) g.c[y * w + x] = d < 0.18 ? deep : red; } return g; };
+  sheet(scene, 'm1-edge-h', [strip(184, 26, 'y')], 4, 1);
+  sheet(scene, 'm1-edge-v', [strip(26, 308, 'x')], 4, 1);
+}
+
+const ROLES = ['ro-gun-R', 'ro-gun-E', 'ro-rif-R', 'ro-rif-E', 'ro-mrk-R', 'ro-mrk-E', 'ro-blw-R', 'ro-blw-E', 'ro-dem-R', 'ro-dem-E', 'nem-brute', 'nem-demo', 'nem-marks'];
+
+export function paintMotion(scene) {
+  if (scene.textures.exists('m1-blast-S')) return;
+  paintHero(scene);
+  for (const k of ['S', 'M', 'L']) {
+    const n = blastSize(k), frames = [];
+    for (const seed of [3, 8]) for (let f = 0; f < BLAST.frames; f++) frames.push(words(blastFrame(k, f, seed)));
+    sheet(scene, `m1-blast-${k}`, frames, 4, Math.max(1, Math.floor(2048 / (n * 4))));
+  }
+  paintEdges(scene);
+  // stock sheets: 8 frames a facing, front / back / side
+  for (const k of ROLES) if (scene.textures.exists(k) && scene.textures.get(k).has(16)) fallSheet(scene, k, { front: 0, back: 8, side: 16 }, 4);
+  if (scene.textures.exists('vp-swarm')) swarmSheet(scene, 'vp-swarm', 6);
+  // their weapons, unpowered
+  for (const k of ['gun', 'rif', 'mrk', 'blw']) for (const t of ['R', 'E']) { const key = `ro-w-${k}-${t}`; if (scene.textures.exists(key)) sheet(scene, `m1-dead-${key}`, [dead(readFrame(scene, key, '__BASE', 4))]); }
+  cellCache.clear();
+}
+export { RAMP };

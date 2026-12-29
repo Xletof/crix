@@ -86,6 +86,7 @@ import { paintPilotHero } from '../systems/vpPaint.js';
 import { paintVisualPilot } from '../systems/visualPilot.js';
 import { paintPolishP1 } from '../systems/p1Paint.js';
 import { paintFxP2A } from '../systems/p2aPaint.js';
+import { armMotion } from '../systems/m1Motion.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -503,6 +504,11 @@ export class PreloadScene extends Phaser.Scene {
     });
 
     initAudio();
+    // M1 (`…&polish=p1&motion=m1` only; a no-op otherwise): motion frames and
+    // pixel effects on NEW `m1-*` keys, and the seam onto the Game scene
+    // (systems/m1Motion.js). Last, because its fall frames are read from the
+    // sheets painted above.
+    armMotion(this);
     this.scene.start('Title');
   }
 }
