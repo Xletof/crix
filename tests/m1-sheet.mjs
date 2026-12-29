@@ -2,14 +2,14 @@
 //   node tests/m1-sheet.mjs --out=/abs/file.png [--only=dash,hurt] [--zoom=6] [--cols=5]
 //   node tests/m1-sheet.mjs --out=/abs/file.png --blast=S|M|L [--seed=1] [--zoom=6] [--cols=6]
 import { spawnSync } from 'node:child_process';
-import { M1_HERO_FRAMES, heroCell } from '../src/systems/m1HeroPaint.js';
+import { M1_HERO_FRAMES, HERO_GROUPS, heroGroup, heroCell } from '../src/systems/m1HeroPaint.js';
 import { BLAST, blastFrame } from '../src/systems/m1FxPaint.js';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const zoom = +opt('zoom', 6), cols = +opt('cols', 5), only = opt('only', ''), blast = opt('blast', '');
 const frames = blast
   ? Array.from({ length: BLAST.frames }, (_, f) => blastFrame(blast, f, +opt('seed', 1)))
-  : M1_HERO_FRAMES.filter((f) => !only || only.split(',').some((o) => f.name.startsWith(o))).map((f) => heroCell(f));
+  : (only ? only.split(',').flatMap((o) => [...M1_HERO_FRAMES, ...HERO_GROUPS.flatMap(heroGroup)].filter((f) => f.name.startsWith(o))) : M1_HERO_FRAMES).map((f) => heroCell(f));
 const W = frames[0].w + 1, H = frames[0].h + 1, rows = Math.ceil(frames.length / cols), w = W * cols * zoom, h = H * rows * zoom;
 const buf = Buffer.alloc(w * h * 3);
 for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

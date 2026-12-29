@@ -25,7 +25,6 @@ RAMPS.jet = [0xffffff, 0xd9fbff, 0x7fe8ff, 0x2f9fe0, 0x1b5fa8];
 RAMPS.char = [0x3c3432, 0x2c2726, 0x1d1a1a];
 const snap = (v) => Math.floor(v / CELL) * CELL;
 const TAU = Math.PI * 2;
-const SKID_MS = 300, SKID = [0xffffff, 0xd9fbff, 0x7fe8ff, 0x3fa4dc, 0x2a6ea6, 0x27506f, 0x2a3c4c];
 // frame times of a blast, ms: the flash and the ball are quick, the smoke hangs
 const BLAST_MS = [26, 30, 36, 44, 50, 56, 62, 70, 80, 84, 84, 80];
 
@@ -33,7 +32,7 @@ export class M1Fx {
   constructor(scene) {
     this.scene = scene;
     this.rnd = prng(0x4d31);
-    this.parts = []; this.rings = []; this.arcs = []; this.lights = []; this.blasts = []; this.pool = []; this.stains = []; this.marks = []; this.flames = []; this.skids = []; this.dots = [];
+    this.parts = []; this.rings = []; this.arcs = []; this.lights = []; this.blasts = []; this.pool = []; this.stains = []; this.marks = []; this.flames = []; this.dots = [];
     this.stainT = 0;
     this.stats = { parts: 0, peak: 0, dropped: 0, blasts: 0, rings: 0, arcs: 0, stains: 0, bakes: 0 };
     this.floor = scene.add.graphics().setDepth(DEPTH_FLOOR).setName('m1-floor');
@@ -93,25 +92,6 @@ export class M1Fx {
 
   /** One cell of `s` px, for this frame only. */
   dot(x, y, s, c) { this.dots.push(x, y, s, c); }
-  /** One tick of a line being cut into the deck: hot, then cooling behind him, then dashes. `w` in cells. */
-  skid(x0, y0, x1, y1, w = 1) { if (this.skids.length < 80) this.skids.push([x0, y0, x1, y1, w, 0]); }
-  _skids(g, dt) {
-    let k = 0;
-    for (const q of this.skids) {
-      q[5] += dt;
-      const t = q[5] / SKID_MS;
-      if (t >= 1) continue;
-      this.skids[k++] = q;
-      const [x0, y0, x1, y1] = q, n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / CELL)), w = t < 0.3 ? q[4] : 1;
-      g.fillStyle(SKID[Math.min(SKID.length - 1, Math.floor(t * SKID.length))], 1);
-      for (let i = 0; i < n; i++) {
-        const X = snap(x0 + ((x1 - x0) * i) / n), Y = snap(y0 + ((y1 - y0) * i) / n);
-        if (t > 0.55 && ((X / CELL) * 3 + (Y / CELL) * 5) % 7 < (t - 0.45) * 12) continue;
-        g.fillRect(X, Y, CELL, CELL * w);
-      }
-    }
-    this.skids.length = k;
-  }
   /** Where a boot dug in: two short dark scores, left in the deck. */
   scuff(x, y, a, len) {
     this._bake((g) => {
@@ -172,7 +152,7 @@ export class M1Fx {
   }
   /** The room changed under it: marks still waiting belong to the old floor. */
   forget() {
-    this.marks.length = this.stains.length = this.skids.length = this.parts.length = this.rings.length = this.arcs.length = this.lights.length = this.flames.length = 0;
+    this.marks.length = this.stains.length = this.parts.length = this.rings.length = this.arcs.length = this.lights.length = this.flames.length = 0;
     for (const b of this.blasts) b.img.setVisible(false);
     this.blasts.length = 0;
   }
@@ -207,7 +187,6 @@ export class M1Fx {
     this.low = isLowQuality();
     F.clear(); A.clear(); L.clear();
     this._lights(L, dt);
-    this._skids(F, dt);
     this._rings(F, dt);
     this._arcs(A, dt);
     this._parts(F, A, dt);

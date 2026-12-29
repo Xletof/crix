@@ -4,7 +4,7 @@
 // Nothing approved is repainted: the roster, swarm and hero sheets are only READ. The fall frames are those sheets'
 // own cells turned on the 4 px grid (m1Pixels.js), so a dead Gunner is the same Gunner.
 import { SpriteSheet } from './pixelArt.js';
-import { M1H, M1_HERO_FRAMES, heroCell } from './m1HeroPaint.js';
+import { M1H, M1_HERO_FRAMES, HERO_GROUPS, heroGroup, heroCell } from './m1HeroPaint.js';
 import { RAMP, BLAST, blastFrame, blastSize } from './m1FxPaint.js';
 import { cells, cellAt, place, rot90, scale2x, stripOutline, outline, turn, bounds } from './m1Pixels.js';
 
@@ -68,33 +68,30 @@ export function readFrame(scene, key, name, s = 4) {
 // reads the hero's frame as pixels and expects that grain.
 function paintHero(scene) {
   const groups = {};
-  for (const f of M1_HERO_FRAMES) (groups[f.name.split('-')[0]] ||= []).push([f.name, heroCell(f)]);
-  groups.idle = idleFrames(scene);
-  for (const [k, list] of Object.entries(groups)) {
-    const key = `m1-hero-${k}`, ss = new SpriteSheet(scene, key, M1H.w, M1H.h, list.length, 4);
-    list.forEach(([name, g], i) => {
-      ss.frame(i); HERO[name] = { key, i };
-      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w;) { const v = g.c[y * g.w + x]; let n = 1; while (x + n < g.w && g.c[y * g.w + x + n] === v) n++; if (v) ss.rect(x, y, n, 1, typeof v === 'string' ? v : hex(v)); x += n; }
-    });
-    ss.finish();
-  }
+  for (const f of M1_HERO_FRAMES) (groups[f.name.split('-')[0]] ||= []).push(f);
+  for (const [k, list] of Object.entries(groups)) heroSheet(scene, k, list);
+  for (const v of ['side', 'down', 'front', 'up', 'back']) { const d = { side: 0, down: 1, front: 2, back: 6, up: 7 }[v]; for (const k of ['run', 'dash']) warmHero(scene, `${k}-${v}-${d}`); }      // going where he looks: ready from the first step
 }
-// BREATHING, from the approved standing frames: the helmet settles, then the shoulders, then they rise in turn.
-// `sh` drops everything above the belt by a cell; `hd` moves the helmet alone.
-function idleFrames(scene) {
-  const out = [];
-  ['front', 'back', 'side'].forEach((dir, di) => {
-    const src = readFrame(scene, 'player', di * 8);
-    const pose = (sh, hd) => {
-      const o = cells(src.w, src.h), HX0 = dir === 'side' ? 7 : 6, HX1 = 17, HY = 10, isHead = (x, y) => y <= HY && x >= HX0 && x <= HX1 && !(dir === 'side' && x < 8 && y > 8);
-      const put = (test, dy, skip) => { for (let y = src.h - 1; y >= 0; y--) for (let x = 0; x < src.w; x++) { const v = src.c[y * src.w + x]; if (!v || !test(x, y) || y === skip) continue; const Y = y + dy(y); if (Y >= 0 && Y < src.h) o.c[Y * src.w + x] = v; } };
-      put((x, y) => !isHead(x, y), (y) => (sh && y < 16 ? 1 : 0), sh ? 16 : -1);
-      put(isHead, () => hd, -1);
-      return place(o, M1H.w, M1H.h, M1H.ox, M1H.oy);
-    };
-    out.push([`idle-${dir}-1`, pose(0, 1)], [`idle-${dir}-2`, pose(1, 1)], [`idle-${dir}-3`, pose(1, 0)]);
+function heroSheet(scene, id, list) {
+  const key = `m1-hero-${id}`, ss = new SpriteSheet(scene, key, M1H.w, M1H.h, list.length, 4);
+  list.forEach((f, i) => {
+    const g = heroCell(f);
+    ss.frame(i); HERO[f.name] = { key, i };
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w;) { const v = g.c[y * g.w + x]; let n = 1; while (x + n < g.w && g.c[y * g.w + x + n] === v) n++; if (v) ss.rect(x, y, n, 1, v); x += n; }
   });
-  return out;
+  ss.finish();
+}
+// Aim and travel are two directions, so there are 120 sets of eight (what he aims at x where he goes x run, shoot, dash).
+// Each is painted the first time it is wanted, about a millisecond; `warmHero` with no name paints the next one still
+// missing, so that a quiet moment pays for a busy one.
+export function warmHero(scene, id = HERO_GROUPS.find((g) => !scene.textures.exists(`m1-hero-${g}`))) {
+  if (id && !scene.textures.exists(`m1-hero-${id}`)) heroSheet(scene, id, heroGroup(id));
+  return !!id;
+}
+/** Where a frame of his is, painting its set if this is the first time he has moved that way. */
+export function heroFrame(scene, name) {
+  if (!HERO[name]) warmHero(scene, name.slice(0, name.lastIndexOf('-')));
+  return HERO[name];
 }
 
 // ── the roster's falls ─────────────────────────────────────────────────────

@@ -23,12 +23,16 @@ const en = (t, x, y) => `T.push(gs.spawnEnemyAt('${t}',${x},${y}));`;
 const kill = (i, a) => `if(T[${i}]?.alive){T[${i}].hp=1;T[${i}].damage(9999,${a});}`;
 // r: world rect (its size is the crop), n: ticks, s: [from, to, step] of the strip, pre: ticks run unseen first
 const SC = {
-  // the slide: he runs up, slides, lands, and (Stop) stands or (E, N, S, SE) runs on
+  // the step dash: he runs up, dashes, brakes, and (Stop) stands or runs on. `fire(aim)<way>`: he fires one way and dashes another
   dashE: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key('D');if(i===2)P.tryDash();` },
   dashStop: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key(i<4?'D':'');if(i===2)P.tryDash();` },
   dashS: { r: [660, 540, 860, 960], n: 40, s: [0, 36, 2], set: at(760, 620, 1.57), act: `${K} key('S');if(i===2)P.tryDash();` },
   dashN: { r: [660, 540, 860, 960], n: 40, s: [0, 36, 2], set: at(760, 890, -1.57), act: `${K} key('W');if(i===2)P.tryDash();` },
   dashSE: { r: [560, 560, 960, 920], n: 40, s: [0, 36, 2], set: at(640, 640, 0.78), act: `${K} key('SD');if(i===2)P.tryDash();` },
+  ...Object.fromEntries([['NE', 'WD', 640, 900], ['NW', 'WA', 880, 900], ['SW', 'SA', 880, 640]].map(([n, k, x, y]) => [`dash${n}`, { r: [560, 580, 960, 940], n: 40, s: [0, 36, 2], set: at(x, y), act: `${K} key('${k}');if(i===2)P.tryDash();` }])),
+  ...Object.fromEntries([['fireN-dashS', 'S', -1.571, 760, 640], ['fireS-dashN', 'W', 1.571, 760, 880], ['fireE-dashW', 'A', 0, 900, 780], ['fireN-dashE', 'D', -1.571, 640, 780], ['fireNE-dashSW', 'SA', -0.785, 880, 640], ['fireSE-dashNE', 'WD', 0.785, 640, 880], ['fireS-dashW', 'A', 1.571, 900, 780]].map(([n, k, a, x, y]) => [n, { r: [560, 560, 960, 940], n: 44, s: [0, 40, 2], set: at(x, y, a), act: `${K} key('${k}');if(i===4)P.tryDash();P.aiming=true;P.aim=${a};P.keyboardFire();if(i===43)P.aiming=false;` }])),
+  ...Object.fromEntries([['E', 'D', 0], ['SE', 'SD', 0.785], ['NE', 'WD', -0.785], ['SW', 'SA', 2.356], ['N', 'W', -1.571], ['S', 'S', 1.571]].map(([n, k, a]) => [`run${n}`, { r: [560, 560, 960, 960], n: 40, s: [4, 40, 2], set: at(760 - Math.round(Math.cos(a) * 90), 780 - Math.round(Math.sin(a) * 90), a), act: `${K} key('${k}');` }])),
+  ...Object.fromEntries([['runE-fireW', 'D', 3.1416], ['runS-fireN', 'S', -1.571], ['runE-fireN', 'D', -1.571], ['runSE-fireSE', 'SD', 0.785]].map(([n, k, a]) => [n, { r: [560, 560, 960, 960], n: 40, s: [4, 40, 2], set: at(k.includes('D') ? 660 : 760, k.includes('S') ? 680 : 780, a), act: `${K} key('${k}');P.aiming=true;P.aim=${a};P.keyboardFire();if(i===39)P.aiming=false;` }])),
   dashFire: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key('D');if(i===2)P.tryDash();P.aiming=true;P.aim=0;P.keyboardFire();if(i===43)P.aiming=false;` },
   dashChain: { r: [540, 680, 1100, 900], n: 80, s: [0, 72, 3], set: at(600, 780), act: `${K} key(i<40?'D':'A');if(i===2||i===24||i===46){P.dashCharges=3;P.tryDash();}` },
   walk: { r: [640, 700, 1020, 900], n: 60, s: [0, 60, 4], set: at(700, 810), act: `${K} key(i<44?'D':'');` },
