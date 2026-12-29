@@ -11,7 +11,7 @@
 //            it; the button reloads the page
 //   control  --control: the same art check with `eng=on` must FAIL, or this check proves nothing
 //
-// usage: node tests/lab/gpu-loss-check.mjs [--mode=gl|canvas] [--cfg=A|E] [--control]      one browser; about 40 s
+// usage: node tests/lab/gpu-loss-check.mjs [--mode=gl|canvas] [--cfg=A|E] [--x=motion=m1] [--control]      one browser; about 40 s
 import pw from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { openBuild, CFG, opt } from './lab.mjs';
 
@@ -23,7 +23,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
 const ctx = await br.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 await ctx.addInitScript(() => { let P; Object.defineProperty(window, 'Phaser', { configurable: true, get: () => P, set(v) { P = v; const st = v.Game.prototype.step; v.Game.prototype.step = function (...a) { window.__g ||= this; return st.apply(this, a); }; } }); });
 const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
-const url = `${build.url}?${[CFG[cfg].q, 'nodlg=1', 'perf=2', `eng=${control ? 'on' : 'on,keep'}`].filter(Boolean).join('&')}`;
+const url = `${build.url}?${[CFG[cfg].q, String(opt('x', '')), 'nodlg=1', 'perf=2', `eng=${control ? 'on' : 'on,keep'}`].filter(Boolean).join('&')}`;
 const wait = (ms) => p.waitForTimeout(ms), keep = () => p.evaluate(() => window.__crixPerf.report().candidates.keep);
 const title = async () => { await p.waitForFunction(() => window.__g?.scene.isActive('Title'), null, { timeout: 30000 }); await wait(1200); };
 const start = async () => { await p.evaluate(() => { const g = window.__g; g.scene.stop('Title'); g.scene.start('Game', { mode: 'endless', seed: 4242 }); }); await wait(3500); };

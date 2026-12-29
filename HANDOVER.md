@@ -15,11 +15,27 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-29 (the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-29 (M1, the motion and impact overhaul, is on `FRIX` as an opt-in candidate `&motion=m1`, awaiting the HUMAN's phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
+
+### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE, AWAITING THE HUMAN'S PHONE VERDICT
+
+- **HUMAN brief:** "I want to audit and overhaul the visual effects and animations. More animations for enemies and
+  player (dashing is simple tween now could be dash animation and better visuals) … I want a good audit and set our
+  quality level much much higher."
+- **What it is:** `&motion=m1`, live only over P1 (`visualPilot=v2c&polish=p1`). New painted animations for the hero
+  (dash, breathing, hurt, melee, somersault, death) and every ordinary enemy (breathing, flinch, shot, bite, four kinds of
+  death, spawn), new pixel explosions, blood, smoke and debris, and no more full-screen flashes for everyday events.
+- **What it is not:** a default, an approval, or a change to any frozen file. It draws over them. Vader and the Shock
+  Captain are drawn as before. The fight is identical tick for tick.
+- **Audit, films, numbers, phone questions:** `docs/evidence/motion-m1/README.md`. **The quality bar and how the layer
+  works:** `docs/engineering/motion.md`. **Suite:** `tests/smoke-motion-m1.mjs`.
+- **Link:** the B2-R10 closure link plus `&motion=m1` (written out in the evidence README).
+- **Open:** the phone verdict; the cost on the A08 (not measured); the two default-build defects it found (register #35,
+  #36).
 
 ### NEXT SESSION FOCUS — MOBILE PERFORMANCE (HUMAN, 2026-12-02)
 
@@ -2286,6 +2302,8 @@ approved behaviour needs its own human gate).
 | 32 | **The Title drew in the fallback font on every cold load.** FIXED 2026-12-29 on the HUMAN's instruction ("Fix the title font"): `main.js` asks for the three faces and waits, within the 1.5 s cap. Shipped default, no flag; frozen-file diff in `tests/scope-authorizations.json` | fixed, look on a phone not confirmed | CLOSED unless the HUMAN objects | `docs/evidence/perf-tex/README.md` (The Title font, fixed), `tests/lab/font-race.mjs` |
 | 33 | **A GPU loss erases every sprite, or leaves a white screen** (Galaxy A08, 2026-12-29; reproduced). Art is painted once into 2D canvases, which the browser blanks. **Recovery built 2026-12-29 (HUMAN: "Build GPU recovery"): opt-in `?eng=on,keep`** repaints the art, pauses the run, and offers a reload when WebGL never returns. Why the A08 loses its GPU is unknown | confirmed defect | CANDIDATE, opt-in; no phone has confirmed it; default is a HUMAN decision | `docs/evidence/perf-tex/keep.md`, `gpu-loss.md` |
 | 34 | **Audio distorts at loud moments on the Galaxy A08** (HUMAN, 2026-12-29: "it was always a problem"; flagged for a separate investigation). B2 audio is frozen | reported, not investigated | SEPARATE INVESTIGATION | this row |
+| 35 | **Dead enemies are never seen in the default game** (M1 audit, 2026-12-29). The corpse slide and fade run at depth `y - 2000`, below the floor at -10, in every arena | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; a default fix needs the HUMAN's word (frozen presentation) | `motion-m1/README.md` row 1; suite section 5 |
+| 36 | **A hit enemy faces the camera for one tick**, 140 ms after the hit, whatever way he faces (the hit handler plays the front idle, gait v2 corrects it a tick later) | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; same | `motion-m1/README.md` row 3; suite section 6 |
 
 ### Process and evidence caveats the next session needs
 

@@ -3082,3 +3082,19 @@ what they ran".
 - **`smoke-vanguard-front` and `smoke-boss-moves` judge unseeded fights.** The lane-separation check fails about 40% of
   the time on any build (19 of 48), and boss-moves passes about 1 run in 14. "Fails alone here, passes there" over a
   handful of runs proves nothing: repeat both builds at least 20 times, paired, under the same load.
+
+## The M1 motion rigs (`?visualPilot=v2c&polish=p1&motion=m1` — a candidate, opt-in, drawing only)
+
+Evidence in `docs/evidence/motion-m1/`. A = the approved flagship link (E) or P1, B = the same link plus `&motion=m1`.
+
+- `smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--old=URL]` (standalone, :5173). Sections: 0 flag, 1 textures,
+  2 same fight, 3 draw-time only, 4 hero, 5 falls, 6 hits and shots, 7 readable, 8 life, 9 not touched, 10 the previous
+  build (needs `--old`, a server of `e94794a`). Each boot has its own browser, so sections run side by side: start
+  `--only=2`, `--only=3`, `--only=4,5` … as separate processes. Sections 2 and 3 take about two minutes each at the
+  default 1200 ticks; the rest under half a minute each.
+- `--selftest` injects a random draw and an unrestored pose in B only and passes only if sections 2 and 3 catch both.
+- `shot-motion-m1.mjs --out=DIR [--only=dashE,die-*] [--slow] [--no-gif]` films both halves from one seed: a strip (A above
+  the yellow bar) and a GIF (A left).
+- `m1-sheet.mjs` prints every painted sheet on one page.
+- Traps: read a sprite at the END of a tick for what was drawn, on `preupdate` after M1's restore for what the game
+  sees. Kill a Demolisher only with the player far away. WAVE CLEAR! hands out a shield that absorbs the next test hit.
