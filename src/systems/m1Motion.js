@@ -40,6 +40,7 @@ export const M1 = {
   slam: [130, 110],
   enemyHit: { snapMs: 60, ms: 135, whiteMs: 34 },
   corpse: { ms: 5200, thinMs: 110, max: 12 },
+  shot: { drawnMs: 12, snapMs: 50, holdMs: 100, ms: 130, long: 1.6 },      // an enemy's own shot; `long` for the Marksman's rifle
   emergeMs: 230,
 };
 
@@ -498,9 +499,16 @@ class Motion {
       // body back a tick later: that tick shows the frame before it
       if (d.held < 2 && fl > 90 && fl < 260 && key.endsWith('-idle-front') && d.key && !d.key.endsWith('front') && d.last?.[0] === e.texture) { save(); d.held++; e.frame = d.last[1]; e.flipX = d.last[2]; this.stats.held = (this.stats.held || 0) + 1; }
       else { d.held = 0; d.key = key; d.last = [e.texture, e.frame, e.flipX]; }
+      // his own shot (180) or bite (120): `_fireAnimTimer` jumps up on that tick
+      const fa = e._fireAnimTimer || 0;
+      if (fa > (d.fa || 0)) { d.shotAt = c; d.bite = fa <= 130; if (e.enemyType === 'sniper') this.px.dust(e.x - Math.cos(e._aim || 0) * 14, e.y + 30, 5, 90, (e._aim || 0) + Math.PI, 0.7); }
+      d.fa = fa;
+      const sh = c - (d.shotAt ?? -1e9), shMs = M1.shot.ms * (e.enemyType === 'sniper' ? M1.shot.long : 1);
       if (fl < M1.enemyHit.ms && !e._performing) {
         if (d.flinchAt !== d.flashAt) { if (d.flashAt - (d.lastFlinch ?? -1e9) > 150) d.push = this._pushOf(e); d.lastFlinch = d.flinchAt = d.flashAt; d.push ??= this._pushOf(e); }
         save(); used = this._flinch(e, d, fl, swarm, used);
+      } else if (sh < shMs && !e._performing) {
+        save(); used = this._shot(e, d, sh / (shMs / M1.shot.ms), swarm, used);
       } else if (!swarm && !e._performing && (e._gait ? !e._gait.walking : false) && /-idle-/.test(key)) {
         const t = (c + d.seed * 1100) % 1100;
         if (t > 620) { save(); used = this._split(e, used, 0, 0, 1, 1); this.stats.breathe++; }
@@ -517,6 +525,21 @@ class Motion {
     // the head snaps away from the shot, the shoulders follow, the feet stay where the gait put them
     const heavy = e.enemyType === 'shielded' || e.enemyType === 'bomber', hx = snap ? (heavy ? 1 : 2) : 1, tx = snap ? 1 : 0, hy = sg ? 0 : sn > 0 ? 1 : -1;
     return this._split(e, used, sg * hx, sg * tx, snap ? hy : 0, snap && !sg && sn > 0 ? 1 : 0);
+  }
+  // His own shot. The gun, its kick and its muzzle flash are the roster's (rosterWeaponFx, gunnerMuzzle, bulwarkSidearm:
+  // approved, untouched); the man behind it stood like a post. The first drawn tick stays exactly theirs, so the flash
+  // sits on the muzzle it was placed on; then the shoulders ride the gun back a cell and the head follows a beat later.
+  // A bite or a swipe goes the other way: into it.
+  _shot(e, d, t, swarm, used) {
+    const a = e._aim || 0, cs = Math.cos(a), sn = Math.sin(a), S = M1.shot, snap = t < S.snapMs, held = t < S.holdMs, w = e.weaponSprite;
+    this.stats.shots = (this.stats.shots || 0) + 1;
+    e.angle = 0; e.setScale(e._baseScale || 1);
+    if (swarm) { const k = snap ? 2 : held ? 1 : 0; e._displayOriginX -= Math.round(cs * k) * 6; e._displayOriginY -= Math.round(sn * k) * 6; return used; }
+    const side = Math.abs(cs) < 0.35 ? 0 : cs > 0 ? 1 : -1;
+    if (d.bite) return held ? this._split(e, used, side * (snap ? 2 : 1), side, snap && !side ? (sn > 0 ? 1 : -1) : 0, 0) : used;
+    if (t >= S.drawnMs && held) used = this._split(e, used, snap ? 0 : -side, -side, !side && !snap ? 1 : 0, side ? 0 : 1);
+    if (w?.active && !e._weaponFx && !e._rosterFx) { const k = snap ? 8 : held ? 4 : 0; w.x -= cs * k; w.y -= sn * k; }      // the stock rifle of the legacy roster has no kick of its own
+    return used;
   }
   /** Draw a body in three bands (head, trunk, legs) offset in whole cells. The legs stay on the sprite itself. */
   _split(e, used, hx, tx, hy, ty) {

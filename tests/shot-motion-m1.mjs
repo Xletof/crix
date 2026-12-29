@@ -39,6 +39,8 @@ const SC = {
   cut: { r: [620, 660, 1000, 920], n: 80, s: [0, 72, 4], set: at(720, 810) + en('grunt', 850, 800) + en('shielded', 900, 850), act: `if(i===2){P.meleeCharge=99;P.tryMeleeCombo(0);T.forEach(e=>{e.hp=1;});}` },
   pile: { r: [500, 560, 1060, 1000], n: 400, s: [0, 400, 25], set: at(660, 810) + en('grunt', 860, 700) + en('shooter', 900, 760) + en('sniper', 940, 830) + en('shielded', 880, 900) + en('swarmling', 820, 930) + en('grunt', 960, 900), act: `if(i%12===2){const e=T.find(e=>e.alive);if(e){e.hp=1;e.damage(9999,Math.atan2(e.y-P.y,e.x-P.x));}}` },
   wave: { r: [600, 620, 1080, 960], n: 80, s: [0, 80, 5], pre: 20, set: at(640, 810) + en('grunt', 860, 800), act: `if(i===6){T[0].hp=1;T[0].damage(9999,0);gs._onWaveCleared(0);}` },
+  fire: { r: [780, 780, 980, 960], n: 62, s: [48, 62, 1], set: at(560, 810) + en('grunt', 920, 800), act: `` },
+  bite: { r: [540, 700, 740, 900], n: 60, s: [16, 60, 2], set: at(600, 810) + en('swarmling', 700, 800), act: `` },
   idle: { r: [660, 720, 860, 900], n: 90, s: [0, 84, 6], pre: 40, set: at(760, 810), act: `` },
   bomb: { r: [560, 600, 1100, 1000], n: 110, s: [30, 110, 5], set: at(760, 810) + en('bomber', 1080, 810), act: `` },
   efire: { r: [560, 560, 1160, 1000], n: 150, s: [0, 150, 8], set: at(660, 810) + en('grunt', 960, 720) + en('shooter', 980, 900) + en('sniper', 1080, 640), act: `` },

@@ -85,7 +85,7 @@
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "e974f99545604a5833fa086e11cfdff545aed0690d1a3ffd163dda1494a5d7e3"
+      "sha256": "26e8fe7868a83a7913ab13c41d03a6f5045f71faf7aac174f91a83761e57bca1"
     },
     "src/systems/m1Paint.js": {
       "new": true,

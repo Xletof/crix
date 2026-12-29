@@ -12,12 +12,14 @@
 //   4  THE HERO: each action shows its own frames; death lies down; no full-screen flash for dash, hit or finisher
 //   5  THE FALLS: per role and kind of kill a body is drawn ABOVE the floor (in A it is under it), stays, dissolves
 //   6  HITS: white for two ticks, then a flinch in his own colours; no tick of the wrong facing after 140 ms
+//      and his own shot: the shoulders ride the gun back, a bite goes forward; the approved muzzle tick is A's to the pixel
 //   7  READABLE: a blast never draws over the player, a live enemy or a round in flight
 //   8  LIFE: restarts leak no listener, object or wrapper; bodies are capped and leave with the room
 //   9  NOT TOUCHED: Vader, the Shock Captain, the Super's own pops
+//  10  THE PREVIOUS BUILD: without the flag, the same fight and the same frames as `--old=URL` (a server of `e94794a`)
 // `--selftest` injects, in B only, one Math.random draw per frame and one un-restored pose: sections 2 and 3 must FAIL.
 //
-// usage: node tests/smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--base=URL]
+// usage: node tests/smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--base=URL] [--old=URL]
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { bootPage, FIGHT_SEG } from './diag-stuck-audit.mjs';
 
@@ -36,9 +38,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 // one browser per fight: pages of one origin share a renderer thread, so two replays in one browser run no faster than one
 const launch = () => chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 
-async function boot(flags, q = Q.room, seed = 4242) {
+async function boot(flags, q = Q.room, seed = 4242, url = opt('base', 'http://localhost:5173/')) {
   const browser = await launch();
-  const p = await bootPage(browser, { base: opt('base', 'http://localhost:5173/'), flags, baseline: null, q, seed });
+  const p = await bootPage(browser, { base: url, flags, baseline: null, q, seed });
   await p.evaluate(async ({ self, b }) => {
     const gs = window.__gs;
     window.__dbg = await window.__mod(/systems\/debug\.js/);
@@ -134,8 +136,8 @@ if (on(1)) {
 }
 
 // ── 2 + 3. SAME FIGHT, DRAW-TIME ONLY ─────────────────────────────────────
-async function replay(flags, q, o = {}) {
-  const p = await boot(flags, q);
+async function replay(flags, q, o = {}, url) {
+  const p = await boot(flags, q, 4242, url);
   const r = await p.evaluate((x) => window.__trace(x), { seed: 9071, ticks: TICKS, seg: FIGHT_SEG, headless: true, low: false, die: 0, ...o });
   await p.close(); return r;
 }
@@ -276,6 +278,33 @@ if (on(6)) {
   check('no tick facing the wrong way after a hit in B; A shows one', a.some((r) => r.wrong > 0) && b.every((r) => r.wrong === 0), `A ${a.map((r) => r.wrong)} B ${b.map((r) => r.wrong)}`);
   check('the flinch is drawn (head and trunk move off the legs)', b.every((r) => r.bands >= 2) && a.every((r) => r.bands === 0), JSON.stringify(b.map((r) => r.bands)));
 }
+if (on(6)) {
+  const fire = async (flags) => {
+    const p = await stage(flags, 560, 810);
+    const r = await p.evaluate(() => {
+      const gs = window.__gs, P = gs.player, out = [];
+      window.__headless = true;
+      for (const type of ['grunt', 'shooter', 'sniper', 'shielded', 'swarmling']) {
+        window.__clear(); P.x = 560; P.y = 810; P.body.reset(560, 810); P.shieldHp = 0; P.hp = P.hpMax; window.__adv(5); window.__seed(77);
+        const e = gs.spawnEnemyAt(type, type === 'swarmling' ? 640 : 900, 800); let fa = 0, at = -1; const t = [];
+        for (let i = 0; i < 900 && (at < 0 || i < at + 14); i++) {
+          window.__adv(1); P.hp = P.hpMax; const n = e._fireAnimTimer || 0; if (at < 0 && n > fa) at = i; fa = n;
+          const w = e.weaponSprite, b = gs.children.list.filter((o) => o.name === 'm1-band' && o.visible);
+          if (at >= 0) t.push({ gun: w?.active && w.visible ? `${w.x.toFixed(2)},${w.y.toFixed(2)}` : '-', body: `${e.x.toFixed(2)},${e.y.toFixed(2)}`, off: b.length ? Math.abs(b[0].x - e.x) + Math.abs(b[0].y - e.y) : 0, dox: e.displayOriginX, doy: e.displayOriginY, sx: e.scaleX });
+        }
+        out.push({ type, at, t });
+      }
+      return out;
+    });
+    await p.close(); return r;
+  };
+  const [a, b] = await Promise.all([fire(E), fire(E + M)]);
+  check('every role fires or bites, at the same tick in A and B', a.every((r, i) => r.at >= 0 && r.at === b[i].at && r.t.every((x, k) => x.body === b[i].t[k].body)), a.map((r) => `${r.type}@${r.at}`).join(' '));
+  check("the muzzle's own tick is A's: the gun is where the approved flash was placed", a.every((r, i) => r.type === 'swarmling' || r.t[0].gun === b[i].t[0].gun));
+  check('then the shoulders ride the shot (four gun roles) and are back within 14 ticks', b.filter((r) => r.type !== 'swarmling').every((r) => r.t.slice(1, 9).some((x) => x.off >= 4) && r.t[13].off < 4) && a.every((r) => r.t.every((x) => x.off === 0)), JSON.stringify(b.map((r) => r.t.map((x) => Math.round(x.off)).join(''))));
+  const S = b.find((r) => r.type === 'swarmling'), S0 = a.find((r) => r.type === 'swarmling'), mv = (r) => r.t.filter((x) => x.dox !== r.t[13].dox || x.doy !== r.t[13].doy).length;
+  check('a swarmling lunges into its bite', mv(S) >= 3 && mv(S0) === 0, `B ${mv(S)} ticks, A ${mv(S0)}`);
+}
 
 // ── 7. READABLE ───────────────────────────────────────────────────────────
 if (on(7)) {
@@ -366,6 +395,17 @@ if (on(9)) {
   check('the Shock Captain, standing, hit and dying: every frame as in A', a.captain === b.captain && a.capDead && b.capDead);
   check('Vader, entering, moving and hit: every frame as in A', a.vader === b.vader && a.vader.length > 1000);
   check("the Super's pops are still the approved ones", a.pops.every(Boolean) && b.pops.every(Boolean), JSON.stringify(b.pops));
+}
+
+// ── 10. THE PREVIOUS BUILD ────────────────────────────────────────────────
+if (on(10) && opt('old', '')) {
+  console.log('\n== 10. the previous build');
+  const n = Math.min(TICKS, 600);
+  for (const [label, flags, q] of [['R1, no flags, SWARM TIDE', '', Q.swarm], ['E, CROSSFIRE', E, Q.cross], ['motion=m1 without its base (ignored), CROSSFIRE', 'motion=m1', Q.cross]]) {
+    const [a, b] = await Promise.all([replay(flags, q, { ticks: n, headless: false }, opt('old')), replay(flags, q, { ticks: n, headless: false })]);
+    const d = firstDiff(a.state, b.state), l = firstDiff(a.looks, b.looks);
+    check(`${label}: ${n} rendered ticks, state, draws and every sprite's look as in the previous build`, d < 0 && l < 0 && a.hurts > 0, `state ${d}, looks ${l}, ${a.draws} draws, ${a.hurts} hits`);
+  }
 }
 
 const bad = results.filter((r) => !r.ok);
