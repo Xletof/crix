@@ -26,7 +26,7 @@ import { bootPage, FIGHT_SEG } from './diag-stuck-audit.mjs';
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const SELF = process.argv.includes('--selftest');
 const TICKS = +opt('ticks', '1200');
-const ONLY = opt('only', '') ? new Set(opt('only').split(',').map(Number)) : null;
+const ONLY = opt('only', '') ? new Set(opt('only').split(',').map(Number)) : SELF ? new Set([2, 3]) : null;   // the faults go into live M1 pages only
 const on = (n) => !ONLY || ONLY.has(n);
 const P1 = 'visualPilot=v2c&polish=p1';
 const E = `${P1}&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1`;
