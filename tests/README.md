@@ -3089,13 +3089,13 @@ Evidence in `docs/evidence/motion-m1/`. A = the approved flagship link (E) or P1
 
 - `smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--old=URL]` (standalone, :5173). Sections: 0 flag, 1 textures,
   2 same fight, 3 draw-time only, 4 hero, 5 falls, 6 hits and shots, 7 readable, 8 life, 9 not touched, 10 the previous
-  build (needs `--old`, a server of an older build, e.g. from a git worktree), 11 the slide's sound. Each boot has its own browser, so sections run side by side: start
+  build (needs `--old`, a server of an older build, e.g. from a git worktree), 11 the step's sound, 12 one game speed (the frame clock, fed by hand). Each boot has its own browser, so sections run side by side: start
   `--only=2`, `--only=3`, `--only=4,5` … as separate processes. Sections 2 and 3 take about two minutes each at the
   default 1200 ticks; the rest under half a minute each.
 - `--selftest` injects a random draw and an unrestored pose in B only and passes only if sections 2 and 3 catch both.
 - `shot-motion-m1.mjs --out=DIR [--only=dashE,die-*] [--slow] [--no-gif]` films both halves from one seed: a strip (A above
   the yellow bar) and a GIF (A left). `--a=motion=m1 --basea=URL` films an older build's M1 as A.
-- `m1-sheet.mjs` prints every painted sheet on one page.
+- `m1-sheet.mjs [--only=run-side-0,dash-back-2]` prints the painted sheets on one page (`<action>-<view>-<way>`).
 - Traps: read a sprite at the END of a tick for what was drawn, on `preupdate` after M1's restore for what the game
   sees. Kill a Demolisher only with the player far away. `bootPage` turns god mode on, so a hit or a
   death needs it off for that call (`__hurt`). Offline audio renders differ in the last bit: compare with a tolerance. WAVE CLEAR! hands out a shield that absorbs the next test hit.

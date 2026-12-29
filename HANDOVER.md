@@ -15,37 +15,41 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-29 (M1.1: the HUMAN played M1, "almost everything is perfect", rejected its flying dash and asked for a slide; the slide and a second audit are on `FRIX` as `&motion=m1`, awaiting the phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-29 (M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE; ROUND 1 PLAYED, ROUND 2 (THE SLIDE) AWAITING A VERDICT
+### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE; ROUNDS 1 AND 2 PLAYED, ROUND 3 (THE STEP DASH) AWAITING A VERDICT
 
 - **HUMAN brief:** "I want to audit and overhaul the visual effects and animations. More animations for enemies and
   player (dashing is simple tween now could be dash animation and better visuals) … I want a good audit and set our
   quality level much much higher."
-- **HUMAN verdict on round 1:** "Almost everything is perfect its very good." **REJECTED: the flying dash** ("relative to the
-  speed … I think a sliding dash that is swift and clean and crisp and strong landing but smooth would be better"). Also
-  asked: audit the rest again for edge improvements. Not an approval or a freeze of the rest; no default changed.
-- **Round 2 (M1.1), awaiting the phone:** the dash is a slide in five painted views with one hard landing on the tick he
-  stops, and a quiet scrape and thump of its own (`&m1snd=0` off). Dash speed, distance and timing are unchanged. The
-  second audit's 13 fixes (the held gun, the blade's timing, falls up and down the screen, bodies under warnings, …) are
-  listed in the evidence README, section 1b.
+- **HUMAN verdicts:** round 1 "Almost everything is perfect its very good", **REJECTED: the flying dash**. Round 2 "The
+  animations you did are very good", **REJECTED: the slide** ("I wanted a STEP DASH like we have on that enemy"). Not an
+  approval or a freeze of the rest; no default changed.
+- **Asked for round 3:** the step dash with XLR8's (Ben 10) way of starting and stopping, not his speed; not stretched, "like a unit
+  dashing"; diagonal animations; a side walk whose feet do not face away from each other; and, "MOST IMPORTANT", a dash that
+  looks right while firing in any other direction.
+- **Round 3 (M1.2), awaiting the phone:** helmet, trunk and gun face the aim; legs, lean and cape follow the travel, for all 64
+  pairs, running, shooting and dashing. The dash bursts off the line, runs and skids to a halt; its speed, distance and timing
+  are the game's. A burst and a thump of its own (`&m1snd=0` off).
+- **The slow-then-fast start the HUMAN saw** is fixed on this link only (`src/systems/m1Clock.js`); the default game still has it
+  (register #38).
 - **What it is:** `&motion=m1`, live only over P1 (`visualPilot=v2c&polish=p1`). New painted animations for the hero
-  (dash, breathing, hurt, melee, somersault, death) and every ordinary enemy (breathing, flinch, shot, bite, four kinds of
+  (run, dash, breathing, hurt, melee, somersault, death) and every ordinary enemy (breathing, flinch, shot, bite, four kinds of
   death, spawn), new pixel explosions, blood, smoke and debris, and no more full-screen flashes for everyday events.
 - **What it is not:** a default, an approval, or a change to any frozen file. It draws over them. Vader and the Shock
   Captain are drawn as before. The fight is identical tick for tick.
 - **Audit, films, numbers, phone questions:** `docs/evidence/motion-m1/README.md`. **The quality bar and how the layer
   works:** `docs/engineering/motion.md`. **Suite:** `tests/smoke-motion-m1.mjs`.
 - **Link:** the B2-R10 closure link plus `&motion=m1` (written out in the evidence README).
-- **Full suite for round 2: 48/55, not green:** boss-moves, flight, pathing, deflect, captain-closeout, fx-p2a3 (section 7),
-  b2r10 (the authorized `b2td` diff). None is new: each also fails on the previous live build `d20fd12` (table in the
-  evidence README). The M1 suite passes in full.
-- **Open:** the phone verdict on the slide and its sound; the cost on the A08 (not measured); the two default-build defects it found (register #35,
-  #36).
+- **Full suite for round 3: 50/55, not green:** vader (one sampling check), flight, pathing, fx-p2a3 (section 7), b2r10 (the
+  authorized `b2td` diff). None is new: vader, flight and pathing also fail on the previous live build `2af1b01` in reruns side by
+  side; the other two failed the same way in round 2 (table in the evidence README). The M1 suite: 89/89 checks.
+- **Open:** the phone verdict on the step dash, the run and the sound; the cost on the A08 (not measured); the four default-build
+  defects this work found (register #35, #36, #38, #39).
 
 ### NEXT SESSION FOCUS — MOBILE PERFORMANCE (HUMAN, 2026-12-02)
 
@@ -2315,6 +2319,8 @@ approved behaviour needs its own human gate).
 | 35 | **Dead enemies are never seen in the default game** (M1 audit, 2026-12-29). The corpse slide and fade run at depth `y - 2000`, below the floor at -10, in every arena | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; a default fix needs the HUMAN's word (frozen presentation) | `motion-m1/README.md` row 1; suite section 5 |
 | 36 | **A hit enemy faces the camera for one tick**, 140 ms after the hit, whatever way he faces (the hit handler plays the front idle, gait v2 corrects it a tick later) | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; same | `motion-m1/README.md` row 3; suite section 6 |
 | 37 | **A seeded SWARM TIDE fight (production baseline, sector 3) stops repeating itself at tick 1280**, about 21 s in: two runs of the same link and seed part there (found 2026-12-29) | confirmed on `d20fd12` and on M1.1, M1 off; cause unknown | OPEN; seeded comparisons past tick 1280 of that fight prove nothing until it is found | `smoke-fx-p2a3.mjs --only=7`; `motion-m1/README.md` §3 |
+| 38 | **The game starts in slow motion on a phone below 60 fps, then speeds up** (HUMAN, 2026-12-29: "started slow motion at first second and then … the whole game was faster"). Phaser's `TimeStep.smoothDelta` caps each frame at 16.67 ms for 120 frames after boot and after every return to the page | confirmed defect, shipped: 0.19 to 0.48 of real speed for 5.5 s on a throttled browser, 0.5 at a steady 30 fps | FIXED ONLY BEHIND `&motion=m1` (`m1Clock.js`); a default fix needs the HUMAN's word | `motion-m1/README.md` §1c; suite section 12 |
+| 39 | **The "slow motion" beats make bodies faster, not slower.** `GameScene._slowMo` sets `physics.world.timeScale` to 0.2 to 0.7, but Arcade multiplies its STEP by it: a smaller value runs more steps per frame. At 0.3 bodies move about 3 times their normal distance per frame while timers crawl. Seven callers: stealth kill, slam finisher, the Super, a boss hit of 400 or more, a multikill of 3 or more, the player's death, room clear | confirmed defect, shipped (measured 19 px a frame against 6.3) | OPEN, not touched: `GameScene.js` is frozen and the fight's feel was approved with it; a HUMAN decision | this row |
 
 ### Process and evidence caveats the next session needs
 
