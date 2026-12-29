@@ -30,6 +30,8 @@ export const texStats = {
   installed: false, declineReasons: {}, logical: 0, demoted: 0, demotedBy: {}, ops: 0, snapshots: 0,
   fullTexels: 0, uploadedTexels: 0, deferred: 0, uploads: 0, dropped: 0,
 };
+// `keep` (systems/gpuRecovery.js) listens here: a texture with a real canvas was painted; its pixels are already at hand.
+export const texHooks = { painted: null, given: null };
 let installed = false;
 
 const gcd = (a, b) => { while (b) { const t = a % b; a = b; b = t; } return a; };
@@ -180,6 +182,7 @@ export function installTexRaster(game) {
   }
   const L = LogicalTexture.prototype = Object.create(T.CanvasTexture.prototype);
   L.constructor = LogicalTexture;
+  L._crixLogical = true;
   const newCanvas = (t) => CanvasPool.create(t, t.width, t.height, Phaser.CANVAS, true);
   const paint = (t, ctx) => { const px = t._raster.full(); ctx.putImageData(new ImageData(new Uint8ClampedArray(px.buffer), t.width, t.height), 0, 0); };
   L._demote = function (why) {
@@ -191,6 +194,7 @@ export function installTexRaster(game) {
     if (!this._snap && !blankSoFar) paint(this, ctx);
     ctx.imageSmoothingEnabled = this._facade._smooth; ctx.fillStyle = this._facade._style;
     this._snap = null; this._raster = null;
+    texHooks.painted?.(this);
     return ctx;
   };
   // the full-size image, for readers (getSourceImage, the Canvas renderer). A later write demotes onto this same canvas,
@@ -202,12 +206,24 @@ export function installTexRaster(game) {
   };
   L._upload = function () {
     const s = this._source;
+    if (this._ctx) texHooks.painted?.(this);
     if (!gl) { if (this._snap && this._raster.n) this._demote('refresh after a read'); return; }
     if (this._ctx) { s._gl = renderer.canvasToTexture(this._canvas, s._gl, false, s.flipY); return; }
     const px = this._raster.settle(), g = this._raster.g, w = this.width / g, h = this.height / g, u8 = new Uint8Array(px.buffer);
     texStats.fullTexels += this.width * this.height; texStats.uploadedTexels += w * h;
     if (!s._gl) s._gl = renderer.createTexture2D(0, gl.NEAREST, gl.NEAREST, wrapOf(s), wrapOf(s), gl.RGBA, u8, w, h, true, false, false);
     else s._gl.update(u8, w, h, false, wrapOf(s), wrapOf(s), s._gl.minFilter, s._gl.magFilter, gl.RGBA);
+  };
+  // `keep`: the browser blanked this texture's canvas. Paint it again from the numbers, or from the copy it was given.
+  L._restore = function (copy) {
+    if (this._ctx) {
+      if (!copy) return null;
+      this._ctx.imageSmoothingEnabled = this._facade._smooth; this._ctx.putImageData(copy, 0, 0);
+      if (gl) this._source._gl = renderer.canvasToTexture(this._canvas, this._source._gl, false, this._source.flipY);
+      return 'copies';
+    }
+    if (this._snap) paint(this, this._snap.getContext('2d'));
+    return 'numbers';
   };
   L.refresh = function () { this._upload(); return this; };
   L.getContext = function () { return this._ctx || this._facade; };

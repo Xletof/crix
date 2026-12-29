@@ -51,6 +51,7 @@ import { gfxCacheStats } from './gfxCache.js';
 import { texStats } from './texRaster.js';
 import { leanBootStats } from './leanBoot.js';
 import { floorStats } from './floorAhead.js';
+import { recoveryStats } from './gpuRecovery.js';
 import { installGpuLog, gpuLog } from './gpuLog.js';
 
 const BIN_MS = 0.25, MAX_MS = 250, NB = Math.ceil(MAX_MS / BIN_MS) + 1;   // 0.25 ms bins to 250 ms, then overflow
@@ -319,7 +320,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
       heapMB: { available: heapNow !== null, precision: heapNow !== null ? 'coarse (browser-bucketed)' : null, start: S.heap.startMB, peak: S.heap.peakMB, now: heapNow },
       recorder: { hookMs: r1(S.own.hookMs), overlayMs: r1(S.own.overlayMs), perRecordUs: S.own.records ? r1(S.own.hookMs * 1000 / S.own.records) : null, maxRecordUs: r1(S.own.maxRecordMs * 1000) },
       gfxCache: gfx,
-      candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats } },
+      candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats }, keep: { ...recoveryStats } },
       gpuLog: gpuLog(),
       definitions: DEFINITIONS,
     };
@@ -377,7 +378,7 @@ export const DEFINITIONS = {
   recorder: 'The recorder\'s own main-thread time: hookMs in its step hooks (perRecordUs on average, maxRecordUs at most per record), overlayMs in the ?perf=1 overlay timer.',
   gfxCache: 'Graphics geometry cache (?eng=gfx): requested (it is in force), installed (it is running; false with declineReasons when it refused, e.g. Canvas or another Phaser), live entries and cached points, and its counters since page load and since this session began.',
   renderer: "meta.renderer: 'webgl', or 'canvas' when the browser gave the game no WebGL (then draws, uploads and gfxCache read zero because there is nothing to count).",
-  candidates: 'Counters since page load of the engine fixes tex (textures at true resolution), nofx (unused effect pipelines not built) and floor (next floor painted in a worker): installed, why not (declineReasons), and what each did.',
+  candidates: 'Counters since page load of the engine fixes tex (textures at true resolution), nofx (unused effect pipelines not built), floor (next floor painted in a worker) and the opt-in keep (recovery from a GPU loss): installed, why not (declineReasons), and what each did.',
   gpuLog: 'The last 40 page loads and GPU events on this device, across reloads: the renderer each load got, and every loss and recovery of the graphics context, s seconds after that load, with the run count and room. Kept in localStorage because a run that ends in a white screen cannot be exported.',
   eng: 'meta.eng: every eng parameter as given (only the first is read), byDefault (there was none, so all the engine fixes are on), the tokens in force, and requested tokens that switched nothing on. A session with active [] ran without the fixes (?eng=off), whatever its link says. Builds before 2026-12-29 had them off by default.',
 };

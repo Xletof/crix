@@ -9,6 +9,7 @@ import { b0Store } from '../systems/b0Report.js';
 import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
 import { setEng, isEng } from '../systems/engFlags.js';
+import { installGpuRecovery } from '../systems/gpuRecovery.js';
 import { installGfxCache } from '../systems/gfxCache.js';
 import { installTexRaster } from '../systems/texRaster.js';
 import '../systems/leanBoot.js';   // `nofx` acts before the game is constructed
@@ -101,6 +102,8 @@ export class BootScene extends Phaser.Scene {
     if (isEng('gfx')) installGfxCache(this.game);
     // `tex`: pixel art rasterised and uploaded at its true resolution (systems/texRaster.js). Before Preload paints.
     if (isEng('tex')) installTexRaster(this.game);
+    // `keep`: recovery from a GPU loss (systems/gpuRecovery.js). Opt-in; after `tex`, before anything is painted.
+    if (isEng('keep')) installGpuRecovery(this.game);
     // `floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
     if (isEng('floor')) installFloorAhead(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing

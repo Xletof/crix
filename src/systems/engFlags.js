@@ -28,11 +28,13 @@
 //   nofx     — Phaser's PreFX / PostFX pipelines, which nothing here uses, are not built at boot (systems/leanBoot.js).
 //   floor    — the next room's floor is painted ahead of time in a Web Worker by the same painters
 //              (systems/floorAhead.js); loadRoom paints as shipped whenever one is not ready.
+//   keep     — recovery from a GPU loss (systems/gpuRecovery.js): art is repainted, a run is paused, and a notice shows
+//              while WebGL is away. OPT-IN, not in DEFAULT; needs `tex`. The link is `?eng=on,keep`.
 //
 // PACKAGES name a FIXED set of tokens, so a link's meaning never changes when later candidates arrive:
 //   efi2     — lc31 + hudtext + gfx
 // Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`, `?eng=efi2,b2td`). Unknown tokens are ignored.
-const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor']);
+const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor', 'keep']);
 const PACKAGES = { efi2: ['lc31', 'hudtext', 'gfx'] };
 export const DEFAULT = ['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor'];
 let eng = new Set();

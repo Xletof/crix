@@ -13,5 +13,7 @@ export function installGpuLog(game, { build, state }) {
   const where = () => { try { return state(); } catch (_) { return null; } };
   add('load', { renderer: game.renderer?.gl ? 'webgl' : 'canvas', build, eng: new URLSearchParams(globalThis.location?.search || '').get('eng') ?? 'default' });
   for (const t of ['webglcontextlost', 'webglcontextrestored', 'contextlost', 'contextrestored']) game.canvas?.addEventListener(t, () => add(t, where()));
+  // `keep` (systems/gpuRecovery.js) reports what it did
+  for (const t of ['crixrecovered', 'crixgaveup']) game.canvas?.addEventListener(t, (e) => add(t, { ...where(), ...e.detail }));
 }
 export const gpuLog = () => log;

@@ -23,6 +23,7 @@ import { perimeterOpenings } from '../data/mapUtils.js';
 import { ENDLESS } from '../config.js';
 import { getVisualPilot, isVisualPilotV2 } from './debug.js';
 import { hangarPilotTex } from './vpHangar.js';
+import { texHooks } from './texRaster.js';
 
 export const floorStats = { installed: false, declineReasons: {}, asked: 0, painted: 0, used: 0, missed: 0, stale: 0, failed: 0, lastError: null };
 const PRE = 'backdrop-';
@@ -121,7 +122,8 @@ export function installFloorAhead(game) {
     if (webgl) textures.addUint8Array(key, new Uint8Array(f.px), f.w, f.h);
     else {
       const t = textures.createCanvas(key, f.w, f.h);
-      t.getContext().putImageData(new ImageData(new Uint8ClampedArray(f.px), f.w, f.h), 0, 0); t.refresh();
+      const img = new ImageData(new Uint8ClampedArray(f.px), f.w, f.h);
+      t.getContext().putImageData(img, 0, 0); t.refresh(); texHooks.given?.(t, img);
     }
     floorStats.used++;
     return true;
@@ -139,6 +141,8 @@ export function installFloorAhead(game) {
   globalThis.__crixFloor = {
     stats: floorStats, ready: () => [...ready.keys()],
     idle: () => new Promise((res) => { if (pending.size) idlers.push(res); else res(); }),
+    // `keep`: the GPU was lost; a floor being painted right now may have lost a layer, so it is not used
+    distrust: () => { for (const r of pending.values()) if (!r.done) r.room = null; },
     paint: (spec, draws) => new Promise((res) => { ask(spec, { draws, done: res }); }),
   };
   installed = floorStats.installed = true;

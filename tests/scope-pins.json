@@ -9,8 +9,8 @@
       "minus": 3
     },
     "src/scenes/BootScene.js": {
-      "sha256": "47f1e91d38cb2147f4c245e1768da879d3ba0018a063d75e687927566c623289",
-      "plus": 17,
+      "sha256": "de0e0fdcd42f1a87ed484467c74415c61da166c2ef74e8fc206b6f3cbc48a981",
+      "plus": 20,
       "minus": 0
     },
     "src/scenes/GameScene.js": {
@@ -30,11 +30,11 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "967d07a15b9a62de058255047456c02b3bbc451b7815540f97f2febd3c18a4c0"
+      "sha256": "537922dfb2f9fbc6cbee29c284d4bba3898b0e7bbbfcc22bc34604d18bca26e8"
     },
     "src/systems/floorAhead.js": {
       "new": true,
-      "sha256": "c4e7ace99b094cf6fb0e9f2ca4981cce9693fc3f4aee667a05f3e87cfee0decb"
+      "sha256": "58aeb1df17abec179f04cf7d56ecc9d1b9394e5c3e7199e332f13e7a66a63b82"
     },
     "src/systems/floorWorker.js": {
       "new": true,
@@ -46,7 +46,11 @@
     },
     "src/systems/gpuLog.js": {
       "new": true,
-      "sha256": "32ee303fc627305dc9209b06e7aca69c7e89292e96f329606631f61977e0d22a"
+      "sha256": "72cfd5bafa1da32d9c1f23b170beaf335137a6db6cf2ef47bb8ce5cf915b2c90"
+    },
+    "src/systems/gpuRecovery.js": {
+      "new": true,
+      "sha256": "b8ed871b0827c67ab49bc46edb28ea3bca49519d5b0e38f7721cced8f1f29d20"
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",
@@ -63,11 +67,11 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "81a4b4c0d7aa0f9b0808ec593590c3bc143e45dd8650d283853f1154bc4cbc81"
+      "sha256": "ed1ab2843d2bff6a35eba71b61899b78824194a29351dc16f11c365d3962e83b"
     },
     "src/systems/texRaster.js": {
       "new": true,
-      "sha256": "ebd6303a24386cd3d9df9260dc7d44b3673f70216d6b80218008ebc08dfd0fbc"
+      "sha256": "faa3be56280e17b6229758d834e5e1d84eab3bdb86885096b7eca6b695c6dba5"
     }
   }
 }
