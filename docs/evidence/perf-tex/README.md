@@ -164,11 +164,35 @@ If something looks wrong on the candidate, replace the last three tokens with on
 
 ## Found and left alone
 
-- **The Title draws in the wrong font on every cold load.** `main.js` waits for `document.fonts.ready`, but nothing has
-  asked for Orbitron or Rajdhani yet, so the wait ends at once and all 31 Title texts are drawn in the fallback font
-  (`title-font-cold-vs-return.png`: cold load left, back on the Title right; `tests/lab/font-race.mjs`). Shipped
-  behaviour, not caused by this work. Fixing it changes how the Title looks, so it is the HUMAN's decision.
 - The first run start is now mostly cold JavaScript spread over many small painters, half of it in the frozen B2 files.
+
+## The Title font, fixed (2026-12-29)
+
+**HUMAN: "Fix the title font".** Shipped for everyone, no flag. Look on a phone: not confirmed yet.
+
+- **Cause:** `main.js` waited for `document.fonts.ready`, but nothing had asked for Orbitron or Rajdhani, so the wait ended
+  at once and all 31 Title texts were drawn in the fallback font (`title-font-cold-vs-return.png`).
+- **Fix:** `main.js` asks for the three faces and waits for them, inside the existing 1.5 s cap. The frozen file's exact
+  diff is recorded in `tests/scope-authorizations.json`.
+- **Result** (container, `tests/lab/font-race.mjs`): 31 of 31 texts in the fallback before, 0 of 31 after, with the font
+  files held back 0, 150 and 400 ms. Held back 3 s, the game starts at the cap, about 1.75 s, in the fallback font.
+  In WebKitGTK (Safari's engine family) 70 of 70 text draws before, 0 of 70 after.
+- **Look:** a cold load now equals coming back to the Title (`title-font-fixed.png`: before cold / before return / after
+  cold / after return / after cold on the handset link). The tagline touches the logo's lower edge, as it always has
+  after a return.
+- **Cost:** the first visit waits for 42 KB of fonts before the game starts. With cached fonts the wait is a few ms.
+- **Tried and dropped:** asking from `index.html`, in parallel with the game's code. A font requested before the `load`
+  event delays that event, so a stalled font held the boot for the full 3 s, past the cap.
+- **Gameplay:** state, GL stream and pixels identical to `941152a` on A fire and E restart; E super with all five tokens
+  identical to E super without them.
+
+- **Full suite: 47 of 52, NOT green** (`raw/title-font/`). `boss-moves`, `champion`, `pathing`, `vader` are the known
+  failures. `readability` failed one check ("comes back to his hand even after he moves"); in repeats that check failed
+  once on this build and once on `941152a`, and passed otherwise, so it is flaky on both. With four browsers at once
+  the suite also crashes on both builds.
+- **Phase suites:** `b2r10` 56/57 (the older audio-file check). `visual-pilot` and `polish-p1` compared `main.js` on the
+  live tree with an old build, so the authorized edit failed them. They now measure their own closed range, like the other
+  phase suites, and check everything since then with the scope ledger. The other phase suites were not re-run.
 
 ## Reproduce
 

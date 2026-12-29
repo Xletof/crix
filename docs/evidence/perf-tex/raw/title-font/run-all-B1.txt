@@ -1,0 +1,33 @@
+identity: HEAD 9b65100f50d2 · src 9918bfdbe2ff · external dev server pid 32425 · started 2026-12-29T06:26:46.189Z
+smoke-captain    … PASS  249s
+smoke-captain-state … PASS  206s
+smoke-captain-damage … PASS  56s
+smoke-captel     … PASS  133s
+smoke-captain-step … PASS  122s
+smoke-captain-rifle … PASS  125s
+smoke-captain-visual … PASS  53s
+smoke-captain-closeout … PASS  107s
+smoke-boost      … PASS  10s
+smoke-cluster    … PASS  12s
+smoke-endless    … PASS  46s
+smoke-flight     … PASS  12s
+smoke-hangar     … PASS  14s
+smoke-hum        … PASS  9s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-captain    PASS: 38 checks — the Shock Captain moves, fights, breaks once, and st
+  ok   smoke-captain-state PASS: 29 checks — transitions fire once, the body carries the state, n
+  ok   smoke-captain-damage PASS: 9 checks — the number the player reads is the durability actuall
+  ok   smoke-captel     PASS: 23 checks — the instrument observes, reconciles, and changes not
+  ok   smoke-captain-step PASS: 24 checks — pools authored, arithmetic unchanged, the step is ho
+  ok   smoke-captain-rifle PASS: 21 checks — one plan per commitment, drawn once, executed whole,
+  ok   smoke-captain-visual PASS: 17 checks — the damage is the model, the boundary is the radius
+  ok   smoke-captain-closeout PASS: 61 checks — hard geometry, a device with a middle, and a promise
+  ok   smoke-boost      PASS: the burn sustains through the dive and stops after
+  ok   smoke-cluster    PASS: distinct locks, flat scale, no ground phase, lines clean up
+  ok   smoke-endless    PASS: 20 checks — the climb reaches Vader, scales him, and carries on 
+  ok   smoke-flight     PASS: curved attack run, arrives under power, exhaust lit
+  ok   smoke-hangar     PASS: the hangar is art — its geometry, its collision, the chamber and
+  ok   smoke-hum        PASS: hum carries in the phone-audible band and stops cleanly
+────────────────────────────────────────────────────────────
+14/14 passed

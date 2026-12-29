@@ -46,6 +46,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { execSync } from 'node:child_process';
 import { CHROME, bootPage, FIGHT_SEG } from './diag-stuck-audit.mjs';
 import { enemyJsGuard } from './enemy-frozen.mjs';
+import { SCOPE_END, openPhaseScope } from './scope-ledger.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const SELF = process.argv.includes('--selftest');
@@ -321,8 +322,12 @@ console.log('\n== 5. frozen files');
     'src/systems/CameraDirector.js', 'src/systems/EnvLight.js', 'src/systems/bulwarkStuck.js', 'src/systems/bulwarkAngle.js',
     'src/systems/marksmanStuck.js', 'src/systems/marksmanAngle.js', 'src/systems/firingSpot.js', 'src/systems/NavGrid.js', 'src/main.js'];
   let diff = '';
-  try { diff = execSync(`git diff --stat ${BASE_REV} -- ${paths.join(' ')}`, { encoding: 'utf8' }).trim(); } catch (e) { diff = `git failed: ${e.message}`; }
+  try { diff = execSync(`git diff --stat ${BASE_REV} ${SCOPE_END} -- ${paths.join(' ')}`, { encoding: 'utf8' }).trim(); } catch (e) { diff = `git failed: ${e.message}`; }
   check(`no change against ${BASE_REV} in entities, config, data, pixelArt, rosterPaint, camera, light, AI seams, nav`, diff === '', diff);
+  // SCOPE LEDGER (tests/scope-ledger.mjs): the claim above is this phase's own range, closed at SCOPE_END. Everything
+  // after it, on the live tree, must be pinned byte for byte, and a frozen file may carry only its authorized diff.
+  const open = openPhaseScope();
+  check('since SCOPE_END: every src change is pinned, frozen files carry only their authorized diff (scope ledger)', open.ok, open.detail);
   const g = enemyJsGuard(process.cwd() + '/');
   check('Enemy.js guard (outside the Bomber, the Bomber-only veto)', g.outside && g.bomberOnlyVeto && g.vetoCode, g.detail);
 }

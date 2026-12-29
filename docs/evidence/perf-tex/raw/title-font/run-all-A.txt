@@ -1,0 +1,86 @@
+identity: HEAD 9b65100f50d2 · src 9918bfdbe2ff · external dev server pid 32425 · started 2026-12-29T06:26:46.189Z
+smoke-arc        … PASS  15s
+smoke-arena      … PASS  15s
+smoke-boss       … PASS  12s
+smoke-boss-moves … FAIL  66s
+  ok    Vader HAS a move kit
+  ok    and a clock to fire it on
+  ok    SABER THROW sends the saber away from his hand
+  ok    and he is unarmed while it is gone
+  ok    and open when it comes back
+  ok    FORCE PULL drags the player against their input
+  ok    VANISH relocates him
+  ok    FORCE PUSH shoves the player
+  FAIL  and costs them a dash charge — spent 0 — the move deals no damage, so taking position AND options is the whole threat
+  ok    a live move really does paint a zone (the control)
+  ok    and cancelling the move wipes it off the floor
+  ok    his rotation has real variety from phase 1
+  ok    and VANISH is NOT on it — it is a reaction to being hurt, not a timer
+  ok    his charge now draws a LANE on the floor
+  ok    afterimages spawn
+  ok    and die to a single hit
+  ok    while the real one does not — that is how you tell them apart
+  ok    standing among them HURTS — they are a threat, not scenery
+FAIL: 1 of 18 checks failed: and costs them a dash charge
+
+smoke-camera     … PASS  62s
+smoke-champion   … FAIL  54s
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'phase')
+    at eval (eval at evaluate (:311:30), <anonymous>:21:14)
+    at async <anonymous>:337:30
+    at /home/user/crix/tests/smoke-champion.mjs:98:78
+    at run (/home/user/crix/tests/smoke-champion.mjs:39:21)
+    at async file:///home/user/crix/tests/smoke-champion.mjs:98:14 {
+  log: []
+}
+
+Node.js v22.24.0
+
+smoke-champion-placement … PASS  153s
+smoke-vanguard-screen … PASS  180s
+smoke-vanguard-front … PASS  133s
+smoke-vanguard-reinforce … PASS  37s
+smoke-harrower   … PASS  192s
+smoke-arcgrenade … PASS  82s
+smoke-controls   … PASS  27s
+smoke-debug      … PASS  32s
+smoke-deflect    … PASS  44s
+smoke-depth      … PASS  12s
+smoke-dialogue   … PASS  27s
+smoke-duel       … PASS  61s
+smoke-encdbg     … PASS  169s
+smoke-encounters … PASS  24s
+smoke-rng        … PASS  35s
+smoke-score      … PASS  25s
+smoke-title      … PASS  13s
+
+────────────────────────────────────────────────────────────
+  ok   smoke-arc        PASS: pop above the burst, then cascade onto the pack
+  ok   smoke-arena      PASS: the arena pilot is art — geometry, collision, the darkness owner
+  ok   smoke-boss       PASS: phases fire once each at the configured thresholds and never rev
+ FAIL  smoke-boss-moves FAIL: 1 of 18 checks failed: and costs them a dash charge
+  ok   smoke-camera     smoke-camera OK
+ FAIL  smoke-champion   Node.js v22.24.0
+  ok   smoke-champion-placement PASS: 62 checks — the Captain is placed by authorship, consumes budget
+  ok   smoke-vanguard-screen PASS: 22 checks — VANGUARD shields close to a screen; nothing else mov
+  ok   smoke-vanguard-front PASS: 30 checks — the VANGUARD front establishes before the backline, 
+  ok   smoke-vanguard-reinforce PASS: 26 checks — one more guaranteed shield, same budget, and the sur
+  ok   smoke-harrower   PASS: 28 checks — the Harrower moves, carves only by moving, cleans up
+  ok   smoke-arcgrenade PASS: 17 checks — thrown, travelled, landed, armed, bounded, and swept
+  ok   smoke-controls   PASS: the editor moves the real controls, persists, and resets
+  ok   smoke-debug      PASS: debug menu works and the HUD stays in sync
+  ok   smoke-deflect    PASS: 73 checks — he bats your fire back and keeps your power
+  ok   smoke-depth      PASS: draws over the room, no tumble
+  ok   smoke-dialogue   PASS: 22 checks — they speak, they do not repeat, and a stranger stays
+  ok   smoke-duel       PASS: 20 checks — a nemesis encounter is a duel, and the bomber surviv
+  ok   smoke-encdbg     PASS: 33 checks — the harness is debug-only, real-runtime, and cannot 
+  ok   smoke-encounters PASS: 25 checks — the encounter table is well-formed, wired, and not r
+  ok   smoke-rng        PASS: 17 checks — runs are reproducible and the streams do not couple
+  ok   smoke-score      PASS: 41 checks — kills, chain multiplier and wave bonuses all score
+  ok   smoke-title      PASS: 15 checks — endless leads, and its record is the first thing you
+────────────────────────────────────────────────────────────
+21/23 passed

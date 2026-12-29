@@ -1,0 +1,8 @@
+rd-now-1 | FAIL: 1 of 19 checks failed: and comes back to his hand EVEN AFTER HE MOVES
+rd-now-2 | PASS: 19 checks — the attacks can be seen coming
+rd-now-3 | PASS: 19 checks — the attacks can be seen coming
+rd-now-4 | PASS: 19 checks — the attacks can be seen coming
+rd-prev-1 | PASS: 19 checks — the attacks can be seen coming
+rd-prev-2 | PASS: 19 checks — the attacks can be seen coming
+rd-prev-3 | PASS: 19 checks — the attacks can be seen coming
+rd-prev-4 | PASS: 19 checks — the attacks can be seen coming

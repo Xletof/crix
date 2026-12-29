@@ -16,7 +16,8 @@ package are opt-in and have no HUMAN verdict (`HANDOVER.md` §0). Evidence: `doc
 ## Trap ledger
 
 - **`document.fonts.ready` does not load fonts.** It resolves at once when nothing on the page uses them, and canvas text
-  is not "the page". Anything that draws canvas text first bakes in the fallback font.
+  is not "the page". `main.js` asks with `document.fonts.load(...)`; a new face or weight must be added to its list.
+- **A font requested before the window's `load` event delays that event**, and with it any timeout started there.
 - **Chrome anti-aliases `clip()` on a page canvas and not on an `OffscreenCanvas`.** The same painter gives a different
   hairline along a slanted clip, and 1/255 rounding differences under a clip made of several rectangles.
 - **Phaser's `textures.createCanvas` and `addUint8Array` call `textures.exists` themselves** (`checkKey`). A wrapper around

@@ -1,0 +1,83 @@
+identity: HEAD 9b65100f50d2 · src 9918bfdbe2ff · external dev server pid 32425 · started 2026-12-29T06:26:46.189Z
+smoke-junction   … PASS  18s
+smoke-detention  … PASS  42s
+smoke-leak       … PASS  16s
+smoke-march      … PASS  41s
+smoke-moves      … PASS  114s
+smoke-music-tiers … PASS  190s
+smoke-nemesis    … PASS  30s
+smoke-nemesis-fx … PASS  82s
+smoke-nemesis-kit … PASS  35s
+smoke-nemesis-memory … PASS  28s
+smoke-pathing    … FAIL  13s
+FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, not the game pathing well
+
+smoke-progress   … PASS  18s
+smoke-readability … FAIL  96s
+  ok    EVERY move puts a zone on the floor before it hurts you
+  ok    and never more than ONE zone per attack
+  ok    every move under test actually RAN
+  ok    he is PLANTED through his wind-up, not walking through it
+  ok    and his BODY visibly winds up
+  ok      sabercombo: 0px/s during anticipate, body change 0.077
+  ok      saberthrow: 0px/s during anticipate, body change 0.44
+  ok      forcepull: 0px/s during anticipate, body change 0.4
+  ok      vanishslash: 0px/s during anticipate, body change 1
+  ok      forcepush: 0px/s during anticipate, body change 0.48
+  ok    a zone follows the actor that will hit you
+  ok    with NOTHING silenced, he never has two zones out at once
+  ok    and his own state machine never attacks underneath a scripted move
+  ok    no exception across the run
+  ok    he SETTLES at saber range instead of standing on you
+  ok    a super does NOT shove him, even mid-move
+  ok    the thrown saber really leaves his hand
+  FAIL  and comes back to his hand EVEN AFTER HE MOVES — ended 42px from HIM and 22px from where he was — the old return flew to the coordinates he had left, was caught there, and snapped into his hand from that spot, which looks identical to a homing blade unless the measurement stops at the catch
+  ok    and FLIES home rather than teleporting
+FAIL: 1 of 19 checks failed: and comes back to his hand EVEN AFTER HE MOVES
+
+smoke-restart    … PASS  111s
+smoke-vader      … FAIL  84s
+  ok    the LIGHTS OUT saber treatment exists and is config-driven
+  ok    in normal light the approved saber is untouched — no glow layer is drawn
+  ok    and in the dark arena BOTH emissive layers come up
+  ok    both are ADDITIVE — light added to darkness, not paint laid over it
+  ok    the glow IS the blade's pose on the frame it appears — position and rotation, same frame
+  ok    the glow IS the blade's pose and still a beat later — position and rotation, same frame
+  ok    and so is the tight bloom — one pose, three layers, no second author
+  ok    the glow is VISUAL — nothing it added can be collided with
+  ok    the SABER THROW probe actually threw the blade
+  ok    while it is away he is genuinely unarmed
+  ok    and the light goes WITH the blade — no phantom glowing saber at his hand
+  ok    restoration takes the LIGHTS OUT-only treatment away with the darkness
+  ok    and destroying him removes the postupdate reader — no handler outlives the room
+  ok    FROZEN: the approved LIGHTS OUT cadence is untouched by this pass
+  ok    FROZEN: the arena material values and transition timings are untouched
+  ok    FROZEN: the vignette geometry is untouched
+  ok    FROZEN: SUPPRESSION lasts 4000ms
+  ok    FROZEN: every DEFLECTION timing is untouched
+  ok    FROZEN: the returned super travels at the player's own super speed, 1080
+  ok    FROZEN: the return damage schedule is 180 + 55 per pellet, over 5 pellets
+  ok    FROZEN: a full five-pellet super comes back as 455 — THIS is the delivered damage
+  ok    FROZEN: 620 is the CEILING and it is not reached — never report it as the damage
+  ok    FROZEN: Afterimages scheduling and clone count are untouched
+FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+
+
+────────────────────────────────────────────────────────────
+  ok   smoke-junction   smoke-junction OK
+  ok   smoke-detention  49 passed, 0 failed
+  ok   smoke-leak       PASS: primary fire is isolated from the cluster
+  ok   smoke-march      PASS  full 8-bar Imperial March phrase
+  ok   smoke-moves      PASS: 34 checks — the enemy performs the move, and beating it pays
+  ok   smoke-music-tiers PASS  tiers change the bed and the director tracks the situation
+  ok   smoke-nemesis    PASS: 20 checks — nemeses are named, composed, escalating and mechanic
+  ok   smoke-nemesis-fx PASS: 8 checks — the nemeses perform their moves, in their own colours
+  ok   smoke-nemesis-kit PASS: 25 checks — a nemesis looks and fights like its own enemy
+  ok   smoke-nemesis-memory PASS: 33 checks — the nemesis remembers, scars, dies once, and is repl
+ FAIL  smoke-pathing    FAIL: efficiency 1.02 exceeds 1.0 — the sampler is dropping movement, 
+  ok   smoke-progress   PASS: 43 checks — upgrades apply and stack, rooms tear down, stats per
+ FAIL  smoke-readability FAIL: 1 of 19 checks failed: and comes back to his hand EVEN AFTER HE 
+  ok   smoke-restart    PASS: 16 checks — restarts leave no duplicate handlers and no stale ar
+ FAIL  smoke-vader      FAIL: 1 of 116 checks failed: the power CUTS — it does not dim
+────────────────────────────────────────────────────────────
+12/15 passed
