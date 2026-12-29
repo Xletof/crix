@@ -31,7 +31,7 @@ what it costs the player: **A** hides the fight or shows something broken, **B**
 | 1 | **The dead are never seen.** The corpse slide and fade run at depth `y - 2000`, below the floor (-10). Every enemy blinks out into a ring and red dots. | A, defect | `die-*` | bodies fall, bounce, lie, thin out |
 | 2 | **Full-screen flashes as everyday feedback**: every dash (cyan), every hit taken (red), the melee finisher (blue), WAVE CLEAR! (green, on the wave's last kill), room clear, heal. The screen goes blind when it matters most. | A | `dashE` `hurt` `melee` `wave` | none on the screen; light at its edge |
 | 3 | **Hit enemies flip to face the camera for one tick**, 140 ms after a hit, whatever way they face (the hit handler plays the front idle; the gait corrects it a tick later). | A, defect | `hit-grunt` | the tick shows the frame before it |
-| 4 | **The dash is one standing frame, wobbled ±15°**, with a solid cyan smear of copies and a vector cone. | B | `dashE` `dashN` `dashS` | a slide: drop, down on the deck, two ground beats, the boot bites, up; 5 views (it flew in the first round: rejected) |
+| 4 | **The dash is one standing frame, wobbled ±15°**, with a solid cyan smear of copies and a vector cone. | B | `dashE` `dashStop` `dashSE` `dashFire` `dashChain` `dashN` `dashS` | a slide: drop, down on the deck, two ground beats, the boot bites, up; 5 views (it flew in the first round: rejected) |
 | 5 | **The hero has no death.** Red screen, his gun vanishes, he stays standing. | B | `death` | thrown, bounced, down; the pack shorts out |
 | 6 | The hero has no hit reaction: a white silhouette, no pose, no direction. | B | `hurt` | thrown-back pose away from the shot, two beats |
 | 7 | Melee turns the whole sprite (±26°, the finisher a 360° spin), so every pixel shimmers. | B | `melee` | weight-shift poses; a painted somersault and landing |
@@ -48,7 +48,7 @@ tracers, the whole B2 Super and its pops, the Bulwark field, the camera, the are
 
 ## 1b. The second audit: M1 against itself
 
-**The slide** (`slide-was-*` films it against the flight it replaces). The dash's speed, distance and timing are the game's
+**The slide** (`slide-was-*`: the rejected flight above or left, the slide below or right). The dash's speed, distance and timing are the game's
 and did not change; what changed is what 240 ms of it look and sound like:
 
 | ms | what happens | what it is for |
@@ -109,7 +109,22 @@ can move. `&m1snd=0` turns those two off.
 - **A GPU loss is survived** with `?eng=on,keep`: `tests/lab/gpu-loss-check.mjs --x=motion=m1`, 16/16 in WebGL and 13/13
   in the Canvas renderer, every M1 texture back to the same bytes.
 
-**The regression run for this round:** in progress when this was committed; the result replaces this line.
+**The regression run (default link, on `1d2bbfd`, three suites at a time): 48 of 55 suites, not green.** (The 52 of the
+first round plus P1, P2-A3 and B2-R10.) Each failure was rerun, alternating with the build that was live (`d20fd12`):
+
+| suite | fails | reruns, this build | reruns, `d20fd12` |
+|---|---|---|---|
+| boss-moves | a different check each time (FORCE PUSH, the painted zone, standing among them) | 4 of 4 fail | 4 of 4 |
+| flight | peak speed or sink over the cap | 3 of 4 | 3 of 4 |
+| pathing | the sampler reads an efficiency over 1.0 | 4 of 4 | 4 of 4 |
+| deflect | the blade is fastest as it arrives | 1 of 3 | 2 of 3 |
+| captain-closeout | the punctuation queue, the edge of the danger ring | 2 of 3 | 2 of 3 |
+| fx-p2a3, section 7 | a SWARM TIDE replay leaves its twin at tick 1280 | 5 of 5 | 3 of 4 |
+| b2r10 | `b2Flagship.js` is not `803155a`'s (the authorized `b2td` fix) | same file | same file |
+
+None is new. The P2-A3 one deserves a look of its own: the seeded SWARM TIDE fight stops repeating itself at tick 1280 with
+M1 off, on both builds. This suite's own parity runs stop at 1200.
+The scope contracts hold; `Enemy.js` is untouched; the self-test catches both injected faults; the production build is clean.
 
 Cost, container figures (software renderer: compare A with B only, not with a phone):
 

@@ -41,7 +41,9 @@ command, fix the line.*
 - **Audit, films, numbers, phone questions:** `docs/evidence/motion-m1/README.md`. **The quality bar and how the layer
   works:** `docs/engineering/motion.md`. **Suite:** `tests/smoke-motion-m1.mjs`.
 - **Link:** the B2-R10 closure link plus `&motion=m1` (written out in the evidence README).
-- **Full suite for round 2:** in progress when this was committed; the result replaces this line.
+- **Full suite for round 2: 48/55, not green:** boss-moves, flight, pathing, deflect, captain-closeout, fx-p2a3 (section 7),
+  b2r10 (the authorized `b2td` diff). None is new: each also fails on the previous live build `d20fd12` (table in the
+  evidence README). The M1 suite passes in full.
 - **Open:** the phone verdict on the slide and its sound; the cost on the A08 (not measured); the two default-build defects it found (register #35,
   #36).
 
@@ -2312,6 +2314,7 @@ approved behaviour needs its own human gate).
 | 34 | **Audio distorts at loud moments on the Galaxy A08** (HUMAN, 2026-12-29: "it was always a problem"; flagged for a separate investigation). B2 audio is frozen | reported, not investigated | SEPARATE INVESTIGATION | this row |
 | 35 | **Dead enemies are never seen in the default game** (M1 audit, 2026-12-29). The corpse slide and fade run at depth `y - 2000`, below the floor at -10, in every arena | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; a default fix needs the HUMAN's word (frozen presentation) | `motion-m1/README.md` row 1; suite section 5 |
 | 36 | **A hit enemy faces the camera for one tick**, 140 ms after the hit, whatever way he faces (the hit handler plays the front idle, gait v2 corrects it a tick later) | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; same | `motion-m1/README.md` row 3; suite section 6 |
+| 37 | **A seeded SWARM TIDE fight (production baseline, sector 3) stops repeating itself at tick 1280**, about 21 s in: two runs of the same link and seed part there (found 2026-12-29) | confirmed on `d20fd12` and on M1.1, M1 off; cause unknown | OPEN; seeded comparisons past tick 1280 of that fight prove nothing until it is found | `smoke-fx-p2a3.mjs --only=7`; `motion-m1/README.md` §3 |
 
 ### Process and evidence caveats the next session needs
 
