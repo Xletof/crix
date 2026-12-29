@@ -18,6 +18,11 @@
       "plus": 6,
       "minus": 0
     },
+    "src/scenes/PreloadScene.js": {
+      "sha256": "757c9ed20c8ccb586bdd4a330d539970a1413ca6dc394cf1fb0c01e0d222c024",
+      "plus": 6,
+      "minus": 0
+    },
     "src/systems/HUD.js": {
       "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
       "plus": 54,
@@ -26,6 +31,11 @@
     "src/systems/b2Flagship.js": {
       "sha256": "b072df5fda14b9a69d05c8116ec9657d84c18163c15ea88490cec2a9a902d72c",
       "plus": 7,
+      "minus": 0
+    },
+    "src/systems/debug.js": {
+      "sha256": "c7420843174494388896e35c2a09956e12011d6b726b8dd6927c8bf5a80a345b",
+      "plus": 20,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -60,6 +70,30 @@
     "src/systems/leanBoot.js": {
       "new": true,
       "sha256": "d849eb021ee8af864d3d149685258f94df87789633d97a79992da7fed7b025bb"
+    },
+    "src/systems/m1Fx.js": {
+      "new": true,
+      "sha256": "75a1e12aa3eff278637c673b43cb2709646c0a48f33c41e733871887809746b4"
+    },
+    "src/systems/m1FxPaint.js": {
+      "new": true,
+      "sha256": "f1bef1da115554702b7db2cf92d3e269ed3aab9e4bd1aaf9a547ea8c85e8dcfc"
+    },
+    "src/systems/m1HeroPaint.js": {
+      "new": true,
+      "sha256": "8c92422b04bc746ccf4efcc04961318ce2ce48b4617af051373d2b2b0b958957"
+    },
+    "src/systems/m1Motion.js": {
+      "new": true,
+      "sha256": "e974f99545604a5833fa086e11cfdff545aed0690d1a3ffd163dda1494a5d7e3"
+    },
+    "src/systems/m1Paint.js": {
+      "new": true,
+      "sha256": "8de0e1e643b2b818221cc0e2305691ec6cb12e869c434db2e1155253351636f1"
+    },
+    "src/systems/m1Pixels.js": {
+      "new": true,
+      "sha256": "14ea2f0652512eaeeaaaf48af9e62bd17ba1c88d5b3ba5c0b6821fde327ea9aa"
     },
     "src/systems/perfExport.js": {
       "new": true,
