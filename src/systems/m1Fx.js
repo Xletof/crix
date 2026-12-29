@@ -36,10 +36,11 @@ export class M1Fx {
     this.stainT = 0;
     this.stats = { parts: 0, peak: 0, dropped: 0, blasts: 0, rings: 0, arcs: 0, stains: 0, bakes: 0 };
     this.floor = scene.add.graphics().setDepth(DEPTH_FLOOR).setName('m1-floor');
+    this.jets = scene.add.graphics().setName('m1-jets');
     this.air = scene.add.graphics().setDepth(DEPTH_AIR).setName('m1-air');
     this.light = scene.add.graphics().setDepth(DEPTH_LIGHT).setBlendMode(Phaser.BlendModes.ADD).setName('m1-light');
   }
-  destroy() { for (const o of [this.floor, this.air, this.light, ...this.pool]) o?.destroy(); this.parts.length = this.rings.length = this.arcs.length = this.lights.length = this.blasts.length = this.pool.length = 0; }
+  destroy() { for (const o of [this.floor, this.jets, this.air, this.light, ...this.pool]) o?.destroy(); this.parts.length = this.rings.length = this.arcs.length = this.lights.length = this.blasts.length = this.pool.length = 0; }
   r(a, b) { return a + (b - a) * this.rnd(); }
 
   // ── particles ────────────────────────────────────────────────────────────
@@ -100,8 +101,9 @@ export class M1Fx {
     });
   }
 
-  /** One frame of a burning nozzle: white at the mouth, cooling to a ragged tip, `len` px along `ang`. */
-  flame(x, y, ang, len, w = 3) { this.flames.push([x, y, ang, len, w]); }
+  /** One frame of a burning nozzle: white at the mouth, cooling to a ragged tip, `len` px along `ang`, at depth `z`: under
+   *  the man it belongs to, since a jet pointing up the screen would burn over his chest. */
+  flame(x, y, ang, len, w, z) { this.flames.push([x, y, ang, len, w]); this.jets.setDepth(z); }
   _flames(g) {
     for (const [x, y, ang, len, w] of this.flames) {
       const c = Math.cos(ang), s = Math.sin(ang), L = len / CELL, B = Math.ceil(L + w), X = Math.floor(x / CELL), Y = Math.floor(y / CELL), f = this.r(-0.8, 0.8), tip = L * this.r(0.8, 1.05);
@@ -185,12 +187,12 @@ export class M1Fx {
   update(dt) {
     const F = this.floor, A = this.air, L = this.light;
     this.low = isLowQuality();
-    F.clear(); A.clear(); L.clear();
+    F.clear(); A.clear(); L.clear(); if (this.flames.length || this.lit) { this.jets.clear(); this.lit = this.flames.length > 0; }
     this._lights(L, dt);
     this._rings(F, dt);
     this._arcs(A, dt);
     this._parts(F, A, dt);
-    this._flames(A);
+    this._flames(this.jets);
     for (let i = 0; i < this.dots.length; i += 4) { A.fillStyle(this.dots[i + 3], 1); A.fillRect(this.dots[i], this.dots[i + 1], this.dots[i + 2], this.dots[i + 2]); }
     this.dots.length = 0;
     this._blasts(dt);

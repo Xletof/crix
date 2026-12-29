@@ -206,6 +206,10 @@ class Motion {
     on('enemy-died', () => { const d = this.dying.pop(); this.dead = this.dying[this.dying.length - 1] || null; if (d) this.fall(d); });
     on('player-melee-land', (dir, stage, fin) => { if (fin) { this.slamAt = this.clock; this.slamDir = dir; } });
     on(EV.POST_UPDATE, (t, d) => this.late(d));
+    // the scene draws his sight line and cones where he stood before the step (its first act is this clear); `late`
+    // carries them on to where he stands
+    const g = s.aimGraphics, wipe = g.clear;
+    g.clear = () => { this.aimed = [s.player.x, s.player.y]; return wipe.call(g); };
     this.edges = ['top', 'bottom', 'left', 'right'].map((k, i) => s.add.image(0, 0, i < 2 ? 'm1-edge-h' : 'm1-edge-v').setScrollFactor(0).setDepth(1970).setVisible(false).setName(`m1-edge-${k}`));
     this.hero = { dashAt: -1e9, dashEnd: -1e9, meleeEnd: -1e9, firedAt: -1e9, was: false, bit: true, way: null, face: null, phase: 0, shotAt: -1e9, wound: 0, hurtAt: -1e9, hurtDir: 0, deadAt: null, ghosts: 0, ghostAt: 0, idleT: 0 };
     this.slamAt = -1e9; this.edgeAt = -1e9;
@@ -421,6 +425,7 @@ class Motion {
     const s = this.scene, P = s.player;
     if (!this.px || !P?.scene) return;
     this._heroExtras(P);
+    if (this.aimed) s.aimGraphics.setPosition(P.x - this.aimed[0], P.y - this.aimed[1]);
     this._enemies();
     this._bodies(this.dt);
     this._edges();
@@ -494,14 +499,14 @@ class Motion {
     const S = M1.step, px = this.px, a = P.dashAngle, ca = Math.cos(a), sa = Math.sin(a), back = Math.atan2(-sa, -ca), t = c - H.dashAt, k = p?.beat, u = c - H.dashEnd;
     if (t < S.jetMs) {
       const len = 46 * (1 - t / S.jetMs) + 8, sx = Math.abs(sa) * 13;                               // two boots, side by side across the way he went
-      for (const q of [-1, 1]) px.flame(H.x0 + q * sx - ca * 10, H.y0 + 40 - sa * 6 + (sx < 4 ? q * 3 : 0), back, len, 2.2);
+      for (const q of [-1, 1]) px.flame(H.x0 + q * sx - ca * 10, H.y0 + 40 - sa * 6 + (sx < 4 ? q * 3 : 0), back, len, 2.2, P.depth - 2.5);
     }
     const gone = Math.hypot(P.x - H.x0, P.y - H.y0), way = H.ms * PLAYER.dashSpeed / 1000;
     if (P.isDashing && H.traces < 3 && gone >= (way * H.traces) / 3) this._trace(P, H.traces++);
     if (k === 'skid' || k === 'hit') {
       if (!H.digs) { H.digs = true; px.sparks(P.x + ca * 26, P.y + 42 + sa * 12, a, 0.3, 5, 300, RAMPS.jet, 2); }
       const f = P.isDashing ? 1 : 1 - u / S.hitMs;
-      if (f > 0) { const sx = Math.abs(sa) * 12; for (const q of [-1, 1]) px.flame(P.x + ca * 24 + q * sx, P.y + 40 + sa * 14 + (sx < 4 ? q * 3 : 0), a, 30 * f + 6, 1.8); }
+      if (f > 0) { const sx = Math.abs(sa) * 12; for (const q of [-1, 1]) px.flame(P.x + ca * 24 + q * sx, P.y + 40 + sa * 14 + (sx < 4 ? q * 3 : 0), a, 30 * f + 6, 1.8, P.depth - 2.5); }
       if (P.isDashing && this._may(0.55)) px.dust(P.x + ca * 24, P.y + 43 + sa * 10, 2, 170, a, 0.6, 2);
     }
     if (!P.isDashing && !H.bit) this._bite(P);
