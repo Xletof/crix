@@ -7,7 +7,7 @@
 // there. He wears a jetpack that never lit.
 //
 // THE FRAMES. Same design, same palette, same 4 px grain as `vpPaint.js` (HUMAN-APPROVED, not edited), painted on a
-// wider 40x34 canvas so a body can lean, fly and lie down. The approved frame's cell (x, y) is this frame's
+// wider 40x34 canvas so a body can lean, run flat out and lie down. The approved frame's cell (x, y) is this frame's
 // (x + OX, y + OY), so a pose lands on the exact spot the standing body occupied.
 //
 // Facings: `side` is painted facing right (the seam flips it), `front` toward the camera, `back` away from it.
@@ -24,7 +24,7 @@ export { M1H, grid };
 // SIDE (facing right)
 // ═══════════════════════════════════════════════════════════════════════════
 // The upright body with every part free to move: `b` drops the whole upper body, `lean` shears it (helmet most,
-// belt none), the legs are hip / knee / ankle points with a boot. `hang` / `fly` drag the cape or stream it.
+// belt none), the legs are hip / knee / ankle points with a boot. `hang` / `blow` drag the cape or stream it.
 function sideUpright(g, o) {
   const b = o.b || 0, L = o.lean || 0, hl = o.head ?? L, sw = o.cape || 0, ch = o.capeH ?? 9;
   const s = (r) => Math.round((L * (18 - r)) / 7);                         // shear by row

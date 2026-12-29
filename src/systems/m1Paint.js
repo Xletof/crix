@@ -88,10 +88,19 @@ export function warmHero(scene, id = HERO_GROUPS.find((g) => !scene.textures.exi
   if (id && !scene.textures.exists(`m1-hero-${id}`)) heroSheet(scene, id, heroGroup(id));
   return !!id;
 }
+// B2's shield reads his frames back as an image, and the engine keeps that full-size copy (0.7 MB a set): the last few are
+// enough, it never asks twice for a frame it has read.
+const KEPT = 6, shown = [];
 /** Where a frame of his is, painting its set if this is the first time he has moved that way. */
 export function heroFrame(scene, name) {
   if (!HERO[name]) warmHero(scene, name.slice(0, name.lastIndexOf('-')));
-  return HERO[name];
+  const h = HERO[name], i = shown.indexOf(h.key);
+  if (i !== 0) {
+    if (i > 0) shown.splice(i, 1);
+    shown.unshift(h.key);
+    if (shown.length > KEPT) { const t = scene.textures.get(shown.pop()); if (t._snap) t._snap = null; }
+  }
+  return h;
 }
 
 // ── the roster's falls ─────────────────────────────────────────────────────

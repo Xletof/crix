@@ -9,8 +9,6 @@ export const HU = { lit: '#51473a', mid: '#362f27', dk: '#231f1a' };            
 export const HC = { lit: '#6c563e', mid: '#4b3c2c', dk: '#2e241b' };                                 // cape
 export const HL = { lit: '#a57e4a', mid: '#71552f' };                                                // leather
 export const HB = '#17161a', HV = '#07090c', CYAN = '#7fe8ff';
-// the pack's exhaust, hottest first: his own colour family, never the enemy's red
-export const JET = { core: '#ffffff', hot: '#d9fbff', mid: '#7fe8ff', cool: '#2f9fe0', tail: '#1b5fa8' };
 
 export function grid(w = M1H.w, h = M1H.h) {
   const c = new Array(w * h).fill(null);
@@ -73,36 +71,6 @@ const HELM_BACK = [
 export const helm = (g, dir, x, y) => g.art(x, y, dir === 'side' ? HELM_SIDE : dir === 'front' ? HELM_FRONT : HELM_BACK, P);
 
 export const PAULDRON = ['LHM', 'MMM', 'DDD'];
-// a limb: a 2-wide polyline with a lit upper/right edge, ending in a boot or a glove
-export function limb(g, pts, col, w = 2) {
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-    for (let k = 0; k <= n; k++) { const x = Math.round(x0 + ((x1 - x0) * k) / n), y = Math.round(y0 + ((y1 - y0) * k) / n); g.rect(x, y, w, w, col[0]); if (col[1]) g.px(x + w - 1, y, col[1]); }
-  }
-}
-export function leg(g, hip, knee, foot, near = true, toe = 1) {
-  limb(g, [hip, knee, foot], near ? [HU.mid, HU.lit] : [HU.dk, null]);
-  if (near) { g.px(knee[0], knee[1], HS.lit); g.px(knee[0] + 1, knee[1], HS.mid); }
-  g.rect(foot[0] - (toe < 0 ? 1 : 0), foot[1] + 1, 3, 2, HB); if (near) g.px(foot[0] + (toe < 0 ? -1 : 2), foot[1] + 1, HU.lit);
-}
-
-// ── THE EXHAUST — painted per frame, hottest cells nearest the nozzle ──────
-// `dir` is the direction the flame leaves in, in cells; `len` its length; `f` picks the flicker phase.
-export function flame(g, x, y, dx, dy, len, f, w = 2) {
-  const L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux;
-  for (let i = 0; i < len; i++) {
-    const t = i / len, half = Math.max(0, (w / 2) * (t < 0.25 ? 0.8 + t : 1.15 * (1 - t) + 0.12));
-    for (let s = -2; s <= 2; s++) {
-      if (Math.abs(s) > half + 0.3) continue;
-      const jag = ((i * 7 + s * 5 + f * 11) % 4 + 4) % 4;
-      if (t > 0.55 && jag === f % 4) continue;
-      if (t > 0.8 && (i + f) % 2) continue;
-      const cx = Math.round(x + ux * i + px * s), cy = Math.round(y + uy * i + py * s);
-      const heat = t + Math.abs(s) * 0.22;
-      g.raw(cx, cy, heat < 0.18 ? JET.core : heat < 0.36 ? JET.hot : heat < 0.6 ? JET.mid : heat < 0.85 ? JET.cool : JET.tail);
-    }
-  }
-}
 
 // ── A LEG THAT WORKS ───────────────────────────────────────────────────────
 // hip, knee, ankle, and how the boot meets the deck. Both boots always point the way he faces: a foot turned the other way
@@ -222,20 +190,8 @@ export function over(g, paint, col = '#0c0b0d') {
   }
 }
 
-// ── THE CAPE IN FLIGHT ─────────────────────────────────────────────────────
-// A cloth pulled off the shoulders at (x, y) and streaming back (`dir` 1: forward, past him) for `len` cells, `slope` rows per cell (+ falls, - climbs).
-// `f` 0 to 2 is its beat: the wave runs down it and the folds move, the shoulder end never does.
-export function capeFly(g, x, y, { len = 10, slope = 0.2, f = 0, th = 7, end = 3, dir = -1 } = {}) {
-  for (let c = 0; c <= len; c++) {
-    const u = c / len, w = Math.sin(c * 0.8 + f * Math.PI + 0.6) * 1.3 * u, top = Math.round(y + slope * c + w), n = Math.max(1, Math.round(th + (end - th) * u ** 1.4));
-    for (let j = 0; j < n; j++) {
-      if (c >= len - 1 && (Math.floor(f) & 1 ? j === 0 : j === n - 1)) continue;                  // the hem comes to a point, on the other side each beat
-      const fold = c > 1 && (j === 2 + (c + Math.floor(f) * 2 >> 2) % 3) && (c + Math.floor(f)) % 5 < 3;
-      g.px(x + dir * c, top + j, j === n - 1 ? HC.dk : j === 0 ? HC.lit : fold ? HC.dk : HC.mid);
-    }
-  }
-}
-// The same cloth hanging from the shoulders and dragged back by the run: `sweep` cells at the hem, with a wave `f` (0 to 1,
+// ── THE CAPE ───────────────────────────────────────────────────────────────
+// Hanging from the shoulders and dragged back by the run: `sweep` cells at the hem, with a wave `f` (0 to 1,
 // one lap per cycle) travelling down it.
 export function capeHang(g, x, y, { rows = 10, w = 5, grow = 2, sweep = 3, f = 0, amp = 1.1 } = {}) {
   for (let i = 0; i < rows; i++) {

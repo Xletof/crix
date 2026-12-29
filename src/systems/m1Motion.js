@@ -1,6 +1,7 @@
 // M1 — MOTION & IMPACT (`?visualPilot=v2c&polish=p1&motion=m1`). OPT-IN PRESENTATION CANDIDATE, NOT A DEFAULT.
 //
-// New animations for the protagonist (dash, breathing, hit, melee, somersault, death) and for every ordinary enemy
+// New animations for the protagonist (a run and a step dash whose legs follow the travel while the body follows the aim,
+// in eight directions each; breathing, hit, melee, somersault, death) and for every ordinary enemy
 // (hit flinch, breathing, a fall per role and per kind of kill), and one family of pixel effects under them. The
 // audit that led here, with films of before and after: docs/evidence/motion-m1/README.md.
 //

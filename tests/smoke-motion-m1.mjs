@@ -9,8 +9,9 @@
 //      tick — with dashes, melee chains, Supers, cluster, real damage and a player death; headless, rendered, LOW
 //   3  DRAW-TIME ONLY: after M1's restore every sprite's texture, frame, origin, flip, angle, scale, crop and tint is
 //      what A has at that tick (hashed over the same fights)
-//   4  THE HERO: each action shows its own frames; the slide's beats in order, one landing on the tick he stops, his gun
-//      with him unless it is firing; death lies down; no full-screen flash for dash, hit or finisher
+//   4  THE HERO: the step's beats in order, in eight directions, one landing on the tick he stops; the body and gun on the
+//      aim and the legs on the travel for all 64 pairs of the two; legs that run while he shoots, backward when he backs
+//      away; the gun's reactor skin, its sight line and the jets where he is; no full-screen flash for dash, hit, finisher
 //   5  THE FALLS: per role and kind of kill a body is drawn ABOVE the floor (in A it is under it) and under every warning,
 //      stays, dissolves; a death inside a death, the frame he falls from, the walls of the room
 //   6  HITS: white for two ticks, then a flinch in his own colours; no tick of the wrong facing after 140 ms
@@ -19,7 +20,8 @@
 //   8  LIFE: restarts leak no listener, object or wrapper; at most 12 dead on the floor, and they leave with the room
 //   9  NOT TOUCHED: Vader, the Shock Captain, the Super's own pops
 //  10  THE PREVIOUS BUILD: without the flag, the same fight and the same frames as `--old=URL` (a server of an older build)
-//  11  THE SLIDE'S SOUND: one scrape and one landing a slide, no Math.random, thin over low, `m1snd=0` silent
+//  11  THE STEP'S SOUND: one push and one landing a step, no Math.random, short and quiet, `m1snd=0` silent
+//  12  ONE GAME SPEED: a frame is worth the time it took from the first frame on, and a hitch is dropped, not replayed
 // `--selftest` injects, in B only, one Math.random draw per frame and one un-restored pose: sections 2 and 3 must FAIL.
 //
 // usage: node tests/smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--base=URL] [--old=URL]
@@ -165,12 +167,30 @@ if (on(2) || on(3)) {
 
 // ── 4. THE HERO ───────────────────────────────────────────────────────────
 // `tape`: what is on screen each tick, by name
-const TAPE = `window.__tape = (n, each) => { const gs = window.__gs, P = gs.player, N = window.__names, out = []; for (let i = 0; i < n; i++) { each?.(i); window.__adv(1); out.push({ i, f: N[P.texture.key + '/' + P.frame.name] || P.texture.key, ang: Math.round(P.angle), white: P.tintFill, dash: P.isDashing, flash: gs.cameras.main.flashEffect.isRunning, gun: (() => { const w = gs._p2a?.loadout?.view || gs._p1Player?.weapon; return w ? [Math.round(w.x - P.x), Math.round(w.y - P.y)] : null; })(), echo: gs.children.list.filter((o) => /^m1-echo/.test(o.name || '') && o.visible).length, bites: window.__ctl()?.stats.bites || 0 }); } return out; };`;
+const TAPE = `
+  const paint = window.__paint, names = {};
+  // the sets are painted as they are wanted: a frame's name is looked up when it is first seen
+  window.__name = (o) => { const k = o.texture.key + '/' + o.frame.name; if (!names[k]) for (const [n, h] of Object.entries(paint?.HERO || {})) names[h.key + '/' + h.i] = n; return names[k] || o.texture.key; };
+  window.__tape = (n, each) => {
+    const gs = window.__gs, P = gs.player, out = [], C = window.__ctl(), by = (re) => gs.children.list.filter((o) => re.test(o.name || '') && o.visible);
+    const skin = gs.children.list.filter((o) => /^b2r/.test(o.texture?.key || '') && /^gun-/.test(o.frame?.name || '')); let drawn = null;
+    const g = gs.aimGraphics, own = Object.prototype.hasOwnProperty.call(g, 'clear') ? g.clear : null, wipe = g.clear; g.clear = function () { drawn = [P.x, P.y]; return wipe.call(g); };
+    for (let i = 0; i < n; i++) {
+      each?.(i); window.__adv(1);
+      const w = gs._p2a?.loadout?.view || gs._p1Player?.weapon, j = by(/^m1-jets$/)[0], k = skin.find((o) => o.visible);
+      out.push({ i, f: window.__name(P), raw: P.texture.key + '/' + P.frame.name, flip: P.flipX, ang: Math.round(P.angle), white: P.tintFill, dash: P.isDashing, flash: gs.cameras.main.flashEffect.isRunning,
+        gun: w ? [Math.round(w.x - P.x), Math.round(w.y - P.y)] : null, behind: w ? w.depth < P.depth : null, skin: w && k ? [Math.round(k.x - w.x), Math.round(k.y - w.y), k.depth < P.depth === w.depth < P.depth ? 0 : 1].join() : '',
+        line: drawn ? Math.round(Math.hypot(drawn[0] + g.x - P.x, drawn[1] + g.y - P.y)) : 0, jets: j && j.commandBuffer.length ? P.depth - j.depth : null,
+        rim: by(/^m1-step-edge$/).length, traces: C?.stats.traces || 0, live: C?.pieces.length || 0, bites: C?.stats.bites || 0 });
+    }
+    if (own) g.clear = own; else delete g.clear;
+    return out;
+  };
+  window.__keys = (d) => { const K = window.__gs.keys; K.D.isDown = d != null && [7, 0, 1].includes(d); K.S.isDown = [1, 2, 3].includes(d); K.A.isDown = [3, 4, 5].includes(d); K.W.isDown = [5, 6, 7].includes(d); };`;
 async function stage(flags, x = 760, y = 810) {
   const p = await boot(flags);
   await p.evaluate(async ({ TAPE, x, y }) => {
-    const paint = await window.__mod(/systems\/m1Paint\.js/); window.__names = {};
-    for (const [n, h] of Object.entries(paint?.HERO || {})) window.__names[`${h.key}/${h.i}`] = n;
+    window.__paint = await window.__mod(/systems\/m1Paint\.js/);
     new Function(TAPE)(); window.__stage(x, y);
   }, { TAPE, x, y });
   return p;
@@ -182,12 +202,21 @@ if (on(4)) {
     const p = await stage(flags);
     const r = await p.evaluate(() => {
       const gs = window.__gs, P = gs.player, K = gs.keys, out = {};
-      for (const [k, key] of [['side', 'D'], ['front', 'S'], ['back', 'W']]) {
-        window.__stage(760, 800); out[`dash-${k}`] = window.__tape(40, (i) => { K[key].isDown = i < 6; if (i === 2) { P.dashCharges = 3; P.tryDash(); } });
-      }
-      // a slide fired from, and a slide out of a stroke
-      window.__stage(760, 800); out.slideFire = window.__tape(26, (i) => { K.D.isDown = i < 6; if (i === 2) { P.dashCharges = 3; P.tryDash(); } if (i > 4) { P.aiming = true; P.aim = 0; P.keyboardFire(); } }); P.aiming = false;
+      // the step, eight ways, looking where he goes
+      out.step = [0, 1, 2, 3, 4, 5, 6, 7].map((d) => { window.__stage(1260, 720); const t = window.__tape(44, (i) => { window.__keys(i < 8 ? d : null); if (i === 4) { P.dashCharges = 3; P.tryDash(); } }); return t; });
       window.__stage(760, 800); out.meleeDash = window.__tape(40, (i) => { if (i === 2) { P.meleeCharge = 99; P.tryMeleeCombo(0); } if (i === 8) { K.D.isDown = true; P.dashCharges = 3; P.tryDash(); } if (i === 12) K.D.isDown = false; });
+      // every aim with every travel: shooting one way, stepping another; then running and shooting. (1260, 720) has 338 px of
+      // open deck all round: against a crate he slides along it, and that is another direction
+      const load = () => { const W = gs._b2?.state; if (W) Object.assign(W, { mag: 40, reloadLeft: 0, reloadKind: null, cool: 0 }); };            // a full magazine: in a reload he is not firing
+      const place = () => { window.__headless = true; window.__clear(); window.__keys(null); P.aiming = false; P.x = 1260; P.y = 720; P.body.reset(1260, 720); P.dashCharges = 3; window.__adv(24); window.__clear(); load(); };
+      const fireAt = (q) => { P.aiming = true; P.aim = (q * Math.PI) / 4; P.ammo = 99; P.tryFire(P.aim); };
+      out.pair = []; out.run = [];
+      for (let q = 0; q < 8; q++) for (let d = 0; d < 8; d++) {
+        place(); out.pair.push(window.__tape(21, (i) => { window.__keys(d); fireAt(q); if (i === 5) { P.dashCharges = 3; P.tryDash(); } }));
+        if ((d - q + 8) % 4 === 0 || d === q + 1) { place(); out.run.push({ q, d, t: window.__tape(48, () => { window.__keys(d); fireAt(q); }) }); }
+      }
+      out.walk = [0, 1, 2, 3, 4, 5, 6, 7].map((d) => { place(); return window.__tape(30, () => window.__keys(d)); });
+      place(); P.aiming = false; window.__keys(null);
       window.__stage(760, 810); P.facing = 0; P.aim = 0;
       out.hurt = window.__tape(24, (i) => { if (i === 2) window.__hurt(120, Math.PI); });
       const edge = (n) => gs.children.list.find((o) => o.name === `m1-edge-${n}`);
@@ -206,18 +235,42 @@ if (on(4)) {
     await p.close(); return r;
   };
   const [a, b] = await Promise.all([act(E), act(E + M)]);
-  for (const v of ['side', 'front', 'back']) {
-    const t = b[`dash-${v}`], q = seq(t), at = (n) => q.indexOf(`dash-${v}-${n}`), beats = ['go', 'kick', 'a', 'b', 'bite', 'rise', 'settle'].map(at);
-    check(`slide ${v}: go, kick, both ground beats, the bite, the rise and the settle, in that order, then his own frame`, beats.every((n, k) => n >= 0 && (!k || n > beats[k - 1])) && /^(player|idle)/.test(q[q.length - 1]), q.join(' '));
-    const end = t.findIndex((r, k) => k && t[k - 1].dash && !r.dash), bite = t.findIndex((r) => r.f === `dash-${v}-bite`);
-    check(`slide ${v}: the landing is on the tick he stops, once, and he is standing again within 250 ms`, end > 0 && Math.abs(bite - end) <= 1 && t[t.length - 1].bites - t[0].bites === 1 && t.slice(end + 15).every((r) => /^(player|idle)/.test(r.f)), `stops ${end}, bites ${bite}, ${t[t.length - 1].bites - t[0].bites} landing`);
-    check(`slide ${v}: two echoes while he slides, folded away soon after`, t.some((r) => r.dash && r.echo === 2) && t.slice(end + 8).every((r) => r.echo === 0), t.map((r) => r.echo).join(''));
-  }
-  const S = b['dash-side'], S0 = a['dash-side'], low = S.map((r, k) => (r.dash && r.gun ? r.gun[1] - S0[k].gun[1] : 0));
-  check("the flagship's own gun rides down with him, and comes back", Math.max(...low) >= 6 && S[S.length - 1].gun.join() === S0[S0.length - 1].gun.join(), low.join(' '));
-  check('a gun that is firing stays on its true line, slide or no slide', b.slideFire.slice(8).every((r, k) => r.gun.join() === a.slideFire[k + 8].gun.join()), `${b.slideFire[12].gun} / ${a.slideFire[12].gun}`);
-  check('a dash out of a stroke is a slide', b.meleeDash.filter((r) => r.dash && r.f.startsWith('dash-side-')).length >= 8, seq(b.meleeDash).join(' '));
-  check('dash: in flight he is not a rotated standing sprite (A leans him by angle, B draws upright frames)', a['dash-side'].some((r) => r.dash && Math.abs(r.ang) >= 5) && b['dash-side'].every((r) => !r.dash || r.ang === 0));
+  // which body faces which eighth of a turn, and whether it is mirrored
+  const BODY = [['side'], ['down'], ['front'], ['down', 1], ['side', 1], ['up', 1], ['back'], ['up']], WAYS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  const set = (kind, q, d) => `${kind}-${BODY[q][0]}-${BODY[q][1] ? (12 - d) & 7 : d}-`, none = (l) => l.length === 0;
+  let bad = b.step.flatMap((t, d) => { const q = seq(t), n = ['go', 'a', 'b', 'c', 'skid', 'hit', 'rise'].map((k) => q.indexOf(set('dash', d, d) + k)), ok = n.every((x, k) => x >= 0 && (!k || x > n[k - 1])) && /^rest-/.test(q[q.length - 1]) && t.every((r) => !r.dash || r.flip === !!BODY[d][1]); return ok ? [] : [`${WAYS[d]}: ${q.join(' ')}`]; });
+  check('the step, eight ways: off the line, the legs run, the skid, the landing, he stands up; each in his own view of that way', none(bad), bad.join(' | ') || seq(b.step[1]).join(' '));
+  const ends = (t) => t.findIndex((r, k) => k && t[k - 1].dash && !r.dash);
+  bad = b.step.flatMap((t, d) => { const end = ends(t), hit = t.findIndex((r) => r.f.endsWith('-hit')), z = t[t.length - 1]; return end > 0 && Math.abs(hit - end) <= 1 && z.bites - t[0].bites === 1 && t.slice(end + 9).every((r) => /^rest-/.test(r.f)) ? [] : [`${WAYS[d]}: stops ${end}, lands ${hit}, ${z.bites - t[0].bites} landings`]; });
+  check('he lands on the tick he stops, once, and stands within 150 ms', none(bad), bad.join(' | '));
+  bad = b.step.flatMap((t, d) => { const end = ends(t), z = t[t.length - 1]; return z.traces - t[0].traces === 3 && z.live === 0 && t.filter((r) => r.dash).every((r) => r.rim === 1) && t.slice(end + 6).every((r) => r.rim === 0) ? [] : [`${WAYS[d]}: ${z.traces - t[0].traces} traces, ${z.live} left, contour ${t.map((r) => r.rim).join('')}`]; });
+  check('three traces of him on the way and the contour of light, all gone at the end', none(bad), bad.join(' | '));
+  const jets = [...b.step, ...b.pair].flat().filter((r) => r.jets != null);
+  check('the jets burn under him, never over him', jets.length > 100 && jets.every((r) => r.jets > 0), `${jets.length} ticks`);
+  // 64 pairs. Firing, the body and gun stay on the aim; the legs, lean and cloth go with the step
+  const pair = (q, d) => b.pair[q * 8 + d], pairs = [];
+  for (let q = 0; q < 8; q++) for (let d = 0; d < 8; d++) pairs.push([q, d, pair(q, d), a.pair[q * 8 + d]]);
+  bad = pairs.flatMap(([q, d, t]) => { const f = t.filter((r) => r.dash), w = f.filter((r) => !r.f.startsWith(set('dash', q, d)) || r.flip !== !!BODY[q][1]); return f.length >= 12 && none(w) ? [] : [`aim ${WAYS[q]} step ${WAYS[d]}: ${f.length} ticks, ${seq(w).join(' ')}`]; });
+  check('stepping one way while shooting another, all 64 pairs: the body faces the aim, the legs take the step', none(bad), bad.slice(0, 4).join(' | ') || `aim N step S: ${seq(pair(6, 2).filter((r) => r.dash)).join(' ')}`);
+  bad = pairs.flatMap(([q, d, t, t0]) => { const w = t.filter((r, k) => k > 6 && r.gun.join() !== t0[k].gun.join()); return none(w) ? [] : [`aim ${WAYS[q]} step ${WAYS[d]}: ${w.length} ticks`]; });
+  check('the gun that is firing stays on its true line through all 64', none(bad), bad.slice(0, 4).join(' | '));
+  const all = [...b.pair, ...b.step, ...b.walk, ...b.run.map((r) => r.t)].flat(), all0 = [...a.pair, ...a.run.map((r) => r.t)].flat();
+  check('its reactor skin is on it at every tick (position, and the same side of him)', all.filter((r) => r.skin).length > 1000 && all.every((r) => !r.skin || r.skin === '0,0,0'), [...new Set(all.map((r) => r.skin))].slice(0, 5).join(' | '));
+  check('the sight line leaves from where he is; in A it trails him by a frame', all.every((r) => r.line <= 0) && all0.filter((r) => r.line >= 5).length > 100, `B at most ${Math.max(...all.map((r) => r.line))} px, A ${Math.max(...all0.map((r) => r.line))} px`);
+  bad = [5, 7].flatMap((q) => pair(q, 0).filter((r, k) => k > 6 && !r.behind).map((r) => `${WAYS[q]} ${r.i}`));
+  check('seen from behind on a diagonal he holds the gun beyond himself (A: over his back)', none(bad) && a.pair[7 * 8].some((r) => !r.behind), bad.join(' '));
+  // running
+  bad = b.walk.flatMap((t, d) => (t.slice(12).every((r) => r.f.startsWith(set('run', d, d))) && new Set(t.slice(6).map((r) => r.f)).size >= 6 ? [] : [`${WAYS[d]}: ${seq(t).join(' ')}`]));
+  const side = (t) => new Set(t.slice(12).map((r) => r.raw)), same = (x, y) => [...x].every((k) => y.has(k));
+  check('running, eight ways, each with its own cycle (A: the diagonals borrow the walk from the side)', none(bad) && same(side(a.walk[1]), side(a.walk[0])), bad.join(' | '));
+  const turns = (t) => { let up = 0, dn = 0; const k = t.slice(8).map((r) => +r.f.slice(-1)); for (let i = 1; i < k.length; i++) { const x = (k[i] - k[i - 1] + 8) % 8; if (x > 0 && x < 4) up += x; else if (x) dn += 8 - x; } return [up, dn]; };
+  bad = b.run.flatMap(({ q, d, t }) => { const [up, dn] = turns(t), back = (d - q + 8) % 8 === 4, ok = t.slice(4).every((r) => r.f.startsWith(set('gun', q, d)) || r.f.startsWith(set('run', q, d))) && t.some((r) => r.f.startsWith('gun-')) && (back ? dn >= 8 && up === 0 : up >= 8 && dn === 0); return ok ? [] : [`aim ${WAYS[q]} run ${WAYS[d]}: +${up} -${dn} ${seq(t).slice(0, 6).join(' ')}`]; });
+  check('shooting on the run the legs keep running, and run backward when he backs away', none(bad), bad.slice(0, 4).join(' | ') || `${b.run.length} pairs`);
+  const still = a.run.map(({ t }) => new Set(t.slice(12).map((r) => r.raw)).size);
+  check('… in A the whole man is one frame while he shoots', still.every((n) => n <= 2), still.join(' '));
+  check('a dash out of a stroke is a step', b.meleeDash.filter((r) => r.dash && r.f.startsWith('dash-side-0-')).length >= 8, seq(b.meleeDash).join(' '));
+  check('in a step he is never a rotated standing sprite (A leans him by angle, B draws upright frames)', a.step[0].some((r) => r.dash && Math.abs(r.ang) >= 5) && [...b.step, ...b.pair].flat().every((r) => !r.dash || r.ang === 0));
+  a['dash-side'] = a.step[0]; b['dash-side'] = b.step[0];
   for (const k of ['dash-side', 'hurt', 'death']) check(`${k}: no full-screen flash in B, one in A`, a[k].some((r) => r.flash) && !b[k].some((r) => r.flash));
   const fin = (t) => t.slice(54).some((r) => r.flash);
   check('melee finisher: no full-screen flash in B, one in A', fin(a.melee) && !fin(b.melee));
@@ -226,7 +279,7 @@ if (on(4)) {
   check('WAVE CLEAR: green edges instead of a green screen (A: the whole screen), a hit outranks it, and the boss wash is untouched', a.wave.flash && a.wave.lit === null && !b.wave.flash && b.wave.lit === 'm1-edge-h-green' && b.wave.then === 'm1-edge-h' && a.vader && b.vader, JSON.stringify([a.wave, b.wave, a.vader, b.vader]));
   const ms = seq(b.melee);
   check('melee: the first two strokes use the weight-shift poses, the finisher the somersault and the landing', ms.some((f) => /^melee-/.test(f)) && ms.filter((f) => /^flip-/.test(f)).length >= 4 && ms.includes('slam-side-0') && ms.includes('slam-side-1') && b.melee.every((r) => r.ang === 0), ms.join(' '));
-  check('standing still he breathes', ['idle-side-1', 'idle-side-2', 'idle-side-3'].every((f) => seq(b.idle).includes(f)), seq(b.idle).join(' '));
+  check('standing still he breathes', ['rest-side-1', 'rest-side-2', 'rest-side-3'].every((f) => seq(b.idle).includes(f)), seq(b.idle).join(' '));
   const dq = seq(b.death), first = dq.indexOf('death-0');
   check('death: thrown, bounced, down, and he lies there until the respawn (A never leaves the standing sheet)', first > 0 && [0, 1, 2, 4, 3, 4, 5, 6].every((n, k) => dq[first + k] === `death-${n}`) && b.death.filter((r) => r.f === 'death-6').length > 20 && a.death.every((r) => r.f === 'player'), dq.join(' '));
   check('respawn: he lands (A: he is simply there)', dq.slice(first + 8).join(' ').startsWith('slam-side-0 slam-side-1') && b.alive, dq.slice(first + 8).join(' '));
@@ -433,9 +486,9 @@ if (on(9)) {
   check("the Super's pops are still the approved ones", a.pops.every(Boolean) && b.pops.every(Boolean), JSON.stringify(b.pops));
 }
 
-// ── 11. THE SLIDE'S SOUND ─────────────────────────────────────────────────
+// ── 11. THE STEP'S SOUND ──────────────────────────────────────────────────
 if (on(11)) {
-  console.log("\n== 11. the slide's sound");
+  console.log("\n== 11. the step's sound");
   const run = async (flags) => {
     const p = await stage(flags);
     const r = await p.evaluate(async () => {
@@ -445,23 +498,47 @@ if (on(11)) {
       let n = 0; const mr = Math.random, tap = () => { n++; return mr(); };
       const d = () => { P.dashCharges = 3; P.tryDash(); for (let i = 0; i < 30; i++) window.__adv(1); };
       const sfx = window.__fxmod.SFX.dash; window.__fxmod.SFX.dash = () => {};
-      window.__stage(760, 810); const real = Math.random; Math.random = tap; for (const k of ['slide', 'bite']) C.voice[k](); C.voice.hush(); Math.random = real; out.draws = n;
-      Object.assign(C.voice.stats, { scrapes: 0, bites: 0 }); d(); window.__stage(760, 810); d(); out.stats = { ...C.voice.stats };
+      window.__stage(760, 810); const real = Math.random; Math.random = tap; for (const k of ['push', 'bite']) C.voice[k](); Math.random = real; out.draws = n;
+      Object.assign(C.voice.stats, { pushes: 0, bites: 0 }); d(); window.__stage(760, 810); d(); out.stats = { ...C.voice.stats };
       window.__fxmod.SFX.dash = sfx;
       const rate = 48000, ren = async (f) => { const c = new OfflineAudioContext(1, rate * 0.6, rate); f(V.m1VoiceKit(c, c.destination)); return (await c.startRendering()).getChannelData(0); };
       const rms = (q, i, j) => Math.sqrt(q.slice(i * rate, j * rate).reduce((s, v) => s + v * v, 0) / ((j - i) * rate)), peak = (q) => q.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
       const cross = (q, i, j) => { let k = 0; for (let t = i * rate + 1; t < j * rate; t++) if ((q[t | 0] >= 0) !== (q[(t | 0) - 1] >= 0)) k++; return k / (2 * (j - i)); };
-      const sc = await ren((k) => k.scrape(0.03).stop(0.24)), bi = await ren((k) => k.bite(0)), bi2 = await ren((k) => k.bite(0));
-      out.scrape = { peak: peak(sc), on: rms(sc, 0.08, 0.22), after: rms(sc, 0.34, 0.5), hz: cross(sc, 0.08, 0.22) }; out.bite = { peak: peak(bi), on: rms(bi, 0, 0.1), after: rms(bi, 0.3, 0.5), hz: cross(bi, 0.03, 0.1), same: bi.every((v, i) => Math.abs(v - bi2[i]) < 1e-6) };
+      const pu = await ren((k) => k.push(0)), bi = await ren((k) => k.bite(0)), bi2 = await ren((k) => k.bite(0));
+      out.push = { peak: peak(pu), on: rms(pu, 0, 0.06), after: rms(pu, 0.12, 0.3) }; out.bite = { peak: peak(bi), on: rms(bi, 0, 0.1), after: rms(bi, 0.3, 0.5), hz: cross(bi, 0.03, 0.1), same: bi.every((v, i) => Math.abs(v - bi2[i]) < 1e-6) };
       return out;
     });
     await p.close(); return r;
   };
   const [b, off] = await Promise.all([run(E + M), run(`${E + M}&m1snd=0`)]);
-  check('one scrape and one landing to a slide, and no draw from the fight’s random stream', b.ctx === 'running' && b.stats.scrapes === 2 && b.stats.bites === 2 && b.draws === 0, JSON.stringify([b.ctx, b.stats, b.draws]));
-  check('&m1snd=0: silent', off.stats.scrapes === 0 && off.stats.bites === 0, JSON.stringify(off.stats));
-  check('the scrape is thin, bright and quiet, and stops when he does', b.scrape.peak < 0.15 && b.scrape.on > 0.008 && b.scrape.hz > 1200 && b.scrape.after < b.scrape.on / 50, JSON.stringify(b.scrape));
-  check('the landing is the louder of the two, low, short, and the same every time it is rendered', b.bite.peak < 0.6 && b.bite.on > b.scrape.on * 2 && b.bite.hz < 700 && b.bite.after < b.bite.on / 50 && b.bite.same, JSON.stringify(b.bite));
+  check('one push and one landing to a step, and no draw from the fight’s random stream', b.ctx === 'running' && b.stats.pushes === 2 && b.stats.bites === 2 && b.draws === 0, JSON.stringify([b.ctx, b.stats, b.draws]));
+  check('&m1snd=0: silent', off.stats.pushes === 0 && off.stats.bites === 0, JSON.stringify(off.stats));
+  check('the push is quiet and over before the step is half done', b.push.peak > 0.02 && b.push.peak < 0.3 && b.push.after < b.push.on / 50, JSON.stringify(b.push));
+  check('the landing is the louder of the two, low, short, and the same every time it is rendered', b.bite.peak < 0.6 && b.bite.on > b.push.on && b.bite.hz < 700 && b.bite.after < b.bite.on / 50 && b.bite.same, JSON.stringify(b.bite));
+}
+
+// ── 12. ONE GAME SPEED ────────────────────────────────────────────────────
+// The loop's own smoothing, fed by hand as the browser would: the game's speed is what it is given over what was real.
+if (on(12)) {
+  console.log('\n== 12. one game speed');
+  const run = async (flags) => {
+    const p = await boot(flags);
+    const r = await p.evaluate(() => {
+      const L = window.game.loop, T = 1000 / 60, feed = (list) => list.map((d) => L.smoothDelta(d)), of = (n, d) => new Array(n).fill(d), sum = (l) => l.reduce((x, y) => x + y, 0), out = {};
+      const fresh = () => { L.inFocus = true; L.focus(); feed(of(400, T)); L.focus(); };                  // back to the page: Phaser starts its 120 frames again
+      for (const ms of [T, 25, 33.4, 50]) { fresh(); const real = of(60, ms); out[`at${Math.round(1000 / ms)}`] = sum(feed(real)) / sum(real); }
+      fresh(); feed(of(400, T)); const h = feed([180, ...of(20, T)]); out.hitch = Math.max(...h) / T; out.after = h[20] / T;
+      fresh(); feed(of(400, T)); out.long = Math.max(...feed([900, ...of(20, T)])) / T;
+      fresh(); feed(of(400, T)); feed(of(30, 100)); out.slow = sum(feed(of(20, 100))) / 2000;
+      feed(of(400, T)); return out;
+    });
+    await p.close(); return r;
+  };
+  const [a, b] = await Promise.all([run(E), run(E + M)]), near = (x, y, d) => Math.abs(x - y) <= d;
+  check('from the first frame, at 60, 40, 30 and 20 fps, the game runs at real speed', near(b.at60, 1, 0.01) && near(b.at40, 1, 0.05) && near(b.at30, 1, 0.08) && near(b.at20, 1, 0.12), JSON.stringify(b));
+  check('A: the defect. At 30 fps the first seconds run at half speed', a.at30 < 0.55 && a.at20 < 0.4, JSON.stringify(a));
+  check('a hitch is dropped: no step after it is more than 1.25 frames, and ten frames later it is forgotten (A: twice the speed)', b.hitch <= 1.25 && b.long <= 1.25 && near(b.after, 1, 0.001) && a.hitch > 1.8, `B ${b.hitch.toFixed(2)} A ${a.hitch.toFixed(2)}`);
+  check('a phone that is slow all the time is followed, not slowed', near(b.slow, 1, 0.02), b.slow.toFixed(3));
 }
 
 // ── 10. THE PREVIOUS BUILD ────────────────────────────────────────────────

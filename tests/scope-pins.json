@@ -71,9 +71,13 @@
       "new": true,
       "sha256": "d849eb021ee8af864d3d149685258f94df87789633d97a79992da7fed7b025bb"
     },
+    "src/systems/m1Clock.js": {
+      "new": true,
+      "sha256": "7e686479969e203090ba5e31c09808a6610427517955ddf5a492aa77f9d4dde8"
+    },
     "src/systems/m1Fx.js": {
       "new": true,
-      "sha256": "0f978a5c7427f00aa4566934d8a58bf932d46e27f712b6f87428aa84d84dbf9c"
+      "sha256": "97a2abf55c04d7c19b101ca3179052ed18b7bd5bc8b1d462d7d77aecf33cc311"
     },
     "src/systems/m1FxPaint.js": {
       "new": true,
@@ -81,23 +85,35 @@
     },
     "src/systems/m1HeroPaint.js": {
       "new": true,
-      "sha256": "beaee417383bc75976edf63c4fbd5910cb214ac9d9b81019a9dfdb0692e13129"
+      "sha256": "779860c8aef132505494f2c47456d50b4cdfd6bde425fc6db654ea9162f4d140"
+    },
+    "src/systems/m1HeroParts.js": {
+      "new": true,
+      "sha256": "baf9f8ca961273dae83f425c69286afdf10832436a58dfb1a79f61afcca7c700"
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "0ac3be9e45294bc8aa48c76bd1bfdf704424c317a37efdd21e9a51be3ef26941"
+      "sha256": "2823df661bf717f9a851bbc7a8b9b53ae7ed4189b1fdc9be16ddfab5918f153f"
     },
     "src/systems/m1Paint.js": {
       "new": true,
-      "sha256": "a2f05b9436d654bd21015be4c36c61afdd156e7675aae3a1696b9f4a491c72a0"
+      "sha256": "bac69e89a9fc699498c4f0d09dcc249421e1783697d8efebe3f5f01b5fbf52be"
     },
     "src/systems/m1Pixels.js": {
       "new": true,
       "sha256": "14ea2f0652512eaeeaaaf48af9e62bd17ba1c88d5b3ba5c0b6821fde327ea9aa"
     },
+    "src/systems/m1QuarterPaint.js": {
+      "new": true,
+      "sha256": "8191eb2cded730cdc892eb54dc737ac9ec94532e6af7452f3c8a5e59a08e7ba0"
+    },
+    "src/systems/m1RunPoses.js": {
+      "new": true,
+      "sha256": "d04d49bc2cca61ed7b27264cf8236d8b9ce972c0ec433afa7508f66846a97a16"
+    },
     "src/systems/m1Voice.js": {
       "new": true,
-      "sha256": "4677233b9f36b33ea1d290b884a9227a6849022ddf87c0712d689938dbf5bedb"
+      "sha256": "1a0da42f57ca117b69df069acf868df70419c7f95e9053afee722f7462abecca"
     },
     "src/systems/perfExport.js": {
       "new": true,
