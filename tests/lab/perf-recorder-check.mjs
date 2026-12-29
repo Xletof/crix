@@ -112,6 +112,13 @@ check('own time: the recorder times itself, per record, for every record', r1.re
   check('gfx: the cache is reported as requested and installed, its counters per session apart from per page', rc.gfxCache?.requested === true && rc.gfxCache?.installed === true && gp.hits > gs.hits && gs.hits > 0 && gs.hits + gs.misses + gs.bypass <= 20 * 400, JSON.stringify({ page: gp && gp.hits, session: gs && gs.hits }));
   allErrs.push(...p6.__errs);
   await c6.close();
+  // the link a player opens: no eng parameter at all
+  const { ctx: c7, page: p7 } = await boot(browser, { base: build.url, q: 'perf=2', bare: true });
+  const rd = await p7.evaluate(() => window.__crixPerf.report());
+  check('meta: a link with no eng parameter runs all seven engine fixes, and they are installed', !/eng=/.test(p7.__url) && rd.meta.eng.byDefault === true && [...rd.meta.eng.active].sort().join() === 'b2td,floor,gfx,hudtext,lc31,nofx,tex'
+    && rd.gfxCache.installed && rd.candidates.tex.installed && rd.candidates.nofx.applied && rd.candidates.floor.installed, JSON.stringify(rd.meta.eng));
+  allErrs.push(...p7.__errs);
+  await c7.close();
 }
 
 // ── pairing + input + context: between-frame work vs the next frame's own work ──

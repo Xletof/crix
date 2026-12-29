@@ -1,4 +1,4 @@
-// GRAPHICS GEOMETRY CACHE — `?eng=gfx` (EFI-2 engineering candidate; opt-in, NOT a default).
+// GRAPHICS GEOMETRY CACHE — token `gfx` (EFI-2; on by default since 2026-12-29, `?eng=off` turns it off).
 //
 // WHAT IT REMOVES. Phaser 3.90's GraphicsWebGLRenderer re-interprets every visible Graphics' command buffer on every
 // render: each ARC becomes ~101 `new Point`, each fillPath is re-triangulated by Earcut, each strokePath is walked

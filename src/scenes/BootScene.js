@@ -11,7 +11,7 @@ import { CAMERA } from '../config.js';
 import { setEng, isEng } from '../systems/engFlags.js';
 import { installGfxCache } from '../systems/gfxCache.js';
 import { installTexRaster } from '../systems/texRaster.js';
-import '../systems/leanBoot.js';   // `?eng=nofx` acts before the game is constructed; without the token it does nothing
+import '../systems/leanBoot.js';   // `nofx` acts before the game is constructed
 import { installFloorAhead } from '../systems/floorAhead.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
@@ -95,13 +95,13 @@ export class BootScene extends Phaser.Scene {
     // shared STANDARD tuning is written once here, before any scene reads it.
     if (params.has('b1')) { setB1Variant(params.get('b1')); applyB1Tuning(); }
     if (params.has('b2')) setB2(params.get('b2'), params);
-    // `?eng=<token>[,<token>...]` — engineering candidates (opt-in, NOT a default; systems/engFlags.js).
-    if (params.has('eng')) setEng(params.get('eng'));
-    // `?eng=gfx` (or the efi2 package): Graphics geometry cache; it declines to install off WebGL or off Phaser 3.90.0.
+    // The engine fixes: all on unless the link says otherwise (`?eng=off`, `?eng=<token>,…`; systems/engFlags.js).
+    setEng(params.get('eng'));
+    // `gfx`: Graphics geometry cache; it declines to install off WebGL or off Phaser 3.90.0.
     if (isEng('gfx')) installGfxCache(this.game);
-    // `?eng=tex`: pixel art rasterised and uploaded at its true resolution (systems/texRaster.js). Before Preload paints.
+    // `tex`: pixel art rasterised and uploaded at its true resolution (systems/texRaster.js). Before Preload paints.
     if (isEng('tex')) installTexRaster(this.game);
-    // `?eng=floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
+    // `floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
     if (isEng('floor')) installFloorAhead(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).

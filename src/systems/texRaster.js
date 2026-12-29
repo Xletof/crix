@@ -1,4 +1,4 @@
-// TEXTURES AT THEIR TRUE RESOLUTION — `?eng=tex` (engineering candidate, opt-in, NOT a default).
+// TEXTURES AT THEIR TRUE RESOLUTION — token `tex` (on by default since 2026-12-29; `?eng=off` turns it off).
 //
 // WHAT WAS FOUND (docs/evidence/perf-tex/README.md). Every sprite in this game is painted in code at 4 canvas pixels per
 // logical pixel, one `fillRect` per logical pixel (about 200,000 canvas calls on the way to the Title). 50.8 of the 58.2 MB

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 
 const base = opt('base', 'WORKTREE+nomin'), cfg = opt('cfg', 'E'), eng = opt('eng', ''), cpu = +opt('cpu', 1), reps = +opt('reps', 1);
 const prof = !!opt('profile', false), top = +opt('top', 25), only = opt('phase', '');
-const q = [CFG[cfg].q, eng && `eng=${eng}`].filter(Boolean).join('&');
+const q = [CFG[cfg].q, `eng=${eng || 'off'}`].filter(Boolean).join('&');
 
 function summarise(p) {
   const byId = new Map(p.nodes.map((n) => [n.id, n]));

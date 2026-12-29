@@ -24,7 +24,7 @@ for (const c of cfgs) for (const d of delays) for (const e of engs) {
       const q = MutationObserver && new MutationObserver(() => { if (document.querySelector('canvas') && !window.__cv) window.__cv = Math.round(performance.now()); });
       q.observe(document, { childList: true, subtree: true });
     });
-    await page.goto(`${base.url}?${[CFG[c].q, 'nodlg=1', e && 'eng=' + e].filter(Boolean).join('&')}`);
+    await page.goto(`${base.url}?${[CFG[c].q, 'nodlg=1', 'eng=' + (e || 'off')].filter(Boolean).join('&')}`);
     await page.waitForFunction(() => window.__ft.some((x) => x[3] === 'CRIX') , null, { timeout: 30000 });
     await page.waitForTimeout(d + 300);
     rows.push(await page.evaluate(() => {

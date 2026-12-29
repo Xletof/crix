@@ -11,7 +11,7 @@ export function installGpuLog(game, { build, state }) {
   const t0 = performance.now(), load = Date.now().toString(36);
   const add = (what, more) => { log.push({ at: new Date().toISOString(), load, s: +((performance.now() - t0) / 1000).toFixed(1), what, ...more }); log = log.slice(-MAX); try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (_) { /* full or blocked: this page's export still has it */ } };
   const where = () => { try { return state(); } catch (_) { return null; } };
-  add('load', { renderer: game.renderer?.gl ? 'webgl' : 'canvas', build, eng: new URLSearchParams(globalThis.location?.search || '').get('eng') || '' });
+  add('load', { renderer: game.renderer?.gl ? 'webgl' : 'canvas', build, eng: new URLSearchParams(globalThis.location?.search || '').get('eng') ?? 'default' });
   for (const t of ['webglcontextlost', 'webglcontextrestored', 'contextlost', 'contextrestored']) game.canvas?.addEventListener(t, () => add(t, where()));
 }
 export const gpuLog = () => log;

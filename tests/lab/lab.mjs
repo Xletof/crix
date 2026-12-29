@@ -252,8 +252,12 @@ export const UA = {
   android: 'Mozilla/5.0 (Linux; Android 14; SM-A085F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1',
 };
-export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0, ua = null, routes = [], start = true } = {}) {
+export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed = 4242, glDigest = false, audio = false, protos = [], vp = [390, 844, 3], init = {}, titleWaitMs = 0, ua = null, routes = [], start = true, bare = false } = {}) {
   const [VW, VH, DPR] = vp;
+  // The engine fixes are on by default since 2026-12-29. A lab arm that names no `eng` is the REFERENCE, the game
+  // without them, as it was when these tools were written: say so in the link. `bare` leaves the link alone (what a
+  // player gets); `eng=on` asks for the defaults by name.
+  if (!bare && !/(^|&)eng=/.test(q)) q = [q, 'eng=off'].filter(Boolean).join('&');
   const build = typeof base === 'object' ? base : await openBuild(base);
   base = build.url;
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, ...(ua ? { userAgent: UA[ua] || ua } : {}) });

@@ -9,7 +9,7 @@
       "minus": 3
     },
     "src/scenes/BootScene.js": {
-      "sha256": "b6d7f26cf87466c1b38de192a0b9b954da022d66b3c8f314a036b9e08a5d843e",
+      "sha256": "47f1e91d38cb2147f4c245e1768da879d3ba0018a063d75e687927566c623289",
       "plus": 17,
       "minus": 0
     },
@@ -30,11 +30,11 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "5b78586f0fd005d2d8c16a9ed27abfa63d6a4684e4447665d264953925bb9439"
+      "sha256": "967d07a15b9a62de058255047456c02b3bbc451b7815540f97f2febd3c18a4c0"
     },
     "src/systems/floorAhead.js": {
       "new": true,
-      "sha256": "59e4541b97aa4a1970a102339179bbb1047a2121160a481055e5de5ea1f77943"
+      "sha256": "c4e7ace99b094cf6fb0e9f2ca4981cce9693fc3f4aee667a05f3e87cfee0decb"
     },
     "src/systems/floorWorker.js": {
       "new": true,
@@ -42,11 +42,11 @@
     },
     "src/systems/gfxCache.js": {
       "new": true,
-      "sha256": "473b5400ca05f3f84668672cce09ef433fa707eecef3a6a4d72a764d60e58f21"
+      "sha256": "d422e56b46a6a8c69b97d189842cd46302e98bfa7f6c2e42316b949f18c4a754"
     },
     "src/systems/gpuLog.js": {
       "new": true,
-      "sha256": "69045ce5661bb1558e7a2317cc4bd8e764a947360eff31c7404afe2e54f500ca"
+      "sha256": "32ee303fc627305dc9209b06e7aca69c7e89292e96f329606631f61977e0d22a"
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",
@@ -55,7 +55,7 @@
     },
     "src/systems/leanBoot.js": {
       "new": true,
-      "sha256": "a0f7327b550bd2d42badf6ac8a916345055b8bf8d30b910e0e3a212605043ba4"
+      "sha256": "d849eb021ee8af864d3d149685258f94df87789633d97a79992da7fed7b025bb"
     },
     "src/systems/perfExport.js": {
       "new": true,
@@ -63,11 +63,11 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "748d8a1e380bab3010e399ee59544622f09419ce0179c0cc0fdb06d2622a9daa"
+      "sha256": "81a4b4c0d7aa0f9b0808ec593590c3bc143e45dd8650d283853f1154bc4cbc81"
     },
     "src/systems/texRaster.js": {
       "new": true,
-      "sha256": "34be071fb7ff89967324ac4d72157c527f1aa6fd936b0d1533ee5d4146f109fe"
+      "sha256": "ebd6303a24386cd3d9df9260dc7d44b3673f70216d6b80218008ebc08dfd0fbc"
     }
   }
 }

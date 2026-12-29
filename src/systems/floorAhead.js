@@ -1,4 +1,4 @@
-// THE NEXT FLOOR, PAINTED AHEAD OF TIME — `?eng=floor` (engineering candidate, opt-in, NOT a default).
+// THE NEXT FLOOR, PAINTED AHEAD OF TIME — token `floor` (on by default since 2026-12-29; `?eng=off` turns it off).
 //
 // WHAT WAS FOUND (docs/evidence/perf-tex/README.md). `loadRoom` paints a 1600×1400 floor on the main thread every time a
 // room loads, and every restart paints the Hangar's again: about half of the worst frame of a restart. The painters are
