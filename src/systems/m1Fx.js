@@ -13,6 +13,7 @@
 //     effects with everything else.
 import Phaser from 'phaser';
 import { prng } from './m1Pixels.js';
+import { isLowQuality } from './FX.js';
 import { RAMP, BLAST } from './m1FxPaint.js';
 
 export const CELL = 4;
@@ -44,6 +45,7 @@ export class M1Fx {
   // ── particles ────────────────────────────────────────────────────────────
   // x, y on the ground; z is height. `ramp` is walked over `life`; `size`→`end` in cells.
   emit(o) {
+    if (this.low && !o.stain && !o.keep && ((this.skip = !this.skip))) return;                  // LOW quality: every other one
     if (this.parts.length >= MAX_PARTS) { this.parts.shift(); this.stats.dropped++; }
     this.parts.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, life: 300, age: 0, ramp: RAMPS.spark, size: 1, end: 1, floor: false, bounce: 0, stain: 0, delay: 0, ...o });
     this.stats.parts++;
@@ -160,6 +162,7 @@ export class M1Fx {
   // ── the frame ────────────────────────────────────────────────────────────
   update(dt) {
     const F = this.floor, A = this.air, L = this.light;
+    this.low = isLowQuality();
     F.clear(); A.clear(); L.clear();
     this._lights(L, dt);
     this._rings(F, dt);
@@ -205,7 +208,7 @@ export class M1Fx {
       const t = l.age / l.ms;
       if (t >= 1) continue;
       const step = t < 0.35 ? 1 : t < 0.7 ? 0.6 : 0.3;                             // three steps, not a fade
-      for (const [f, a] of [[1, 0.45], [0.62, 0.7]]) {
+      for (const [f, a] of this.low ? [[0.8, 0.8]] : [[1, 0.45], [0.62, 0.7]]) {
         const R = Math.round((l.r * f) / CELL);
         g.fillStyle(l.color, l.a * a * step);
         for (let j = -R; j <= R; j++) { const h = Math.floor(Math.sqrt(R * R - j * j)); if (h > 0) g.fillRect(snap(l.x) - h * CELL, snap(l.y) + j * CELL, 2 * h * CELL, CELL); }

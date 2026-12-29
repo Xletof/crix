@@ -24,7 +24,7 @@ import { isLowQuality } from './FX.js';
 import { M1Fx, RAMPS, CELL } from './m1Fx.js';
 import { paintMotion, HERO, FALLS, FALL_FRAMES, FALL_VIEWS, readFrame } from './m1Paint.js';
 import { M1H } from './m1HeroPaint.js';
-import { BLAST } from './m1FxPaint.js';
+import { blastSize } from './m1FxPaint.js';
 import { prng } from './m1Pixels.js';
 
 const EV = Phaser.Scenes.Events, TAU = Math.PI * 2;
@@ -189,20 +189,29 @@ class Motion {
   }
 
   // ── draw-time swaps ──────────────────────────────────────────────────────
-  _save(o) {
-    const s = { o, tex: o.texture, frame: o.frame, dox: o._displayOriginX, doy: o._displayOriginY, flipX: o.flipX, angle: o.angle, sx: o.scaleX, sy: o.scaleY,
-      fill: o.tintFill, tl: o.tintTopLeft, tr: o.tintTopRight, bl: o.tintBottomLeft, br: o.tintBottomRight, crop: o.isCropped, put: null };
-    this.saved.push(s);
-    return s;
+  // `was` = the sprite as the game left it; `put` = as it was drawn. Input handlers and timers can touch a sprite
+  // BETWEEN frames, so on the way back a value is only returned if it is still the one that was drawn: anything set
+  // since stands.
+  _look(o) {
+    return { tex: [o.texture, o.frame], org: [o._displayOriginX, o._displayOriginY], flip: [o.flipX], ang: [o.angle], sx: [o.scaleX], sy: [o.scaleY], crop: [o.isCropped],
+      tint: [o.tintFill, o.tintTopLeft, o.tintTopRight, o.tintBottomLeft, o.tintBottomRight] };
   }
+  _save(o) { this.saved.push({ o, was: this._look(o), put: null }); }
+  _seal() { for (const s of this.saved) s.put = this._look(s.o); }
   restore() {
-    for (const s of this.saved) {
-      const o = s.o;
+    // last saved first: a sprite saved twice in a frame goes back to its first state
+    for (let i = this.saved.length - 1; i >= 0; i--) {
+      const { o, was, put } = this.saved[i];
       if (!o.scene) continue;
-      if (s.put && (o.texture !== s.put[0] || o.frame !== s.put[1])) { this.stats.foreign++; }     // someone set a new frame since: theirs stands
-      else { o.texture = s.tex; o.frame = s.frame; }
-      o._displayOriginX = s.dox; o._displayOriginY = s.doy; o.flipX = s.flipX; o.angle = s.angle; o.setScale(s.sx, s.sy);
-      o.tintFill = s.fill; o.tintTopLeft = s.tl; o.tintTopRight = s.tr; o.tintBottomLeft = s.bl; o.tintBottomRight = s.br; o.isCropped = s.crop;
+      const mine = put && this._look(o), same = (k) => !put || put[k].every((v, j) => v === mine[k][j]);
+      if (same('tex')) { o.texture = was.tex[0]; o.frame = was.tex[1]; } else this.stats.foreign++;
+      if (same('org')) { o._displayOriginX = was.org[0]; o._displayOriginY = was.org[1]; }
+      if (same('flip')) o.flipX = was.flip[0];
+      if (same('ang')) o.angle = was.ang[0];
+      if (same('sx')) o.scaleX = was.sx[0];
+      if (same('sy')) o.scaleY = was.sy[0];
+      if (same('crop')) o.isCropped = was.crop[0];
+      if (same('tint')) [o.tintFill, o.tintTopLeft, o.tintTopRight, o.tintBottomLeft, o.tintBottomRight] = was.tint;
       this.stats.restores++;
     }
     this.saved.length = 0;
@@ -243,6 +252,15 @@ class Motion {
   _flashed(spr) { if (spr) { const d = this._data(spr); d.flashAt = this.clock; } }
   _step(x, y) { this.px.emit({ x: x + this.px.r(-6, 6), y: y + 14, vx: this.px.r(-12, 12), vy: this.px.r(-4, 4), vz: this.px.r(10, 24), drag: 3, life: this.px.r(200, 320), ramp: RAMPS.dust, size: 2, end: 1, floor: true }); }
 
+  // back at the door after a death: he comes down on the pack, and the old body's gun is gone
+  _respawned(P) {
+    for (const b of this.bodies) if (b.life > 1e8 && b.weapon) { b.life = 0; b.t = M1.corpse.thinMs * 4; }
+    this.slamAt = this.clock;
+    this.px.glow(P.x, P.y + 20, 90, 0x3fb4ff, 420, 0.18);
+    this.px.ring(P.x, P.y + 28, { r0: 14, r1: 84, ms: 420, w: 1.6, ramp: RAMPS.jet, squash: 0.6 });
+    this.px.dust(P.x, P.y + 30, 14, 170);
+  }
+
   /** Which frame he shows now: { f, flip, hop, hide } or null to leave his own. */
   _heroPose() {
     const P = this.scene.player, H = this.hero, c = this.clock, cs = Math.cos;
@@ -253,7 +271,7 @@ class Motion {
       const slide = Math.min(1, H.deadT / 420), sg = H.deadFlip ? 1 : -1;
       return { f: `death-${Math.min(6, i)}`, flip: H.deadFlip, dx: Math.round((1 - (1 - slide) * (1 - slide)) * 4) * CELL * sg, hop: i === 2 || i === 3 ? CELL : 0, kind: 'death' };
     }
-    H.deadAt = null;
+    if (H.deadAt != null) { H.deadAt = null; this._respawned(P); }
     const view = (a) => (Math.abs(cs(a)) >= 0.5 ? 'side' : Math.sin(a) > 0 ? 'front' : 'back');
     // melee: the finisher turns him over, the first two casts put his weight behind the blade
     if (P._meleeAnimT > 0 && P._meleeAnimStage >= 3 && c - this.slamAt > 400) {
@@ -261,7 +279,7 @@ class Motion {
       return { f: `flip-${k}`, flip: left, hop: Math.round((Math.sin(mp * Math.PI) * 26) / CELL) * CELL, kind: 'flip' };
     }
     const sl = c - this.slamAt;
-    if (sl < M1.slam[0] + M1.slam[1] && !P.isDashing) return { f: sl < M1.slam[0] ? 'slam-0' : 'slam-1', flip: cs(P._meleeCastDir) < 0, hop: 0, kind: 'slam' };
+    if (sl < M1.slam[0] + M1.slam[1] && !P.isDashing) return { f: sl < M1.slam[0] ? 'slam-0' : 'slam-1', flip: cs(P._meleeCastDir ?? 0) < 0, hop: 0, kind: 'slam' };
     if (P._meleeAnimT > 0) {
       const d = P._meleeCastDir, v = view(d), off = P._meleeBladeOffset() / 1.35, flip = v === 'side' && cs(d) < 0;
       // blade offset > 0 is clockwise on screen: below him facing right, above him facing left
@@ -307,12 +325,12 @@ class Motion {
     H.idleT = (P.anims?.currentAnim?.key || '').startsWith('mando-idle') ? H.idleT + dt : 0;
     const p = this.pose = this._heroPose();
     if (!p) { if (P.alive && P.tintFill) this._whiteOff(P, M1.hurt.whiteMs); return; }
-    const sv = this._save(P);
+    this._save(P);
     P.angle = 0; P.setScale(1);
     if (P.tintFill && this.clock - (this._data(P).flashAt ?? -1e9) > M1.hurt.whiteMs) P.clearTint();
     if (!p.f) return;
     const h = HERO[p.f], tex = s.textures.get(h.key);
-    P.texture = tex; P.frame = tex.get(h.i); sv.put = [P.texture, P.frame];
+    P.texture = tex; P.frame = tex.get(h.i);
     P._displayOriginX = HOX - (p.dx || 0); P._displayOriginY = HOY + (p.hop || 0); P.flipX = !!p.flip;
     this.stats.hero[p.kind] = (this.stats.hero[p.kind] || 0) + 1;
   }
@@ -326,17 +344,18 @@ class Motion {
     this._enemies();
     this._bodies(this.dt);
     this._edges();
+    this._seal();
     this.px.update(this.dt);
     for (const b of this.px.blasts) this._underTheFight(b);
   }
   // A fireball sorts by its own place on the floor, but never over what he has to read: himself, a live enemy or a
   // round in flight. Anything of those inside it is drawn on top of it.
   _underTheFight(b) {
-    const s = this.scene, R = BLAST[b.k].r * CELL;
+    const s = this.scene, R = (blastSize(b.k) / 2) * CELL;
     let z = b.y + 24;
     const under = (o, pad) => { if (Math.abs(o.x - b.x) < R + pad && Math.abs(o.y - b.y) < R + pad) z = Math.min(z, Math.min(o.y, o.depth > 30 ? o.depth : o.y) - 2); };
-    if (s.player.alive) under(s.player, 48);
-    for (const e of s.enemies.getChildren()) if (e.alive) under(e, 48);
+    if (s.player.alive) under(s.player, 24);
+    for (const e of s.enemies.getChildren()) if (e.alive) under(e, 24);
     for (const g of s.hostileBullets) for (const q of g?.getChildren?.() || []) if (q.active) under(q, 12);
     b.img.setDepth(Math.max(35, z));                                                    // 35: the shipped blast's own depth
   }
@@ -466,7 +485,7 @@ class Motion {
       const swarm = e.enemyType === 'swarmling', key = e.anims?.currentAnim?.key || '';
       // the shipped hit handler plays the FRONT idle 140 ms after any hit, whatever way he faces, and the gait takes the
       // body back a tick later: that tick shows the frame before it
-      if (d.held < 2 && fl > 90 && fl < 260 && key.endsWith('-idle-front') && d.key && !d.key.endsWith('front') && d.last?.[0] === e.texture) { save(); d.held++; e.frame = d.last[1]; e.flipX = d.last[2]; this.saved[this.saved.length - 1].put = [e.texture, e.frame]; this.stats.held = (this.stats.held || 0) + 1; }
+      if (d.held < 2 && fl > 90 && fl < 260 && key.endsWith('-idle-front') && d.key && !d.key.endsWith('front') && d.last?.[0] === e.texture) { save(); d.held++; e.frame = d.last[1]; e.flipX = d.last[2]; this.stats.held = (this.stats.held || 0) + 1; }
       else { d.held = 0; d.key = key; d.last = [e.texture, e.frame, e.flipX]; }
       if (fl < M1.enemyHit.ms && !e._performing) {
         if (d.flinchAt !== d.flashAt) { if (d.flashAt - (d.lastFlinch ?? -1e9) > 150) d.push = this._pushOf(e); d.lastFlinch = d.flinchAt = d.flashAt; d.push ??= this._pushOf(e); }

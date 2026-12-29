@@ -52,18 +52,18 @@ export function blastFrame(k, f, seed = 1) {
   }
   L.push({ a: 0, far: 0, r: 0.62 });
   const out = 1 - Math.pow(1 - Math.min(1, t * 1.9), 3), rise = t * t * R * 0.55, cool = t * 1.25;
+  const n1 = L.length, LX = new Float64Array(n1), LY = new Float64Array(n1), LR = new Float64Array(n1), grow = Math.min(1, 0.55 + t * 2.4);
+  L.forEach((l, i) => { const d = l.far * R * out; LX[i] = Math.cos(l.a) * d; LY[i] = Math.sin(l.a) * d * 0.92 - rise * (0.6 + l.far); LR[i] = l.r * R * grow * (l.far ? 1 : 1 - t * 0.55); });
   const field = (x, y) => {
     let v = -1;
-    for (const l of L) {
-      const d = l.far * R * out, lx = Math.cos(l.a) * d, ly = Math.sin(l.a) * d * 0.92 - rise * (0.6 + l.far);
-      const grow = Math.min(1, 0.55 + t * 2.4), rr = l.r * R * grow * (l.far ? 1 : 1 - t * 0.55);
-      v = Math.max(v, 1 - Math.hypot(x - lx, y - ly) / rr);
-    }
+    for (let i = 0; i < n1; i++) { const a = x - LX[i], b = y - LY[i], u = 1 - Math.sqrt(a * a + b * b) / LR[i]; if (u > v) v = u; }
     return v;
   };
   const eat = Math.max(0, (t - 0.42) * 1.5);                                      // the holes open from here
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const X = x + 0.5 - o, Y = y + 0.5 - o, nz = noise(x + f * 0.8, y + f * 1.6, seed, Math.max(2.4, R / 5)), v = field(X, Y) + (nz - 0.5) * 0.42;
+    const X = x + 0.5 - o, Y = y + 0.5 - o, fv = field(X, Y);
+    if (fv < -0.18) continue;                                                      // no noise lifts it into the shape
+    const nz = noise(x + f * 0.8, y + f * 1.6, seed, Math.max(2.4, R / 5)), v = fv + (nz - 0.5) * 0.42;
     if (v < 0.04) continue;
     if (eat && noise(x * 1.15, y * 1.15 + f, seed + 9, Math.max(2, R / 6.5)) * 0.75 + (1 - Math.min(1, v * 1.4)) * 0.45 < eat * 0.9) continue;
     const heat = v * 0.95 + (nz - 0.5) * 0.35 - cool;                                // 1 = white, < -0.35 = smoke
