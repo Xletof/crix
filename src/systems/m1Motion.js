@@ -43,6 +43,9 @@ export const M1 = {
   emergeMs: 230,
 };
 
+// the shipped reward washes, by colour: wave clear, room clear, door open, exit open, stealth kill, healed, weapon found
+const REWARDS = new Set([0x40ff80, 0x50ff96, 0x28ff78, 0x32dc64, 0x3cff78, 0x3cc8ff, 0xdca03c]);
+
 let ctl = null;
 /** Called once from PreloadScene after the approved art is painted. No-op without the flag. */
 export function armMotion(preload) {
@@ -146,6 +149,9 @@ class Motion {
       // the shipped full-screen washes for a dash, a hit, the finisher and a death; every other flash is someone else's
       const mine = me.dashing || me.pHurt || me.playerDead || (me.melee?.finisher && ms === 140);
       if (mine) { me.stats.flashesSwallowed++; return this; }
+      // a reward (wave or room cleared, door open, healed, armed) lights the edges in its own colour: WAVE CLEAR! fires
+      // on the last kill of the wave, and a whole-screen wash hid exactly the fall he was watching
+      if (REWARDS.has((r << 16) | (g << 8) | b)) { me._rewardEdge((r << 16) | (g << 8) | b); me.stats.flashesSwallowed++; return this; }
       return o.call(this, ms, r, g, b, ...rest);
     };
   }
@@ -233,13 +239,13 @@ class Motion {
   onHurt(amt, dir) {
     const P = this.scene.player, H = this.hero;
     H.hurtAt = this.clock; H.hurtDir = typeof dir === 'number' ? dir : P.facing + Math.PI;
-    this.edgeAt = this.clock; this.edgeDir = typeof dir === 'number' ? dir : null; this.edgeK = Math.min(1, 0.55 + (amt || 0) / 500);
+    this.edgeCol = null; this.edgeAt = this.clock; this.edgeDir = typeof dir === 'number' ? dir : null; this.edgeK = Math.min(1, 0.55 + (amt || 0) / 500);
     if (P.hp > 0) { this.px.blood(P.x, P.y - 4, H.hurtDir, 5, RAMPS.blood, 150); this.px.sparks(P.x - Math.cos(H.hurtDir) * 14, P.y - Math.sin(H.hurtDir) * 14, H.hurtDir + Math.PI, 0.9, 5, 190); }
   }
   onDeath() {
     const P = this.scene.player, H = this.hero, d = H.hurtDir, c = Math.cos(d);
     H.deadAt = this.clock; H.deadT = 0; H.deadFlip = c > 0;                          // painted falling left
-    this.edgeAt = this.clock; this.edgeDir = null; this.edgeK = 1.6;
+    this.edgeCol = null; this.edgeAt = this.clock; this.edgeDir = null; this.edgeK = 1.6;
     this.px.blood(P.x, P.y - 4, d, 14, RAMPS.blood, 230, 0.8);
     const w = this.scene._p1Player?.weapon;
     if (w) this._throw(w.texture.key, w.originX, w.originY, P.x, P.y, d + Math.PI, 85, 1e9);
@@ -398,15 +404,20 @@ class Motion {
     g._displayOriginX = P._displayOriginX; g._displayOriginY = P._displayOriginY;
     this.pieces.push({ img: g, y: P.y, t: 0, life: 210 });
   }
+  _rewardEdge(col) {
+    if (this.edgeCol == null && this.clock - this.edgeAt < (this.edgeK > 1 ? 700 : 210)) return;      // a hit's own light comes first
+    this.edgeCol = col; this.edgeAt = this.clock; this.edgeDir = null; this.edgeK = 0.5;
+  }
   _edges() {
-    const t = this.clock - this.edgeAt, ms = this.edgeK > 1 ? 700 : 210, cam = this.scene.cameras.main;
+    const t = this.clock - this.edgeAt, ms = this.edgeCol != null ? 420 : this.edgeK > 1 ? 700 : 210, cam = this.scene.cameras.main;
     for (const [i, e] of this.edges.entries()) {
       if (t >= ms) { if (e.visible) e.setVisible(false); continue; }
       // which side it came from: a shot travelling right (+x) lights the LEFT edge
       const nx = [0, 0, -1, 1][i], ny = [-1, 1, 0, 0][i], dot = this.edgeDir == null ? 1 : -(Math.cos(this.edgeDir) * nx + Math.sin(this.edgeDir) * ny);
       const a = Math.min(1, this.edgeK) * (this.edgeDir == null ? 1 : dot > 0.35 ? 1 : 0.22) * (t < ms * 0.35 ? 1 : t < ms * 0.7 ? 0.6 : 0.3);
-      const W = cam.width, h = cam.height;
-      e.setOrigin(i === 3 ? 1 : 0, i === 1 ? 1 : 0).setFlip(i === 3, i === 1).setPosition(i === 3 ? W + 8 : -8, i === 1 ? h + 8 : -8).setAlpha(a * 0.85).setVisible(true);
+      const W = cam.width, h = cam.height, out = this.edgeCol != null ? 52 : 8;                 // a reward is a rim of light, not a wall
+      e.setOrigin(i === 3 ? 1 : 0, i === 1 ? 1 : 0).setFlip(i === 3, i === 1).setPosition(i === 3 ? W + out : -out, i === 1 ? h + out : -out).setAlpha(a * 0.85).setVisible(true);
+      if (this.edgeCol != null) e.setTintFill(this.edgeCol); else if (e.tintFill) e.clearTint();
     }
   }
 
