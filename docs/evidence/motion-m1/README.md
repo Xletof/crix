@@ -42,8 +42,8 @@ tracers, the whole B2 Super and its pops, the Bulwark field, the camera, the are
 
 ## 2. What was made
 
-- **Hero:** 49 new frames painted from his own V2C sheet: dash (3 views × 5), breathing, hurt (2 beats, front / back /
-  side), melee strokes, somersault (7) and landing, death (7).
+- **Hero:** 58 new frames painted from his own V2C sheet: dash 15 (3 views × 5), breathing 9, hurt 8, melee strokes 9,
+  somersault 8 and its landing 2, death 7.
 - **Enemies:** a fall sheet for each of the roster's bodies, the drone and the three nemesis bodies: 4 views × 6 frames,
   derived in code from the approved art, so a role always falls in its own armour. Dropped guns tumble and lie there.
 - **Effects:** a small pixel engine (`m1Fx.js`): sparks, dust, smoke, blood, chips, embers, jet flame, rings, blade arcs,
@@ -103,6 +103,8 @@ These need the HUMAN's word because they touch approved systems:
 3. **The Super's red screen** on cast is part of the approved B2R package. It is now the only everyday full-screen flash.
 4. **Damage numbers, CRIT! and banners** are smooth type over pixels and cover the kill they announce.
 5. **The two defects (rows 1 and 3) are in the default game too.** M1 fixes them only behind its flag.
+6. **The low-health warning** (`HUD._drawVignette`, frozen) is three smooth solid red bands per side. Next to M1's dithered
+   hit edge it looks like a second style, and below 30% health the two lie on top of each other.
 
 ## 5. What to look at on the phone
 
