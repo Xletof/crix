@@ -15,17 +15,24 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-29 (M1, the motion and impact overhaul, is on `FRIX` as an opt-in candidate `&motion=m1`, awaiting the HUMAN's phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-29 (M1.1: the HUMAN played M1, "almost everything is perfect", rejected its flying dash and asked for a slide; the slide and a second audit are on `FRIX` as `&motion=m1`, awaiting the phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE, AWAITING THE HUMAN'S PHONE VERDICT
+### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE; ROUND 1 PLAYED, ROUND 2 (THE SLIDE) AWAITING A VERDICT
 
 - **HUMAN brief:** "I want to audit and overhaul the visual effects and animations. More animations for enemies and
   player (dashing is simple tween now could be dash animation and better visuals) … I want a good audit and set our
   quality level much much higher."
+- **HUMAN verdict on round 1:** "Almost everything is perfect its very good." **REJECTED: the flying dash** ("relative to the
+  speed … I think a sliding dash that is swift and clean and crisp and strong landing but smooth would be better"). Also
+  asked: audit the rest again for edge improvements. Not an approval or a freeze of the rest; no default changed.
+- **Round 2 (M1.1), awaiting the phone:** the dash is a slide in five painted views with one hard landing on the tick he
+  stops, and a quiet scrape and thump of its own (`&m1snd=0` off). Dash speed, distance and timing are unchanged. The
+  second audit's 13 fixes (the held gun, the blade's timing, falls up and down the screen, bodies under warnings, …) are
+  listed in the evidence README, section 1b.
 - **What it is:** `&motion=m1`, live only over P1 (`visualPilot=v2c&polish=p1`). New painted animations for the hero
   (dash, breathing, hurt, melee, somersault, death) and every ordinary enemy (breathing, flinch, shot, bite, four kinds of
   death, spawn), new pixel explosions, blood, smoke and debris, and no more full-screen flashes for everyday events.
@@ -34,9 +41,8 @@ command, fix the line.*
 - **Audit, films, numbers, phone questions:** `docs/evidence/motion-m1/README.md`. **The quality bar and how the layer
   works:** `docs/engineering/motion.md`. **Suite:** `tests/smoke-motion-m1.mjs`.
 - **Link:** the B2-R10 closure link plus `&motion=m1` (written out in the evidence README).
-- **Full suite 47/52, not green:** boss-moves, vader, pathing, readability, captain-step. None is new: each also
-  fails on `e94794a`, vader only in that code's own full run (table in the evidence README).
-- **Open:** the phone verdict; the cost on the A08 (not measured); the two default-build defects it found (register #35,
+- **Full suite for round 2:** in progress when this was committed; the result replaces this line.
+- **Open:** the phone verdict on the slide and its sound; the cost on the A08 (not measured); the two default-build defects it found (register #35,
   #36).
 
 ### NEXT SESSION FOCUS — MOBILE PERFORMANCE (HUMAN, 2026-12-02)

@@ -4,7 +4,8 @@
 // (half speed with --slow). Both halves run the same scripted beat from the same seed; the fight itself is proven
 // identical by smoke-motion-m1.mjs sections 2 and 3, so any difference on screen is drawing.
 //
-// usage: node tests/shot-motion-m1.mjs --out=DIR [--only=dashE,die-*] [--slow] [--no-gif] [--b=motion=m1] [--base=URL]
+// usage: node tests/shot-motion-m1.mjs --out=DIR [--only=dashE,die-*] [--slow] [--no-gif] [--a=motion=m1] [--b=motion=m1]
+//        [--base=URL] [--basea=URL]     --basea films A on another build (an older M1 against this one)
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { mkdirSync, rmSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -22,9 +23,14 @@ const en = (t, x, y) => `T.push(gs.spawnEnemyAt('${t}',${x},${y}));`;
 const kill = (i, a) => `if(T[${i}]?.alive){T[${i}].hp=1;T[${i}].damage(9999,${a});}`;
 // r: world rect (its size is the crop), n: ticks, s: [from, to, step] of the strip, pre: ticks run unseen first
 const SC = {
-  dashE: { r: [560, 700, 940, 900], n: 30, s: [0, 28, 2], set: at(620, 780), act: `${K} key(i<30?'D':'');if(i===2)P.tryDash();` },
-  dashS: { r: [660, 560, 860, 900], n: 30, s: [0, 28, 2], set: at(760, 620, 1.57), act: `${K} key('S');if(i===2)P.tryDash();` },
-  dashN: { r: [660, 560, 860, 900], n: 30, s: [0, 28, 2], set: at(760, 850, -1.57), act: `${K} key('W');if(i===2)P.tryDash();` },
+  // the slide: he runs up, slides, lands, and (Stop) stands or (E, N, S, SE) runs on
+  dashE: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key('D');if(i===2)P.tryDash();` },
+  dashStop: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key(i<4?'D':'');if(i===2)P.tryDash();` },
+  dashS: { r: [660, 540, 860, 960], n: 40, s: [0, 36, 2], set: at(760, 620, 1.57), act: `${K} key('S');if(i===2)P.tryDash();` },
+  dashN: { r: [660, 540, 860, 960], n: 40, s: [0, 36, 2], set: at(760, 890, -1.57), act: `${K} key('W');if(i===2)P.tryDash();` },
+  dashSE: { r: [560, 560, 960, 920], n: 40, s: [0, 36, 2], set: at(640, 640, 0.78), act: `${K} key('SD');if(i===2)P.tryDash();` },
+  dashFire: { r: [540, 700, 1000, 900], n: 44, s: [0, 40, 2], set: at(620, 780), act: `${K} key('D');if(i===2)P.tryDash();P.aiming=true;P.aim=0;P.keyboardFire();if(i===43)P.aiming=false;` },
+  dashChain: { r: [540, 680, 1100, 900], n: 80, s: [0, 72, 3], set: at(600, 780), act: `${K} key(i<40?'D':'A');if(i===2||i===24||i===46){P.dashCharges=3;P.tryDash();}` },
   walk: { r: [640, 700, 1020, 900], n: 60, s: [0, 60, 4], set: at(700, 810), act: `${K} key(i<44?'D':'');` },
   hurt: { r: [660, 720, 860, 900], n: 30, s: [0, 30, 2], set: at(760, 810), act: `if(i===2)window.__hurt(120, Math.PI);` },
   death: { r: [620, 680, 900, 940], n: 90, s: [0, 90, 6], set: at(760, 810), act: `if(i===2)window.__hurt(99999, Math.PI);` },
@@ -46,7 +52,7 @@ const SC = {
   efire: { r: [560, 560, 1160, 1000], n: 150, s: [0, 150, 8], set: at(660, 810) + en('grunt', 960, 720) + en('shooter', 980, 900) + en('sniper', 1080, 640), act: `` },
 };
 
-async function shoot(flags, names, dir) {
+async function shoot(flags, names, dir, base) {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   const p = await bootPage(browser, { base, flags, baseline: null, q: 'room=hangar', seed: 4242 });
   await p.evaluate(async () => {
@@ -87,7 +93,7 @@ async function shoot(flags, names, dir) {
 const pat = only && only.split(',');
 const names = Object.keys(SC).filter((n) => !pat || pat.some((o) => n === o || (o.endsWith('*') && n.startsWith(o.slice(0, -1))))).sort((a, b) => (a === 'death') - (b === 'death'));      // death last: it costs a life
 const tmp = join(tmpdir(), `m1-film-${process.pid}`); mkdirSync(OUT, { recursive: true });
-await Promise.all([shoot(E, names, join(tmp, 'a')), shoot(`${E}&${opt('b', 'motion=m1')}`, names, join(tmp, 'b'))]);
+await Promise.all([shoot(opt('a', '') ? `${E}&${opt('a')}` : E, names, join(tmp, 'a'), opt('basea', base)), shoot(`${E}&${opt('b', 'motion=m1')}`, names, join(tmp, 'b'), base)]);
 for (const name of names) {
   const S = SC[name], g = S.s[2] % 2 ? 1 : 2, every = has('no-gif') ? 1 : S.s[2] / g, w = S.r[2] - S.r[0], count = Math.ceil((S.s[1] - S.s[0]) / S.s[2]);
   const cols = Math.min(count, w > 400 ? 4 : w > 300 ? 5 : 7), rows = Math.ceil(count / cols), tile = `select='not(mod(n\\,${every}))',tile=${cols}x${rows}:padding=4:color=0x303030`;

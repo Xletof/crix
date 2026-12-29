@@ -9,6 +9,8 @@ Status: `HANDOVER.md` §0. The quality bar and the trap ledger: `docs/engineerin
 
 - Drawing only. No `Math.random`, no timers on game objects; every sprite is
   handed back before the update reads it (`_save` / `_seal` / `restore`).
+- A firing gun stays on its true line; the gun on screen is `_gun()`, not P1's.
+  The dead lie at depth 9 to 9.8, under every warning (10 to 13).
 - An action is painted frames on the 4 px grid, not a tween of a standing
   sprite. No full-screen flash for everyday events. Fire never covers the
   player, a live enemy or a round in flight.
