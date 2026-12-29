@@ -1,6 +1,7 @@
-// LAB: THE WEB-FONT RACE AT BOOT. Canvas text bakes in whatever font is loaded when it is drawn. main.js waits for
-// document.fonts.ready, which only covers fonts something on the page has already asked for. This tool holds each font
-// file back by a fixed time and reports, per build and flag, which web fonts were loaded when the Title was created.
+// LAB: THE WEB-FONT RACE AT BOOT. Canvas text bakes in whatever font is loaded when it is drawn. Up to 2026-12-28
+// main.js waited for document.fonts.ready, which only covers fonts something on the page has already asked for; it now
+// asks for the three faces itself, for at most 1.5 s. This tool holds each font file back by a fixed time and reports,
+// per build and flag, which web fonts were loaded when the Title was created.
 // usage: node tests/lab/font-race.mjs [--base=REV] [--cfg=A,E] [--eng=,tex,nofx] [--delays=0,150,400] [--reps=2]
 import { launch, openBuild, CFG, opt } from './lab.mjs';
 const base = await openBuild(String(opt('base', 'WORKTREE')));

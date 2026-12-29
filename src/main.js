@@ -47,9 +47,13 @@ const config = {
 window.addEventListener('load', () => {
   // Canvas text (unlike DOM text) doesn't block on webfont load automatically —
   // if we start the game before Orbitron/Rajdhani are ready, the very first
-  // frame bakes in the fallback font and never re-renders. Wait for
-  // document.fonts.ready (capped so a stalled font load can't hang the boot).
-  const ready = document.fonts?.ready ?? Promise.resolve();
+  // frame bakes in the fallback font and never re-renders. So ask for the three
+  // faces (index.html) and wait for them. document.fonts.ready is no substitute:
+  // a @font-face loads only once something uses it, so with nothing asked for it
+  // is ready at once. Not earlier than `load` either: a font requested before it
+  // holds that event back, past the cap (a stalled font must not hang the boot).
+  const faces = ['700 16px Orbitron', '500 16px Rajdhani', '700 16px Rajdhani'];
+  const ready = Promise.allSettled(document.fonts ? faces.map((f) => document.fonts.load(f)) : []);
   const timeout = new Promise((r) => setTimeout(r, 1500));
   Promise.race([ready, timeout]).then(() => {
     const loading = document.getElementById('loading');

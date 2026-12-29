@@ -269,10 +269,10 @@ export async function boot(browser, { base = DEV, q = '', seed = 12345, runSeed 
   page.__url = url;
   await page.goto(url);
   await page.waitForFunction(() => { const g = window.__g || window.game; return g?.scene?.getScene('Title')?.sys?.isActive(); }, null, { timeout: 120000 });
-  // The web fonts start loading when the Title first draws with them (index.html asks for none, so main.js's wait on
-  // document.fonts.ready ends at once). A lab run starts the fight the moment the Title is up, faster than any player
-  // can tap, so whether the HUD baked in Orbitron or the fallback was a race: 3 of 28 boots with a faster boot, 0 of 28
-  // without (perf-tex). Wait for them, except when a test holds the font files back on purpose (routes).
+  // Builds before 2026-12-29 start loading the web fonts only when the Title first draws with them (main.js waited on
+  // document.fonts.ready with nothing asked for). A lab run starts the fight the moment the Title is up, faster than any
+  // player can tap, so whether the HUD baked in Orbitron or the fallback was a race: 3 of 28 boots with a faster boot,
+  // 0 of 28 without (perf-tex). Wait for them, except when a test holds the font files back on purpose (routes).
   if (!routes.length) await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].every((f) => f.status !== 'loading'), null, { timeout: 10000 });
   // `eng=floor`: the first floor is painted in a worker while the Title is up; wait for it so that a run's first room
   // load always finds it (a player's tap takes longer than the paint; the lab's start does not)

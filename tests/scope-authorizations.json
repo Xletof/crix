@@ -38,6 +38,16 @@
       "minus": 0,
       "sha256": "c53c8a11214af5afad827ab063da6eb028089b24afd9e9d2f2f80f2dab9a5570",
       "diff": "diff --git a/src/systems/b2Flagship.js b/src/systems/b2Flagship.js\n--- a/src/systems/b2Flagship.js\n+++ b/src/systems/b2Flagship.js\n@@ -54,0 +55 @@\n+import { isEng } from './engFlags.js';\n@@ -643,0 +645,6 @@\n+    // `?eng=b2td` (HANDOVER register #31; EFI-2's separately identified B2 exception): Phaser reuses the scene\n+    // instance, so the `destroy` subscription below outlived every run's shutdown (destroy fires only when the game\n+    // itself is destroyed, which play never does) and kept that run's whole install reachable. With the flag,\n+    // whichever of the two fires first takes the other back. Every path play can reach runs teardown exactly once,\n+    // with or without the flag; the one difference is at game destroy, where earlier runs' teardowns no longer re-run.\n+    if (isEng('b2td')) { scene.events.off('shutdown', teardown); scene.events.off('destroy', teardown); }\n"
+    },
+    "src/main.js": {
+      "by": "HUMAN, 2026-12-29: 'Fix the title font', answering the question whether to fix the Title drawing in the fallback font on first load, asked with the note that it changes how the Title looks and edits frozen main.js; covers the web-font wait only, not general permission to modify the file",
+      "candidates": "Title web-font wait (no flag; shipped default)",
+      "neverPin": true,
+      "recordedAt": "2026-12-29T06:22:50.723Z",
+      "plus": 7,
+      "minus": 3,
+      "sha256": "bf44be6c6c1d1b7a23af30ff1be4c7a108fe1c282e7daec62ad145a2961b47a4",
+      "diff": "diff --git a/src/main.js b/src/main.js\n--- a/src/main.js\n+++ b/src/main.js\n@@ -50,3 +50,7 @@\n-  // frame bakes in the fallback font and never re-renders. Wait for\n-  // document.fonts.ready (capped so a stalled font load can't hang the boot).\n-  const ready = document.fonts?.ready ?? Promise.resolve();\n+  // frame bakes in the fallback font and never re-renders. So ask for the three\n+  // faces (index.html) and wait for them. document.fonts.ready is no substitute:\n+  // a @font-face loads only once something uses it, so with nothing asked for it\n+  // is ready at once. Not earlier than `load` either: a font requested before it\n+  // holds that event back, past the cap (a stalled font must not hang the boot).\n+  const faces = ['700 16px Orbitron', '500 16px Rajdhani', '700 16px Rajdhani'];\n+  const ready = Promise.allSettled(document.fonts ? faces.map((f) => document.fonts.load(f)) : []);\n"
     }
   }
 }

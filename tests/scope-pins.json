@@ -3,6 +3,11 @@
   "version": 2,
   "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
+    "src/main.js": {
+      "sha256": "20725567bb354ada6e959ad785a3a2d6bf31c969f744891873a97797357532a8",
+      "plus": 7,
+      "minus": 3
+    },
     "src/scenes/BootScene.js": {
       "sha256": "b6d7f26cf87466c1b38de192a0b9b954da022d66b3c8f314a036b9e08a5d843e",
       "plus": 17,
