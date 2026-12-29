@@ -64,6 +64,21 @@ tracers, the whole B2 Super and its pops, the Bulwark field, the camera, the are
 - **A GPU loss is survived** with `?eng=on,keep`: `tests/lab/gpu-loss-check.mjs --x=motion=m1`, 16/16 in WebGL and 13/13
   in the Canvas renderer, every M1 texture back to the same bytes.
 
+**The regression run (default link, on `853b77d`, three suites at a time): 47 of 52, not green.** Each failure was rerun on
+its own and against `e94794a`:
+
+| suite | fails | on `e94794a` |
+|---|---|---|
+| boss-moves | FORCE PUSH costs no dash charge (unseeded, known) | known failure, passes now and then on both builds |
+| vader | the power CUTS (known); passed 1 of 2 reruns | known failure, passes now and then on both builds |
+| pathing | the sampler reads an efficiency over 1.0, 4 of 4 | 3 of 3 |
+| readability | thrown saber's return, 45 px; 2 of 4 | 5 of 6 with three running at once, 0 of 3 alone |
+| captain-step | a step after a Super; 2 of 4 | 1 of 3 |
+
+Also run: P1 74/74. P2-A3 84/85: one replay diverged under load, and its section passed 12/12 alone. B2-R10 56/57: its
+audio check compares `b2Flagship.js` with `803155a`, and the authorized `b2td` fix changed that file before this phase.
+The 20 scope contracts hold; `Enemy.js` is untouched.
+
 Cost, container figures (software renderer: compare A with B only, not with a phone):
 
 | | shipped | M1 |
