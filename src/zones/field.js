@@ -72,7 +72,7 @@ function crackMap(list, R, x0, y0, w, h) {
 
 /** The colours of one zone. `color` its own hue, `fill` the hue of its floor, as the game chose them. */
 export function rampOf(color, fill, safe) {
-  if (safe) return { edge: color, lit: 0xd8ffe4, tones: [mix(fill, 0x02100a, 0.5), mix(fill, 0x02100a, 0.15), color], hot: [0xb8ffd0, 0xf4fff8], way: 0xc0ffd8, spark: 0xffffff, inner: mix(color, 0x02100a, 0.5), safe };
+  if (safe) return { edge: color, lit: 0xd8ffe4, tones: [mix(color, 0x02100a, 0.66), mix(color, 0x02100a, 0.4), color], hot: [0xb8ffd0, 0xf4fff8], way: 0xc0ffd8, spark: 0xffffff, inner: mix(color, 0x02100a, 0.5), safe };
   return { edge: color, lit: mix(color, 0xffffff, 0.55), tones: [mix(fill, 0x120406, 0.55), mix(fill, 0x120406, 0.16), mix(fill, 0xff8a50, 0.55)], hot: [0xffb070, 0xfff0d0], way: mix(color, 0xffd8a8, 0.6), spark: 0xffe8c0, inner: mix(fill, 0xff3020, 0.55), safe };
 }
 
@@ -122,7 +122,7 @@ export function paintZone(px, stride, F, ramp, t, ms, q) {
  * A wide zone gets fewer: half a screen of white would hide the fight and hurt the eyes.
  */
 export function paintFlash(px, stride, F, ramp, u) {
-  const { at, D, E, G, S } = F, W = abgr(ramp.safe ? 0xd8ffe4 : 0xffffff, 1), L = abgr(ramp.safe ? ramp.edge : 0xffd8c0, 1), H = abgr(ramp.edge, 1), T = abgr(ramp.tones[2], 0.8), Q = abgr(ramp.tones[1], 0.7), step = u < 0.34 ? 0 : u < 0.67 ? 1 : 2, wide = F.R > 48, some = wide ? 0.55 : 0.85;
+  const { at, D, E, G, S } = F, W = abgr(ramp.safe ? 0xd8ffe4 : 0xffffff, 1), L = abgr(ramp.safe ? ramp.edge : 0xffd8c0, 1), H = abgr(ramp.edge, 1), T = abgr(ramp.tones[2], 0.8), Q = abgr(ramp.tones[1], 0.7), step = u < 0.34 ? 0 : u < 0.67 ? 1 : 2, wide = at.length > 4000, some = wide ? 0.48 : 0.85;
   for (let i = 0; i < at.length; i++) {
     const r = D[i] / F.R, e = E[i], o = F.w === stride ? at[i] : row(at[i], F.w, stride), h = S[i], k = (h * 13.7) % 1, on = k < some, from = 0.12 + 0.68 * h; let c = 0;
     if (step === 0) c = e < 2 ? W : on && r > from ? (r > from + (wide ? 0.34 : 0.2) ? W : r > from + 0.1 ? L : H) : r > 0.2 + 0.3 * h ? T : Q;

@@ -8,6 +8,7 @@
 import Phaser from 'phaser';
 import { mix } from './field.js';
 import { look } from './cells.js';
+import { PLAYER } from '../config.js';
 
 const C = 4, TAU = Math.PI * 2, AIMS = 16, FLAT = 0.56;
 const wrap = (a) => a - TAU * Math.round(a / TAU);
@@ -66,11 +67,12 @@ export class Rings {
       this.z.hide(g); if (!e.visible && !e.alive) continue;
       const L = this._look(g); if (L.line == null) continue;
       const kind = e === s.boss ? 'boss' : e._nemesis ? 'nem' : e.def ? 'champ' : e._elite ? 'elite' : 'foe', hot = (e._weaponFx?.chargeT ?? -1) >= 0 || !!e._charging;
-      this._ring(e.x, this.feet(e), g.depth, kind, Math.max(5, Math.round(Math.max(L.r / C, (e.displayWidth / C) * 0.37))), L.line, Number.isFinite(e._aim) ? e._aim : null, hot, g.alpha);
+      this._ring(e.x, this.feet(e), Math.min(g.depth, e.depth - 1), kind, Math.max(5, Math.round(Math.max(L.r / C, (e.displayWidth / C) * 0.37))), L.line, Number.isFinite(e._aim) ? e._aim : null, hot, g.alpha);
     }
     const P = s.player, g = P?.glowRing;
-    if (g?.active && g.visible) { this.z.hide(g); this._ring(P.x, this.feet(P), g.depth, 'hero', 10, 0x66dcff, P.superAiming ? P.superAim : P.aiming ? P.aim : P.facing, false, g.alpha); }
-    if (P?.active) this._gauge(P);
+    if (g?.active && g.visible) { this.z.hide(g); this._ring(P.x, this.feet(P), Math.min(g.depth, P.depth - 1), 'hero', 10, 0x66dcff, P.superAiming ? P.superAim : P.aiming ? P.aim : P.facing, false, g.alpha); }
+    if (P?.active) { this._gauge(P); this._reload(P); }
+    this._mark(s.lockGfx, false); this._mark(s.takedownGfx, true);
     if (this.n > this.stats.peak) this.stats.peak = this.n;
     for (let i = this.n; i < this.ims.length; i++) this.ims[i].visible = false;
   }
@@ -106,5 +108,31 @@ export class Rings {
     }
     if (pinging) { const R = 14 * ping.scaleX, gone = 1 - ping.alpha / 0.9; walk(R, 1, (i, j, a) => { if (((Math.floor((a / TAU) * 40) * 7) & 15) / 16 < gone) return; put(i, j, 0xffffff); }); }
     for (const o of [gauge, ring, ticks, ping]) if (o?.visible) this.z.hide(o);
+  }
+
+  // the magazine filling: the game's little arc behind his legs, run clockwise round his own ring instead, cool when it is full
+  _reload(P) {
+    const s = this.scene, g = s.reloadGfx; if (!g?.active || !g.visible || !g.commandBuffer.length) return; this.z.hide(g);
+    const busy = P.ammoTimers.length > 0, u = busy ? 1 - P.ammoTimers[0] / PLAYER.ammoReloadMs : 1, cool = u > 0.85, q = this.z.gfx(g.depth < P.y ? P.y - 1.9 : g.depth), X = Math.round(P.x / C), Y = Math.round(this.feet(P) / C) - 1;
+    if (!busy && s.reloadAlpha < 0.35) return;
+    for (let j = -7; j <= 7; j++) for (let i = -11; i <= 11; i++) {
+      const d = Math.hypot(i, j / FLAT); if (d > 11.2 || d < 9.2 - (Math.abs(j) > 4 ? 0.7 : 0)) continue;
+      const a = ((Math.atan2(j / FLAT, i) + Math.PI / 2 + TAU) % TAU) / TAU, on = a <= u, tip = busy && on && u - a < 0.045;
+      if (!on && (i + j) & 1) continue;
+      q.fillStyle(on ? (tip ? 0xffffff : cool ? 0x90d8ff : j > 0 ? 0xffdd40 : 0xc89a20) : 0x14181f, on ? 1 : 0.8); q.fillRect((X + i) * C, (Y + j) * C, C, C);
+    }
+  }
+
+  // the one he is locked on, or the one he can take without a sound: four heads on the deck, pointing in, stepping with the beat
+  _mark(g, quiet) {
+    if (!g?.active || !g.visible || !g.commandBuffer.length) return; this.z.hide(g);
+    const L = look(g), s = this.scene; let e = null; for (const o of [s.boss, ...s.enemies.getChildren()]) if (o?.active && Math.abs(o.x - L.x) < 1 && Math.abs(o.y - L.y) < 1) { e = o; break; }
+    const X = Math.round(L.x / C), Y = Math.round((e ? this.feet(e) : L.y + 30) / C) - 1, beat = Math.floor(this.z.clock / 160) % 3, R = Math.max(11, Math.round((L.r0 / C) * 1.15) + 3) + beat, q = this.z.gfx(e ? e.y - 1.9 : g.depth), c = quiet ? 0x40ff80 : 0xff3a34, hi = quiet ? 0xd0ffe0 : 0xffd0c0;
+    const put = (i, j, k, a = 1) => { q.fillStyle(k, a); q.fillRect((X + i) * C, (Y + j) * C, C, C); };
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const x = Math.round(sx * R * 0.74), y = Math.round(sy * R * 0.74 * FLAT), arm = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [0, 2]];
+      for (const [i, j] of arm) for (const [u, v] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) put(x + sx * i + u, y + sy * j + v, 0x07070b, 0.8);
+      for (const [i, j] of arm) put(x + sx * i, y + sy * j, i + j ? c : hi);
+    }
   }
 }

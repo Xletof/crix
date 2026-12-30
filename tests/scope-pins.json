@@ -283,13 +283,17 @@
       "new": true,
       "sha256": "4472b48fdf497df5b7b0bb1f10fcd2deab26ff4bdc97a8b18a2c509cb1d50be8"
     },
+    "src/zones/aim.js": {
+      "new": true,
+      "sha256": "1434fc2b0cd817f6687768c4764f01437e84fda4ebbea61d332d4f98ec308902"
+    },
     "src/zones/cells.js": {
       "new": true,
-      "sha256": "4440aa6c97d261a8e104993653768db29efe277f51a7fb446231cd5d004da00d"
+      "sha256": "17e8417dc111f89aa1bfb803d3fbd2cda5df0f66610286e95cb06c4427a4aba4"
     },
     "src/zones/field.js": {
       "new": true,
-      "sha256": "cd87f20d534d0192f8d128f0d45d391b1fb73e3b2031e0a02accf5a2243d74a6"
+      "sha256": "5e8eec2c4add1c517f70d44bc301d194eed188fd32d55a3718fb6b7821e0e353"
     },
     "src/zones/gates.js": {
       "new": true,
@@ -301,11 +305,11 @@
     },
     "src/zones/layer.js": {
       "new": true,
-      "sha256": "02e03f50c619e4bba3b46b9d2e160695917f782219e4d11f52be6bbf9eca7178"
+      "sha256": "4c9b133585d4b77c1a3fdbd4a1c628213646345d4ff7ae0487bfff5a30b105da"
     },
     "src/zones/rings.js": {
       "new": true,
-      "sha256": "7bc5dfad78d8df3fda484b91e08daf86ec8ec3b5fd7226c18f6b9a828da3ed5f"
+      "sha256": "2306940a1e7913399d1e88732ca681fd8ecf8d9130fc4aba6042ae3394701103"
     },
     "src/zones/slots.js": {
       "new": true,

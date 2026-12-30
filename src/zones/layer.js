@@ -11,6 +11,8 @@ import { Zones } from './zones.js';
 import { Rings } from './rings.js';
 import { boxOf, lay, read } from './cells.js';
 import { Gates } from './gates.js';
+import { superAim } from './aim.js';
+import { PLAYER } from '../config.js';
 
 const EV = Phaser.Scenes.Events, FLOOR = 60;                              // everything under this depth lies on the deck; actors sort above it
 const MINE = /^(m1|f1|z1)-/;
@@ -73,14 +75,14 @@ export class FloorLayer {
     const S = this.copies, P = this.scene.player; let n = 0;
     for (const s of S.all) s.keep = false;
     const list = this.todo ||= []; list.length = 0;
-    for (const g of this.scene.children.list) if (g.type === 'Graphics' && g.visible && g.alpha > 0.02 && g.commandBuffer.length && (g.depth < FLOOR || this.mine.has(g) || g === P?.superAura || g === P?.shieldRing) && !MINE.test(g.name)) list.push(g);
+    for (const g of this.scene.children.list) if (g.type === 'Graphics' && g.visible && g !== this.scene.visionGraphics && g.commandBuffer.length && (g.depth < FLOOR || this.mine.has(g) || g === P?.superAura || g === P?.shieldRing) && !MINE.test(g.name)) list.push(g);
     for (const h of this.scene._hazards || []) for (const g of [h.airGfx, h.coreGfx]) if (g?.active && g.visible && g.commandBuffer.length && !list.includes(g)) list.push(g);
     for (const g of list) {
-      this.hide(g); n++;
-      let q = this.seen.get(g); const b = g.commandBuffer, key = `${b.length}/${g.x}/${g.y}/${g.scaleX}/${g.scaleY}/${g.rotation}/${g.alpha.toFixed(2)}`;
+      this.hide(g); if (g.alpha <= 0.02) continue; n++;                        // the last breath of a fade is nothing
+      let q = this.seen.get(g); const b = g.commandBuffer, sup = g === this.scene.aimGraphics && P.superAiming && P.superCharge >= PLAYER.superHitsToCharge, key = `${sup ? this.clock : ''}/${b.length}/${g.x}/${g.y}/${g.scaleX}/${g.scaleY}/${g.rotation}/${g.alpha.toFixed(2)}`;
       // a drawing that nobody has touched since keeps its picture
       if (q?.slot && q.slot.owner === g && q.key === key && q.sum === sum(b)) { q.slot.keep = true; this.stats.kept++; S.show(q.slot, q.x, q.y, g.depth, g.blendMode); continue; }
-      const cells = read(g), box = boxOf(cells); if (!box || box[2] > 400 || box[3] > 400) { this.undo.splice(this.undo.indexOf(g), 1); g.visible = true; continue; }
+      const cells = sup ? [...superAim(P, this.clock), ...read(g).slice(-2)] : read(g), box = boxOf(cells); if (!box) continue; if (box[2] > 400 || box[3] > 400) { this.undo.splice(this.undo.indexOf(g), 1); g.visible = true; continue; }
       let slot = q?.slot?.owner === g && q.slot.w >= box[2] && q.slot.h >= box[3] ? q.slot : null;
       if (!slot) { if (q?.slot?.owner === g) { q.slot.owner = null; S.free(q.slot); } slot = S.take(box[2], box[3]); slot.owner = g; }
       slot.keep = true; slot.words.fill(0);

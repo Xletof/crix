@@ -44,12 +44,12 @@ export function read(g) {
   }
   return out;
 }
-/** The first line's colour and the last circle's radius of a drawing: how a ring was made. */
+/** The first line's colour, the last circle's radius, and the first circle (x, y, r0): how a ring was made. */
 export function look(g) {
-  let line = null, r = 0;
+  let line = null, r = 0, x = null, y = 0, r0 = 0;
   const b = g.commandBuffer;
-  for (let i = 0; i < b.length; i++) { const c = b[i]; if (c === 0) { r = b[i + 3]; i += 7; } else if (c === 6) { line = b[i + 2]; i += 3; } else if (c === 7) i += 2; else if (c === 3) i += 4; else if (c === 4 || c === 5) i += 2; }
-  return { line, r };
+  for (let i = 0; i < b.length; i++) { const c = b[i]; if (c === 0) { r = b[i + 3]; if (x === null) { x = b[i + 1]; y = b[i + 2]; r0 = r; } i += 7; } else if (c === 6) { line = b[i + 2]; i += 3; } else if (c === 7) i += 2; else if (c === 3) i += 4; else if (c === 4 || c === 5) i += 2; }
+  return { line, r, x, y, r0 };
 }
 
 /** The box of what was read, in cells: [x, y, w, h], or null when there is nothing. */
@@ -66,7 +66,8 @@ let mark = new Int32Array(0), stamp = 0;
 export function lay(list, px, W, H, X, Y, alpha = 1) {
   if (mark.length < W * H) { mark = new Int32Array(W * H); stamp = 0; }
   for (const [kind, p, w, col, a0] of list) {
-    const a = a0 * alpha; if (a <= 0.02) continue;
+    let a = a0 * alpha; if (a <= 0.02) continue;
+    if (kind && w < 0.6) a = Math.max(a, Math.min(0.5, a * 3));                         // dots are half a line: they are a shade stronger for it
     const id = ++stamp, R = (col >> 16) & 255, G = (col >> 8) & 255, B = col & 255;
     const put = (i, j) => {
       const x = i - X, y = j - Y; if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -77,7 +78,16 @@ export function lay(list, px, W, H, X, Y, alpha = 1) {
       const oa = q + va * (1 - q), k = q / oa;
       px[o] = (Math.round(oa * 255) << 24 | Math.round(((v >> 16) & 255) * (1 - k) + B * k) << 16 | Math.round(((v >> 8) & 255) * (1 - k) + G * k) << 8 | Math.round((v & 255) * (1 - k) + R * k)) >>> 0;
     };
-    if (kind === 0) fill(p, put); else for (let i = 1; i < p.length; i++) line(p[i - 1], p[i], w, put);
+    if (kind === 0) fill(p, put); else if (w < 0.6) hair(p, put); else for (let i = 1; i < p.length; i++) line(p[i - 1], p[i], w, put);
+  }
+}
+// a hairline is thinner than a cell: it becomes a row of dots, two on and two off, all the way along
+function hair(p, put) {
+  let run = 0;
+  for (let i = 1; i < p.length; i++) {
+    const [ax, ay] = p[i - 1], dx = p[i][0] - ax, dy = p[i][1] - ay, L = Math.max(Math.abs(dx), Math.abs(dy)), n = Math.max(1, Math.ceil(L));
+    for (let k = 0; k < n; k++) if (((run + (L * k) / n) & 3) < 2) put(Math.floor(ax + (dx * k) / n), Math.floor(ay + (dy * k) / n));
+    run += L;
   }
 }
 function line([ax, ay], [bx, by], w, put) {
