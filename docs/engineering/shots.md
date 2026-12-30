@@ -20,6 +20,18 @@ speeds, textures and timing are the game's, and the seeded fight is the same fig
 7. **It lights the floor under it**, in whole cells, 22 px below the round (guns are held at the chest). Never a smooth ball.
 8. **Never cover what can kill him.** Flashes are over in 170 ms (Super 220). Strikes on the hero stay on his body.
 
+## The Super's light (HUMAN, 2026-12-30)
+
+"I like the new super I just want the old colorway and make it better like reflection stuff but the raw plasma energy of white red was
+better than fire orange." So: red plasma round a white core, never orange (`PALETTE.super`, hue within 9 degrees of 356).
+
+- **A reflection is horizontal dashes that stay where they are in the world** and are lit as the light passes. Vertical grains read as rain, and grains that
+  travel with the light read as sparks.
+- **Normal blend, stepped alpha.** Added light goes pink and purple on blue steel. A deck image is darker than the thing (`PALETTE.mirror`, 0.6), or five
+  of them side by side go white.
+- **On a body, the cell behind the outline takes the light;** the outline itself only warms, or the figure loses its shape.
+- The red-hot gun while charging belongs to the approved B2 reactor and stays orange.
+
 ## How it works
 
 | file | job |
@@ -31,6 +43,8 @@ speeds, textures and timing are the game's, and the seeded fight is the same fig
 | `tip.js` | where the drawn barrel ends, read from the gun's own pixels |
 | `hero.js` | reads B2's sprites at draw time and draws the same thing in cells; his rifle with its lights turned on the grid |
 | `big.js` | Super, Vader's parry, catch and orb, the pod and its missiles |
+| `burst.js` | the Super's blast on a wall, in its own plasma |
+| `shine.js` | what the Super lights: glints on the deck, lit edges of bodies and props, plasma threads |
 | `warn.js` | the marksman's sight line |
 
 **The shipped effects still run, unseen** (`cloak`). They draw from the fight's random stream, so removing one changes the fight.

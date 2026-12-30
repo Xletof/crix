@@ -15,13 +15,35 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-30 (F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### F1 — THE FIRE IN PIXEL ART (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+### Z1 — RINGS AND WARNING ZONES, AND THE SUPER'S PLASMA (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+
+- **HUMAN verdict on F1:** on spotting and dodging enemy bullets: "Yes very good I like it a lot." On the Super: "I like the new super I just want the
+  old colorway and make it better like reflection stuff but the raw plasma energy of white red was better than fire orange. After fixing continue to rings
+  and warning zones." Not a freeze and not a change of default.
+- **The Super** (inside `&shots=f1`): red plasma round a white core, plasma threads, its image in the deck, glints on the floor and lit edges on bodies and
+  props as it passes, its own blast on walls. The red-hot gun while charging is the approved B2 reactor's and stays.
+- **`&zones=z1`** (goes on top of the others; also works alone; WebGL only): attack warning zones, rings under every fighter, spawn marks, lock, reload,
+  the Super's aim, mines, falling shells, the Captain's field and shock rings, all on the 4 px grid.
+- **Drawing only.** A zone's shape, clock and hit test are the game's: 1200 ticks with every kind of zone and real hits are identical, in the full look and in
+  the shipped game, and the painted ground matches `Telegraph.contains` to a cell and a half. No frozen file was edited; Vader's moves, the Champion and the
+  Super's approved targeting (B2-R10) are drawn, not changed.
+- **Audit, pictures, film, phone questions:** `docs/evidence/zones/README.md`, `docs/evidence/shots/super.jpg`. **Rules and traps:** `docs/engineering/zones.md`,
+  `docs/engineering/shots.md` ("The Super's light"). **Suites:** `tests/smoke-zones.mjs`, `tests/smoke-shots.mjs`.
+- **Validation at `e7d6707`:** full suite **53 of 57, not green**: `pathing` and `boss-moves`, both also failing on `b5cb499` (the build before this phase;
+  `boss-moves` fails on a different pair of checks from run to run on either build). `harrower` failed one check under the three-way parallel load and another in 1 of 3 later
+  runs, beside a second suite; the other 2 pass, as do 2 of 2 on `b5cb499`. `vanguard-front` failed only under load and passes alone. `smoke-zones` 83/83,
+  `smoke-shots` 96/96, `smoke-models` 158/158, `smoke-world` 134/134, `smoke-motion-m1` 82/82, `smoke-b2r10` 56/57 (its known authorized `b2td` diff),
+  `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
+- **Not in this language yet:** Vader's saber (frozen), the aura's arcs (approved), off-screen arrows, damage numbers, bars over heads, touch buttons.
+- **Still open with the HUMAN:** W1 or W2 (or a mix), a word on `&model=s1`, register #39.
+
+### F1 — THE FIRE IN PIXEL ART (2026-12-30) — OPT-IN; BULLETS LIKED ON THE PHONE, THE SUPER REDONE SINCE
 
 - **HUMAN:** "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets, firing."
   Then: "Start on bullets".
@@ -35,8 +57,7 @@ command, fix the line.*
   phase); `deflect`, known to be intermittent (`tests/README.md`), failed in 3 of 4 runs alone here and 3 of 3 there. Three more (`clock`, `vanguard-front`, `vanguard-reinforce`) failed only under the
   three-way parallel load and pass alone. `smoke-shots` 92/92, `smoke-models` 158/158, `smoke-world` 134/134, `smoke-motion-m1` 82/82, `smoke-b2r10` 56/57
   (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
-- **Not in this language yet, next candidates if the HUMAN wants them:** the thin rings under fighters, the attack warning zones
-  (`Telegraph`), Vader's saber (frozen), the aura's arcs (approved), damage numbers, touch buttons.
+- **NEXT (HUMAN):** rings and warning zones: done as Z1 above.
 
 ### S1 — DEPTH IN THE ARENAS, AND THE FIGHTERS REPAINTED (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 

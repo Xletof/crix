@@ -3,6 +3,10 @@
 HUMAN: "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets, firing."
 and "Start on bullets". Opt-in candidate, awaiting the phone verdict. Drawing only.
 
+**Phone verdict, 2026-12-30:** on whether enemy bullets can be spotted and dodged as fast: "Yes very good I like it a lot." On the Super: "I like the new super I just want the
+old colorway and make it better like reflection stuff but the raw plasma energy of white red was better than fire orange." The Super has been redone since: `super.jpg` (shipped, first
+version, now). The other pictures here still show its first colours.
+
 Pictures (shipped above, new below; both with `world=w1` and `model=s1`): `enemies.jpg` (what each enemy and mini-boss weapon fires),
 `hero.jpg` (his stream, his Super, the pod), `vader.jpg` (parry, returned Super), `fights.jpg` (the same tick of the same seeded fight, at phone size),
 `film.mp4` (the same fight, side by side).
@@ -49,7 +53,7 @@ One sheet of 512 x 537, painted once at boot in 0.12 to 0.24 s. Phone cost not m
 
 ## Not in this language yet
 
-The thin red and blue rings under fighters, the attack warning zones (`Telegraph`), Vader's saber and its arc (frozen), the hero's
+The rings and the warning zones have their own flag now (`&zones=z1`, `docs/evidence/zones/`). Still smooth: Vader's saber and its arc (frozen), the hero's
 aura arcs (approved), damage numbers, the touch buttons.
 
 ## Questions for the phone
