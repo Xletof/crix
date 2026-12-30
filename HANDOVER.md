@@ -15,13 +15,35 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-30 (W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`, on `FRIX`, awaiting the phone verdict. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### W — THE LIVING ARENAS (2026-12-30) — TWO OPT-IN CANDIDATES, AWAITING THE FIRST PHONE VERDICT
+### S1 — DEPTH IN THE ARENAS, AND THE FIGHTERS REPAINTED (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+
+- **HUMAN verdict on W, round 1:** "Very very good. I am very astonished by the scope and details … a lot of things that lacks depth
+  even though art is good it all looks too flat … I love the new additions I don't want any quality diminish and I just want depth
+  and contrast so we can see the edges of things more". And: "ONE MORE CRUCIAL FEEDBACK … some models losing their shape because it
+  is small and it is pixel art I want you to audit and find those and fix those best way." Not an approval or a freeze, and no
+  choice between W1 and W2.
+- **Depth**, inside `world=w1` and `w2`: one main light for every room, hard shadows one way, the deck darkest, tops lighter, edges
+  drawn from height. Visible edge of an object: 34 to 69% before, 73 to 82% now.
+- **`&model=s1`** (goes on top of either): the five troopers and their elites, the swarmling, the three mini-bosses and Vader
+  redrawn shape first on the same sheets; the hero and the Shock Captain keep their approved drawing, cleaned up and lit; guns drawn
+  on the pixel grid; mini-boss traits as gear you can read. Drawing only: the seeded fight is identical.
+- **Authorized by this brief as candidates only.** Roster visuals, Vader, the hero and the Captain stay frozen as shipped; no
+  frozen file was edited.
+- **Audit, pictures, film, phone questions:** `docs/evidence/world/depth.md`. **Rules and traps:** `docs/engineering/models.md`,
+  `docs/engineering/world.md` ("Depth"). **Suites:** `tests/smoke-models.mjs`, `tests/smoke-world.mjs`.
+- **Validation at `2232edc`:** full suite **53 of 55, not green**: `pathing` and `boss-moves`, both also failing on `ed76107` (the build
+  before this phase). Five more failed only under the three-way parallel load and pass alone. `smoke-models` 158/158, `smoke-world` 134/134, `smoke-motion-m1` 82/82,
+  `smoke-b2r10` 56/57 (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
+- **NEXT (HUMAN):** "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets,
+  firing." Weapon presentation and projectile sizes are frozen: candidates only.
+
+### W — THE LIVING ARENAS (2026-12-30) — TWO OPT-IN CANDIDATES; ROUND 1 PLAYED ("very very good", too flat: S1 above), W1 OR W2 NOT CHOSEN
 
 - **HUMAN brief:** "I want to dramatically audit the next visual overhaul the levels and textures. WE can do outstanding jobs
   more alive environments and better levels. Create the most ambitious plan aiming biggest jump in quality. I want you to make
@@ -33,7 +55,7 @@ command, fix the line.*
   candidates. W2 changes how rooms play: cover, routes, sight lines.
 - **Audit, pictures, film, the seven-step plan, phone questions:** `docs/evidence/world/README.md`. **How it works, traps:**
   `docs/engineering/world.md`. **Suite:** `tests/smoke-world.mjs`.
-- **Open:** the verdict per room and between W1 and W2; the cost on the A08 and the iPhone 12 (not measured); then the plan's
+- **Open:** the choice between W1 and W2, or per room; the cost on the A08 and the iPhone 12 (not measured); then the plan's
   step 2 (fighters lit by the room), which touches frozen roster visuals and needs the HUMAN's word.
 - **Tests:** `smoke-world` 116 of 116 checks. **Full suite 50 of 54, not green:** boss-moves, pathing, music-tiers (each also
   fails on the previous live build `ab5eb3e`, run beside it) and vanguard-front (one check under load, 30 of 30 alone).

@@ -1,5 +1,8 @@
 # The living arenas: audit, two playable candidates, and the plan (2026-12-30)
 
+**Round 1 was played: "Very very good", but too flat, and some fighters lose their shape. Both are answered in [`depth.md`](depth.md);
+the pictures and the film on this page show the rooms before that pass.**
+
 **Status: two opt-in candidates awaiting the HUMAN's handset verdict.** The default game did not change. The four arenas stay
 frozen until the HUMAN says otherwise.
 

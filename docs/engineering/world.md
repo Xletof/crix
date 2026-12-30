@@ -15,6 +15,19 @@ Audit, plan and phone questions: `docs/evidence/world/README.md`. Suite: `tests/
 
 One texel is 4 px. Units in painters are texels, in `layouts.js` room pixels.
 
+## Depth
+
+`bake` works form out from what the painters already wrote (height, facing, ground row); nothing is outlined by hand. `LOOK` in
+`raster.js` holds every number.
+
+- **Key:** one main light from the upper left, the same in all four rooms. Tops are bright, fronts are not, and everything that
+  stands throws a hard shadow down to the right. Lamps give a room its colour; the key gives it its form.
+- **Shade in two sizes:** a tight dark line where a thing meets the deck, a wide soft one beside anything tall or in anything deep.
+- **Planes:** the deck is the stage and the darkest, quietest plane; raised tops are lighter; fronts darken to their foot.
+- **Edges:** where a near thing overlaps a far one the far side gets a dark line and the near side's upper-left edge a light one.
+- **Fighters use the same light:** `marks.cast` throws their shadow the same way.
+- `--part=pure` measures it: the share of a prop's edge that is visible against what is behind it, and tops brighter than fronts.
+
 ## Invariants
 
 - **No `Math.random` anywhere in it.** Noise is `hash`/`noise`; life has its own generator. The shipped floor painter draws a
@@ -41,5 +54,7 @@ One texel is 4 px. Units in painters are texels, in `layouts.js` room pixels.
   `propAt` rounds, `Slab` refuses a part texel, `--part=pure` checks every picture.
 - **Vader is not held at a hole by an Arcade collider.** His body grows as he winds up, and Arcade throws a body that grew into an
   edge out of the far side: he slid straight across. `Pits.keepOut` holds him by the shortest way, `Pits.lead` walks him round.
-- Tall objects hide who stands behind them: keep solid blocks at or under 20 texels unless it is the room's one landmark. `View.behind` shows the hero,
-  enemies and Vader through whatever covers them.
+- Tall objects hide who stands behind them: keep solid blocks at or under 20 texels unless it is the room's one landmark.
+  `View.clear` thins the OBJECT out where it really covers a fighter; the fighter stays whole. (Half-clear copies of fighters drawn
+  over the object looked like a second enemy.)
+- A reflection takes its picture at `prerender`, after every layer has posed the body; taken earlier it wears last tick's frame.
