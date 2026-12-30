@@ -89,7 +89,8 @@ gates below still apply.
   the living arenas (`&world=w1` look, `&world=w2` look and new floor plans;
   `docs/engineering/world.md`), the repainted fighters (`&model=s1`; `docs/engineering/models.md`),
   the fire in pixel art (`&shots=f1`; `docs/engineering/shots.md`), the rings and warning
-  zones in pixel art (`&zones=z1`; `docs/engineering/zones.md`).
+  zones in pixel art (`&zones=z1`; `docs/engineering/zones.md`), his rounds evenly spaced
+  however he runs (`&carry=c1`; `docs/engineering/carry.md`).
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven

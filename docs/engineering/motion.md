@@ -48,6 +48,21 @@ P2-A / B2 layers are frozen. It listens to the Game scene's START / CREATE / SHU
 - Falls are derived from whatever body texture the enemy wears (`FALLS`), so new roster art gets its own falls for free.
   A texture with no fall sheet keeps the shipped vanish.
 
+## The gun has weight
+
+HUMAN, 2026-12-30: "look at the gun while we're running. It stays too stable. There's no bob. I want it to be like a real when
+you're running and carrying a gun, and it has to move with you." His body rose and fell by two cells and the gun hung in the air.
+
+- **It rides the stride** (`gunRide`, `m1RunPoses.js`): what the body does, one frame later and further, down on each footfall and
+  deeper on the gun's own side; and once across in a full stride. The muzzle (`gunTip`) comes last. One table moves the gun and
+  the painted hands, so they cannot come apart. Same table for running and running while firing: nothing jumps between shots.
+- **He lets it down when he is not shooting** (`M1.carry.low`): tipped to the deck in profile, across his chest from the front,
+  over his shoulder from behind. Down over 150 ms once 300 ms have passed without a shot, up in 40.
+- **A change of speed swings it** (`M1.carry.spring`): setting off, turning, stopping, the end of a dash.
+- It turns in whole steps of its 64 pictures, everything pinned to it with it (`_turnGun`). The flip is held while he runs straight up
+  or down, or a thumb a degree off would turn it over.
+- Drawing only: the shot still leaves from where the game says, on the aim. Tested in `tests/smoke-carry.mjs --part=gun`.
+
 ## Depths on the floor
 
 Decal layer 2, M1 floor particles 8.6, the dead 9 to 9.8 (a dropped gun 0.3 over its man), telegraphs and warnings 10 to
@@ -58,8 +73,9 @@ Decal layer 2, M1 floor particles 8.6, the dead 9 to 9.8 (a dropped gun 0.3 over
 - **Two weapon images.** On the P2-A / P2-A3 links P1's gun is hidden and `scene._p2a.loadout.view` is the one on screen.
   Go through `_gun()` / `_moveGun()`. `_held()` is everything
   drawn on it, B2's reactor skin included: that skin has no name and copies the gun BEFORE M1 moves it.
-- **A firing gun does not move.** Within 260 ms of a shot the gun stays on its true line, whatever the body does: the
-  approved muzzle flash and tracer are placed from it.
+- **A firing gun moves with his stride, and only with that.** Its muzzle stays within 1 step of its 64 pictures (6 degrees) of the
+  aim, and in a dash it holds its true line. The flash is moved along (`_held`), and with `&shots=f1` a round leaves the barrel as
+  drawn and slides onto its own line (`HeroFire._join`). Until 2026-12-30 it did not move at all while he fired.
 - **A death can happen inside a death** (a VOLATILE body's blast, inside the first one's `enemy-died`). `dying` is a stack.
 - **The hit handler changes an enemy's frame before he dies.** A fall starts from `D.last`, the frame M1 last saw drawn.
 - **A flipped sprite is cropped from its other side.** Mirror the crop's origin, not only the image.
