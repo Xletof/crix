@@ -15,13 +15,31 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-30 (Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### Z1 — RINGS AND WARNING ZONES, AND THE SUPER'S PLASMA (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+
+- **HUMAN verdict on Z1:** "Rings do help". Not a freeze and not a change of default. Nothing said yet about the warning zones or the Super's new colour.
+- **HUMAN request:** rounds bunch up when he runs the way he shoots and spread when he runs the other way: "I want to fix this physics and also how it's presented."
+  And: "look at the gun while we're running. It stays too stable. There's no bob."
+- **`&carry=c1`** (goes on top of the others; also works alone, on the pistol and the rifle pickup): every ordinary round of his in the air flies at its own speed plus his
+  along its line. 100 px apart standing, running at the target or backing away (were 100, 62, 138). **It changes the fight**: rounds are faster when he runs in (1380 px/s) and
+  slower when he backs away (620). Hits are the same except on a man who keeps turning back while he backs away: 48 of 60, was 51.
+  The Super, the pod, enemy fire, damage, reach and hit circles are unchanged. B2 stays frozen as built; this sits on top of it.
+- **The gun** (inside `&motion=m1`): rides the stride with the hands on it, hangs low when he is not shooting, swings when he turns or stops; with `&shots=f1` rounds
+  leave the barrel as drawn. Drawing only: 1040 ticks identical to `273bafb`, in the full look and in the shipped game.
+- **Pictures, film, measurements, phone questions:** `docs/evidence/carry/README.md`. **Rules and traps:** `docs/engineering/carry.md`, `docs/engineering/motion.md` ("The gun has
+  weight"). **Suite:** `tests/smoke-carry.mjs`.
+- **Validation at `a581d83` and `7b61b68`:** full suite at `a581d83`, three suites at a time: **54 of 58, not green**. `pathing` also fails on `273bafb` (the build before this phase). `camera`, `clock` and
+  `captain-visual` failed only under that load and pass alone. At `7b61b68` (one line simpler, same drawing): `smoke-carry` parts `gun` and `same` 63/63 (the whole suite was 102/102 at
+  `a581d83`), `smoke-motion-m1` 82/82, `smoke-b2r10` 56/57 (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
+- **Still open with the HUMAN:** W1 or W2 (or a mix), a word on `&model=s1`, whether warning zones read faster, the Super's colour, register #39.
+
+### Z1 — RINGS AND WARNING ZONES, AND THE SUPER'S PLASMA (2026-12-30) — OPT-IN; THE RINGS HELP (HUMAN)
 
 - **HUMAN verdict on F1:** on spotting and dodging enemy bullets: "Yes very good I like it a lot." On the Super: "I like the new super I just want the
   old colorway and make it better like reflection stuff but the raw plasma energy of white red was better than fire orange. After fixing continue to rings
