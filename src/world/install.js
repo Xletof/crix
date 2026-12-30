@@ -37,6 +37,8 @@ export function armWorld(preload) {
   startWorker();
   let view = null; const E = gs.sys.events, wrap = (name, fn) => { const was = gs[name]; gs[name] = function (...a) { return fn.call(this, was, a); }; };
   E.on(EV.START, () => { view = null; }); E.on(EV.SHUTDOWN, () => { view?.end(); view = null; });
+  // blasts light the deck: the scene's FX is made anew with each game
+  const lit = (fx) => { if (!fx || fx.__lit) return; fx.__lit = true; const was = fx.explosion; fx.explosion = function (x, y, k = 1.5) { view?.flash('blast', x, y + 16, 260, Math.min(1, 0.4 + k * 0.3)); return was.apply(this, arguments); }; };
   E.on(EV.POST_UPDATE, (t, d) => view?.tick(Math.min(d, 60)));
   wrap('_clearRoomEntities', function (was, a) { view?.end(); view = null; return was.apply(this, a); });
   wrap('loadRoom', function (was, [spec]) {
@@ -46,7 +48,7 @@ export function armWorld(preload) {
     // the scene clears the last room first; only then may the new floor's key exist
     const clear = this._clearRoomEntities; this._clearRoomEntities = function (...a) { const r = clear.apply(this, a); if (!this.textures.exists(key)) { this.textures.createCanvas(key, 4, 4); for (let i = 0; i < DRAWS[spec.id]; i++) Math.random(); } return r; };
     let r; try { r = was.call(this, spec); } finally { this._clearRoomEntities = clear; }
-    view = new View(this, spec, data); if (spec.pits) view.pits = new Pits(this, spec.pits);
+    view = new View(this, spec, data); lit(this.fx); if (spec.pits) view.pits = new Pits(this, spec.pits);
     return r;
   });
   if (variant === 'w2') wrap('spawnEnemyAt', function (was, a) { const r = was.apply(this, a); for (const e of this.enemies.getChildren()) guide(e, () => view?.pits); return r; });
@@ -84,10 +86,12 @@ class View {
       if (f.full) im.setPosition(sx * f.sf - 24, b.y * f.sf - 24); else if (f.north) im.setPosition(sx * f.sf - 24, b.y * f.sf - 20); else im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
     // ── a mirror floor: objects once, whoever is in the room every frame
     if (data.mirror) for (const p of data.props) if (p.mirror) { const m = this.place(this.sheet, p, p.x, 2 * p.row - (p.y + p.h), -8.6, 'prop').setFlipY(true).setAlpha(data.mirror); this.scene.roomLayer.remove(m); }
-    this.ghosts = []; this.terms = data.terminals.map((q) => this.lights(q));
+    this.ghosts = []; this.flashes = []; this.terms = data.terminals.map((q) => this.lights(q));
     // ── LIGHTS OUT drives this room's emergency picture
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
-    this.live = new Live(this); this.door(true); this.openGateById('in', 900);
+    this.live = new Live(this);
+    this.hear('player-fire', (a) => { const p = scene.player; this.flash('shot', p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 46 + 22, 90); });
+    this.door(true); this.openGateById('in', 900);
   }
   hear(name, fn) { this.scene.events.on(name, fn); this.ears.push([name, fn]); }
   place(key, p, x, y, depth, lo) { const im = this.scene.add.image(x * T, y * T, key, p ? this.frame(p) : undefined).setOrigin(0, 0).setScale(T).setDepth(depth); if (lo) { im._loClass = lo; this.scene.roomLayer.add(im); } this.objs.push(im); return im; }
@@ -104,13 +108,24 @@ class View {
       if (was !== g.open || g.shown === undefined) { const k = g.open < 0.08 ? 0 : g.open < 0.5 ? 1 : g.open < 0.92 ? 2 : 3; if (k !== g.shown) { g.shown = k; g.pics.forEach((p, i) => p.setVisible(i === k)); } const a = Math.round(g.open * 6) / 6; for (const l of g.light) l.setVisible(a > 0).setAlpha(a); }
     }
     this.terms.forEach((q, i) => { const m = this.scene.terminals[i], k = !m ? 0 : m.hacked ? 0.25 : Math.round((0.72 + 0.28 * Math.sin(this.t / 420 + i)) * 8) / 8; for (const l of q) l.setVisible(k > 0).setAlpha(k); });
-    this.live.tick(dt); if (this.data.mirror) this.reflect();
+    this.live.tick(dt); this.stand(); this.fade(dt);
   }
-  reflect() {
-    const s = this.scene, who = [s.player, ...s.enemies.getChildren(), s.boss].filter((a) => a?.active && a.visible && a.frame); let i = 0;
-    for (const a of who) { const g = this.ghosts[i] ||= this.fresh(); i++; if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name); const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84); if (this.pits?.inside(a.x, feet + 12, 0)) { g.setVisible(false); continue; } g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(this.data.mirror * a.alpha).setVisible(true); }
-    for (; i < this.ghosts.length; i++) this.ghosts[i].setVisible(false);
+  // everyone in the room stands on the floor: a shadow under the boots and, on a mirror, the reflection
+  stand() {
+    const s = this.scene, m = this.data.mirror, who = [s.player, ...s.enemies.getChildren(), s.boss].filter((a) => a?.active && a.visible && a.frame); let i = 0;
+    for (const a of who) {
+      const [sh, g] = this.ghosts[i] ||= [this.place(this.sheet, this.data.marks.foot, 0, 0, -8.4), m ? this.fresh() : null]; i++;
+      const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84), over = this.pits?.inside(a.x, feet, -4);
+      sh.setPosition(Math.round((a.x - 34 * (a === s.boss ? 1.8 : 1)) / T) * T, Math.round((feet - 14) / T) * T).setScale(a === s.boss ? T * 1.8 : T, T).setAlpha(a.alpha).setVisible(!over);
+      if (!g) continue; if (over || this.pits?.inside(a.x, feet + 12)) { g.setVisible(false); continue; }
+      if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name);
+      g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(m * a.alpha).setVisible(true);
+    }
+    for (; i < this.ghosts.length; i++) for (const g of this.ghosts[i]) g?.setVisible(false);
   }
+  // a shot or a blast lights the deck for a moment, in steps
+  flash(kind, x, y, ms, k = 1) { let f = this.flashes.find((q) => q.left <= 0 && q.kind === kind); if (!f) { if (this.flashes.length > 11) return; const p = this.data.marks[kind]; f = { kind, im: this.place(this.sheet, p, 0, 0, -7.9).setOrigin(0.5).setBlendMode(Phaser.BlendModes.ADD) }; this.flashes.push(f); } f.left = f.ms = ms; f.k = k; f.im.setPosition(Math.round(x / T) * T, Math.round(y / T) * T).setVisible(true).setAlpha(k); }
+  fade(dt) { for (const f of this.flashes) { if (f.left <= 0) continue; f.left -= dt; f.im.setVisible(f.left > 0).setAlpha(Math.ceil(f.left / f.ms * 4) / 4 * f.k); } }
   fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
   end() { this.live?.end(); this.pits?.end(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }

@@ -6,6 +6,7 @@ import { reactor } from './reactor.js';
 import { detention } from './detention.js';
 import { chamber } from './chamber.js';
 import { LAYOUTS } from './layouts.js';
+import { blob, footShadow } from './bits.js';
 
 const W1 = { hangar, corridor: reactor, detention, vader: chamber };
 // w1: the shipped floor plans. w2: the plans in layouts.js, handed to the same painters
@@ -48,7 +49,8 @@ export function buildRoom(variant, id) {
   out.far = (r.far?.() || []).map((f) => ({ ...f, px: new Uint8Array(f.px.buffer) }));
   out.live = (r.live || []).map((a) => ({ ...a, lights: undefined, frames: (a.frames || []).map((f) => (f instanceof Slab ? pic(f, a.lit === false ? [] : r.L, a.lit === false ? { ambient: [1, 1, 1], circuit: 1 } : day) : { ...f, px: new Uint8Array(f.px.buffer) })), light: a.lights ? layer(r, a.lights) : null, sets: a.sets ? a.sets.map((q) => layer(r, q)) : null }));
   out.terminals = (r.terminals || []).map(([x, y]) => layer(r, [{ x, y: y + 6, z: 12, r: 52, c: [255, 186, 90], i: 1.15, shadow: false }]));
-  out.sheet = pack([...out.props, ...out.props.map((p) => p.dark), ...out.gates.flatMap((g) => [...g.frames, ...g.light]), ...out.live.flatMap((a) => [...a.frames, ...(a.light || []), ...(a.sets || []).flat()]), ...out.terminals.flat()]);
+  out.marks = Object.fromEntries(Object.entries({ foot: footShadow(), shot: blob(14, [120, 104, 84], 5), blast: blob(38, [255, 196, 120], 7) }).map(([k, q]) => [k, { ...q, px: new Uint8Array(q.px.buffer) }]));
+  out.sheet = pack([...Object.values(out.marks), ...out.props, ...out.props.map((p) => p.dark), ...out.gates.flatMap((g) => [...g.frames, ...g.light]), ...out.live.flatMap((a) => [...a.frames, ...(a.light || []), ...(a.sets || []).flat()]), ...out.terminals.flat()]);
   out.galleries = r.galleries || []; out.floorLight = r.floorLight || null;
   return out;
 }
