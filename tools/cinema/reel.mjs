@@ -71,3 +71,5 @@ export const REEL = [
   c('G02', 'hangar-trench-run', 'GAMEPLAY', 'The bay, two waves without a cut', 'hangar', 'bay', { look: 'w2', kind: 'gameplay', seed: 4253, formats: ['game', 'tall', 'wide'] }),
 ];
 export { c };
+/** Slowed variants, cut by export.mjs from the true frames: from/to in frames of the master. */
+export const SLOW = [{ id: 'C02', format: 'tall', from: 100, to: 220 }, { id: 'C03', format: 'tall', from: 90, to: 210 }, { id: 'C06', format: 'tall', from: 60, to: 180 }];

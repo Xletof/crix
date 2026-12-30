@@ -1,0 +1,55 @@
+// What an editor must know about each clip. `still`: the frame that stands for it on the contact sheet.
+export const KINDS = {
+  how: 'Every clip is the game itself, stepped by hand: one simulation tick of 1/60 s for each picture, every picture drawn by the game. That makes true 60 fps pictures with nothing interpolated, but it is not a recording in real time: do not use it to show how fast the game runs on any device. The sound is the game\'s own effects at its default volume, rendered in step with the picture; the game\'s music is off. Where the interface is hidden, so are health bars and damage numbers.',
+  directed: 'Directed in-engine footage', directed_note: 'Who stands where, the moves of the hero and the camera are scripted, and the hero cannot die. Not an unscripted playthrough.',
+  driven: 'The build\'s own waves, script at the controls', driven_note: 'Nobody played this live: a script holds the build\'s own controls against its own waves, its Super is refilled by hand and the hero cannot die. The camera is ours.',
+  gameplay: 'The game\'s own endless waves, uncut, script at the controls', gameplay_note: 'Nothing is staged and the hero can be hurt and killed, but a script plays, not a person. The first seconds of the run were played before the clip begins.',
+  game_note: 'This is the phone\'s whole screen, controls included, drawn into 1080x1920 instead of 720x1280.',
+};
+export const STATUS = {
+  default: 'What every player gets today, or got from that build.', flagship: 'Approved look, opt-in.', m1: 'Approved look plus the M1 dash, which awaits a phone verdict.',
+  w1: 'Newest look, every candidate on (M1 W1 S1 F1 Z1 C1). Opt-in, awaiting a phone verdict.', w2: 'Newest look and the new floor plans (M1 W2 S1 F1 Z1 C1). Opt-in, awaiting a phone verdict.',
+  'w1-art': 'Approved look plus M1 and the W1 arena art. Opt-in, awaiting a verdict.', 'w2-art': 'Approved look plus M1 and the W2 arenas. Opt-in, awaiting a verdict.', 'w1-model': 'As above plus the S1 fighters. Opt-in, awaiting a verdict.', 'w1-fire': 'As above plus the F1 fire. Opt-in, awaiting a verdict.', 'w1-zones': 'As above plus the Z1 warnings. Opt-in, awaiting a verdict.',
+  rejected: 'Rejected by the owner. History only.', replaced: 'Replaced. History only.', candidate: 'Opt-in, awaiting a phone verdict.',
+};
+const n = (still, about, framing, caveat = '') => ({ still, about, framing, caveat });
+const PLAN = 'The two floor plans are the same: only the art differs.', NEWPLAN = 'New art AND a new floor plan: do not present it as an art change alone.';
+const SAME = 'Same script, camera and tick as the others in its group.';
+export const NOTES = {
+  W01: n(420, 'The planet and a destroyer below the lip of the bay, then up over the edge to the hero beside the shuttle.', 'Slow rise, 6 output pixels a texel.'),
+  W02: n(300, 'A loader droid on its round, the lane lights running past it.', 'Close follow.'),
+  W04: n(330, 'A racked fighter drops into the open trench and runs out under the deck.', 'Still camera, wide.', 'The clip starts just before the launch.'),
+  W05: n(200, 'The same launch from above the rack.', 'Still camera, close.'),
+  W07: n(500, 'From the hero to the heart of the burning column.', 'Slow push, doubles in size.'),
+  W08: n(330, 'Along the open shaft while the hero walks the ring.', 'Slow drift.'),
+  W09: n(330, 'The whole cell block, lamps and geometry, before anyone fires.', 'Slow diagonal rise, wide.', 'The ceiling fans turn here, but their shadows are too faint to carry a shot of their own.'),
+  W10: n(330, 'Past the cell doors, prisoners at the slots.', 'Follow, close.'),
+  W12: n(560, 'From the stars in the window down the floor that mirrors them, to the hero.', 'Slow fall.'),
+  W13: n(500, 'The meditation sphere, closed and lit from within.', 'Slow push, doubles in size.'),
+  W14: n(300, 'Along the window and what passes beyond it.', 'Slow pan.'),
+  W15: n(480, 'Straight up the ring into the column over the open shaft.', 'Slow push, doubles in size.'),
+  C01: n(330, 'Troopers come from both ends of the launch lane.', 'Follows the hero and whoever he aims at.'),
+  C02: n(150, 'The Super whole: the hold, the gathering light, the fan up the ring, bodies thrown.', 'Nearly still.'),
+  C03: n(140, 'Red-white plasma and its reflection in the black floor.', 'Nearly still, low.'),
+  C04: n(330, 'The whole block, then in close where he works, then out again.', 'Wide, in, out; one take.'),
+  C05: n(110, 'Vader winds up a shove, the hero dashes out of it; then the combo.', 'Holds both.', 'His moves are called on cue; the moves are the boss\'s own.'),
+  C10: n(200, 'The lights go out: the blade, the bolts and what they touch.', 'Holds both.', 'His moves are called on cue; the moves are the boss\'s own.'),
+  C06: n(120, 'One demolisher goes up among the others.', 'Slight drift.'),
+  C07: n(420, 'A nemesis swings a hammer on the lip of the bay, then a storm of bolts over the planet.', 'Holds both.', 'His moves are called on cue; the moves are the nemesis\'s own.'),
+  C08: n(110, 'They close in and the blade answers.', 'Close.', 'The blade is recharged by hand for the third stroke.'),
+  C09: n(110, 'A dash across the open trench, in the new floor plan.', 'Close follow.'),
+  M01: n(140, 'The first M1 dash: he flies.', 'Close follow.', `${SAME} The room is that build\'s own.`), M02: n(140, 'The second: he slides.', 'Close follow.', `${SAME} The room is that build\'s own.`), M03: n(140, 'The third, today\'s: a step.', 'Close follow.', SAME),
+  M05: n(130, 'All four diagonals.', 'Close follow.'), M06: n(150, 'He gives ground and never stops firing.', 'Close follow.'), M07: n(145, 'Legs one way, gun another, a dash in each direction.', 'Close follow.'),
+  M08: n(100, 'Hands and rifle ride the stride, then the feet plant.', 'Very close.'), M09: n(48, 'Hit from the right, the left, above and below.', 'Very close.', 'The hits are given by the script; the reaction is the game\'s.'), M10: n(300, 'Five kinds of trooper, each down in their own way.', 'Still camera.'),
+  H01: n(200, 'The first playable day: circles on a beach.', 'Follows the hero.'), H02: n(200, 'The next look: the Wild West.', 'Follows the hero.'), H03: n(60, 'The first Star Wars build.', 'Follows the hero.', 'This build throws an error of its own (ss.circle) while it loads; it plays.'),
+  H04: n(225, 'Sectors, waves, Supers: the horde.', 'Follows the hero.'), H05: n(160, 'The first Hangar with a floor plan.', 'Follows the hero.'),
+  H10o: n(300, 'The Hangar before the environment overhaul.', 'Slow drift.', `${SAME} The floor plan is close to today\'s but not the same.`), H10a: n(300, 'The Hangar everyone gets.', 'Slow drift.', SAME), H10b: n(300, 'W1.', 'Slow drift.', `${SAME} ${PLAN}`), H10c: n(300, 'W2.', 'Slow drift.', `${SAME} ${NEWPLAN}`),
+  H11a: n(300, 'The Reactor everyone gets.', 'Slow rise.', SAME), H11b: n(300, 'W1.', 'Slow rise.', `${SAME} ${PLAN}`), H11c: n(300, 'W2.', 'Slow rise.', `${SAME} ${NEWPLAN}`), H13a: n(300, 'W1 before the depth pass. Compare with H11b.', 'Slow rise.', `${SAME} Same floor plan as H11b: light and depth differ.`),
+  H12a: n(300, 'The chamber everyone gets.', 'Slow rise.', SAME), H12b: n(300, 'W1.', 'Slow rise.', `${SAME} ${PLAN}`), H12c: n(300, 'W2.', 'Slow rise.', `${SAME} ${NEWPLAN}`),
+  H14a: n(200, 'The fighters as approved (V2C).', 'Follows them.', SAME), H14b: n(200, 'The fighters repainted (S1).', 'Follows them.', SAME),
+  H15a: n(140, 'The Super as approved.', 'Still camera.', SAME), H15b: n(140, 'The first pixel-art round, orange.', 'Still camera.', SAME), H15c: n(140, 'Today\'s candidate, red and white.', 'Still camera.', SAME),
+  H16a: n(200, 'Bolts as approved.', 'Still camera.', SAME), H16b: n(200, 'Bolts in pixel art (F1).', 'Still camera.', SAME),
+  H17a: n(75, 'Warning zones as approved.', 'Holds both.', SAME), H17b: n(75, 'Warning zones in pixel art (Z1).', 'Holds both.', SAME),
+  H18a: n(110, 'His rounds before: they bunch when he runs after them and stretch when he runs away.', 'Follows him, the line of fire ahead.', SAME), H18b: n(110, 'His rounds evenly spaced (C1).', 'Follows him, the line of fire ahead.', SAME),
+  G01: n(1100, 'The ring: two waves from the first shot to the last body.', 'The interface version is the phone\'s own camera; the clean versions follow him and his target.', 'All three versions are the same fight, tick for tick.'), G02: n(700, 'The bay and its trenches: two waves.', 'The interface version is the phone\'s own camera; the clean versions follow him and his target.', 'All three versions are the same fight, tick for tick.'),
+};

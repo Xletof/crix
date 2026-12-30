@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export const HERE = dirname(fileURLToPath(import.meta.url)), REPO = resolve(HERE, '../..');
 export const WT = process.env.CINEMA_WT || join(tmpdir(), 'crix-cinema-worktrees');
-const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8' }).trim();
+export const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8' }).trim();
 export const full = (ref) => git('rev-parse', `${ref}^{commit}`);
 
 /** Folder holding `ref`'s files. A clean checkout already on that commit is used as it is. */
