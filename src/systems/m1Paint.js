@@ -46,6 +46,8 @@ export function sheet(scene, key, frames, s = 4, cols = 12) {
 }
 
 const cellCache = new Map();
+/** A sheet was painted again: its frames are read afresh. */
+export function forget(key) { for (const id of [...cellCache.keys()]) if (id.startsWith(`${key}/`)) cellCache.delete(id); }
 /** One frame of a painted sheet as cells (0xAABBGGRR), read once. `s` = texture px per cell. `data.cut` is the painted
  * size; `cutWidth` is the size it is drawn at, which models/install.js sets apart for the swarmling. */
 export function readFrame(scene, key, name, s = 4) {

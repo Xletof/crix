@@ -12,9 +12,13 @@
       "new": true,
       "sha256": "886da3122435f0c8b2eb38829d5b0fb80e5353290c7a9b2e76df45279e5de76b"
     },
+    "src/models/captain.js": {
+      "new": true,
+      "sha256": "4286257004f82cc3a18785f041b1a93a819b5a499a7e98b4508c474372896c38"
+    },
     "src/models/guns.js": {
       "new": true,
-      "sha256": "9a1dd6bdb8e6db53d796ffae3f6be143eab9bf93cfe64bee4051bafac822c99a"
+      "sha256": "b5cf05d88ece94314ff255d6f31821ba58a7b1054a4930d44e6967bc0778bade"
     },
     "src/models/heavies.js": {
       "new": true,
@@ -26,7 +30,7 @@
     },
     "src/models/install.js": {
       "new": true,
-      "sha256": "ca9653787b0c3887b3491af5193396983c63502a5947aa19dd3949f238de0393"
+      "sha256": "67cf9ea869877e0dfaf03c376ce4bf41f38361228e63ae5dd6f7eab8b94ce9f5"
     },
     "src/models/kit.js": {
       "new": true,
@@ -141,7 +145,7 @@
     },
     "src/systems/m1Paint.js": {
       "new": true,
-      "sha256": "59e3e56cf2dd1850a27d5b20a79f0dd57172bf740c5d239c9da0592d35b19ada"
+      "sha256": "d9800f9530cbbed5d1fd1851ea0b7266be0cf1a7ecd79730823d9c943ef0055d"
     },
     "src/systems/m1Pixels.js": {
       "new": true,

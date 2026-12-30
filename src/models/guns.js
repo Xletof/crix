@@ -9,7 +9,7 @@ const P = {
   L: '#a2abbe', M: '#4c5261', D: '#2d313c', S: '#1b1e26', W: '#eef2f8',        // metal: lit edge, body, under, recess, glint
   g: '#3dff6e', G: '#1f9e45', c: '#9fd4ea', p: '#ff4fd8', q: '#ffc4f2', v: '#9468cc', V: '#5f3f8c',
   a: '#c3d0ea', b: '#93a5c9', d: '#64779c', e: '#46536f',                      // the bulwark's sleeve
-  r: '#ff7f7f', o: '#ff9a2e', y: '#ffe24a', u: '#3fa9ea', U: '#a6e2ff', l: '#dcffd8', R: '#8a3b34', O: '#8c4a1c', B: '#1f567e',
+  r: '#ff7f7f', o: '#ff9a2e', y: '#ffe24a', u: '#3fa9ea', U: '#a6e2ff', l: '#dcffd8', R: '#8a3b34', O: '#8c4a1c', B: '#1f567e', C: '#4fc3ff',
 };
 // `pad`: one texel of margin for the outline, as the roster's guns have; the nemesis guns fill their canvas and get theirs
 // when they are turned
@@ -77,6 +77,16 @@ export const sheets = {
     'dddddddeSS.....',
     '...............']),
   // NEMESIS — each says what it fires: a flared mouth, a fat tube with a drum, a needle with a coil, two barrels
+  // THE SHOCK CAPTAIN — his approved rifle without the two notches that broke its light: long, slab-sided, his blue cell in it
+  'wpn-captain': gun(22, 8, 0, [
+    '......................',
+    '...LLLLLLL............',
+    'LLLMMMMMMMLLLLLLLLLLLW',
+    'MMMMMWCCCMMMMMMMMMMMMW',
+    'DDDDDDDDDDDDDDDDDDDDD.',
+    'DDDDDDDDDD............',
+    '.......DDD............',
+    '......................']),
   // the plain rifle of a nemesis that rolled no weapon of its own
   'wpn-enemy-rifle': gun(18, 8, 0, [
     '....LLLL..........',

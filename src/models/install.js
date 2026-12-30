@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 import { isModelS1 } from '../systems/debug.js';
 import { registerStockAnims } from '../systems/vpPaint.js';
 import { SpriteSheet } from '../systems/pixelArt.js';
+import { readFrame, forget } from '../systems/m1Paint.js';
 import { armArms, armStats } from './arms.js';
 import * as troopers from './troopers.js';
 import * as heavies from './heavies.js';
@@ -18,6 +19,7 @@ import * as swarm from './swarm.js';
 import * as nemesis from './nemesis.js';
 import * as vader from './vader.js';
 import * as guns from './guns.js';
+import * as captain from './captain.js';
 import { clearLegs } from './hero.js';
 
 export const modelStats = { ms: 0, sheets: [], skipped: [] };
@@ -73,6 +75,13 @@ export function armModels(scene) {
     if (!T.exists(key)) { modelStats.skipped.push(key); continue; }
     const frames = paint(), s = T.get(key).height / frames[0].h;
     (Number.isInteger(s) && repaint(T.get(key), frames, s) ? modelStats.sheets : modelStats.skipped).push(key);
+  }
+  // the Captain keeps his own pixels: read back, lit, put back
+  const hex = (v) => (v ? `#${((v & 255) << 16 | (v & 0xff00) | ((v >> 16) & 255)).toString(16).padStart(6, '0')}` : null);
+  for (const key of captain.keys) if (T.exists(key)) {
+    const tex = T.get(key), names = tex.getFrameNames(), one = names.length ? names : ['__BASE'];
+    const frames = one.map((f) => { const g = readFrame(scene, key, f, 4); return captain.relight({ w: g.w, h: g.h, c: Array.from(g.c, hex) }); });
+    (repaint(tex, frames, 4) ? modelStats.sheets : modelStats.skipped).push(key); forget(key);
   }
   const small = T.exists(SW.key);
   if (small) { swarmSheet(scene, swarm.sheets[SW.key]()); modelStats.sheets.push(SW.key); }
