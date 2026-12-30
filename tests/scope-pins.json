@@ -10,7 +10,7 @@
     },
     "src/models/arms.js": {
       "new": true,
-      "sha256": "886da3122435f0c8b2eb38829d5b0fb80e5353290c7a9b2e76df45279e5de76b"
+      "sha256": "5edb5ea5824b72e405e043da31ea932a7ed3d1d4b12a75c6c417b0b10b2f9a7a"
     },
     "src/models/captain.js": {
       "new": true,
@@ -67,9 +67,41 @@
       "minus": 0
     },
     "src/scenes/PreloadScene.js": {
-      "sha256": "f2a02591fba5b89eabbc29d5af7dff827344ccdc0909c98578a83172e909ebd8",
-      "plus": 13,
+      "sha256": "1eb6712ede4635262abfc287b51208cd3bdc0b3702430b40bb224aa34ae0a283",
+      "plus": 16,
       "minus": 0
+    },
+    "src/shots/forms.js": {
+      "new": true,
+      "sha256": "b65776d41c07da9165ef1ef83eef9bba3e50281a08845034ecae9e4d53d05534"
+    },
+    "src/shots/hero.js": {
+      "new": true,
+      "sha256": "a823a61fe0ac8e2b027a4c5de05e380fc0b02e7c541320c9b5f983be95650ed2"
+    },
+    "src/shots/install.js": {
+      "new": true,
+      "sha256": "f6d154e101a7cecb87c7a53f214a67f9316f919ce38604ea959d95b22c10cf91"
+    },
+    "src/shots/layer.js": {
+      "new": true,
+      "sha256": "838c2bb81e7ae0b9cfe39c4cff55a47ce0566673fc7b5cf283a6b3c57b954e3c"
+    },
+    "src/shots/palette.js": {
+      "new": true,
+      "sha256": "8b9348ef21feadf9d10fd151ef6cc006b6ed08bc72d6fa0687b8ba28847b60b1"
+    },
+    "src/shots/sheet.js": {
+      "new": true,
+      "sha256": "9ac86b343ab11c82fb6d360c0ef958911cefda1d632cfd95281dbca5f88f6b0e"
+    },
+    "src/shots/tip.js": {
+      "new": true,
+      "sha256": "f25cf68ed85a2de471584df4632f97d33bc035430727d2367fa4bd2d26db1189"
+    },
+    "src/shots/warn.js": {
+      "new": true,
+      "sha256": "ccc4c4b1e75f57b8c80f74f0da5fa90fdc573646359a80f88455f71060d55f28"
     },
     "src/systems/HUD.js": {
       "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
@@ -82,8 +114,8 @@
       "minus": 0
     },
     "src/systems/debug.js": {
-      "sha256": "31e18826ac701d1060e95917cab4e843f2e7992d065223939eb3cfbf700e247d",
-      "plus": 53,
+      "sha256": "48113f0e7ebd30b458c20889e621eb7042c682baf4322ebaaf2d8e2e40a54a65",
+      "plus": 65,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -125,7 +157,7 @@
     },
     "src/systems/m1Fx.js": {
       "new": true,
-      "sha256": "97a2abf55c04d7c19b101ca3179052ed18b7bd5bc8b1d462d7d77aecf33cc311"
+      "sha256": "57834ce5caca4dd269549621efe5f9ca346d415dcb67e6305df55fa4cc2207f4"
     },
     "src/systems/m1FxPaint.js": {
       "new": true,
@@ -205,7 +237,7 @@
     },
     "src/world/install.js": {
       "new": true,
-      "sha256": "ee6c50ebb3daad6a1b8341c57debbb5a2f20d2cacf75bba133ed76306f7ad503"
+      "sha256": "34808dc2b5ea08856130301eec57fd67a910160194370bda754ab81dfcc22b9a"
     },
     "src/world/kit.js": {
       "new": true,

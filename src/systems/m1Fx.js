@@ -88,8 +88,8 @@ export class M1Fx {
   ring(x, y, o = {}) { this.rings.push({ x, y, r0: 8, r1: 60, ms: 240, w: 2, ramp: RAMPS.cyan, squash: 1, age: -(o.delay || 0), seed: Math.floor(this.rnd() * 1e6), ...o }); this.stats.rings++; }
   /** The blade's path: a tapered crescent that sweeps, then is eaten from its tail. */
   arc(x, y, ang, o = {}) { this.arcs.push({ x, y, ang, radius: 92, dir: 1, span: Math.PI * 0.95, thick: 4.4, sweep: 90, fade: 140, age: 0, ramp: RAMPS.cyan, depth: y + 40, ...o }); this.stats.arcs++; }
-  /** A stepped pool of light on the floor, two steps of brightness, gone in `ms`. */
-  glow(x, y, r, color, ms = 160, a = 0.16) { this.lights.push({ x, y, r, color, ms, a, age: 0 }); }
+  /** A stepped pool of light on the floor, two steps of brightness, gone in `ms`. `k` flattens it. */
+  glow(x, y, r, color, ms = 160, a = 0.16, k = 1) { this.lights.push({ x, y, r, color, ms, a, k, age: 0 }); }
 
   /** One cell of `s` px, for this frame only. */
   dot(x, y, s, c) { this.dots.push(x, y, s, c); }
@@ -242,7 +242,8 @@ export class M1Fx {
       for (const [f, a] of this.low ? [[0.8, 0.8]] : [[1, 0.45], [0.62, 0.7]]) {
         const R = Math.round((l.r * f) / CELL);
         g.fillStyle(l.color, l.a * a * step);
-        for (let j = -R; j <= R; j++) { const h = Math.floor(Math.sqrt(R * R - j * j)); if (h > 0) g.fillRect(snap(l.x) - h * CELL, snap(l.y) + j * CELL, 2 * h * CELL, CELL); }
+        const H = Math.round(R * l.k);
+        for (let j = -H; j <= H; j++) { const q = j / l.k, h = Math.floor(Math.sqrt(Math.max(0, R * R - q * q))); if (h > 0) g.fillRect(snap(l.x) - h * CELL, snap(l.y) + j * CELL, 2 * h * CELL, CELL); }
       }
       this.lights[w++] = l;
     }

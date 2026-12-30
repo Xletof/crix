@@ -14,6 +14,8 @@ import { sheets as MARKS, TRAIT, WEAR } from './marks.js';
 const S = 4, STEP = Math.PI / 16, HOLD = 0.62;                       // canvas px a texel; one step; how far (in steps) the aim must go
 const made = new Map();                                              // texture key + pivot -> { key }
 export const armStats = { sheets: 0, ms: 0, drawn: 0 };
+/** Gun sprite -> how it was last drawn: { x, y, rot, left }, and the picture it was turned from. The fire (src/shots/) leaves from there. */
+export const drawnArm = new WeakMap();
 
 function sheetFor(scene, w) {
   const src = w.texture.key, id = `s1-arm-${src}-${Math.round(w.displayOriginX)}-${Math.round(w.displayOriginY)}`;
@@ -71,6 +73,7 @@ export function armArms(scene) {
       // whole texels away from the body it belongs to, so both stand on one grid
       const x = e.x + Math.round((w.x - e.x) / S) * S, y = e.y + Math.round((w.y - e.y) / S) * S, rot = n * STEP;
       for (const g of e._attachments || []) if (g?.type === 'Graphics' && g.visible && g.rotation === w.rotation && g.x === w.x && g.y === w.y) put(g, { x, y, _rotation: rot });
+      drawnArm.set(w, { x, y, rot, left, src: w.frame, ox: w.displayOriginX, oy: w.displayOriginY });
       put(w, { x, y, texture: tex, frame: fr, _rotation: 0, flipX: left, flipY: false, _displayOriginX: fr.width / 2, _displayOriginY: fr.height / 2 });
       armStats.drawn++;
     }

@@ -89,6 +89,7 @@ import { paintFxP2A } from '../systems/p2aPaint.js';
 import { armMotion } from '../systems/m1Motion.js';
 import { armWorld } from '../world/install.js';
 import { armModels } from '../models/install.js';
+import { armShots } from '../shots/install.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -516,6 +517,8 @@ export class PreloadScene extends Phaser.Scene {
     placeModels();
     // `world=…` only: the living arenas (src/world/). A no-op otherwise.
     armWorld(this);
+    // `shots=f1` only: fire in pixel art (src/shots/). Last: it leaves from the guns as they are drawn.
+    armShots(this);
     this.scene.start('Title');
   }
 }

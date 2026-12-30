@@ -8,7 +8,7 @@
 // WHAT IT DRAWS, by depth: far pictures (-30) · the lit room (-10) · changing lights (-8, and just over each object) ·
 // objects at the row they stand on · everything the game already draws.
 import Phaser from 'phaser';
-import { getWorld } from '../systems/debug.js';
+import { getWorld, isShotsF1 } from '../systems/debug.js';
 import { ROOMS } from '../data/rooms.js';
 import { buildRoom, hasRoom } from './build.js';
 import { Live } from './live.js';
@@ -98,7 +98,7 @@ class View {
     // ── LIGHTS OUT drives this room's emergency picture
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this);
-    this.hear('player-fire', (a) => { const p = scene.player; this.flash('shot', p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 46 + 22, 90); });
+    if (!isShotsF1()) this.hear('player-fire', (a) => { const p = scene.player; this.flash('shot', p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 46 + 22, 90); });
     this.door(sealed); this.openGateById('in', 900);
   }
   hear(name, fn) { this.scene.events.on(name, fn); this.ears.push([name, fn]); }

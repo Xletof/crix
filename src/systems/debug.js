@@ -614,6 +614,7 @@ export function applyVisualFlags(params) {
   setMotion(params.get('motion'));
   setWorld(params.get('world'));
   setModel(params.get('model'));
+  setShots(params.get('shots'));
   setMotionSound(params.get('m1snd') !== '0');
 }
 
@@ -746,3 +747,14 @@ export function getWorld() { return world; }
 let model = null;
 export function setModel(v) { model = v === 's1' ? 's1' : null; }
 export function isModelS1() { return model === 's1'; }
+
+// ── SHOTS — FIRE IN PIXEL ART (`…&shots=f1`) ────────────────────────────────
+//
+// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2026-12-30: "move to things that are not
+// the same language as rest of the game now. Like bullets and enemy bullets,
+// firing", then "Start on bullets"), NOT A DEFAULT. Every bolt, muzzle flash
+// and strike, and the hero's rifle, drawn on the 4 px grid (`src/shots/`).
+// Drawing only: hitboxes, speeds, damage and every random draw stay.
+let shots = null;
+export function setShots(v) { shots = v === 'f1' ? 'f1' : null; }
+export function isShotsF1() { return shots === 'f1'; }

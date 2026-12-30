@@ -1,0 +1,25 @@
+// F1 — THE COLOURS OF FIRE. [rim, deep, hue, light, core] per weapon, and the light it lays on the floor.
+//
+// Green stays the troopers' and red stays danger: the troopers' green is the shipped one brought down from pure #00ff00, so
+// its white core reads as heat again. The special weapons keep the colour the game gave them (nemesisWeapons.js), painted
+// as their own colour rather than multiplied over green. The hero's five charge colours and gold are the approved ones.
+import { R2_PAL, R2_GOLD } from '../systems/b2R2Art.js';
+
+const int = (h) => parseInt(h.slice(1), 16);
+const mix = (a, b, t) => [16, 8, 0].reduce((o, s) => o | Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t) << s, 0);
+const P = (...c) => c.map(int);
+const hero = (p) => { const [core, body, rim, trail] = [p.core, p.body, p.rim, p.trail].map(int); return [mix(rim, 0x0a0410, 0.42), mix(rim, trail, 0.35), body, mix(body, core, 0.62), 0xffffff]; };
+
+export const PALETTE = {
+  trooper: P('#0b4024', '#148a3c', '#34d957', '#b0ff9e', '#f8fff0'),
+  needle: P('#063c3a', '#0b8468', '#22e2a4', '#a6ffe0', '#f4fffb'),
+  scatter: P('#541a06', '#b8430c', '#ff7d24', '#ffc985', '#fff6e2'),
+  flak: P('#523606', '#b0800e', '#ffca2a', '#fff094', '#fffce8'),
+  lance: P('#0a2e56', '#1470bc', '#36b8ff', '#aeeeff', '#f6feff'),
+  repeater: P('#24480a', '#589418', '#a4ea30', '#e4ff94', '#fcffea'),
+  captain: P('#121f66', '#2646cc', '#4f80ff', '#b8d2ff', '#f8fbff'),
+  returned: P('#500612', '#b41226', '#ff2f3c', '#ffa294', '#fff4ee'),
+};
+R2_PAL.forEach((p, i) => { PALETTE[`hero${i}`] = hero(p); });
+PALETTE.herog = hero(R2_GOLD);
+PALETTE.super = P('#4c0610', '#c01a20', '#ff3b1e', '#ffc070', '#fffbe0');
