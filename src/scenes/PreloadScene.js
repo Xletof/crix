@@ -91,6 +91,7 @@ import { armWorld } from '../world/install.js';
 import { armModels } from '../models/install.js';
 import { armShots } from '../shots/install.js';
 import { armZones } from '../zones/install.js';
+import { armCarry } from '../systems/carry.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -521,6 +522,7 @@ export class PreloadScene extends Phaser.Scene {
     // `shots=f1` only: fire in pixel art (src/shots/). Last: it leaves from the guns as they are drawn.
     armShots(this);
     armZones(this);
+    armCarry(this);
     this.scene.start('Title');
   }
 }

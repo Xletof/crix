@@ -616,6 +616,7 @@ export function applyVisualFlags(params) {
   setModel(params.get('model'));
   setShots(params.get('shots'));
   setZones(params.get('zones'));
+  setCarry(params.get('carry'));
   setMotionSound(params.get('m1snd') !== '0');
 }
 
@@ -769,3 +770,12 @@ export function isShotsF1() { return shots === 'f1'; }
 let zones = null;
 export function setZones(v) { zones = v === 'z1' ? 'z1' : null; }
 export function isZonesZ1() { return zones === 'z1'; }
+
+// ── CARRY — THE STREAM RIDES WITH HIM (`…&carry=c1`) ────────────────────────
+// Opt-in candidate, HUMAN-authorized 2026-12-30 ("I want to fix this physics"),
+// NOT A DEFAULT. His ordinary rounds take his own speed along their line, so
+// they stay evenly spaced however he runs (`systems/carry.js`). It changes how
+// fast a round crosses the deck; damage, reach and cadence stay.
+let carry = null;
+export function setCarry(v) { carry = v === 'c1' ? 'c1' : null; }
+export function isCarryC1() { return carry === 'c1'; }
