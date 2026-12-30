@@ -90,7 +90,7 @@ class View {
       if (f.full) im.setPosition(sx * f.sf - 24, b.y * f.sf - 24); else if (f.north) im.setPosition(sx * f.sf - 24, b.y * f.sf - 20); else im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
     // ── a mirror floor: objects once, whoever is in the room every frame
     if (data.mirror) for (const p of data.props) if (p.mirror) { const m = this.place(this.sheet, p, p.x, 2 * p.row - (p.y + p.h), -8.6, 'prop').setFlipY(true).setAlpha(data.mirror); this.scene.roomLayer.remove(m); }
-    this.ghosts = []; this.flashes = []; this.terms = data.terminals.map((q) => this.lights(q));
+    this.ghosts = []; this.seen = []; this.flashes = []; this.terms = data.terminals.map((q) => this.lights(q));
     // ── LIGHTS OUT drives this room's emergency picture
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this);
@@ -126,6 +126,19 @@ class View {
       g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(m * a.alpha).setVisible(true);
     }
     for (; i < this.ghosts.length; i++) for (const g of this.ghosts[i]) g?.setVisible(false);
+    this.behind(who);
+  }
+  // Whoever stands behind a tall object shows through it: a half-clear copy just above that object. Where the actor is not
+  // covered the copy lies on the same pixels and changes nothing.
+  behind(who) {
+    const w = this.scene.player?.weaponSprite; let i = 0;
+    for (const a of w?.active && w.visible && w.frame ? [...who, w] : who) {
+      let top = -1; for (const p of this.data.props) { const z = p.row * T; if (z > a.depth && z > top && a.x > p.x * T - 20 && a.x < (p.x + p.w) * T + 20 && a.y + 40 > p.y * T) top = z; }
+      if (top < 0) continue; const g = this.seen[i++] ||= this.fresh();
+      if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name);
+      g.setOrigin(a.originX, a.originY).setPosition(a.x, a.y).setScale(a.scaleX, a.scaleY).setRotation(a.rotation).setFlip(a.flipX, a.flipY).setDepth(top + 0.9).setAlpha(a.alpha * (a === this.scene.player || a === w ? 0.75 : 0.55)).setVisible(true);
+    }
+    for (; i < this.seen.length; i++) this.seen[i].setVisible(false);
   }
   // a shot or a blast lights the deck for a moment, in steps
   flash(kind, x, y, ms, k = 1) { let f = this.flashes.find((q) => q.left <= 0 && q.kind === kind); if (!f) { if (this.flashes.length > 11) return; const p = this.data.marks[kind]; f = { kind, im: this.place(this.sheet, p, 0, 0, -7.9).setOrigin(0.5).setBlendMode(Phaser.BlendModes.ADD) }; this.flashes.push(f); } f.left = f.ms = ms; f.k = k; f.im.setPosition(Math.round(x / T) * T, Math.round(y / T) * T).setVisible(true).setAlpha(k); }
