@@ -21,7 +21,7 @@ takes.heart = { ticks: 600, pre, set: calm(700, 1012, -1.57), cam: { tall: (c) =
 // Detention
 takes.block = { ticks: 600, pre, set: calm(700, 700, 0), cam: { tall: (c) => c.cam.keys([[60, 560, 960, 5], [540, 800, 620, 5]]), wide: (c) => c.cam.keys([[60, 700, 900, 5], [540, 820, 380, 5]]) } };
 takes.cells = { ticks: 660, pre, set: calm(560, 130, 0), beat(c, k) { c.thumbs.move(k > 60 && k < 560 ? 0 : null, 0.42); }, cam: { tall: (c) => c.cam.follow(c.cam.hero, { px: 10, lag: 0.5, lead: 0.15, box: [0, 236, 1384, 236] }), wide: (c) => c.cam.follow(c.cam.hero, { px: 8, lag: 0.5, lead: 0.15, box: [0, 118, 1120, 118] }) } };
-takes.fans = { ticks: 540, pre, set: calm(1080, 640, 0), beat(c, k) { c.thumbs.move(k > 150 && k < 400 ? -0.35 : null, 0.45); }, cam: { tall: (c) => c.cam.still(1310, 560, 10), wide: (c) => c.cam.still(1240, 540, 8) } };
+takes.fans = { ticks: 480, pre, set: calm(1250, 640, -1.2), beat(c, k) { c.thumbs.move(k > 150 && k < 205 ? -0.9 : null, 0.42); }, cam: { tall: (c) => c.cam.still(1290, 560, 9), wide: (c) => c.cam.still(1200, 560, 8) } };
 // Vader's chamber
 takes.mirror = { ticks: 660, pre, set: calm(800, 1160, -1.57), cam: { tall: (c) => c.cam.keys([[80, 470, 214, 8], [570, 800, 1120, 8]]), wide: (c) => c.cam.keys([[80, 660, 60, 6], [570, 800, 1100, 6]]) } };
 takes.sphere = { ticks: 540, pre, set: calm(1000, 900, 3), cam: { tall: (c) => c.cam.keys([[60, 520, 760, 6], [480, 350, 690, 12]]), wide: (c) => c.cam.keys([[60, 640, 700, 6], [480, 430, 660, 9]]) } };

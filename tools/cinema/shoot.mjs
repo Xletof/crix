@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d, has = (k) => process.argv.includes(`--${k}`);
 const only = opt('only', '').split(',').filter(Boolean), out = opt('out', process.env.CINEMA_OUT || '/tmp/cinema'), sheet = +opt('sheet', 0), at = opt('at', ''), half = has('half') || sheet || at, fmt = opt('format', '');
 const SIZE = { tall: [1080, 1920, 'cine'], wide: [1920, 1080, 'cine'], game: [1080, 1920, 'game'] };
-const list = REEL.filter((c) => !only.length || only.some((o) => c.id === o || (o.endsWith('*') && c.id.startsWith(o.slice(0, -1)))));
+const list = REEL.filter((c) => !only.length ? !c.spare : only.some((o) => c.id === o || (o.endsWith('*') && c.id.startsWith(o.slice(0, -1)))));
 if (!list.length) { console.error('no such clip'); process.exit(1); }
 let bad = 0;
 for (const c of list) for (const f of c.formats) {
