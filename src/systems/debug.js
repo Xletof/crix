@@ -615,6 +615,7 @@ export function applyVisualFlags(params) {
   setWorld(params.get('world'));
   setModel(params.get('model'));
   setShots(params.get('shots'));
+  setZones(params.get('zones'));
   setMotionSound(params.get('m1snd') !== '0');
 }
 
@@ -758,3 +759,13 @@ export function isModelS1() { return model === 's1'; }
 let shots = null;
 export function setShots(v) { shots = v === 'f1' ? 'f1' : null; }
 export function isShotsF1() { return shots === 'f1'; }
+
+// ── ZONES — RINGS AND WARNINGS IN PIXEL ART (`…&zones=z1`) ──────────────────
+//
+// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2026-12-30: "After fixing continue to
+// rings and warning zones"), NOT A DEFAULT. The rings under the fighters, the
+// attack warning zones and every other smooth drawing on the floor, on the
+// 4 px grid (`src/zones/`). Drawing only: reach, timing and every hit test stay.
+let zones = null;
+export function setZones(v) { zones = v === 'z1' ? 'z1' : null; }
+export function isZonesZ1() { return zones === 'z1'; }

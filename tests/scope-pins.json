@@ -67,8 +67,8 @@
       "minus": 0
     },
     "src/scenes/PreloadScene.js": {
-      "sha256": "1eb6712ede4635262abfc287b51208cd3bdc0b3702430b40bb224aa34ae0a283",
-      "plus": 16,
+      "sha256": "0a8819c9bdf38c2542f66a0755e125d68a962dfd2adf0bd398b9fef02970ed12",
+      "plus": 18,
       "minus": 0
     },
     "src/shots/big.js": {
@@ -126,8 +126,8 @@
       "minus": 0
     },
     "src/systems/debug.js": {
-      "sha256": "48113f0e7ebd30b458c20889e621eb7042c682baf4322ebaaf2d8e2e40a54a65",
-      "plus": 65,
+      "sha256": "3752357b8494570618b53028bd48ffa5ae9c719308167ad6d758f092d78ded8d",
+      "plus": 76,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -282,6 +282,38 @@
     "src/world/worker.js": {
       "new": true,
       "sha256": "4472b48fdf497df5b7b0bb1f10fcd2deab26ff4bdc97a8b18a2c509cb1d50be8"
+    },
+    "src/zones/cells.js": {
+      "new": true,
+      "sha256": "4440aa6c97d261a8e104993653768db29efe277f51a7fb446231cd5d004da00d"
+    },
+    "src/zones/field.js": {
+      "new": true,
+      "sha256": "cd87f20d534d0192f8d128f0d45d391b1fb73e3b2031e0a02accf5a2243d74a6"
+    },
+    "src/zones/gates.js": {
+      "new": true,
+      "sha256": "4ef39e341c28e2c3f63db2df09526440915008e73fc453d646fbfc02cb775ae0"
+    },
+    "src/zones/install.js": {
+      "new": true,
+      "sha256": "d8ddac7e4b7d6fd0706275a203aafbb1d5d57e3dde178bbf1aacb533187421db"
+    },
+    "src/zones/layer.js": {
+      "new": true,
+      "sha256": "02e03f50c619e4bba3b46b9d2e160695917f782219e4d11f52be6bbf9eca7178"
+    },
+    "src/zones/rings.js": {
+      "new": true,
+      "sha256": "7bc5dfad78d8df3fda484b91e08daf86ec8ec3b5fd7226c18f6b9a828da3ed5f"
+    },
+    "src/zones/slots.js": {
+      "new": true,
+      "sha256": "f912454d73dc8dbb28a49175e01a0cc3094c2a91de0c41e5b439c448a124d2ea"
+    },
+    "src/zones/zones.js": {
+      "new": true,
+      "sha256": "48d17f88b956a52feb558782a90b2b564092c59fb99c072109d6c87448da16f9"
     }
   }
 }
