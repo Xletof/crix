@@ -57,6 +57,7 @@ export function hangar() {
   room.far = () => [{ key: 'space', w: 304, h: 150, sf: 0.35, mx: 8, my: 22, px: space(304, 150, { px: 210, py: 226, pr: 150 }) }];
   // ── LIFE
   const D = droid(), g = room.galleries[0];
+  room.terminals = [[200, 175]];
   room.live = [
     { t: 'chase', x: 8, y: 143, dx: 20, n: 20, ms: 70, frames: [blob(4, [255, 236, 190])] }, { t: 'chase', x: 8, y: 201, dx: 20, n: 20, ms: 70, frames: [blob(4, [255, 236, 190])] },
     { t: 'walker', x: g.x + 2, w: g.w - 10, y: g.y + 3, frames: officer() }, { t: 'walker', x: g.x + 2, w: g.w - 10, y: g.y + 3, v: 0.004, frames: officer() },

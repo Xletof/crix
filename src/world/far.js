@@ -37,13 +37,13 @@ export function destroyer(w = 96, h = 34) {
 const oct = (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.7071);
 /** Straight down the reactor shaft: eight-sided galleries falling away to the fire at the bottom. */
 export function shaft(w, h, o = {}) {
-  const p = new Uint8ClampedArray(w * h * 4), { cx = w / 2, cy = h / 2, hot = [255, 146, 44], core = [255, 236, 190], steel = [40, 54, 66], r0 = 230 } = o;
+  const p = new Uint8ClampedArray(w * h * 4), { cx = w / 2, cy = h / 2, hot = [255, 146, 44], core = [255, 236, 190], steel = [40, 54, 66], r0 = 230 } = o;   // near galleries stay dark: they are seen through the grating, behind the fight
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const X = x - cx, Y = y - cy, r = Math.max(1, oct(X, Y)), d = Math.log2(r0 / r) * 2.1, ring = Math.floor(d), f = d - ring, ang = Math.atan2(Y, X), glow = Math.min(1, Math.pow(Math.max(0, 1 - r / 175), 1.7));
     const seg = Math.floor((ang + Math.PI) / (Math.PI / 4) * 6 + ring * 3), rib = Math.abs(((ang + Math.PI) / (Math.PI / 4) * 6) % 1 - 0.5) > 0.44;
     if (r < 26) { const q = step(1 - r / 30 + (noise(x * 0.16, y * 0.16, 3) - 0.5) * 0.5, 6, x, y); set(p, w, x, y, [hot[0] * 0.8 + (core[0] - hot[0] * 0.8) * q, hot[1] * 0.8 + (core[1] - hot[1] * 0.8) * q, hot[2] * 0.8 + (core[2] - hot[2] * 0.8) * q]); continue; }
-    let k = f < 0.1 ? 1.5 : f < 0.2 ? 0.35 : rib ? 0.55 : 0.8 + 0.25 * hash(seg, ring, 3); const lampHere = f > 0.42 && f < 0.52 && hash(seg, ring, 11) > 0.55 && !rib, g = step(glow, 9, x, y);
-    k *= 0.5 + 0.5 * Math.min(1, r / 120); set(p, w, x, y, [steel[0] * k + hot[0] * g * (f < 0.1 ? 1 : 0.62), steel[1] * k + hot[1] * g * (f < 0.1 ? 0.95 : 0.55), steel[2] * k + hot[2] * g * 0.5]); if (lampHere) set(p, w, x, y, [255, 214, 150], 0.8);
+    let k = f < 0.1 ? 1.5 : f < 0.2 ? 0.35 : rib ? 0.55 : 0.8 + 0.25 * hash(seg, ring, 3); const sf = (((ang + Math.PI) / (Math.PI / 4) * 6 + ring * 3) % 1 + 1) % 1, lampHere = Math.abs(f - 0.5) * r < 1.6 && Math.abs(sf - 0.5) * r < 4 && hash(seg, ring, 11) > 0.6, g = step(glow, 9, x, y);
+    k *= 0.62 - 0.2 * Math.min(1, r / 170); set(p, w, x, y, [steel[0] * k + hot[0] * g * (f < 0.1 ? 1 : 0.62), steel[1] * k + hot[1] * g * (f < 0.1 ? 0.95 : 0.55), steel[2] * k + hot[2] * g * 0.5]); if (lampHere) set(p, w, x, y, [255, 214, 150], 0.8);
   }
   // service bridges across the shaft, at two depths
   for (const [a, b, wd, k] of [[0.35, 58, 5, 0.9], [-0.9, 96, 7, 0.7], [1.45, 132, 9, 0.55]]) { const c = Math.cos(a), sn = Math.sin(a); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - cx, Y = y - cy, q = X * -sn + Y * c - (b - 80), t = X * c + Y * sn; if (Math.abs(q) > wd / 2) continue; const e = Math.abs(q) > wd / 2 - 1; set(p, w, x, y, e ? [70, 84, 96] : (Math.floor(t + 900) % 5 === 0 ? [14, 18, 24] : [34, 44, 54]), k); if (e && Math.floor(t + 900) % 22 === 0) set(p, w, x, y, [255, 206, 130], 0.9); } }

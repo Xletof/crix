@@ -76,7 +76,11 @@ class View {
     for (const g of data.gates) { const pics = g.frames.map((f) => this.place(this.sheet, f, f.x, f.y, -9, 'wall')); this.gates.push({ ...g, pics, open: 0, want: 0, hold: 0, light: this.lights(g.light) }); }
     // ── the far pictures
     const cam = scene.cameras.main, b = cam.getBounds(), sy = b.bottom - cam.height, sx = b.x;
-    data.far.forEach((f, i) => { const im = this.place(tex(`far${i}`, f), null, 0, 0, -30 + i); im.setScrollFactor(f.sf); im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
+    data.far.forEach((f, i) => { const im = this.place(tex(`far${i}`, f), null, 0, 0, -30 + i); im.setScrollFactor(f.sf); 
+      if (f.full) im.setPosition(sx * f.sf - 24, b.y * f.sf - 24); else if (f.north) im.setPosition(sx * f.sf - 24, b.y * f.sf - 20); else im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
+    // ── a mirror floor: objects once, whoever is in the room every frame
+    if (data.mirror) for (const p of data.props) if (p.mirror) { const m = this.place(this.sheet, p, p.x, 2 * p.row - (p.y + p.h), -8.6, 'prop').setFlipY(true).setAlpha(data.mirror); this.scene.roomLayer.remove(m); }
+    this.ghosts = []; this.terms = data.terminals.map((q) => this.lights(q));
     // ── LIGHTS OUT drives this room's emergency picture
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this); this.door(true); this.openGateById('in', 900);
@@ -94,7 +98,14 @@ class View {
       const was = g.open; g.open += Math.max(-dt / 420, Math.min(dt / 190, g.want - g.open));
       if (was !== g.open || g.shown === undefined) { const k = g.open < 0.08 ? 0 : g.open < 0.5 ? 1 : g.open < 0.92 ? 2 : 3; if (k !== g.shown) { g.shown = k; g.pics.forEach((p, i) => p.setVisible(i === k)); } const a = Math.round(g.open * 6) / 6; for (const l of g.light) l.setVisible(a > 0).setAlpha(a); }
     }
-    this.live.tick(dt);
+    this.terms.forEach((q, i) => { const m = this.scene.terminals[i], k = !m ? 0 : m.hacked ? 0.25 : Math.round((0.72 + 0.28 * Math.sin(this.t / 420 + i)) * 8) / 8; for (const l of q) l.setVisible(k > 0).setAlpha(k); });
+    this.live.tick(dt); if (this.data.mirror) this.reflect();
   }
+  reflect() {
+    const s = this.scene, who = [s.player, ...s.enemies.getChildren(), s.boss].filter((a) => a?.active && a.visible && a.frame); let i = 0;
+    for (const a of who) { const g = this.ghosts[i] ||= this.fresh(); i++; if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name); const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84); g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(this.data.mirror * a.alpha).setVisible(true); }
+    for (; i < this.ghosts.length; i++) this.ghosts[i].setVisible(false);
+  }
+  fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
   end() { this.live?.end(); if (this._scare) this.scene.events.off('player-fire', this._scare); for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }

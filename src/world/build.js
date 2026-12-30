@@ -2,8 +2,12 @@
 // before the worker has it. Returns plain data: { id, sky, base, images, gates, layers, live, … } with RGBA buffers.
 import { bake, Slab } from './raster.js';
 import { hangar } from './hangar.js';
+import { reactor } from './reactor.js';
+import { detention } from './detention.js';
+import { chamber } from './chamber.js';
 
-export const PAINTERS = { w1: { hangar }, w2: { hangar } };
+const W1 = { hangar, corridor: reactor, detention, vader: chamber };
+export const PAINTERS = { w1: W1, w2: { ...W1 } };
 export const hasRoom = (variant, id) => !!PAINTERS[variant]?.[id];
 
 // only the part of a picture that has something in it
@@ -36,11 +40,13 @@ function pack(list) {
 export function buildRoom(variant, id) {
   const r = PAINTERS[variant][id](), day = { ambient: r.ambient, circuit: 1 }, night = { ambient: r.darkAmbient, circuit: 2 }, out = { id, w: r.w, h: r.h };
   out.base = pic(r.s, r.L, day); out.dark = pic(r.s, r.L, night);
-  out.props = r.props.map((p) => ({ key: p.key, row: p.y, ...pic(p.s, r.L, day), dark: pic(p.s, r.L, night) }));
+  out.mirror = r.mirror || 0;
+  out.props = r.props.map((p) => ({ key: p.key, row: p.y, mirror: p.mirror, ...pic(p.s, r.L, day), dark: pic(p.s, r.L, night) }));
   out.gates = (r.gates || []).map((g) => ({ id: g.id, side: g.side, x: g.x, y: g.y, exit: !!g.exit, frames: g.frames.map((f) => pic(f, r.L, day)), light: layer(r, g.lights) }));
   out.far = (r.far?.() || []).map((f) => ({ ...f, px: new Uint8Array(f.px.buffer) }));
-  out.live = (r.live || []).map((a) => ({ ...a, lights: undefined, frames: (a.frames || []).map((f) => (f instanceof Slab ? pic(f, a.lit === false ? [] : r.L, a.lit === false ? { ambient: [1, 1, 1], circuit: 1 } : day) : { ...f, px: new Uint8Array(f.px.buffer) })), light: a.lights ? layer(r, a.lights) : null }));
-  out.sheet = pack([...out.props, ...out.props.map((p) => p.dark), ...out.gates.flatMap((g) => [...g.frames, ...g.light]), ...out.live.flatMap((a) => [...a.frames, ...(a.light || [])])]);
+  out.live = (r.live || []).map((a) => ({ ...a, lights: undefined, frames: (a.frames || []).map((f) => (f instanceof Slab ? pic(f, a.lit === false ? [] : r.L, a.lit === false ? { ambient: [1, 1, 1], circuit: 1 } : day) : { ...f, px: new Uint8Array(f.px.buffer) })), light: a.lights ? layer(r, a.lights) : null, sets: a.sets ? a.sets.map((q) => layer(r, q)) : null }));
+  out.terminals = (r.terminals || []).map(([x, y]) => layer(r, [{ x, y: y + 6, z: 12, r: 52, c: [255, 186, 90], i: 1.15, shadow: false }]));
+  out.sheet = pack([...out.props, ...out.props.map((p) => p.dark), ...out.gates.flatMap((g) => [...g.frames, ...g.light]), ...out.live.flatMap((a) => [...a.frames, ...(a.light || []), ...(a.sets || []).flat()]), ...out.terminals.flat()]);
   out.galleries = r.galleries || []; out.floorLight = r.floorLight || null;
   return out;
 }

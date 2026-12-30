@@ -91,7 +91,7 @@ export function gateS(room, id, cx, hw = 20) {
 export function gateN(room, id, cx, hw = 20) {
   const { s, T } = room, x0 = cx - hw - 4, w = hw * 2 + 8, frames = [];
   for (let f = 0; f < 4; f++) {
-    const p = f === 3 ? s : new Slab(x0, -WALL, w, WALL); p.ref = s; const open = [1, 0.62, 0.25, 0][f] * hw;
+    const p = f === 3 ? s : new Slab(x0, -WALL, w, WALL); p.ref = s; const open = [0, 0.38, 0.75, 1][f] * hw;
     for (let u = 0; u < w; u++) for (let v = 0; v < WALL; v++) { const X = x0 + u, a = u - 4, q = { n: S, z: WALL - v, gy: 0 }, d = Math.abs(a - hw + 0.5);
       if (a < 0 || a >= hw * 2 || v < 5) { const e = a < 0 ? u : a >= hw * 2 ? w - 1 - u : 9; let k = v === 0 ? 1.25 : v === 4 ? 0.35 : e === 0 ? 1.1 : e === 3 ? 0.45 : 0.85; p.put(X, v - WALL, sc(T.trim, k), q); if (v === 2 && a > 3 && a < hw * 2 - 4) p.glow(X, v - WALL, T.warn, a % 4 < 2 ? 1 : 0.5, 3); continue; }
       if (d < open) { p.put(X, v - WALL, [40, 44, 54], q); const k = v < 8 ? 0.5 : 0.95 - (d / hw) * 0.5; p.glow(X, v - WALL, sc(T.door, k * (v > WALL - 3 ? 0.7 : 1)), 1, 3); continue; }
@@ -108,7 +108,7 @@ export function gateSide(room, id, side, cy, hh = 22, o = {}) {
   for (let v = 0; v < 12; v++) for (let u = 0; u < D; u++) s.put(X(u), y0 + v, sc(T.steel, v === 0 ? 1.4 : v > 10 ? 0.45 : u % 6 === 0 ? 0.55 : 0.95), { n: S, z: SIDEH - v, gy: y0 });
   for (let u = 3; u < SIDE - 3; u++) for (const v of [4, 5]) s.glow(X(u), y0 + v, o.exit ? T.exit || T.lamp : T.warn, u % 4 < 2 ? 1 : 0.55, 3);
   for (let f = 0; f < 4; f++) {
-    const lo = side === 'W' ? -10 : room.w + 3, p = f === 3 ? s : new Slab(lo, y0 - 14, 8, hh * 2 + 14); p.ref = s; const gap = [1, 0.62, 0.25, 0][f] * hh;
+    const lo = side === 'W' ? -10 : room.w + 3, p = f === 3 ? s : new Slab(lo, y0 - 14, 8, hh * 2 + 14); p.ref = s; const gap = [0, 0.38, 0.75, 1][f] * hh;
     for (let v = 0; v < hh * 2; v++) { const d = Math.abs(v - hh + 0.5); if (d < gap) continue; const e = Math.floor(d - gap); for (let u = 0; u < 7; u++) { const k = u === 0 ? 1.35 : u === 6 ? 0.45 : e === 0 ? 1.3 : e === 1 ? 0.4 : (v % 9 === 0 ? 0.55 : 0.85), y = y0 + v; if (y - 12 < y0 - 12) continue; p.put(lo + (side === 'W' ? 6 - u : u), y - 12, sc(u > 1 && u < 5 && v % 12 < 6 ? T.paint : T.steel, k), { z: 12, gy: y, n: u === 0 ? (side === 'W' ? E : W) : UP }); }
       if (v < hh && d - gap < 1) for (let q = 0; q < 12; q++) for (let u = 0; u < 7; u++) p.put(lo + u, y0 + v - 11 + q, sc(T.dark, q === 0 ? 1.2 : 0.8), { n: S, z: 12 - q, gy: y0 + v + 1 }); }
     if (f < 3) frames.push(p);

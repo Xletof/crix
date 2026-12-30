@@ -79,3 +79,44 @@ export function shuttle(s, x, y, o = {}) {
   relief(s, X, Y, w, d, (u, v) => (Math.abs(u - cx) > 1 || v < 6 || v > 46 ? null : 17 + Math.min(20, (46 - v) * 0.62)), (u, v, z, front) => (front ? sc(cd, 0.7) : sc(c, u === cx - 1 ? 1.12 : u === cx + 1 ? 0.6 : 0.95)), { floor: 14 });
   for (const t of [-49, 49]) s.glow(x + t, Y + 23 - 27, t < 0 ? AMB : [220, 240, 255], 1, 3);
 }
+
+/** The reactor's containment column: a ribbed drum on a plinth, the fire seen through its slats. */
+export function column(s, x, y, o = {}) {
+  const r = 27, h = 58, c = [84, 92, 100], hot = [255, 150, 46], core = [255, 232, 180], d = 34, w = r * 2 + 13, X = x - (w >> 1), Y = y - d - 1;
+  relief(s, X, Y + 1, w, d, (u, v) => { const a = Math.abs(u - (w >> 1)) / (w / 2 + 0.3), b = Math.abs(v - d / 2) / (d / 2 + 0.3); return a > 1 || a + b > 1.45 ? null : 6; }, (u, v, z, front) => (front ? sc(c, z === 5 ? 1.3 : z === 0 ? 0.4 : 0.8) : { c: sc(c, (u + v) % 9 === 0 ? 0.6 : 1.05), g: 60 }), { soft: 0.4 });
+  relief(s, X, Y, w, d, (u, v) => { const a = (u - (w >> 1)) / (r + 0.4), b = (v - (d - 1) / 2) / (d / 2 - 1.5), q = a * a + b * b; return q > 1 ? null : q < 0.2 ? h - 3 : q < 0.62 ? h : h - 1; }, (u, v, z, front) => {
+    const a = (u - (w >> 1)) / r; if (!front) { const q = Math.hypot(a, (v - d / 2) / (d / 2)); if (q < 0.44) return { c: [60, 40, 20], e: sc(hot, q < 0.26 ? 1 : 0.72) }; return sc(c, q > 0.86 ? 1.25 : Math.round(Math.atan2(v - d / 2, u - (w >> 1)) * 5) % 2 ? 0.8 : 1); }
+    const lit = 0.5 + 0.62 * Math.sqrt(Math.max(0, 1 - (a + 0.3) * (a + 0.3) * 0.85)), ring = z % 13 < 3; if (ring) return sc(c, lit * (z % 13 === 2 ? 1.35 : 0.95)); if (Math.abs(a) < 0.62 && z > 12 && z < 49) { const slat = z % 3 === 0; const k = 1 - Math.abs(a) * 0.9; return slat ? sc(c, 0.3) : { c: [40, 26, 14], e: k > 0.72 ? core : sc(hot, 0.55 + 0.45 * k) }; }
+    return sc(c, lit * (Math.abs(a) > 0.62 && Math.abs(a) < 0.7 ? 0.45 : 0.85)); }, { floor: 6, soft: 0.5 });
+}
+/** Valve manifold: pipes, a wheel, a gauge. */
+export function manifold(s, x, y, o = {}) {
+  const w = 50, d = 14, c = [88, 96, 104], cu = o.pipe || [168, 112, 60], X = x - 25, Y = y - d;
+  box(s, X, Y, w, d, 7, { top: (u, v) => sc(c, v === 0 ? 1.35 : u % 12 === 0 ? 0.6 : 0.95), front: (u, v) => sc(c, v === 0 ? 1.25 : v === 6 ? 0.45 : u % 12 < 2 ? 0.6 : 0.85) });
+  for (const [u, h, r] of [[5, 15, 3], [15, 20, 4], [27, 13, 3], [38, 18, 4]]) { relief(s, X + u, Y + 2, r * 2 + 1, 9, (a, b) => { const q = ((a - r) / (r + 0.3)) ** 2 + ((b - 4) / 4.4) ** 2; return q > 1 ? null : 7 + h; }, (a, b, z, front) => { const k = 0.55 + 0.6 * Math.sqrt(Math.max(0, 1 - ((a - r) / r + 0.35) ** 2 * 0.8)), e = r > 3 ? cu : c; return sc(e, front ? k * (z % 7 === 0 ? 0.55 : z % 7 === 6 ? 1.25 : 1) : 1.1); }, { floor: 7, soft: 0.5 }); }
+  for (let a = 0; a < 16; a++) { const q = a / 16 * Math.PI * 2; s.put(Math.round(X + 31.5 + Math.cos(q) * 4), Math.round(y - 9 + Math.sin(q) * 4), a % 4 ? [214, 144, 50] : [120, 76, 30], { n: S, z: 8, gy: y + 1 }); } s.glow(X + 45, y - 5, [255, 190, 90], 1, 3); s.glow(X + 45, y - 4, [255, 190, 90], 0.5, 3);
+}
+/** Cell furniture: a steel locker pair, a bunk, a glazed guard post. */
+export function locker(s, x, y, o = {}) {
+  const { w = 24, d = 12, h = 17, c = [92, 92, 104], n = 3, seed = 1, open } = o, X = x - (w >> 1);
+  box(s, X, y - d, w, d, h, { top: (u, v) => sc(c, v === 0 ? 1.4 : v === d - 1 ? 0.75 : 1.05), front: (u, v) => { const p = u % (w / n), q = Math.floor(u / (w / n)); if (p < 1) return sc(c, 0.4); if (q === open) return v < 2 ? sc(c, 0.7) : sc([26, 27, 33], v > h - 3 ? 1.6 : 1); if (v === 0) return sc(c, 1.35); if (v === h - 1) return sc(c, 0.4); if (v > 2 && v < 8 && p > 1.5 && p < w / n - 1.5) return sc(c, v % 2 ? 0.45 : 1.05); if (Math.abs(p - (w / n - 2)) < 0.6 && v > 9 && v < 13) return hash(q, 1, seed) > 0.5 ? { c: sc(c, 0.5), e: [255, 184, 90] } : { c: sc(c, 0.5), e: [150, 220, 255] }; return sc(c, 0.86 + 0.1 * hash(q, 2, seed)); } });
+}
+export function bunk(s, x, y, o = {}) {
+  const w = 32, d = 15, c = [92, 92, 104], m = o.m || [104, 100, 92], X = x - 16;
+  box(s, X, y - d, w, d, 6, { top: (u, v) => { if (u < 2 || u > w - 3 || v < 1 || v > d - 2) return sc(c, v === 0 ? 1.4 : 1); if (u < 9) return sc([168, 168, 172], v === 1 ? 1.1 : v > d - 4 ? 0.7 : 0.95); const f = noise(u * 0.3, v * 0.34, o.seed || 2); return sc(m, u === 9 ? 0.6 : 0.8 + 0.36 * f); }, front: (u, v) => (u < 2 || u > w - 3 ? sc(c, 0.9) : v < 3 ? sc(m, v === 0 ? 1 : 0.65) : sc([24, 24, 30], 1)) });
+  box(s, X - 1, y - d - 1, 2, d + 1, 11, { top: sc(c, 1.2), front: sc(c, 0.8) });
+}
+export function guardPost(s, x, y, o = {}) {
+  const w = 54, d = 27, h = 30, c = [90, 92, 106], lit = o.lit || [255, 214, 150], X = x - 27, Y = y - d;
+  box(s, X, Y, w, d, h, { top: (u, v) => { const rim = u < 2 || v < 2 || u > w - 3 || v > d - 3; if (rim) return sc(c, v === 0 ? 1.45 : 1.1); if (u > 8 && u < 22 && v > 6 && v < 20) return sc(c, v % 3 === 0 ? 0.45 : 0.9); if (Math.hypot(u - 38, v - 13) < 7) return sc(c, Math.hypot(u - 38, v - 13) < 5 ? ((u + v) % 4 < 2 ? 0.4 : 0.6) : 1.2); return sc(c, 0.82); },
+    front: (u, v) => { if (v < 3) return sc(c, v === 0 ? 1.35 : v === 2 ? 0.5 : 0.95); if (u < 3 || u > w - 4) return sc(c, u === 0 || u === w - 3 ? 1.2 : 0.7); if (v > 3 && v < 17) { if (u % 16 < 2) return sc(c, u % 16 ? 0.5 : 1.1); const o2 = u > 24 && u < 29 && v > 7; if (o2) return { c: [16, 16, 20], g: 0 }; return { c: [40, 36, 30], e: sc(lit, v < 6 ? 0.95 : v < 11 ? 0.62 : 0.42), on: 3 }; } if (v === 17) return sc(c, 1.3); if (v > h - 3) return sc(c, 0.4); return sc(c, u % 16 < 1 ? 0.5 : v === 22 ? 0.55 : 0.85); } });
+}
+/** The meditation sphere: black shell, open jaws, white light inside. */
+export function sphere(s, x, y, o = {}) {
+  const r = 29, d = 40, w = 60, c = [96, 102, 120], X = x - 30, Y = y - d, inner = [226, 238, 255];
+  relief(s, X - 4, y - 34, 68, 35, (u, v) => { const a = Math.abs(u - 34) / 34.4, b = Math.abs(v - 17) / 17.4; return a + b > 1.42 || a > 1 || b > 1 ? null : 5; }, (u, v, z, front) => (front ? sc(c, z === 4 ? 1.5 : 0.7) : { c: sc(c, (u % 11 === 0 || v % 9 === 0) ? 0.6 : 1.1), g: 160 }), { soft: 0.4 });
+  relief(s, X, Y, w, d, (u, v) => { const a = (u - 29.5) / r, b = (v - 20) / 18.5, q = a * a + b * b; return q > 1 ? null : 7 + 40 * Math.sqrt(1 - q) * (1 - 0.0 * q); }, (u, v, z, front) => {
+    const a = (u - 29.5) / r, jaw = 21 + (Math.abs(((u + 1) % 8) - 3.5) < 2.4 ? 2 : -1), top = 31 - (Math.abs(((u + 5) % 8) - 3.5) < 2.4 ? 2 : -1); const south = v > 19;
+    if (south && z > jaw && z < top) { const k = 1 - Math.abs(a) * 0.55; if (Math.abs(a) < 0.3 && z < 29) return Math.abs(a) < 0.2 ? { c: [20, 22, 28] } : { c: [40, 44, 54], e: sc(inner, 0.35) }; return { c: [60, 64, 76], e: sc(inner, k * (z > top - 3 ? 0.7 : 1)), on: 3 }; }
+    if (south && (Math.abs(z - jaw) < 1.2 || Math.abs(z - top) < 1.2)) return { c: sc(c, 1.7), g: 120 }; const lat = Math.round(z) === 38 || (!south && v === 9); return { c: sc(c, lat ? 0.55 : z > 41 ? 1.2 : z < jaw ? 0.8 : 1), g: 150 }; }, { floor: 5, soft: 0.9 });
+}
