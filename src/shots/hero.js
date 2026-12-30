@@ -11,21 +11,21 @@ import { setBolt } from './sheet.js';
 import { BOLT_LEN, FLASHES, HITS, FIZZ } from './forms.js';
 import { PALETTE } from './palette.js';
 
-const C = 4, TAU = Math.PI * 2, STEPS = 64, STEP = TAU / STEPS, HOLD = 0.6, F = 40;
+const C = 4, TAU = Math.PI * 2, STEPS = 64, STEP = TAU / STEPS, HOLD = 0.6, F = 40, JOIN = 130;
 const rgb = (v) => ((v & 255) << 16) | (v & 0xff00) | ((v >> 16) & 255);
 const pal = (st) => PALETTE[`hero${st}`] || PALETTE.hero0;
 
 export class HeroFire {
   constructor(shots) {
     this.shots = shots; this.scene = shots.scene;
-    this.gun = this.scene.add.graphics().setName('f1-gun'); this.kept = new Map(); this.was = new WeakMap(); this.k = null; this.key = '';
+    this.gun = this.scene.add.graphics().setName('f1-gun'); this.kept = new Map(); this.was = new WeakMap(); this.joins = new WeakMap(); this.k = null; this.key = '';
     this.stats = { turns: 0, guns: 0, rounds: 0, hits: 0 };
   }
   destroy() { this.gun.destroy(); this.kept.clear(); }
 
   draw(ph, low) {
     const S = this.shots, s = this.scene, v = s._p2a?.loadout?.view || null;
-    const held = v && v.visible && v.alpha > 0 && /^p1-rifle/.test(v.texture?.key || ''), on = held ? [v] : null, late = [];
+    const held = v && v.visible && v.alpha > 0 && /^p1-rifle/.test(v.texture?.key || ''), on = held ? [v] : null, late = [], rounds = [];
     let tip = null;
     for (const o of S.found.hero) {
       const key = o.texture.key;
@@ -33,11 +33,12 @@ export class HeroFire {
       if (key.startsWith('p2a3')) { if (held && o.rotation === v.rotation) on.push(o); continue; }
       const [what, st, f] = o.frame.name.split('-');
       if (what === 'gun' || what === 'heat') { if (held) on.push(o); continue; }
-      if (what === 'slug' || what === 'bolt') { S.hide(o); this._round(o, st, ph, low); }
+      if (what === 'slug' || what === 'bolt') { S.hide(o); rounds.push(o, st); }
       else if (what === 'sglow' || what === 'glow' || what === 'mzg') S.hide(o);
       else if (what === 'sw' || what === 'sh' || what === 'mz' || what === 'hit' || what === 'wall' || what === 'dis') late.push(o, what, st, f);
     }
     if (held) tip = this._gun(on, v); else this.gun.setVisible(false);
+    for (let i = 0; i < rounds.length; i += 2) this._round(rounds[i], rounds[i + 1], ph, low, tip);
     for (let i = 0; i < late.length; i += 4) {
       const [o, what, st, f] = late.slice(i, i + 4); S.hide(o);
       if (what === 'mz') { const m = tip || o; S.now(FLASHES.hero, +f, m.x, m.y, o.rotation, pal(st), o.depth + 0.4); if (this._fresh(o, 'mz', +f < 2)) { S.px.sparks(m.x, m.y, o.rotation, 0.45, 2, 320, [0xffffff, pal(st)[3], pal(st)[2]], 0); S.px.glow(m.x, m.y + 22, 46, pal(st)[2], 80, 0.22, 0.6); } }
@@ -52,9 +53,17 @@ export class HeroFire {
   /** True once for each new effect a pooled sprite carries. */
   _fresh(o, what, first) { const id = `${what}${Math.round(o.x)},${Math.round(o.y)}`, w = this.was.get(o); if (!first) { this.was.set(o, null); return false; } if (w === what || w === id) return false; this.was.set(o, what === 'mz' ? what : id); return true; }
 
-  _round(o, st, ph, low) {
+  // The gun rides his stride, the round flies the line he aimed. It leaves the barrel where the barrel is and slides onto its
+  // own line over the first stretch: how far off it was is measured once, when it is first seen.
+  _join(o, x, y, c, s, tip) {
+    if (!tip) return 0;
+    const d = (x - tip.x) * c + (y - tip.y) * s, j = this.joins.get(o);
+    if (j && d > j.d - 8) j.d = d; else this.joins.set(o, { d, e: Phaser.Math.Clamp((y - tip.y) * -c + (x - tip.x) * s, -16, 16) });
+    return this.joins.get(o).e * Phaser.Math.Clamp(1 - d / JOIN, 0, 1);
+  }
+  _round(o, st, ph, low, tip) {
     // the sprite's right edge is the nose when nothing is cropped off it; a round going into a hit is cropped from the front
-    const k = o._crop, W = o.width, near = o.isCropped ? W - k.x - k.width : 0, L = o.isCropped ? k.width : W, c = Math.cos(o.rotation), s = Math.sin(o.rotation), x = o.x - c * near, y = o.y - s * near, S = this.shots, p = pal(st);
+    const k = o._crop, W = o.width, near = o.isCropped ? W - k.x - k.width : 0, L = o.isCropped ? k.width : W, c = Math.cos(o.rotation), s = Math.sin(o.rotation), e = this._join(o, o.x - c * near, o.y - s * near, c, s, tip), x = o.x - c * near - s * e, y = o.y - s * near + c * e, S = this.shots, p = pal(st);
     if (L < 5) return;
     this.stats.rounds++;
     setBolt(S._im(), `hero${st}`, x, y, o.rotation, Math.min(BOLT_LEN.hero, L / C), ph).setDepth(o.depth).setAlpha(1);

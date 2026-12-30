@@ -26,11 +26,11 @@ import { isLowQuality } from './FX.js';
 import { M1Fx, RAMPS, CELL } from './m1Fx.js';
 import { paintMotion, gunSheet, heroFrame, warmHero, FALLS, FALL_FRAMES, FALL_VIEWS, FALL_DROP, readFrame } from './m1Paint.js';
 import { M1H } from './m1HeroPaint.js';
-import { legWay, gunShift } from './m1RunPoses.js';
+import { legWay, gunShift, gunRide, gunTip } from './m1RunPoses.js';
 import { blastSize } from './m1FxPaint.js';
 import { prng } from './m1Pixels.js';
 
-const EV = Phaser.Scenes.Events, TAU = Math.PI * 2;
+const EV = Phaser.Scenes.Events, TAU = Math.PI * 2, GUN_STEP = TAU / 64;
 const HOX = (M1H.ox + 12) * 4, HOY = (M1H.oy + 13) * 4;      // where the approved frame's centre sits on an M1 frame
 // what a super pellet, a super pop or a nemesis move asks for: those looks are approved or out of scope
 const KEEP_BLAST = new Set([1.5, 1.1, 2.6, 1.4, 1.2]);
@@ -39,6 +39,10 @@ export const M1 = {
   // folds down over them and stands up. `run`: the same stop when he is already running on
   step: { goMs: 34, beatMs: 40, skidMs: 48, hitMs: 60, riseMs: 62, run: 38, jetMs: 160, trace: [[0.42, 210], [0.52, 175], [0.62, 140]] },
   run: { px: 17, min: 50, recoilMs: 56 },                     // ground covered per frame of the cycle; slower than `min` he stands
+  // how he carries the gun. `low`: steps of its 64 pictures the muzzle is off the aim when he runs and is not shooting, per
+  // body: tipped to the deck in profile, slung across him from the front and behind. It comes down slowly and up at once.
+  // `spring`: it swings on when he starts, turns or stops: [stiffness, damping, how far a change of speed throws it, most]
+  carry: { low: { side: 3, down: 2, up: 4, front: -7, back: 7 }, afterMs: 300, downMs: 150, upMs: 40, restMs: 120, spring: [260, 15, 0.16, 4] },
   lungeGhost: { ms: 62, n: 3 },
   hurt: { snapMs: 70, ms: 170, whiteMs: 34 },
   idle: [560, 150, 430, 150],                                 // base, helmet down, shoulders down, helmet up
@@ -214,7 +218,7 @@ class Motion {
     const g = s.aimGraphics, wipe = g.clear;
     g.clear = () => { this.aimed = [s.player.x, s.player.y]; return wipe.call(g); };
     this.edges = ['top', 'bottom', 'left', 'right'].map((k, i) => s.add.image(0, 0, i < 2 ? 'm1-edge-h' : 'm1-edge-v').setScrollFactor(0).setDepth(1970).setVisible(false).setName(`m1-edge-${k}`));
-    this.hero = { dashAt: -1e9, dashEnd: -1e9, meleeEnd: -1e9, firedAt: -1e9, was: false, bit: true, way: null, face: null, phase: 0, shotAt: -1e9, wound: 0, hurtAt: -1e9, hurtDir: 0, deadAt: null, ghosts: 0, ghostAt: 0, idleT: 0 };
+    this.hero = { dashAt: -1e9, dashEnd: -1e9, meleeEnd: -1e9, firedAt: -1e9, was: false, bit: true, way: null, face: null, phase: 0, shotAt: -1e9, wound: 0, hurtAt: -1e9, hurtDir: 0, deadAt: null, ghosts: 0, ghostAt: 0, idleT: 0, low: 0, swing: 0, swingV: 0, vx: 0, vy: 0, side: 0, tip: 0 };
     this.slamAt = -1e9; this.edgeAt = -1e9;
   }
   end() {
@@ -367,7 +371,8 @@ class Motion {
       H.trav = eighth(Math.atan2(vy, vx), H.trav);
       const way = bf ? (12 - H.trav) & 7 : H.trav;
       H.phase = (H.phase + ((legWay(bv, way).back ? -1 : 1) * speed * this.dt) / 1000 / M1.run.px + 8) % 8;
-      return { ...go(shot ? 'gun' : 'run', H.trav, Math.floor(H.phase)), kind: 'run' };
+      const k = Math.floor(H.phase), [gx, gy] = gunRide(bv, k);
+      return { ...go(shot ? 'gun' : 'run', H.trav, k), kind: 'run', beat: k, view: bv, gun: [bf ? -gx : gx, gy] };
     }
     H.trav = null; H.phase = 1;
     if (shot || firing) return { f: shot ? `shot-${bv}` : `rest-${bv}-0`, flip: bf, kind: 'stand' };
@@ -452,9 +457,10 @@ class Motion {
     if (p) {
       // on a shot the gun comes up to its true line, where the bolt leaves; otherwise it stays with the body that holds it
       if (P._meleeAnimT > 0 && !P.isDashing) this._setBlade(P, p);
-      else if (p.gun && c - H.firedAt >= 260) this._moveGun(p.gun[0] * CELL, p.gun[1] * CELL);
+      else if (p.gun && (p.kind === 'run' || c - H.firedAt >= 260)) this._moveGun(p.gun[0] * CELL, p.gun[1] * CELL);
       else if (p.drop) this._moveGun(0, p.drop);
     }
+    this._carry(P, H, p, c);
     if (P.alive && (P.isDashing || H.was)) this._stepFx(P, H, p, c);
     else if (this.rim?.visible) this.rim.setVisible(false);
     // seen from behind, he holds the gun beyond himself
@@ -490,6 +496,33 @@ class Motion {
   // (its glow, the power cell, a muzzle flash) is placed anew by its owner every frame, so all of it can be moved along.
   _gun() { return this.scene._p2a?.loadout?.view || this.scene._p1Player?.weapon || null; }
   _moveGun(dx, dy) { if (dx || dy) for (const o of this._held()) { o.x += dx; o.y += dy; } }
+  // THE GUN IN HIS HANDS. Where it rides is in the run's own frames (`gunRide`); this is which way it points. Shooting, it is
+  // on the aim and only its muzzle rides the stride. Running without shooting he lets it down, and brings it up the moment
+  // he shoots. Any change of his speed swings it, and it settles. Whole steps of its 64 pictures, nothing in between.
+  _carry(P, H, p, c) {
+    const K = M1.carry, w = this._gun(), v = P.body.velocity, dt = Math.min(this.dt, 40) / 1000, run = p?.kind === 'run', a = w ? w.rotation : 0, cs = Math.cos(a), sn = Math.sin(a);
+    const hot = c - H.firedAt < K.afterMs || P.aiming || P.superAiming, to = run && !hot ? 1 : 0;
+    H.low += Phaser.Math.Clamp(to - H.low, -this.dt / (hot ? K.upMs : K.restMs), this.dt / K.downMs);
+    // thrown by what his body does along the barrel; a dash is a throw like any other, and is over sooner than the swing
+    const [k, d, throwBy, most] = K.spring, dv = Phaser.Math.Clamp((v.x - H.vx) * cs + (v.y - H.vy) * sn, -260, 260);
+    H.vx = v.x; H.vy = v.y; H.swingV += -dv * throwBy - (H.swing * k + H.swingV * d) * dt; H.swing = Phaser.Math.Clamp(H.swing + H.swingV * dt, -most, most);
+    if (!w?.visible || !P.alive || P._meleeAnimT > 0 || !p || (hot && P.isDashing)) { H.tip = 0; return; }
+    if (Math.abs(cs) > 0.17 || !H.side) H.side = cs < 0 ? -1 : 1;                                  // running straight up or down, a thumb a degree off must not turn it over
+    const view = p.view || BODY[H.face][0], n = H.tip = Math.round(K.low[view] * H.low + (run ? gunTip(view, p.beat) * (hot ? 0.6 : 1) : 0) + (hot ? 0.3 : 1) * H.swing);
+    // slung across him it hangs a cell lower, or the stock covers his visor
+    if (H.low > 0.5 && view !== 'side' && view !== 'up') this._moveGun(0, CELL);
+    if (n) this._turnGun(w, H.side * n * GUN_STEP, H.low > 0 ? H.side < 0 : null);
+  }
+  _turnGun(w, da, flip) {
+    const c = Math.cos(da), s = Math.sin(da), x0 = w.x, y0 = w.y, r0 = w.rotation;
+    for (const o of this._held()) {
+      const dx = o.x - x0, dy = o.y - y0;
+      if (dx || dy) { o.x = x0 + c * dx - s * dy; o.y = y0 + s * dx + c * dy; }
+      o.rotation = o.rotation === r0 && o !== w ? r0 + da : o === w ? o.rotation : o.rotation + da;
+      if (flip !== null) o.flipY = flip;
+    }
+    w.rotation = r0 + da;
+  }
   // Everything drawn on the gun: B2's reactor skin (its gun, heat and swirl images, which have no names: known by their
   // frames), the power cell and glows, a muzzle flash. Moved without its skin, there are two guns.
   _held() {

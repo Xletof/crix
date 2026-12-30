@@ -22,11 +22,20 @@ const FACE = { side: 0, down: 1, front: 2, up: 7, back: 6 };
 /** Is he backing away? Which way do his legs point? */
 export function legWay(v, d) { const k = (d - FACE[v] + 8) % 8, back = k > 2 && k < 6; return { back, way: back ? (d + 4) % 8 : d }; }
 
+const flat = (v) => v === 'front' || v === 'back';
 // how far the hips ride above the deck through the stride, and the shoulders' counter-swing
 const BOB = [-1, 0, -1, -2, -1, 0, -1, -2], SWING = [1, 1, 0, -1, -1, -1, 0, 1];
+// THE GUN HAS WEIGHT. It hangs from his hands, so it does what the body does one frame later and further: he comes down on a
+// foot and rises again while it is still sinking, then it is pulled up after him. The step on the gun's own side drops it
+// deeper. Its muzzle, the far end, is last of all: it tips down after the gun has stopped and floats as it is lifted.
+// In cells and, for the muzzle, in steps of the gun's own 64 pictures (down is +).
+const RIDE_Y = [-1, -1, 0, -1, -2, -1, 1, 0], RIDE_X = [1, 0, -1, 0, 1, 1, -1, -1], TIP = [1, 0, -1, 1, 1, -1, -1, 1], YAW = [1, 1, 0, -1, -1, -1, 0, 1];
+/** How far the gun (and the hands on it) rides off its line on frame `k` of the run, in the body's own frame. */
+export function gunRide(v, k) { return flat(v) ? [YAW[k], RIDE_Y[k]] : [RIDE_X[k], RIDE_Y[k]]; }
+/** What its muzzle does on that frame: seen from the side it tips, seen from the front or behind it swings with the shoulders. */
+export function gunTip(v, k) { return flat(v) ? YAW[k] : TIP[k]; }
 // where the hands are when he carries the gun, per view: [near, far]
 const HANDS = { side: [[16, 15]], down: [[12, 17], [15, 16]], up: [[20, 12]], front: [], back: [] };
-const flat = (v) => v === 'front' || v === 'back';
 
 /** Frame `k` of the run, travelling along `d`. `gun`: the trunk is taking a shot's recoil, the legs do not care. */
 export function RUN(v, d, k, gun) {
@@ -39,9 +48,12 @@ export function RUN(v, d, k, gun) {
     Object.assign(o, { tx: 0, hx: r(tx), hy: gun ? (v === 'front' ? -1 : 1) : v === 'front' && ahead ? 1 : 0, wave: f, cape: r(-tx * 3), flare: back ? 1 : 0 });
     o.arms = v === 'front' ? { ly: gun ? -1 : 0, lhx: 8, lhy: 17 - kick, rhx: 14, rhy: 17 - kick } : { ly: sw * side > 0 ? -1 : 0, ry: sw * side > 0 ? 0 : -1, lhx: 4, lhy: 18 - sw, rhx: 18, rhy: 18 + sw };
   } else o.hang = { sweep: v === 'side' ? r(3 * tx) : r(3 * tx * (ty > 0.5 && v === 'up' ? 0.5 : 1)), f, rows: v === 'side' ? 9 : ty < -0.5 ? 11 : 10, w: 5 };
-  if (h) o.hand = [h[0] - kick + (v === 'side' && !gun && ahead ? 1 : 0), h[1] - (gun && v !== 'up' ? 1 : 0)];
+  // the hands stay on the gun wherever it rides
+  const [gx, gy] = gunRide(v, k);
+  if (h) o.hand = [h[0] - kick + gx, h[1] + gy];
   if (v === 'up' && o.hang) o.hang.w = 10;
-  if (fh) o.fhand = [fh[0] - kick, fh[1]];
+  if (fh) o.fhand = [fh[0] - kick + gx, fh[1] + gy];
+  if (o.arms) for (const q of ['l', 'r']) { o.arms[`${q}hx`] += v === 'front' ? gx : 0; o.arms[`${q}hy`] += gy; }
   return o;
 }
 
