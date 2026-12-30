@@ -6,11 +6,12 @@
 import Phaser from 'phaser';
 import { isShotsF1 } from '../systems/debug.js';
 import { paintSheet, sheetStats } from './sheet.js';
+import { paintBurst } from './burst.js';
 import { Shots } from './layer.js';
 
 export function armShots(preload) {
   if (!isShotsF1()) return;
-  paintSheet(preload);
+  paintSheet(preload); paintBurst(preload);
   const gs = preload.scene.get('Game');
   if (!gs || gs.__f1armed) return;
   gs.__f1armed = true;

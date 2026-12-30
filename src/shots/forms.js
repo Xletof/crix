@@ -54,16 +54,19 @@ export function shell(o) {
   };
 }
 
-/** The Super's pellet: a heavy slug whose tail burns off in tongues. */
+/** The Super's pellet: a heavy slug, white over most of its length, whose tail burns off in tongues with white threads in them. */
 export function comet(o) {
-  const { L, hw } = o, base = slug({ L, hw, nose: 4, body: 0.34, pow: 0.8, hot: 0.5, wide: 1.1 });
+  const { L, hw } = o, base = slug({ L, hw, nose: 4, body: 0.4, pow: 0.8, hot: 0.6, wide: 1.55 });
   return (u, v, ph = 0, len = L) => {
     const s = -u, at = s / L, c = base(u, v, ph, len);
     if (at < 0.42 || !c) return c;
-    const tongue = Math.sin(v * 1.9 + (ph ? 2.1 : 0)) * 0.16 + 0.8;
-    return at > tongue ? (at > tongue + 0.08 ? 0 : 1) : c;
+    const w = Math.sin(v * 1.9 + (ph ? 2.1 : 0)), tongue = w * 0.16 + 0.8;
+    if (at > tongue) return at > tongue + 0.08 ? 0 : 1;
+    return w > 0.55 && c > 1 && at < 0.86 ? (at < 0.66 ? 5 : 4) : c;
   };
 }
+/** The same pellet in the deck under it: no outline, and only the rows of steel that shine. */
+const inDeck = (f) => (u, v, ph, len, i, j) => { const c = f(u, v, ph, len); return c < 2 || (((j % 3) + 3) % 3 === 0) || (c < 4 && ((i * 5 + j * 3) & 3) === 0) ? 0 : c; };
 
 /** A guided missile: white nose, dark steel, fins; the motor's flame is its far end, so a cut length is a motor not yet lit. */
 export function missile({ body, L }) {
@@ -88,11 +91,11 @@ export const BOLTS = {
   repeater: slug({ L: 13, hw: 2.45, nose: 2.6, body: 0.5, hot: 0.6, wide: 1.7 }),
   captain: slug({ L: 20, hw: 3.3, nose: 2.4, body: 0.52, pow: 0.8, hot: 0.4, wide: 1.5, gap: [11.2, 12.6] }),
   hero: slug({ L: 20, hw: 2.9, nose: 4, body: 0.4, pow: 0.8, hot: 0.5, wide: 1.7 }),
-  pellet: comet({ L: 18, hw: 4.4 }),
+  pellet: comet({ L: 18, hw: 4.4 }), mirror: inDeck(comet({ L: 18, hw: 4.4 })),
   seeker: shell({ r: 4.4, L: 13 }),
   missile: missile({ body: 8, L: 14 }),
 };
-export const BOLT_LEN = { trooper: 17, needle: 27, scatter: 11, flak: 13, lance: 25, repeater: 13, captain: 20, hero: 20, pellet: 18, seeker: 13, missile: 14 };
+export const BOLT_LEN = { trooper: 17, needle: 27, scatter: 11, flak: 13, lance: 25, repeater: 13, captain: 20, hero: 20, pellet: 18, mirror: 18, seeker: 13, missile: 14 };
 
 // ── flashes and hits: sums of petals ─────────────────────────────────────────
 // A petal is a tongue of light: from `from` to `to` cells out along `a`, `w` cells wide where it is widest (`at`, a share of

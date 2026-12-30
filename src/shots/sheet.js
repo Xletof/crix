@@ -12,7 +12,7 @@ const Q = TURN / 4;
 /** What each round is: [shape, palette]. */
 export const KINDS = {
   trooper: ['trooper', 'trooper'], needle: ['needle', 'needle'], scatter: ['scatter', 'scatter'], flak: ['flak', 'flak'], lance: ['lance', 'lance'], repeater: ['repeater', 'repeater'],
-  captain: ['captain', 'captain'], returned: ['hero', 'returned'], rail: ['lance', 'needle'], seeker: ['seeker', 'needle'], pellet: ['pellet', 'super'], shard: ['missile', 'missile'],
+  captain: ['captain', 'captain'], returned: ['hero', 'returned'], rail: ['lance', 'needle'], seeker: ['seeker', 'needle'], pellet: ['pellet', 'super'], mirror: ['mirror', 'mirror'], shard: ['missile', 'missile'],
   hero0: ['hero', 'hero0'], hero1: ['hero', 'hero1'], hero2: ['hero', 'hero2'], hero3: ['hero', 'hero3'], hero4: ['hero', 'hero4'], herog: ['hero', 'herog'],
 };
 export const sheetStats = { ms: 0, frames: 0, w: 0, h: 0 };
@@ -26,7 +26,7 @@ export function paintSheet(scene) {
     if (shapes.has(id)) return shapes.get(id);
     const a = (q / TURN) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), f = BOLTS[shape], L = BOLT_LEN[shape], n = L * LENS[len], R = Math.ceil(L) + 6, cells = [];
     let x0 = 99, y0 = 99, x1 = -99, y1 = -99;
-    for (let j = -R; j <= 6; j++) for (let i = -R; i <= 6; i++) { const v = f(i * c + j * s, -i * s + j * c, ph, n); if (!v) continue; cells.push(i, j, v); if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    for (let j = -R; j <= 6; j++) for (let i = -R; i <= 6; i++) { const v = f(i * c + j * s, -i * s + j * c, ph, n, i, j); if (!v) continue; cells.push(i, j, v); if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
     const r = { cells, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
     shapes.set(id, r);
     return r;

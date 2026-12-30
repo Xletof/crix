@@ -73,11 +73,15 @@
     },
     "src/shots/big.js": {
       "new": true,
-      "sha256": "cb03b91a90c3e945045cf9cc98e20ad7c9a9afd3cd041105562424f7a5c3cae9"
+      "sha256": "2b28ac1512f4c68bf283df66faff7a87356e601960e90a95d0261f631a08c056"
+    },
+    "src/shots/burst.js": {
+      "new": true,
+      "sha256": "5400e1c40efe7d5870f0891fe3947dfedaea87caf671f7d387172a6b6fb58938"
     },
     "src/shots/forms.js": {
       "new": true,
-      "sha256": "428d66ea3a37e34acad070fc559537db0b34f9231a04caf5e348f2969b6a229c"
+      "sha256": "99e3542e624580824ecce054e384277296ab80249f34008b000e05901983e383"
     },
     "src/shots/hero.js": {
       "new": true,
@@ -85,19 +89,23 @@
     },
     "src/shots/install.js": {
       "new": true,
-      "sha256": "f6d154e101a7cecb87c7a53f214a67f9316f919ce38604ea959d95b22c10cf91"
+      "sha256": "4faa745682c850ff412b0d77e840f8298d52c01a58d2b5e3db64a6e1606af009"
     },
     "src/shots/layer.js": {
       "new": true,
-      "sha256": "3edabbdc3e730d2a76f62ad1e018b4b60d1fecaa916adef23b0e69ee4fa623f0"
+      "sha256": "0fa58629967b9b520125be5ef7ecb20f28014e4f9e06388746cfc30918f873c6"
     },
     "src/shots/palette.js": {
       "new": true,
-      "sha256": "0eb2db9ddac64f311f2b68ddbea1a33fc77f8ef3f7daba851d5697581f871079"
+      "sha256": "8bd29ba11637047f0630fd8a0fa3ab5d928cd45b93ee3feb79ee82b9facc5ff1"
     },
     "src/shots/sheet.js": {
       "new": true,
-      "sha256": "ea79d10cc7b3315bd61653b3a1d279f29f0111f5e9f1952da97c4b279b00e7f8"
+      "sha256": "7b113cf6c78447ecebcd3ae2ab18efd72903b70090f44e605680d680e4624105"
+    },
+    "src/shots/shine.js": {
+      "new": true,
+      "sha256": "de1848a016d629f9b55e0773aa4fd2ddcb611cf9462e490043351a3e8ad40068"
     },
     "src/shots/tip.js": {
       "new": true,

@@ -22,7 +22,9 @@ export const PALETTE = {
 };
 R2_PAL.forEach((p, i) => { PALETTE[`hero${i}`] = hero(p); });
 PALETTE.herog = hero(R2_GOLD);
-PALETTE.super = P('#4c0610', '#c01a20', '#ff3b1e', '#ffc070', '#fffbe0');
+// the Super is plasma, not flame: the shipped slug's own hard red and rose (PAL.boltRed*), and a core that is simply white
+PALETTE.super = P('#5c0410', '#d00c20', '#ff2a36', '#ffa6ac', '#ffffff');
+PALETTE.mirror = P('#3a0610', '#7a0c1c', '#b81626', '#e05a66', '#ffc0c6');       // its image in the deck
 
 // a pod's missile: steel with a burning tail; the pod itself: steel, a yellow band and a red lamp
 PALETTE.missile = P('#0c1018', '#ff8a24', '#4d5868', '#b4c0cc', '#fff2c0');

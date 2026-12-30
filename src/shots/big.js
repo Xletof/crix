@@ -5,16 +5,18 @@
 import { setBolt } from './sheet.js';
 import { BOLT_LEN, FLASHES, HITS, ORB, PARRY, POD, POP, SUPER } from './forms.js';
 import { PALETTE } from './palette.js';
+import { arc } from './shine.js';
+import { BURST, BURST_MS, BURST_R } from './burst.js';
 
 const C = 4, TAU = Math.PI * 2, BRASS = [0xffe9a0, 0xe8b440, 0xb07c20, 0x6e4a14];
 const PP = PALETTE.super, PR = PALETTE.returned, HEAT = [0xffffff, PP[3], PP[2], PP[1], PP[0]];
 
 export class Big {
   constructor(shots) {
-    this.shots = shots; this.scene = shots.scene; this.rings = []; this.pulls = []; this.orb = null; this.blastAt = -1e9; this.marked = new Set();
+    this.shots = shots; this.scene = shots.scene; this.rings = []; this.pulls = []; this.orb = null; this.blastAt = -1e9; this.marked = new Set(); this.fan = []; this.bursts = []; this.charged = new Map();
     this.stats = { blasts: 0, casings: 0, parries: 0, caught: 0, orb: 0, missiles: 0, pods: 0 };
   }
-  destroy() { this.rings.length = this.pulls.length = 0; this.orb = null; }
+  destroy() { this.rings.length = this.pulls.length = this.fan.length = this.bursts.length = 0; this.charged.clear(); this.orb = null; }
   /** Where the hero's rifle ends, as drawn; without the drawn rifle, where the game says the shot leaves. */
   _mouth(x, y) { const m = this.shots.hero.at; return m && this.shots.hero.gun.visible ? m : { x, y }; }
 
@@ -32,7 +34,7 @@ export class Big {
     // its second pop comes 45 ms later by a timer of its own; a pellet's or the orb's end on a wall brings one too
     wrap(fx, 'explosion', (o) => function (x, y, k, ...r) {
       if (me.muted || !mine(k)) return o.call(this, x, y, k, ...r);
-      if (k === 1.2 && S.clock - (me.wallAt ?? -1e9) > 120) { me.wallAt = S.clock; px.blast(x, y, 'M'); }      // one blast for a fan of pellets
+      if (k === 1.2 && S.clock - (me.wallAt ?? -1e9) > 120) { me.wallAt = S.clock; me.burst(x, y); }      // one blast for a fan of pellets
       return S.cloak(() => o.call(this, x, y, k, ...r));
     });
     wrap(fx, 'ejectCasing', (o) => function (x, y, ang, ...r) { me.casing(x, y, ang); return S.cloak(() => o.call(this, x, y, ang, ...r)); });
@@ -75,12 +77,35 @@ export class Big {
     const S = this.shots, px = S.px, m = this._mouth(x, y), c = Math.cos(ang), s = Math.sin(ang), at = (d) => [m.x + c * d, m.y + s * d];
     this.blastAt = S.clock; this.stats.blasts++;
     S.splat(SUPER, PP, m.x, m.y, ang, Math.max(m.y, y) + 40, { held: 2 });
-    px.glow(m.x + c * 60, m.y + s * 60 + 26, 170, PP[2], 200, 0.24, 0.6); px.glow(m.x + c * 40, m.y + s * 40 + 26, 84, PP[3], 120, 0.22, 0.6);
+    this.from = { x: m.x, y: m.y, c, s };
+    px.glow(m.x + c * 60, m.y + s * 60 + 26, 170, PP[2], 200, 0.24, 0.6); px.glow(m.x + c * 40, m.y + s * 40 + 26, 84, PP[3], 120, 0.26, 0.6);
     px.sparks(...at(30), ang, 0.34, 16, 640, HEAT, 0); px.sparks(...at(12), ang, 1, 8, 330, HEAT, 0);
     // the powder smoke rolls out along the shot and is left hanging
-    for (let i = 0; i < 9; i++) { const d = 14 + i * 13, w = px.r(-0.24, 0.24), a = ang + w; px.emit({ x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, z: 2, vx: Math.cos(a) * px.r(60, 170), vy: Math.sin(a) * px.r(60, 170) * 0.8, vz: px.r(6, 30), drag: 3.6, life: px.r(330, 720), ramp: [0x8a6a58, 0x6a5c58, 0x4c4a50, 0x3a3c44], size: i % 3 ? 2 : 3, end: 1, delay: 60 + i * 6 }); }
+    for (let i = 0; i < 9; i++) { const d = 14 + i * 13, w = px.r(-0.24, 0.24), a = ang + w; px.emit({ x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, z: 2, vx: Math.cos(a) * px.r(60, 170), vy: Math.sin(a) * px.r(60, 170) * 0.8, vz: px.r(6, 30), drag: 3.6, life: px.r(330, 720), ramp: [0xb86a74, 0x74606c, 0x4e4a56, 0x3a3c46], size: i % 3 ? 2 : 3, end: 1, delay: 60 + i * 6 }); }
     // the floor under it is swept: two dark lines away from his feet
     for (const q of [-0.13, 0.13]) px.scuff(m.x + Math.cos(ang + q) * 92, m.y + 26 + Math.sin(ang + q) * 92, ang, 15);
+  }
+  /** The fan breaking on a wall: one blast for all of it. */
+  burst(x, y) {
+    const px = this.shots.px, R = BURST_R * C;
+    this.bursts.push({ x, y, t: 0, flip: px.rnd() < 0.5 });
+    px.glow(x, y, R * 2.1, PP[2], 260, 0.24); px.glow(x, y, R * 1.1, PP[3], 130, 0.26);
+    px.ring(x, y + 6, { r0: R * 0.6, r1: R * 2.1, ms: 260, w: 2, ramp: [0xffffff, PP[3], PP[2], PP[1], PP[0]], squash: 0.86, delay: 34 });
+    px.chips(x, y, 12, [PP[3], PP[1], 0x4a4650, 0x33323c], 270); px.sparks(x, y, 0, Math.PI, 14, 380, HEAT);
+    px.smoke(x, y, 4, 20, R * 0.5, 300); px.dust(x, y + 8, 10, 190); px.scorch(x, y + 6, R * 0.62);
+  }
+  /** One pellet, for this frame: its image in the deck, and its light (shine.js). */
+  pellet(b, t, x, y, ang, len, ph, low) {
+    const S = this.shots;
+    this.fan.push({ x, y, ang, len });
+    S.shine.add(x - Math.cos(ang) * 26, y + 22, 185, 1);
+    if (!low) setBolt(S._im(), 'mirror', x, y + 44, ang, len / C, ph).setDepth(5.3).setAlpha(0.6);
+  }
+  /** Who a pellet went into carries its charge for a moment. */
+  struckBy(b, x, y) {
+    let e = null, d = 100;
+    for (const q of [this.scene.boss, ...this.scene.enemies.getChildren()]) if (q?.active) { const v = Math.hypot(q.x - x, q.y - y); if (v < d) { d = v; e = q; } }
+    if (e) this.charged.set(e, 0);
   }
   casing(x, y, ang) {
     const px = this.shots.px, a = ang - Math.PI / 2 + px.r(-0.35, 0.35), v = px.r(70, 130), p = this.scene.player;
@@ -101,6 +126,8 @@ export class Big {
 
   tick(dt) {
     this.orb = this.scene.bossSuperOrbs?.getChildren().find((o) => o.active) || null;
+    for (const [e, t] of this.charged) if (!e.active || t > 210) this.charged.delete(e); else this.charged.set(e, t + dt);
+    for (const q of this.bursts) q.t += dt;
     for (const k of ['rings', 'pulls']) { let n = 0; for (const q of this[k]) { q.t += dt; if (q.t < q.ms) this[k][n++] = q; } this[k].length = n; }
   }
 
@@ -111,7 +138,38 @@ export class Big {
     for (const q of this.rings) this._ring(q);
     for (const q of this.pulls) this._pull(q);
     if (this.orb?.visible) this._orb(this.orb, low);
+    this._plasma(low);
     this.marked.clear();
+  }
+  // the charge in it: threads between the pellets while they are still close, out of the mouth, and over whoever was hit; and
+  // the light all of that throws
+  _plasma(low) {
+    const S = this.shots, now = S.clock - this.blastAt, beat = Math.floor(S.clock / 34), F = this.fan, o = this.from;
+    if (o && now < 240) S.shine.add(o.x + o.c * 60, o.y + o.s * 60 + 22, 330, now < 70 ? 1 : now < 130 ? 0.8 : now < 190 ? 0.55 : 0.3);
+    if (o && now < 120 && !low) { const g = S.gfx(o.y + 41); for (let i = 0; i < 4; i++) { const a = Math.atan2(o.s, o.c) + [-0.52, -0.2, 0.24, 0.5][(i + beat) % 4], l = 96 + ((i * 37 + beat * 29) % 64); arc(g, o.x + o.c * 18, o.y + o.s * 18, o.x + Math.cos(a) * l, o.y + Math.sin(a) * l, beat * 9 + i); } }
+    if (F.length > 1 && !low) {
+      F.sort((p, q) => p.ang - q.ang);
+      if (F[F.length - 1].ang - F[0].ang > Math.PI) F.sort((p, q) => ((p.ang + TAU) % TAU) - ((q.ang + TAU) % TAU));
+      const g = S.gfx(Math.max(...F.map((q) => q.y)) + 8), at = (q, u) => [q.x - Math.cos(q.ang) * q.len * u, q.y - Math.sin(q.ang) * q.len * u];
+      for (let i = 1; i < F.length; i++) { const p = F[i - 1], q = F[i], d = Math.hypot(p.x - q.x, p.y - q.y); if (d > 150 || (d > 70 && (i + beat) % 3 === 0)) continue; const u = 0.3 + ((i * 5 + beat * 3) % 5) * 0.12; arc(g, ...at(p, u), ...at(q, 0.95 - u), beat * 5 + i, 0.3); }
+    }
+    F.length = 0;
+    for (const [e, t] of this.charged) {
+      if (!e.active || !e.visible) continue;
+      S.shine.add(e.x, e.y + 26, 150, 0.8 * (1 - t / 230));
+      if (low) continue;
+      const g = S.gfx(e.depth + 9), hw = Math.min(40, e.displayWidth * 0.3), hh = Math.min(52, e.displayHeight * 0.4);
+      for (let i = 0; i < (t < 90 ? 3 : beat % 3 ? 1 : 0); i++) { const a = ((beat * 7 + i * 5) % 12) / 12 * TAU, b = a + 1 + ((beat + i) % 3) * 0.5; arc(g, e.x + Math.cos(a) * hw, e.y + Math.sin(a) * hh, e.x + Math.cos(b) * hw, e.y + Math.sin(b) * hh, beat * 3 + i, 0.4, [0xffffff, PP[3]]); }
+    }
+    let n = 0;
+    for (const q of this.bursts) {
+      let f = 0, u = q.t; while (f < BURST_MS.length && u >= BURST_MS[f]) u -= BURST_MS[f++];
+      if (f >= BURST_MS.length) continue;
+      this.bursts[n++] = q;
+      S._im().setTexture(BURST, `b${f}`).setOrigin(0.5).setScale(C).setFlip(q.flip, false).setPosition(Math.floor(q.x / C) * C, Math.floor((q.y - 6) / C) * C).setDepth(q.y + 24).setAlpha(1);
+      if (f < 7) S.shine.add(q.x, q.y + 20, 260, 1 - f / 8);
+    }
+    this.bursts.length = n;
   }
   // a ring closing on a point, broken in eight, each piece a comet's head running inward
   _ring(q) {

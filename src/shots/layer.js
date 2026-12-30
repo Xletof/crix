@@ -17,6 +17,7 @@ import { tipOf } from './tip.js';
 import { HeroFire } from './hero.js';
 import { Warnings } from './warn.js';
 import { Big } from './big.js';
+import { Shine } from './shine.js';
 
 const EV = Phaser.Scenes.Events, C = 4, ADD = Phaser.BlendModes.ADD;
 const JOIN = 130;                                                         // px of flight (and more, the further off the barrel is) over which a round comes from the barrel's line onto its own
@@ -39,7 +40,7 @@ export class Shots {
     for (const k of ['floor', 'jets', 'air', 'light']) this.px[k].setName(`f1-${k}`);
     this.stats = { fired: 0, bolts: 0, peak: 0, flashes: 0, strikes: {}, cloaked: 0, hidden: 0, joinMax: 0 };
     this.ctx = null;                                                      // who is firing, inside `fireShooter` / `fireCaptainBolt`
-    this.hero = new HeroFire(this); this.warn = new Warnings(this); this.big = new Big(this);
+    this.hero = new HeroFire(this); this.warn = new Warnings(this); this.big = new Big(this); this.shine = new Shine(this);
     this._seams();
     const on = (ev, fn) => { scene.events.on(ev, fn); this.off.push(() => scene.events.off(ev, fn)); };
     on(EV.POST_UPDATE, (t, d) => this.tick(d));
@@ -166,6 +167,7 @@ export class Shots {
       this.splat(HITS[more ? 's' : HIT_OF[kind] || 'm'], P, x, y, ang, depth);
       px.sparks(x, y, kind === 'pellet' ? ang : ang + Math.PI, 0.9, more ? 3 : 6, kind === 'pellet' ? 420 : 280, [0xffffff, P[3], P[2], P[1]], 0);
       if (!more) px.glow(x, y + HEIGHT, 48, P[2], 100, 0.2, 0.62);
+      if (kind === 'pellet') this.big.struckBy(b, x, y, ang);
     }
     if (!t.piercing) this._sink(b, t, kind, x, y, ang);
   }
@@ -221,14 +223,14 @@ export class Shots {
   }
 
   // ── the picture ───────────────────────────────────────────────────────────
-  _im() { let im = this.ims[this.nIm]; if (!im) { im = this.scene.add.image(0, 0, KEY).setName('f1-bolt'); this.ims.push(im); } this.nIm++; return im.setVisible(true); }
+  _im() { let im = this.ims[this.nIm]; if (!im) { im = this.scene.add.image(0, 0, KEY).setName('f1-bolt'); this.ims.push(im); } this.nIm++; return im.setVisible(true).setBlendMode(0); }
   _pool(x, y, tint, a) {
     let im = this.pools[this.nPool]; if (!im) { im = this.scene.add.image(0, 0, KEY, 'pool').setBlendMode(ADD).setDepth(5).setScale(C).setOrigin(0, 0).setName('f1-pool'); this.pools.push(im); }
     this.nPool++;
     im.setPosition((Math.floor(x / C) - 10) * C, (Math.floor(y / C) - 5) * C).setTint(tint).setAlpha(a).setVisible(true);
   }
   /** An empty drawing at `depth`, for this frame. */
-  gfx(depth) { let g = this.gs[this.nG]; if (!g) { g = this.scene.add.graphics().setName('f1-splat'); this.gs.push(g); } this.nG++; return g.clear().setVisible(true).setDepth(depth); }
+  gfx(depth) { let g = this.gs[this.nG]; if (!g) { g = this.scene.add.graphics().setName('f1-splat'); this.gs.push(g); } this.nG++; return g.clear().setVisible(true).setBlendMode(0).setDepth(depth); }
   /** Frame `i` of a flash or a hit, for this frame. */
   now(form, i, x, y, ang, pal, depth) { if (i < form.n) splat(this.gfx(depth), form, i, x, y, ang, pal); }
   hide(o) { if (o.visible) { this.undo.push(o); o.visible = false; } }
@@ -246,6 +248,7 @@ export class Shots {
     this.warn.draw();
     this.big.draw(ph, low);
     this._splats();
+    this.shine.draw(low);
     for (let i = this.nG; i < this.gs.length; i++) if (this.gs[i].visible) this.gs[i].clear().setVisible(false);
     for (let i = this.nIm; i < this.ims.length; i++) this.ims[i].visible = false;
     for (let i = this.nPool; i < this.pools.length; i++) this.pools[i].visible = false;
@@ -285,6 +288,7 @@ export class Shots {
     if (f) { const over = (x - f[0]) * c + (y - f[1]) * s; t.wall = f; if (over > 0) { x -= c * over; y -= s * over; len -= over; if (!t.touched) { t.touched = true; this._touch(kind, x, y, ang); } } }
     t.len = len; if (len < 6) return;
     setBolt(this._im(), kind, x, y, ang, len / C, ph).setDepth(y + (t.over = t.owner === 'player' ? 6 : OVER)).setAlpha(1);
+    if (kind === 'pellet') this.big.pellet(b, t, x, y, ang, len, ph, low);
     const P = palOf(kind);
     if (!low) this._pool(x - c * full * 0.35, y - s * full * 0.35 + HEIGHT, P[2], kind === 'pellet' || kind === 'captain' || kind === 'flak' ? 0.34 : 0.24);
     this.stats.bolts++;
