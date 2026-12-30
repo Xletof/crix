@@ -163,6 +163,7 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 | `smoke-pathing.mjs` | Path QUALITY, not arrival — the shape of the route a horde takes, because "they arrived" and "they moved intelligently" are different claims and a long wall makes a conga line out of the second. Reports its figures without gating on them; it fails only when the run itself is broken |
 | `smoke-progress.mjs` | Upgrades apply and stack, rooms tear down, stats persist — driven through the real `UPGRADES[].apply`, `GameScene.loadRoom` and the actual `loadStats`/`saveStats` pair |
 | `smoke-readability.mjs` | **Can the player SEE the attack coming?** Every move draws a zone before it damages, one zone per attack, he is planted and his body winds up, the zone tracks its caster, he settles at saber range, a super cannot shove him, and a final pass with NOTHING silenced asserts the two systems never attack together |
+| `smoke-clock.mjs` | One game speed from the first frame (engine fix `clock`): the loop's clock fed by hand, and a slowed-down page live; A = `?eng=off` |
 | `smoke-restart.mjs` | Restarts leave no duplicate handlers and no stale arena |
 | `smoke-rng.mjs` | Runs are reproducible from a seed, and the named streams do not couple |
 | `smoke-score.mjs` | Kills, chain multiplier and wave bonuses all score |
@@ -2901,8 +2902,8 @@ Results and limits: `docs/evidence/efi/README.md`. Corrections to PERF-0's readi
   - it showed up rarely, under load, and looked exactly like a candidate's fault.
 - `lab.mjs` advances the loop as TimeStep does at a steady 60 fps. Proof: `probes/titlewait.mjs`, where arms differ
   only in title duration (differed before the fix, identical after).
-- `diag-perf0.mjs` and the B-series suites' stepped parity fights still have the hazard. They are release gates,
-  and no failure has been shown to come from it, so they were not changed.
+- `diag-perf0.mjs`, `bootPage` and the B-series suites' stepped parity fights pin `loop.delta = 15` since 2026-12-30: the value
+  Phaser's start-up cap always left there, which the engine fix `clock` no longer does (`docs/engineering/testing.md`).
 - **Lesson: before believing a judge's DIFFERENT, run the same arm against itself under load.**
 
 ### The scope ledger and tier 1
@@ -3089,7 +3090,7 @@ Evidence in `docs/evidence/motion-m1/`. A = the approved flagship link (E) or P1
 
 - `smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--old=URL]` (standalone, :5173). Sections: 0 flag, 1 textures,
   2 same fight, 3 draw-time only, 4 hero, 5 falls, 6 hits and shots, 7 readable, 8 life, 9 not touched, 10 the previous
-  build (needs `--old`, a server of an older build, e.g. from a git worktree), 11 the step's sound, 12 one game speed (the frame clock, fed by hand). Each boot has its own browser, so sections run side by side: start
+  build (needs `--old`, a server of an older build, e.g. from a git worktree), 11 the step's sound. Each boot has its own browser, so sections run side by side: start
   `--only=2`, `--only=3`, `--only=4,5` … as separate processes. Sections 2 and 3 take about two minutes each at the
   default 1200 ticks; the rest under half a minute each.
 - `--selftest` injects a random draw and an unrestored pose in B only and passes only if sections 2 and 3 catch both.

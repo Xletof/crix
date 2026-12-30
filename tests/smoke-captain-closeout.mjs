@@ -127,6 +127,11 @@ async function run(query, fn) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`page error (${query}): ${e}`));
   await page.goto(BASE + query);
+  // ONE HARNESS FRAME = ONE 60 HZ TICK. His beats last 40 to 170 ms and this harness draws about 16 frames a second, so at real speed a
+  // beat is one to three samples and four of these checks fail at random. They used to pass because Phaser's start-up cap ran
+  // the first seconds of every page in slow motion; the engine fix `clock` (register #38) ended that, so the rig asks for it.
+  await page.waitForFunction(() => window.game?.loop);
+  await page.evaluate(() => { window.game.loop.smoothDelta = () => 1000 / 60; });
   await page.waitForTimeout(4500);
   await page.mouse.click(360, 640);
   await page.waitForTimeout(800);
@@ -266,7 +271,8 @@ const throwRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(
   gs.events.on('postupdate', hook);
   // Poll for the grenade to become a real object, then let its whole life run.
   for (let i = 0; i < 400 && !S.some((s) => s.nade); i++) await wait(50);
-  await wait(4200);
+  for (let i = 0; i < 800 && c._nade && !c._nade.dead; i++) await wait(50);      // its whole life, however slowly the host draws it
+  await wait(200);
   gs.events.off('postupdate', hook);
 
   const live = c._nade;
@@ -354,7 +360,7 @@ const stepRun = await run('?nodlg=1&champdbg=1', async (page) => page.evaluate(a
   c._nadeCd = 1e9;
   await wait(600);
   const g = window.game;
-  g.loop.sleep();
+  g.loop.sleep(); g.loop.delta = 15;
   let t = performance.now();
   // EFI-2 W5 harness hygiene (the lab's timing fixes, applied here): Phaser >= 3.60 advances EVERY tween from
   // Date.now(), not from game.step's delta, and game.step does not advance game.loop. The step's own objects (edge,

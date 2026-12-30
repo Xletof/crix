@@ -66,7 +66,7 @@ async function boot(flags, { base = NOW, q = 'room=hangar', seed = 4242, god = t
     await p.goto(`${base}?nodlg=1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
     await p.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
     await p.evaluate(async (seed) => {
-      const g = window.game; g.loop.sleep();
+      const g = window.game; g.loop.sleep(); g.loop.delta = 15;
       let s = 12345; window.__draws = 0;
       window.__seed = (n) => { s = (n >>> 0) || 1; };
       Math.random = () => { window.__draws++; s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
@@ -378,7 +378,7 @@ if (on(4) && !SELF) {
   check(`a reload mid-run keeps the run: recovered as "${rec}"; the title screen offers the B0 DATA button`, /^interrupted/.test(rec || '') && titleBtn, `button ${titleBtn}`);
   // a defeat: game over opens the report by itself
   await p.evaluate(async (seed) => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 777; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     window.__t = 2e5; window.__adv = (n = 1) => { for (let i = 0; i < n; i++) { window.__t += 1000 / 60; g.headlessStep(window.__t, 1000 / 60); } };
     window.__mod = async (re) => { const u = performance.getEntriesByType('resource').map((r) => r.name).find((n) => re.test(n)); return u ? import(u) : null; };

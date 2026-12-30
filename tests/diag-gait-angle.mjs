@@ -17,7 +17,7 @@ async function run(enc, types) {
   await page.goto(`http://localhost:5173/?nodlg=1&nofreeze=1&roster=v1&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async (types) => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     let t = 1e5; Date.now = () => t; const adv = () => { t += 1000 / 60; g.step(t, 1000 / 60); };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 }); adv(); adv();

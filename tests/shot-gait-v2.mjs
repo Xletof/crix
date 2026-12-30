@@ -18,7 +18,7 @@ const KEYS = [['GUNNER R', 'ro-gun-R'], ['GUNNER E', 'ro-gun-E'], ['RIFLEMAN R',
 async function stepBoot(frame) {
   await frame.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   await frame.evaluate(async () => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     window.__t = 1e5; Date.now = () => window.__t;
     window.__adv = (n = 1) => { for (let i = 0; i < n; i++) { window.__t += 1000 / 60; g.step(window.__t, 1000 / 60); } };

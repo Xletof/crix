@@ -24,7 +24,7 @@ async function run(extra) {
   await page.goto(BASE + Q + extra);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async ([SEED, TYPES]) => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = SEED; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     let t = 1e5; Date.now = () => t; const adv = () => { t += 1000 / 60; g.step(t, 1000 / 60); };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 }); adv(); adv();

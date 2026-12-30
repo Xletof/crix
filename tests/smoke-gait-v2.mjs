@@ -25,7 +25,7 @@ async function stepped(q) {
   await page.goto(BASE + pinLegacy(q));
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   await page.evaluate(async () => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; window.__draws = 0;
     Math.random = () => { window.__draws++; s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     window.__t = 1e5; Date.now = () => window.__t;

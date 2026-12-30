@@ -27,7 +27,7 @@ async function run(label, flags) {
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const r = await page.evaluate(async ({ ticks, seg }) => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     let t = 1e5; Date.now = () => t;
     const step = () => { t += 1000 / 60; g.step(t, 1000 / 60); };

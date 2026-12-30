@@ -49,7 +49,7 @@ await page.evaluate(async () => {
   window.__cap = c;
   // ── THE LOOP, BY HAND ────────────────────────────────────────────────
   const g = window.game;
-  g.loop.sleep();
+  g.loop.sleep(); g.loop.delta = 15;
   window.__t = performance.now();
   window.__adv = (n = 1) => {
     for (let i = 0; i < n; i++) { window.__t += 1000 / 60; g.step(window.__t, 1000 / 60); }

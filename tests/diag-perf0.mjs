@@ -140,7 +140,7 @@ async function cell(browser, cfgKey, workKey, rep) {
     // FX.initAudio creates its AudioContext on the first pointerdown / keydown; an untrusted event is enough
     // with --autoplay-policy=no-user-gesture-required. Without it the run is silent and audio costs nothing.
     window.dispatchEvent(new Event('pointerdown'));
-    if (!rt) g.loop.sleep();
+    if (!rt) { g.loop.sleep(); g.loop.delta = 15; }
     let t = 1e5; window.__t = () => t; window.__step = () => { t += 1000 / 60; g.step(t, 1000 / 60); };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 });
     const wait = async (fn, n) => { for (let i = 0; i < n && !fn(); i++) { if (rt) await new Promise((r) => requestAnimationFrame(r)); else window.__step(); } };

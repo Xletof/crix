@@ -19,7 +19,7 @@ async function probe(q) {
   await page.goto('http://localhost:5173/' + pinLegacy(q));
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async () => {
-    const g = window.game; g.loop.sleep(); let t = 1e5; Date.now = () => t; const adv = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; g.step(t, 1000 / 60); } };
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15; let t = 1e5; Date.now = () => t; const adv = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; g.step(t, 1000 / 60); } };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 }); adv(40);
     const gs = g.scene.getScene('Game'); gs.arenaActive = false;
     const out = {};
@@ -39,7 +39,7 @@ async function claims(q) {
   await page.goto('http://localhost:5173/' + pinLegacy(q));
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async () => {
-    const g = window.game; g.loop.sleep(); let t = 1e5; Date.now = () => t; const adv = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; g.step(t, 1000 / 60); } };
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15; let t = 1e5; Date.now = () => t; const adv = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; g.step(t, 1000 / 60); } };
     let s = 777; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 }); adv(40);
     const gs = g.scene.getScene('Game'); gs.arenaActive = false;

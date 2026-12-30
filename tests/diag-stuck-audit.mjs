@@ -65,7 +65,9 @@ export async function bootPage(browser, { base = BASE, q = 'encdbg=1&room=hangar
   await page.goto(`${base}?nodlg=1&nofreeze=1${fl ? `&${fl}` : ''}&${q}`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   await page.evaluate(async (seed) => {
-    const g = window.game; g.loop.sleep();
+    // `game.loop.delta` is read by the Demolisher's swipe and the pickups' magnet, and a sleeping loop keeps the page's last real
+    // frame there. 15 is what Phaser's own clock always left behind; the engine fix `clock` leaves the machine's frame time.
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; window.__draws = 0;
     window.__seed = (n) => { s = (n >>> 0) || 1; };
     Math.random = () => { window.__draws++; s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };

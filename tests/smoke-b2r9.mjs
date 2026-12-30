@@ -56,7 +56,7 @@ async function boot(flags, { base = NOW, q = Q_STAGE, seed = 4242, god = true, c
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   if (audio) await page.keyboard.press('Shift');   // the game creates its AudioContext on the first gesture
   await page.evaluate(async ({ seed, god }) => {
-    const g = window.game; g.loop.sleep();
+    const g = window.game; g.loop.sleep(); g.loop.delta = 15;
     let s = 12345; window.__draws = 0;
     window.__seed = (n) => { s = (n >>> 0) || 1; };
     Math.random = () => { window.__draws++; s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };

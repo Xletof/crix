@@ -8,7 +8,7 @@ agent needs before writing or trusting a check.
 ## Running
 
 - `npm run dev` (Vite on :5173) must be up. One suite: `node tests/<name>.mjs`.
-  Full suite: `npm run smoke` (`tests/run-all.mjs`, 52 suites, sequential on
+  Full suite: `npm run smoke` (`tests/run-all.mjs`, 53 suites, sequential on
   purpose — several mutate world state). `npm run smoke -- --only a,b` runs a
   subset. `npm run build` is the build check.
 - Prefix conventions: `smoke-*` assert and exit non-zero; `diag-*` measure and
@@ -298,7 +298,10 @@ around the step (glyphs, intent signs) ran at the host's speed. Migrated (EFI-2)
 run on the Captain's `_clock`, and the check's intermittency came from an unprotected player, not from the clocks. The B-series parity suites (`smoke-b0` … `smoke-b2r10`,
 `smoke-bulwark`, `smoke-gait-v2`, `smoke-move-v2`, the roster smokes) and the `diag-*` / `shot-*` rigs that step pin
 `Date.now` but do not advance `game.loop`; they compare two arms under the same harness, so their verdicts stay
-internally consistent. Not changed (they are gates for frozen systems); listed here so a new rig copies the lab.
+internally consistent. Listed here so a new rig copies the lab.
+**Pinned 2026-12-30.** They had been deterministic by luck: Phaser's start-up cap left exactly 15 ms in `loop.delta` on every
+page. The engine fix `clock` removes that cap, the value became the machine's real frame time (18 to 25 ms here), and a `b2r10`
+replay parted at tick 739. Each of them now sets `loop.delta = 15` after `loop.sleep()`: the value they always had.
 
 ## Experiments must know what they ran (EFI-2, 2026-12-11)
 
