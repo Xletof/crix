@@ -21,7 +21,7 @@ function bore(scene, fr) {
 /** The mouth of the barrel of gun sprite `w`: { x, y, rot, depth }, in the world. */
 export function tipOf(scene, w, out = {}) {
   const d = drawnArm.get(w), b = bore(scene, d ? d.src : w.frame), rot = d ? d.rot : w.rotation, x = d ? d.x : w.x, y = d ? d.y : w.y;
-  const u = b.x - (d ? d.ox : w.displayOriginX), v = (b.y - (d ? d.oy : w.displayOriginY)) * ((d ? d.left : w.flipY) ? -1 : 1), c = Math.cos(rot), s = Math.sin(rot);
+  const z = d ? d.k : w.scaleX, u = (b.x - (d ? d.ox : w.displayOriginX)) * z, v = (b.y - (d ? d.oy : w.displayOriginY)) * z * ((d ? d.left : w.flipY) ? -1 : 1), c = Math.cos(rot), s = Math.sin(rot);
   out.x = x + c * u - s * v; out.y = y + s * u + c * v; out.rot = rot; out.depth = w.depth;
   return out;
 }

@@ -16,6 +16,7 @@ import { PALETTE } from './palette.js';
 import { tipOf } from './tip.js';
 import { HeroFire } from './hero.js';
 import { Warnings } from './warn.js';
+import { Big } from './big.js';
 
 const EV = Phaser.Scenes.Events, C = 4, ADD = Phaser.BlendModes.ADD;
 const JOIN = 130;                                                         // px of flight (and more, the further off the barrel is) over which a round comes from the barrel's line onto its own
@@ -36,7 +37,7 @@ export class Shots {
     for (const k of ['floor', 'jets', 'air', 'light']) this.px[k].setName(`f1-${k}`);
     this.stats = { fired: 0, bolts: 0, peak: 0, flashes: 0, strikes: {}, cloaked: 0, hidden: 0, joinMax: 0 };
     this.ctx = null;                                                      // who is firing, inside `fireShooter` / `fireCaptainBolt`
-    this.hero = new HeroFire(this); this.warn = new Warnings(this);
+    this.hero = new HeroFire(this); this.warn = new Warnings(this); this.big = new Big(this);
     this._seams();
     const on = (ev, fn) => { scene.events.on(ev, fn); this.off.push(() => scene.events.off(ev, fn)); };
     on(EV.POST_UPDATE, (t, d) => this.tick(d));
@@ -48,7 +49,7 @@ export class Shots {
     this.back();
     for (const f of this.off) f();
     this.off.length = 0;
-    this.px.destroy(); this.hero.destroy(); this.warn.destroy();
+    this.px.destroy(); this.hero.destroy(); this.big.destroy();
     for (const o of [...this.ims, ...this.pools, ...this.gs]) o.destroy();
     this.live.length = this.dying.length = this.splats.length = this.ims.length = this.pools.length = this.gs.length = 0;
   }
@@ -67,6 +68,8 @@ export class Shots {
     within('fireShooter', (e, a) => ({ e, a }));
     within('fireCaptainBolt', (e, x, y, a) => ({ e, a }));
     for (const [g, kind] of this.groups) this._wrap(g, 'fire', (o) => function (...a) { const b = o.apply(this, a); if (b) me.born(b, g, kind, a); return b; });
+    // a round's mark on the floor is baked into the room's decal sheet: its own is painted there instead
+    const mark = (o) => function (x, y) { if (me.at !== 'wall') return o.call(this, x, y); const rt = this.decalRT; this.decalRT = { draw() {} }; try { return o.call(this, x, y); } finally { this.decalRT = rt; } };
     // how a round ended is told by the call that ended it
     this._wrap(s, 'handleEnemyBulletsVsPlayer', (o) => function (...a) { const was = me.at; me.at = 'hero'; try { return o.apply(this, a); } finally { me.at = was; } });
     this._wrap(s, 'handleBulletWallHits', (o) => function (g, ...a) { const was = me.at; me.at = 'wall'; me.atGroup = g; try { return o.call(this, g, ...a); } finally { me.at = was; } });
@@ -74,8 +77,10 @@ export class Shots {
     this._wrap(fx, 'impactRing', (o) => function (x, y, ...r) { const b = me.at && me.find(x, y); if (!b) return o.call(this, x, y, ...r); me.strike(b, me.at); return me.cloak(() => o.call(this, x, y, ...r)); });
     this._wrap(fx, 'burstDir', (o) => function (x, y, ...r) { return me.at && me.find(x, y) ? me.cloak(() => o.call(this, x, y, ...r)) : o.call(this, x, y, ...r); });
     this._wrap(s, '_impactMicroFlash', (o) => function (...a) { return me.at === 'wall' ? me.cloak(() => o.apply(this, a)) : o.apply(this, a); });
-    this._wrap(s, 'spawnScorch', (o) => function (x, y) { if (me.at !== 'wall') return o.call(this, x, y); const rt = this.decalRT; this.decalRT = { draw() {} }; try { return o.call(this, x, y); } finally { this.decalRT = rt; } });
+    this._wrap(s, 'spawnScorch', (o) => mark(o));
+    this._wrap(s, 'spawnCrater', (o) => mark(o));
     this._wrap(fx, 'weaponMuzzle', (o) => function (x, y, ang, color, kind, ...r) { me.muzzle(x, y, ang, color, kind); return me.cloak(() => o.call(this, x, y, ang, color, kind, ...r)); });
+    this.big.seams((o, k, fn) => this._wrap(o, k, fn));
     // the dots the shipped rounds leave behind them: still emitted, never seen
     if (fx.bulletTrail) { fx.bulletTrail.setVisible(false); this.off.push(() => fx.bulletTrail?.setVisible?.(true)); }
   }
@@ -94,7 +99,7 @@ export class Shots {
   /** The live round standing exactly at (x, y): the shipped calls pass its own position. */
   find(x, y) {
     for (const [g] of this.groups) for (const b of g.getChildren()) if (b.active && b.x === x && b.y === y) return b;
-    return null;
+    return this.big.orbAt(x, y);
   }
 
   // ── a round's life ────────────────────────────────────────────────────────
@@ -135,9 +140,10 @@ export class Shots {
   }
   // it hit: `at` is 'hero' | 'wall' | 'enemy'
   strike(b, at) {
+    if (b === this.big.orb) return this.big.strike(b, at);
     const t = this.tag.get(b);
-    if (!t || t.gen !== b._gen || (t.struck && !t.piercing)) return;
-    t.struck = true; t.end = at;
+    if (!t || t.gen !== b._gen || (t.struck && !t.piercing) || t.at === this.clock) return;
+    t.struck = true; t.end = at; t.at = this.clock;                       // the shipped game rings twice for one strike of a pellet
     const kind = this.kindOf(b, t), P = palOf(kind), v = b.body.velocity, ang = Math.hypot(v.x, v.y) > 1 ? Math.atan2(v.y, v.x) : t.ang, c = Math.cos(ang), s = Math.sin(ang), px = this.px;
     this.stats.strikes[at] = (this.stats.strikes[at] || 0) + 1;
     let x = b.x + c * t.nose, y = b.y + s * t.nose, depth = y + OVER + 6, on = null;
@@ -151,20 +157,28 @@ export class Shots {
       px.glow(x, y + HEIGHT, big ? 66 : 50, P[2], 110, 0.22, 0.62);
     } else if (at === 'wall') {
       [x, y] = t.wall || this._face(b.x, b.y, c, s) || [b.x, b.y];
-      const big = HIT_OF[kind] === 'b';
-      this.splat(HITS[big ? 'wallb' : 'wall'], P, x, y, ang, y + 44);
-      px.sparks(x, y, ang + Math.PI, 0.8, big ? 8 : 4, 260, [0xffffff, P[3], P[2], P[1]], 0);
-      if (!isLowQuality()) px.smoke(x, y, big ? 3 : 1, 2, 5, 60);
-      px.glow(x, y + 14, big ? 64 : 44, P[2], 100, 0.2, 0.62);
-      px.scorch(x + c * 6, y + s * 6, big ? 20 : 11);
+      if (!t.touched) this._touch(kind, x, y, ang);
     } else {
-      this.splat(HITS[HIT_OF[kind] || 'm'], P, x, y, ang, depth);
-      px.sparks(x, y, ang + Math.PI, 1, 5, 280, [0xffffff, P[3], P[2], P[1]], 0);
+      // five pellets into one body are one great strike and four lesser ones
+      const more = kind === 'pellet' && this.clock - (this.pelletAt ?? -1e9) < 50; if (kind === 'pellet' && !more) this.pelletAt = this.clock;
+      this.splat(HITS[more ? 's' : HIT_OF[kind] || 'm'], P, x, y, ang, depth);
+      px.sparks(x, y, kind === 'pellet' ? ang : ang + Math.PI, 0.9, more ? 3 : 6, kind === 'pellet' ? 420 : 280, [0xffffff, P[3], P[2], P[1]], 0);
+      if (!more) px.glow(x, y + HEIGHT, 48, P[2], 100, 0.2, 0.62);
     }
     if (!t.piercing) this._sink(b, t, kind, x, y, ang);
   }
+  // a round breaking on a wall. The game ends it when its MIDDLE is inside; its nose has got there a little sooner, and the
+  // strike belongs to the nose: `_round` calls this the moment the drawn nose meets the face
+  _touch(kind, x, y, ang) {
+    const P = palOf(kind), c = Math.cos(ang), s = Math.sin(ang), px = this.px, big = HIT_OF[kind] === 'b';
+    this.splat(HITS[big ? 'wallb' : 'wall'], P, x, y, ang, y + 44);
+    px.sparks(x, y, ang + Math.PI, 0.8, big ? 8 : 4, 260, [0xffffff, P[3], P[2], P[1]], 0);
+    if (!isLowQuality()) px.smoke(x, y, big ? 3 : 1, 2, 5, 60);
+    px.glow(x, y + 14, big ? 64 : 44, P[2], 100, 0.2, 0.62);
+    px.scorch(x + c * 6, y + s * 6, big ? 20 : 11);
+  }
   // what is left of it follows the nose in
-  _sink(b, t, kind, x, y, ang) { const len = Math.min(BOLT_LEN[KINDS[kind][0]] * C, Math.max(0, (x - t.mx) * Math.cos(ang) + (y - t.my) * Math.sin(ang)) || 0); if (len > 8) this.dying.push({ kind, x, y, ang, len, v: Math.max(500, b._speed || 600), t: -1, over: t.over }); }
+  _sink(b, t, kind, x, y, ang) { const len = t.len || 0; if (len > 8) this.dying.push({ kind, x, y, ang, len, v: Math.max(500, b._speed || 600), t: -1, over: t.over }); }
   /** Where a round flying along (c, s) meets the face of the wall that (x, y) is inside of or about to enter. */
   _face(x, y, c, s, ahead = 0) {
     let best = null;
@@ -195,6 +209,7 @@ export class Shots {
     for (const q of this.splats) q.t = q.t < 0 ? (q.shown ? 0 : -1) : q.t + dt;
     for (const d of this.dying) if (d.shown) d.len -= (d.v * dt) / 1000;
     this.dying = this.dying.filter((d) => d.len > 5);
+    this.big.tick(dt);
     this.px.update(dt);
   }
   _spent(b, t) {
@@ -208,7 +223,7 @@ export class Shots {
   _pool(x, y, tint, a) {
     let im = this.pools[this.nPool]; if (!im) { im = this.scene.add.image(0, 0, KEY, 'pool').setBlendMode(ADD).setDepth(5).setScale(C).setOrigin(0, 0).setName('f1-pool'); this.pools.push(im); }
     this.nPool++;
-    im.setPosition((Math.floor(x / C) - 9) * C, (Math.floor(y / C) - 4) * C).setTint(tint).setAlpha(a).setVisible(true);
+    im.setPosition((Math.floor(x / C) - 10) * C, (Math.floor(y / C) - 5) * C).setTint(tint).setAlpha(a).setVisible(true);
   }
   /** An empty drawing at `depth`, for this frame. */
   gfx(depth) { let g = this.gs[this.nG]; if (!g) { g = this.scene.add.graphics().setName('f1-splat'); this.gs.push(g); } this.nG++; return g.clear().setVisible(true).setDepth(depth); }
@@ -226,7 +241,8 @@ export class Shots {
     for (const b of this.live) this._round(b, ph, low);
     for (const d of this.dying) { d.shown = true; setBolt(this._im(), d.kind, d.x, d.y, d.ang, d.len / C, ph).setDepth(d.y + (d.over ?? OVER)).setAlpha(1); }
     this.hero.draw(ph, low);
-    this.warn.draw(low);
+    this.warn.draw();
+    this.big.draw(ph, low);
     this._splats();
     for (let i = this.nG; i < this.gs.length; i++) if (this.gs[i].visible) this.gs[i].clear().setVisible(false);
     for (let i = this.nIm; i < this.ims.length; i++) this.ims[i].visible = false;
@@ -237,21 +253,24 @@ export class Shots {
     const t = this.tag.get(b);
     if (!b.active || !b.visible || b._gen !== t.gen) return;              // hidden by the game or by the layer that draws it (B2)
     this.hide(b);
+    if (t.kind === 'shard') return this.big.missile(b, t, ph);
     const kind = this.kindOf(b, t), v = b.body.velocity, full = BOLT_LEN[KINDS[kind][0]] * C;
     let ang = t.homing ? b.rotation : t.ang, c = Math.cos(ang), s = Math.sin(ang);
     if (t.fresh) this._launch(b, t, c, s);
+    if (t.homing) { t.jk = Math.max(0, 1 - (b.traveled || 0) / 170); t.jk *= t.jk; }
     t.seen = true;
     // from the barrel's line onto its own, by a straight way
     const gone = (b.x - t.x0) * c + (b.y - t.y0) * s, k = t.homing ? 0 : Math.max(0, 1 - gone / t.join);
     if (k) { ang = Math.atan2(s - t.jy / t.join, c - t.jx / t.join); c = Math.cos(ang); s = Math.sin(ang); }
-    t.sx = t.jx * k; t.sy = t.jy * k;
+    t.sx = t.homing ? t.hx * t.jk : t.jx * k; t.sy = t.homing ? t.hy * t.jk : t.jy * k;
     let x = b.x + c * t.nose + t.sx, y = b.y + s * t.nose + t.sy;
     const out = t.homing ? full : (x - t.mx) * c + (y - t.my) * s;
     if (out < 4) return;
     let len = Math.min(full, out);
     // the nose stops at a wall it is about to break on; the game kills the round when its middle gets there
     const f = t.homing ? null : this._face(b.x, b.y, c, s, t.nose);
-    if (f) { const over = (x - f[0]) * c + (y - f[1]) * s; t.wall = f; if (over > 0) { x -= c * over; y -= s * over; len -= over; if (len < 6) return; } }
+    if (f) { const over = (x - f[0]) * c + (y - f[1]) * s; t.wall = f; if (over > 0) { x -= c * over; y -= s * over; len -= over; if (!t.touched) { t.touched = true; this._touch(kind, x, y, ang); } } }
+    t.len = len; if (len < 6) return;
     setBolt(this._im(), kind, x, y, ang, len / C, ph).setDepth(y + (t.over = t.owner === 'player' ? 6 : OVER)).setAlpha(1);
     const P = palOf(kind);
     if (!low) this._pool(x - c * full * 0.35, y - s * full * 0.35 + HEIGHT, P[2], kind === 'pellet' || kind === 'captain' || kind === 'flak' ? 0.34 : 0.24);
@@ -262,9 +281,12 @@ export class Shots {
   // where it left the barrel, in the picture: `m` the mouth, `j` how far that lies off the round's own line
   _launch(b, t, c, s) {
     t.fresh = false; t.jx = t.jy = 0; t.join = JOIN; t.mx = t.x0; t.my = t.y0;
+    t.hx = t.hy = 0;
     const w = this._gun(t.e);
-    if (!w || t.homing) return;
-    const m = tipOf(this.scene, w), off = -(m.x - t.x0) * s + (m.y - t.y0) * c, k = Phaser.Math.Clamp(off, -52, 52);
+    if (!w) return;
+    const m = tipOf(this.scene, w);
+    if (t.homing) { t.hx = m.x - t.x0 - c * t.nose; t.hy = m.y - t.y0 - s * t.nose; return; }
+    const off = -(m.x - t.x0) * s + (m.y - t.y0) * c, k = Phaser.Math.Clamp(off, -52, 52);
     t.join = JOIN + Math.abs(k) * 2.5; t.jx = -s * k; t.jy = c * k; t.mx = m.x; t.my = m.y;
     if (Math.abs(k) > this.stats.joinMax) this.stats.joinMax = Math.abs(k);
   }
@@ -276,6 +298,7 @@ export class Shots {
       if (f >= F.n) continue;
       this.splats[n++] = q; q.shown = true;
       if (q.w) { if (!q.w.active) continue; const m = tipOf(this.scene, q.w); q.x = m.x; q.y = m.y; q.depth = m.depth + 0.6; }
+      if (q.held > f && this.hero.gun.visible) { q.x = this.hero.at.x; q.y = this.hero.at.y; }
       if (q.on) { q.x = q.on.x + q.ox; q.y = q.on.y + q.oy; q.depth = q.on.y + 12; }
       this.now(F, f, q.x, q.y, q.ang, q.pal, q.depth);
     }

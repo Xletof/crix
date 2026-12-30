@@ -41,7 +41,7 @@ export function armWorld(preload) {
   const leave = () => { view?.end(); pits?.end(); view = pits = null; sealed = true; };
   E.on(EV.START, () => { view = pits = null; first = true; }); E.on(EV.SHUTDOWN, leave);
   // blasts light the deck: the scene's FX is made anew with each game
-  const lit = (fx) => { if (!fx || fx.__lit) return; fx.__lit = true; const was = fx.explosion; fx.explosion = function (x, y, k = 1.5) { view?.flash('blast', x, y + 16, 260, Math.min(1, 0.4 + k * 0.3)); return was.apply(this, arguments); }; };
+  const lit = (fx) => { if (!fx || fx.__lit) return; fx.__lit = true; const was = fx.explosion; fx.explosion = function (x, y, k = 1.5) { if (!fx.__hush?.(k)) view?.flash('blast', x, y + 16, 260, Math.min(1, 0.4 + k * 0.3)); return was.apply(this, arguments); }; };
   E.on(EV.POST_UPDATE, (t, d) => { d = Math.min(d, 60); pits?.tick(d); view?.tick(d); });
   wrap('_clearRoomEntities', function (was, a) { leave(); return was.apply(this, a); });
   wrap('loadRoom', function (was, [spec]) {

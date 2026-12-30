@@ -12,7 +12,7 @@ const Q = TURN / 4;
 /** What each round is: [shape, palette]. */
 export const KINDS = {
   trooper: ['trooper', 'trooper'], needle: ['needle', 'needle'], scatter: ['scatter', 'scatter'], flak: ['flak', 'flak'], lance: ['lance', 'lance'], repeater: ['repeater', 'repeater'],
-  captain: ['captain', 'captain'], returned: ['hero', 'returned'], rail: ['lance', 'needle'], seeker: ['seeker', 'needle'], pellet: ['pellet', 'super'], shard: ['scatter', 'returned'],
+  captain: ['captain', 'captain'], returned: ['hero', 'returned'], rail: ['lance', 'needle'], seeker: ['seeker', 'needle'], pellet: ['pellet', 'super'], shard: ['missile', 'missile'],
   hero0: ['hero', 'hero0'], hero1: ['hero', 'hero1'], hero2: ['hero', 'hero2'], hero3: ['hero', 'hero3'], hero4: ['hero', 'hero4'], herog: ['hero', 'herog'],
 };
 export const sheetStats = { ms: 0, frames: 0, w: 0, h: 0 };
@@ -34,8 +34,8 @@ export function paintSheet(scene) {
   for (const [kind, [shape, pal]] of Object.entries(KINDS)) for (let len = 0; len < LENS.length; len++) for (let ph = 0; ph < 2; ph++) for (let q = 0; q <= Q; q++) items.push({ id: `${kind}/${len}/${ph}/${q}`, pal, g: cut(shape, len, ph, q) });
   // the light a round lays on the floor: a stepped oval, white, tinted where it is used
   const pool = [];
-  for (let j = -4; j <= 4; j++) for (let i = -9; i <= 9; i++) { const d = Math.hypot(i / 9.4, j / 4.4); if (d < 1) pool.push(i, j, d < 0.42 ? 3 : d < 0.72 ? 2 : ((i + j) & 1) && d > 0.88 ? 0 : 1); }
-  items.push({ id: 'pool', g: { cells: pool, x: -9, y: -4, w: 19, h: 9 } });
+  for (let j = -5; j <= 5; j++) for (let i = -10; i <= 10; i++) { const d = Math.hypot(i / 10.5, j / 5.4); if (d < 1) pool.push(i, j, d < 0.34 ? 3 : d < 0.66 ? 2 : ((i + j) & 1) && d > 0.84 ? 0 : 1); }
+  items.push({ id: 'pool', g: { cells: pool, x: -10, y: -5, w: 21, h: 11 } });
   items.sort((p, q) => q.g.h - p.g.h);
   let x = 1, y = 1, row = 0;
   for (const it of items) { if (x + it.g.w + 1 > W) { x = 1; y += row + 1; row = 0; } it.x = x; it.y = y; x += it.g.w + 1; row = Math.max(row, it.g.h); }

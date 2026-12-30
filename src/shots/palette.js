@@ -23,3 +23,7 @@ export const PALETTE = {
 R2_PAL.forEach((p, i) => { PALETTE[`hero${i}`] = hero(p); });
 PALETTE.herog = hero(R2_GOLD);
 PALETTE.super = P('#4c0610', '#c01a20', '#ff3b1e', '#ffc070', '#fffbe0');
+
+// a pod's missile: steel with a burning tail; the pod itself: steel, a yellow band and a red lamp
+PALETTE.missile = P('#0c1018', '#ff8a24', '#4d5868', '#b4c0cc', '#fff2c0');
+PALETTE.pod = P('#0c1018', '#3a4452', '#ffca2a', '#8a98a8', '#ff3a2a');

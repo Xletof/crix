@@ -1,14 +1,13 @@
-// F1 — WHAT COMES BEFORE THE SHOT: the marksman's sight line, and the ring under everyone who can fire. Both are smooth
-// strokes in the shipped game; here they are cells. Same place, same colours, same moments.
+// F1 — WHAT COMES BEFORE THE SHOT: the marksman's sight line. The shipped one is two smooth strokes from his middle; this is
+// the same line in cells, from the mouth of his rifle. Same reach, same colours, same moments: sparse and walking toward
+// you while he tracks, one solid line once he has locked.
 import Phaser from 'phaser';
 
-const C = 4, LINE = 7;                                                    // Phaser's LINE_STYLE command in a drawing's list
-const mix = (a, b, t) => [16, 8, 0].reduce((o, s) => o | Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t) << s, 0);
+const C = 4;
 
 export class Warnings {
-  constructor(shots) { this.shots = shots; this.scene = shots.scene; this.rings = new WeakMap(); this.stats = { lines: 0, rings: 0 }; }
-  destroy() {}
-  draw(low) {
+  constructor(shots) { this.shots = shots; this.scene = shots.scene; this.stats = { lines: 0 }; }
+  draw() {
     const s = this.scene, S = this.shots;
     for (const e of s.enemies.getChildren()) {
       if (!e.active || !e.alive) continue;
@@ -41,4 +40,3 @@ export class Warnings {
     }
   }
 }
-

@@ -64,7 +64,7 @@ export function armArms(scene) {
       const w = e.weaponSprite, t = e._nemesis && e.alive && !e.tintFill && e.tintTopLeft;
       if (t && t !== 0xffffff) { const v = half(t); put(e, { tintTopLeft: v, tintTopRight: v, tintBottomLeft: v, tintBottomRight: v }); }
       if (e._nemesis && e.alive && e.regaliaSprites?.length) marks(scene, e, put);
-      if (!e.alive || !w?.active || !w.visible || !w.alpha || w.isCropped || w.scaleX !== 1 || w.scaleY !== 1 || w.texture.key === '__MISSING' || w.texture.key.startsWith('s1-arm-')) continue;
+      if (!e.alive || !w?.active || !w.visible || !w.alpha || w.isCropped || w.scaleX !== w.scaleY || !(w.scaleX > 0.5) || w.texture.key === '__MISSING' || w.texture.key.startsWith('s1-arm-')) continue;
       const id = sheetFor(scene, w), a = Phaser.Math.Angle.Wrap(w.rotation);
       let k = held.get(w);
       if (k === undefined || Math.abs(Phaser.Math.Angle.Wrap(a - k * STEP)) > STEP * HOLD) { k = Math.round(a / STEP); held.set(w, k); }
@@ -73,7 +73,7 @@ export function armArms(scene) {
       // whole texels away from the body it belongs to, so both stand on one grid
       const x = e.x + Math.round((w.x - e.x) / S) * S, y = e.y + Math.round((w.y - e.y) / S) * S, rot = n * STEP;
       for (const g of e._attachments || []) if (g?.type === 'Graphics' && g.visible && g.rotation === w.rotation && g.x === w.x && g.y === w.y) put(g, { x, y, _rotation: rot });
-      drawnArm.set(w, { x, y, rot, left, src: w.frame, ox: w.displayOriginX, oy: w.displayOriginY });
+      drawnArm.set(w, { x, y, rot, left, src: w.frame, ox: w.displayOriginX, oy: w.displayOriginY, k: w.scaleX });
       put(w, { x, y, texture: tex, frame: fr, _rotation: 0, flipX: left, flipY: false, _displayOriginX: fr.width / 2, _displayOriginY: fr.height / 2 });
       armStats.drawn++;
     }

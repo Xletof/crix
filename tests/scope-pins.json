@@ -10,7 +10,7 @@
     },
     "src/models/arms.js": {
       "new": true,
-      "sha256": "5edb5ea5824b72e405e043da31ea932a7ed3d1d4b12a75c6c417b0b10b2f9a7a"
+      "sha256": "1165367d9f8f7e1629052c8c5e9e7ccb039184f87a992e3a56d8374822e55e3a"
     },
     "src/models/captain.js": {
       "new": true,
@@ -71,9 +71,13 @@
       "plus": 16,
       "minus": 0
     },
+    "src/shots/big.js": {
+      "new": true,
+      "sha256": "742cb44c8d8174d925dff2271aead48d9187f47e1f056d939f0ff92e1b7ca411"
+    },
     "src/shots/forms.js": {
       "new": true,
-      "sha256": "b65776d41c07da9165ef1ef83eef9bba3e50281a08845034ecae9e4d53d05534"
+      "sha256": "330e4fb7da1e1df6228abd24299d63c4a85e3059a4bb336fa0705121bd33abab"
     },
     "src/shots/hero.js": {
       "new": true,
@@ -85,23 +89,23 @@
     },
     "src/shots/layer.js": {
       "new": true,
-      "sha256": "838c2bb81e7ae0b9cfe39c4cff55a47ce0566673fc7b5cf283a6b3c57b954e3c"
+      "sha256": "39e2934de96be2349fdd6c4df9053523e2df2ee1bb01d9127b28e601fb4fb44e"
     },
     "src/shots/palette.js": {
       "new": true,
-      "sha256": "8b9348ef21feadf9d10fd151ef6cc006b6ed08bc72d6fa0687b8ba28847b60b1"
+      "sha256": "de1e83bb1fcef57dddbacb8bddb2596be7c30675871b2fe1afcdd8c023ab3f78"
     },
     "src/shots/sheet.js": {
       "new": true,
-      "sha256": "9ac86b343ab11c82fb6d360c0ef958911cefda1d632cfd95281dbca5f88f6b0e"
+      "sha256": "ee925d5259da768ac8f66f82847193f2c80a8fe8c70108c576036d00ec8748d6"
     },
     "src/shots/tip.js": {
       "new": true,
-      "sha256": "f25cf68ed85a2de471584df4632f97d33bc035430727d2367fa4bd2d26db1189"
+      "sha256": "9c894225c3a2035817410c8bac2fac06267f43d7d4e20983ffc038319e6f2b7d"
     },
     "src/shots/warn.js": {
       "new": true,
-      "sha256": "ccc4c4b1e75f57b8c80f74f0da5fa90fdc573646359a80f88455f71060d55f28"
+      "sha256": "35e8d61caba430f2506bebd51c525fdb075064d6ebe89bdebf098f72b6f54f79"
     },
     "src/systems/HUD.js": {
       "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
@@ -237,7 +241,7 @@
     },
     "src/world/install.js": {
       "new": true,
-      "sha256": "34808dc2b5ea08856130301eec57fd67a910160194370bda754ab81dfcc22b9a"
+      "sha256": "ca7a3d321dbe13b81723062b123f7eb4635e8c3fd5ef88ff2446fdb401fe5f31"
     },
     "src/world/kit.js": {
       "new": true,

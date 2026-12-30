@@ -65,6 +65,20 @@ export function comet(o) {
   };
 }
 
+/** A guided missile: white nose, dark steel, fins; the motor's flame is its far end, so a cut length is a motor not yet lit. */
+export function missile({ body, L }) {
+  return (u, v, ph = 0, len = L) => {
+    const s = -u, a = Math.abs(v);
+    if (s < -0.5 || s > len) return 0;
+    if (s <= body) {
+      if (a > (s < 1 ? 0.8 : s > body - 2 ? 2.4 : 1.5)) return 0;
+      return s < 1.6 ? 4 : a > 1 ? 1 : a < 0.6 ? 4 : 3;
+    }
+    const t = (s - body) / (L - body), w = 1.7 * (1 - t) * (ph ? 1 : 0.8) + 0.3;
+    return a > w || t > (ph ? 1 : 0.8) ? 0 : t < 0.35 && a < 0.7 ? 5 : 2;
+  };
+}
+
 export const BOLTS = {
   trooper: slug({ L: 15, hw: 2.45 }),
   needle: slug({ L: 27, hw: 1.6, nose: 4, body: 0.3, pow: 0.7, hot: 0.6, barb: 0 }),
@@ -76,8 +90,9 @@ export const BOLTS = {
   hero: slug({ L: 19, hw: 2.45, nose: 4, body: 0.36, pow: 0.85, hot: 0.5 }),
   pellet: comet({ L: 18, hw: 4.4 }),
   seeker: shell({ r: 4.4, L: 13 }),
+  missile: missile({ body: 8, L: 14 }),
 };
-export const BOLT_LEN = { trooper: 15, needle: 27, scatter: 9, flak: 13, lance: 25, repeater: 12, captain: 20, hero: 19, pellet: 18, seeker: 13 };
+export const BOLT_LEN = { trooper: 15, needle: 27, scatter: 9, flak: 13, lance: 25, repeater: 12, captain: 20, hero: 19, pellet: 18, seeker: 13, missile: 14 };
 
 // ── flashes and hits: sums of petals ─────────────────────────────────────────
 // A petal is a tongue of light: from `from` to `to` cells out along `a`, `w` cells wide where it is widest (`at`, a share of
@@ -167,3 +182,44 @@ export const FIZZ = flash([
   F([petal(0, 1, 3.4, 0.6, 0.55), petal(150, 1.6, 3.6, 0.6, 0.45)], []),
   F([petal(0, 4, 5.2, 0.5, 0.36), petal(152, 4, 5, 0.5, 0.3)], []),
 ], 7, [34, 44, 52]);
+
+// ── the big ones ─────────────────────────────────────────────────────────────
+/** The Super leaving the barrel: one tongue for each of its five pellets, thrown the way they fly, and the blow-back beside
+ *  the mouth. It is longest on its second frame, then lets go of the barrel and thins out from behind. */
+const FAN = [0, 7.5, 15];
+export const SUPER = flash([
+  F([...FAN.map((a) => petal(a, 0, 20 - a * 0.2, 3.6 - a * 0.06, 1.28)), petal(36, 0, 12, 2.2, 1), petal(92, 0, 9, 1.9, 0.95), petal(146, 0, 6, 1.6, 0.75)], [[3, 6.2, 1.25]]),
+  F([...FAN.map((a) => petal(a, 1, 31 - a * 0.25, 2.8 - a * 0.05, 1.12)), petal(37, 3, 16, 1.5, 0.82), petal(95, 3, 12, 1.2, 0.72), petal(148, 2, 8, 1, 0.5)], [[2.4, 4.6, 1.1]]),
+  F([...FAN.map((a) => petal(a, 7, 35 - a * 0.3, 1.9, 0.86, { at: 0.5 })), petal(38, 9, 18, 0.9, 0.55), petal(97, 8, 13.5, 0.8, 0.45)], [[1.6, 2.8, 0.95]]),
+  F([...FAN.map((a) => petal(a, 16, 36 - a * 0.3, 1.2, 0.62, { at: 0.6 })), petal(39, 14, 19, 0.6, 0.36)], [[0.8, 1.7, 0.6]]),
+  F(FAN.map((a) => petal(a, 26, 36 - a * 0.3, 0.6, 0.42, { at: 0.6 })), []),
+], 37, [28, 34, 40, 48, 54]);
+
+/** A bolt turned by the blade: the flash stands ACROSS the way it came (the flat of the saber) and leaves with the way out. */
+export const PARRY = flash([
+  F([petal(90, 0, 8, 1.5, 1.2), petal(180, 0, 5, 1.4, 0.95), petal(150, 0, 5, 0.9, 0.8)], [[0, 2.6, 1.2]]),
+  F([petal(90, 2, 9.5, 0.9, 0.95), petal(180, 2, 7, 0.8, 0.7), petal(148, 3, 8, 0.7, 0.6)], [[0, 1.5, 0.95]]),
+  F([petal(90, 6, 10.5, 0.5, 0.55), petal(180, 5, 8.5, 0.5, 0.45), petal(146, 6, 10, 0.5, 0.4)], []),
+], 11, [28, 34, 42]);
+
+/** Something small bursting in the air: five short tongues all round. */
+export const POP = flash([0, 1, 2, 3].map((i) => ({ p: [18, 90, 162, 234, 306, 54, 198].map((a, k) => petal(a, [0, 2, 5, 8][i], [6, 8.5, 10.5, 11.5][i] * (k < 5 ? 1 : 0.7), [2, 1.5, 0.9, 0.5][i], [1.15, 0.92, 0.62, 0.36][i])), d: [[[0, 3.4, 1.2]], [[0, 2.2, 1]], [], []][i] })), 13, [28, 34, 44, 50]);
+
+/**
+ * What Vader throws back. Eleven cells of radius, its hit circle; eight frames that turn on themselves. It has a front (the
+ * core rides forward in it), a back (the envelope is dragged off it in tongues) and two bands running opposite ways inside.
+ */
+export const ORB = { R: 21, n: 8, f: (i, u, v) => {
+  const p = (i / 8) * Math.PI * 2, d = Math.hypot(u, v), a = Math.atan2(v, u), back = clamp(-u / Math.max(1, d)), edge = 10.4 + 0.55 * Math.sin(5 * a + 2 * p) + 0.4 * Math.sin(3 * a - p) + back * back * (3.6 + 2.8 * Math.sin(9 * a + 3 * p) + 1.6 * Math.sin(5 * a - 2 * p));
+  if (d > edge) return 0;
+  const core = Math.hypot(u - 3.2 - 0.5 * Math.sin(p), v - 0.9 * Math.cos(p));
+  if (core < 3.7) return 5;
+  if (core < 5.3 + 0.5 * Math.sin(4 * a + 2 * p)) return 4;
+  if (d > edge - 1.1) return 1;
+  if (d > 10.4) return 2;
+  const b1 = Math.abs(d - 8.1 - 0.5 * Math.sin(2 * a + p)) < 0.62 && Math.sin(a * 2 + p) > -0.15, b2 = Math.abs(d - 5.9) < 0.6 && Math.sin(a * 2 - 2 * p) > 0.2;
+  return b1 || b2 ? 4 : u < -2 && d > 6.6 ? 2 : 3;
+} };
+
+/** The thrown pod: a steel can with a warning band, end over end. Shades are its own (POD_PAL). */
+export const POD = { R: 6, n: 2, f: (i, u, v) => { const a = Math.abs(u), b = Math.abs(v); if (a > 4.6 || b > 3.1 || (a > 3.6 && b > 2.1)) return 0; if (a > 3.6 || b > 2.1) return 1; return a < 1 ? (i && b < 1 ? 5 : 3) : v < -0.5 ? 4 : 2; } };
