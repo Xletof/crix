@@ -19,6 +19,7 @@ touches matching code; otherwise open what the task needs.
 | [`motion.md`](motion.md) | the quality bar for animation and effects; the opt-in M1 layer (`?motion=m1`): how it draws over frozen systems, traps | `m1Motion.js`, `m1Fx.js`, `m1Paint.js`, `m1HeroPaint.js` |
 | [`world.md`](world.md) | the opt-in living arenas (`?world=w1`, `w2`): painters, lighting, life, floor plans with holes | `src/world/` |
 | [`models.md`](models.md) | the opt-in repainted fighters (`?model=s1`): nine shape rules, how a sheet is repainted in place, guns drawn on the grid, traps | `src/models/` |
+| [`shots.md`](shots.md) | the opt-in fire in pixel art (`?shots=f1`): the language of rounds, flashes and strikes, how the shipped effects run unseen, traps | `src/shots/` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |
 | [`design-doctrine.md`](design-doctrine.md) | deciding changes: HUMAN requirements vs interpretations, authorizing new mechanics, signature geometry; the outcome-driven method (adopted 2026-12-11) | — |
 

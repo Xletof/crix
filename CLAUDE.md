@@ -87,7 +87,8 @@ gates below still apply.
   2026-12-30), whatever the baseline. `?eng=off` runs without them; `?eng=<tokens>` runs exactly those.
 - Candidates awaiting a phone verdict, opt-in, not approved: M1 motion (`&motion=m1`),
   the living arenas (`&world=w1` look, `&world=w2` look and new floor plans;
-  `docs/engineering/world.md`), the repainted fighters (`&model=s1`; `docs/engineering/models.md`).
+  `docs/engineering/world.md`), the repainted fighters (`&model=s1`; `docs/engineering/models.md`),
+  the fire in pixel art (`&shots=f1`; `docs/engineering/shots.md`).
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven

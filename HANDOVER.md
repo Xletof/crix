@@ -15,11 +15,25 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-30 (S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
+
+### F1 — THE FIRE IN PIXEL ART (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+
+- **HUMAN:** "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets, firing."
+  Then: "Start on bullets".
+- **`&shots=f1`** (goes on top of the motion, arena and model flags; also works alone): every round, muzzle flash, strike, the marksman's sight
+  line, the mini-bosses' weapons, the Captain's rifle, the hero's stream, rifle and Super, Vader's parry, catch and returned Super, the cluster
+  pod. One upright 4 px grid, five shades a colour, a shape per weapon, out of the drawn barrel and into what is hit.
+- **Drawing only.** Rounds, hit circles, speeds, timing and the fight's random stream are the game's: 1040 ticks with every kind of round are
+  identical, in the full look and in the shipped game. Weapon presentation (P2-A3), B2 and projectile sizes stay frozen as shipped; no frozen file was edited.
+- **Audit, pictures, film, phone questions:** `docs/evidence/shots/README.md`. **Rules and traps:** `docs/engineering/shots.md`. **Suite:** `tests/smoke-shots.mjs`.
+- **Validation:** full suite running at `c88ebb4`; result follows in the next commit.
+- **Not in this language yet, next candidates if the HUMAN wants them:** the thin rings under fighters, the attack warning zones
+  (`Telegraph`), Vader's saber (frozen), the aura's arcs (approved), damage numbers, touch buttons.
 
 ### S1 — DEPTH IN THE ARENAS, AND THE FIGHTERS REPAINTED (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 
@@ -40,8 +54,7 @@ command, fix the line.*
 - **Validation at `2232edc`:** full suite **53 of 55, not green**: `pathing` and `boss-moves`, both also failing on `ed76107` (the build
   before this phase). Five more failed only under the three-way parallel load and pass alone. `smoke-models` 158/158, `smoke-world` 134/134, `smoke-motion-m1` 82/82,
   `smoke-b2r10` 56/57 (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
-- **NEXT (HUMAN):** "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets,
-  firing." Weapon presentation and projectile sizes are frozen: candidates only.
+- **NEXT (HUMAN):** bullets and firing: done as F1 above.
 
 ### W — THE LIVING ARENAS (2026-12-30) — TWO OPT-IN CANDIDATES; ROUND 1 PLAYED ("very very good", too flat: S1 above), W1 OR W2 NOT CHOSEN
 
