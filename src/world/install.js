@@ -84,7 +84,7 @@ class View {
     for (const o of scene.roomLayer.getChildren()) if (o.texture?.key === `backdrop-${data.id}`) o.setVisible(false);
     // ── objects: the shipped cover and props keep their bodies and lose their pictures
     const mine = new Set(this.objs); for (const o of scene.roomLayer.getChildren()) if (!mine.has(o) && (o._loClass === 'prop' || o._loClass === 'console') && !scene.terminals.some((t) => t.sprite === o)) o.setVisible(false);
-    for (const p of data.props) { this.place(this.sheet, p, p.x, p.y, p.row * T, 'prop'); this.dark.push(this.place(this.sheet, p.dark, p.dark.x, p.dark.y, p.row * T + 0.3).setAlpha(0).setVisible(false)); }
+    this.solids = data.props.map((p) => { const im = this.place(this.sheet, p, p.x, p.y, p.row * T, 'prop'), dark = this.place(this.sheet, p.dark, p.dark.x, p.dark.y, p.row * T + 0.3).setAlpha(0).setVisible(false); this.dark.push(dark); return { p, im, dark, z: p.row * T, x0: p.x * T, y0: p.y * T, x1: (p.x + p.w) * T, y1: (p.y + p.h) * T, k: 1, want: 1 }; });
     // ── doors and lights
     for (const g of data.gates) { const pics = g.frames.map((f) => this.place(this.sheet, f, f.x, f.y, -9, 'wall')); this.gates.push({ ...g, pics, open: 0, want: 0, hold: 0, light: this.lights(g.light) }); }
     // ── the far pictures
@@ -93,7 +93,8 @@ class View {
       if (f.full) im.setPosition(sx * f.sf - 24, b.y * f.sf - 24); else if (f.north) im.setPosition(sx * f.sf - 24, b.y * f.sf - 20); else im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
     // ── a mirror floor: objects once, whoever is in the room every frame
     if (data.mirror) for (const p of data.props) if (p.mirror) { const m = this.place(this.sheet, p, p.x, 2 * p.row - (p.y + p.h), -8.6, 'prop').setFlipY(true).setAlpha(data.mirror); this.scene.roomLayer.remove(m); }
-    this.ghosts = []; this.seen = []; this.flashes = []; this.terms = data.terminals.map((q) => this.lights(q));
+    if (data.mirror) { const f = () => this.reflect(); scene.game.events.on('prerender', f); this.unhook = () => scene.game.events.off('prerender', f); }
+    this.ghosts = []; this.flashes = []; this.terms = data.terminals.map((q) => this.lights(q));
     // ── LIGHTS OUT drives this room's emergency picture
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this);
@@ -103,7 +104,7 @@ class View {
   hear(name, fn) { this.scene.events.on(name, fn); this.ears.push([name, fn]); }
   place(key, p, x, y, depth, lo) { const im = this.scene.add.image(x * T, y * T, key, p ? this.frame(p) : undefined).setOrigin(0, 0).setScale(T).setDepth(depth); if (lo) { im._loClass = lo; this.scene.roomLayer.add(im); } this.objs.push(im); return im; }
   lights(parts) { return (parts || []).map((p) => this.place(this.sheet, p, p.x, p.y, p.depth).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)); }
-  setPower(v) { this.power = v; for (const d of this.dark) d.setAlpha(v).setVisible(v > 0.004); }
+  setPower(v) { this.power = v; for (const d of this.dark) d.setAlpha(v).setVisible(v > 0.004); for (const p of this.solids) p.dark.setAlpha(v * p.k); }
   door(sealed) { const s = this.scene; s.doorGfx?.setVisible(false); s._doorLabel?.setVisible(!sealed); const g = this.gates.find((q) => q.exit); if (g) { g.want = sealed ? 0 : 1; g.hold = sealed ? 0 : 1e9; } }
   openGate(x, y) { let best = null, bd = 190; for (const g of this.gates) { if (g.exit || g.id === 'in') continue; const d = Math.hypot(g.x * T - x, g.y * T - y); if (d < bd) { bd = d; best = g; } } if (best) { best.want = 1; best.hold = 1700; } }
   openGateById(id, ms) { const g = this.gates.find((q) => q.id === id); if (g) { g.open = g.want = 1; g.hold = ms; } }
@@ -116,36 +117,41 @@ class View {
     }
     this.terms.forEach((q, i) => { const m = this.scene.terminals[i], k = !m ? 0 : m.hacked ? 0.25 : Math.round((0.72 + 0.28 * Math.sin(this.t / 420 + i)) * 8) / 8; for (const l of q) l.setVisible(k > 0).setAlpha(k); });
     this.live.tick(dt); this.stand(); this.fade(dt);
+    for (const p of this.solids) if (p.k !== p.want) { p.k += Math.max(-dt / 170, Math.min(dt / 260, p.want - p.k)); if (Math.abs(p.k - p.want) < 0.004) p.k = p.want; p.im.setAlpha(p.k); p.dark.setAlpha(this.power * p.k); }
   }
-  // everyone in the room stands on the floor: a shadow under the boots and, on a mirror, the reflection
+  // everyone in the room stands on the floor: a shadow under the boots, thrown the way the room's main light throws them all, and
+  // on a mirror the reflection (placed here, given its picture by `reflect` once every layer has posed the body)
   stand() {
     const s = this.scene, m = this.data.mirror, who = [s.player, ...s.enemies.getChildren(), s.boss].filter((a) => a?.active && a.visible && a.frame); let i = 0;
     for (const a of who) {
-      const [sh, g] = this.ghosts[i] ||= [this.place(this.sheet, this.data.marks.foot, 0, 0, -8.4), m ? this.fresh() : null]; i++;
-      const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84), over = this.pits?.inside(a.x, feet, -4);
-      sh.setPosition(Math.round((a.x - 34 * (a === s.boss ? 1.8 : 1)) / T) * T, Math.round((feet - 14) / T) * T).setScale(a === s.boss ? T * 1.8 : T, T).setAlpha(a.alpha).setVisible(!over);
-      if (!g) continue; if (over || this.pits?.inside(a.x, feet + 12)) { g.setVisible(false); continue; }
-      if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name);
-      g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(m * a.alpha).setVisible(true);
+      const q = this.ghosts[i] ||= { sh: this.place(this.sheet, this.data.marks.cast, 0, 0, -8.4), g: m ? this.fresh() : null }, big = a === s.boss, w = big ? 1.75 : Math.max(0.75, Math.min(1.35, a.displayHeight / 100)); i++;
+      const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (big ? 0.92 : 0.84), over = this.pits?.inside(a.x, feet, -4), c = this.data.marks.cast;
+      q.sh.setPosition(Math.round((a.x - c.ox * T * w) / T) * T, Math.round((feet - c.oy * T * w) / T) * T).setScale(T * w).setAlpha(a.alpha * (1 - 0.6 * this.power)).setVisible(!over);
+      if (q.g) { q.a = a; q.feet = feet; q.g.setVisible(!over && !this.pits?.inside(a.x, feet + 12)); }
     }
-    for (; i < this.ghosts.length; i++) for (const g of this.ghosts[i]) g?.setVisible(false);
-    this.behind(who);
+    for (; i < this.ghosts.length; i++) { const q = this.ghosts[i]; q.sh.setVisible(false); q.g?.setVisible(false); q.a = null; }
+    this.clear(who);
   }
-  // Whoever stands behind a tall object shows through it: a half-clear copy just above that object. Where the actor is not
-  // covered the copy lies on the same pixels and changes nothing.
-  behind(who) {
-    const w = this.scene.player?.weaponSprite; let i = 0;
-    for (const a of w?.active && w.visible && w.frame ? [...who, w] : who) {
-      let top = -1; for (const p of this.data.props) { const z = p.row * T; if (z > a.depth && z > top && a.x > p.x * T - 20 && a.x < (p.x + p.w) * T + 20 && a.y + 40 > p.y * T) top = z; }
-      if (top < 0) continue; const g = this.seen[i++] ||= this.fresh();
-      if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name);
-      g.setOrigin(a.originX, a.originY).setPosition(a.x, a.y).setScale(a.scaleX, a.scaleY).setRotation(a.rotation).setFlip(a.flipX, a.flipY).setDepth(top + 0.9).setAlpha(a.alpha * (a === this.scene.player || a === w ? 0.75 : 0.55)).setVisible(true);
+  // just before the picture is drawn: a reflection wears exactly the frame its body wears
+  reflect() {
+    for (const { g, a, feet } of this.ghosts) { if (!g?.visible || !a?.frame) continue; if (g.texture !== a.texture || g.frame !== a.frame) g.setTexture(a.texture.key, a.frame.name); g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(this.data.mirror * a.alpha); }
+  }
+  // Whoever is really hidden by a tall object is seen through it: the OBJECT thins out, the fighter stays whole and sharp.
+  // Nine points of a body are looked up in the object's own picture; standing near it does nothing.
+  clear(who) {
+    const px = this.data.sheet.px, W = this.data.sheet.w, s = this.scene; for (const p of this.solids) p.want = 1;
+    for (const a of who) {
+      const hw = Math.min(26, a.displayWidth * 0.2), hh = Math.min(44, a.displayHeight * 0.34), need = a === s.player ? 3 : 5;
+      for (const p of this.solids) {
+        if (p.z <= a.depth || a.x + hw < p.x0 || a.x - hw > p.x1 || a.y + hh < p.y0 || a.y - hh > p.y1) continue; let n = 0;
+        for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = Math.floor((a.x + i * hw - p.x0) / T), v = Math.floor((a.y + j * hh - p.y0) / T); if (u >= 0 && v >= 0 && u < p.p.w && v < p.p.h && px[((p.p.fy + v) * W + p.p.fx + u) * 4 + 3]) n++; }
+        if (n >= need) p.want = Math.min(p.want, a === s.player ? 0.42 : 0.55);
+      }
     }
-    for (; i < this.seen.length; i++) this.seen[i].setVisible(false);
   }
   // a shot or a blast lights the deck for a moment, in steps
   flash(kind, x, y, ms, k = 1) { let f = this.flashes.find((q) => q.left <= 0 && q.kind === kind); if (!f) { if (this.flashes.length > 11) return; const p = this.data.marks[kind]; f = { kind, im: this.place(this.sheet, p, 0, 0, -7.9).setOrigin(0.5).setBlendMode(Phaser.BlendModes.ADD) }; this.flashes.push(f); } f.left = f.ms = ms; f.k = k; f.im.setPosition(Math.round(x / T) * T, Math.round(y / T) * T).setVisible(true).setAlpha(k); }
   fade(dt) { for (const f of this.flashes) { if (f.left <= 0) continue; f.left -= dt; f.im.setVisible(f.left > 0).setAlpha(Math.ceil(f.left / f.ms * 4) / 4 * f.k); } }
   fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
-  end() { this.live?.end(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
+  end() { this.live?.end(); this.unhook?.(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }

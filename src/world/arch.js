@@ -65,7 +65,7 @@ export function wallSide(room, side, y0, y1, gaps = []) {
 }
 
 /** The station's roof on both flanks, so side doors lead into something. */
-export function flanks(room, y0, y1) { const { s, T, w } = room; for (const [x, wd] of [[s.x0, -SIDE - s.x0], [w + SIDE, s.x0 + s.w - w - SIDE]]) deck(s, x, y0, wd, y1 - y0, { base: sc(T.steel, 0.42), pw: 9, ph: 14, z: SIDEH, g: 0, seed: 51, trades: 1.1 }); }
+export function flanks(room, y0, y1) { const { s, T, w } = room; for (const [x, wd] of [[s.x0, -SIDE - s.x0], [w + SIDE, s.x0 + s.w - w - SIDE]]) deck(s, x, y0, wd, y1 - y0, { base: sc(T.steel, 0.27), pw: 9, ph: 14, z: SIDEH, g: 0, seed: 51, trades: 1.1 }); }
 
 /** The south wall: seen from behind, so only its top, and what it stands on. gaps: [x0, x1] for doors. */
 export function wallS(room, x0, x1, o = {}) {

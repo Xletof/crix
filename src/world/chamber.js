@@ -1,7 +1,7 @@
 // VADER'S CHAMBER — black mirror and starlight. Four tall panes stand in the north wall; everything the floor shows, it shows
 // twice. Nothing here is red but him.
 import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
-import { deck, well, paint, text, sc, mx, pill } from './kit.js';
+import { deck, level, well, paint, text, sc, mx, pill } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateS, gateSide, WALL } from './arch.js';
 import { sphere, console_, rack, monolith } from './props.js';
 import { coverAt } from './layouts.js';
@@ -12,7 +12,7 @@ const ICE = [190, 222, 255], MOON = [168, 200, 255], PALE = [150, 160, 180];
 export const theme = { steel: [74, 80, 96], dark: [36, 40, 50], trim: [112, 120, 140], pipe: [66, 72, 86], paint: [120, 130, 152], lamp: [206, 228, 255], warn: [170, 206, 255], door: [220, 234, 255], exit: [255, 92, 60], exitOpen: [150, 255, 190] };
 
 export function chamber(plan) {
-  const w = 400, h = 400, s = new Slab(-34, -38, 468, 548), L = [], room = { id: 'vader', w, h, s, L, T: theme, ambient: [0.3, 0.33, 0.43], darkAmbient: [0.045, 0.055, 0.085], mirror: 0.22 }, cx = 200, cy = 118;
+  const w = 400, h = 400, s = new Slab(-34, -38, 468, 548), L = [], room = { id: 'vader', w, h, s, L, T: theme, ambient: [0.3, 0.33, 0.43], key: [0.62, 0.7, 0.9], darkAmbient: [0.045, 0.055, 0.085], mirror: 0.22 }, cx = 200, cy = 118;
   const oct = (x, y) => Math.max(Math.abs(x - cx), Math.abs(y - cy), (Math.abs(x - cx) + Math.abs(y - cy)) * 0.7071);
   // ── DECK: great slabs of polished black, silver in the joints of the nave
   deck(s, 0, 0, w, h, { base: [52, 57, 72], pw: 25, ph: 25, g: 235, seed: 101, trades: 0.45, vary: 0.12, wear: 0.4 });
@@ -22,6 +22,7 @@ export function chamber(plan) {
   for (let y = cy - 74; y < cy + 74; y++) for (let x = cx - 74; x < cx + 74; x++) { const r = oct(x + 0.5, y + 0.5); if (r > 70) continue; const south = y > cy, dn = Math.abs(y - cy) > Math.abs(x - cx) * 0.42; const step1 = r > 67, step2 = r > 56 && r <= 58;
     if (step1 || step2) { s.put(x, y, sc(theme.trim, south && dn ? 1 : 0.7), { n: dn ? (south ? S : N) : x < cx ? W : E, g: 120 }); continue; } if (r > 58) { s.put(x, y, sc([66, 72, 90], 0.95 + 0.08 * hash(Math.floor((Math.atan2(y - cy, x - cx) + 4) * 5.1), 1, 3)), { g: 230 }); if (r > 61.4 && r < 62.6 && (Math.atan2(y - cy, x - cx) + 7) % (Math.PI / 4) > 0.1) s.glow(x, y, ICE, 0.75, 3); continue; }
     const a = Math.atan2(y - cy, x - cx), f = ((a + Math.PI) / (Math.PI / 4)) % 1, joint = Math.abs(r - 30) < 0.7 || (r > 30 && f < 1.1 / r); s.put(x, y, sc([72, 79, 98], joint ? 0.45 : 0.97 + 0.07 * hash(Math.floor((a + Math.PI) / (Math.PI / 4)), r > 30 ? 1 : 2, 6)), { g: joint ? 0 : 255 }); }
+  level(s, cx - 74, cy - 74, 148, 148, (x, y) => oct(x + 0.5, y + 0.5) <= 70, 3, { face: theme.trim }); level(s, cx - 60, cy - 63, 120, 122, (x, y) => oct(x + 0.5, y + 3.5) <= 57, 3, { face: theme.trim });
   text(s, 'fd', 193, 350, 2, PALE, { k: 0.8 }); for (const y of [330, 386]) paint(s, 150, y, 100, 1, PALE, { k: 0.85 });
   // ── WALLS: the panes
   wallN(room, -14, w + 14, { seed: 31, mods: [{ kind: 'lamps', at: 10, n: 1 }, { kind: 'lamps', at: 390, n: 1 }, { kind: 'lamps', at: 172, n: 1 }, { kind: 'lamps', at: 228, n: 1 }] });

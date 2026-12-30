@@ -1,6 +1,6 @@
 // HANGAR BAY — a working flight deck, open to space along its whole south side. Steel blue, amber work lamps.
 import { Slab, UP, S, N, hash } from './raster.js';
-import { deck, well, pit, grate, pipe, paint, hazard, text, pill, sc } from './kit.js';
+import { deck, level, well, pit, grate, pipe, paint, hazard, text, pill, sc } from './kit.js';
 import { wallN, wallSide, gateN, gateSide, flanks } from './arch.js';
 import { crate, crateStack, console_, rack, drum, gantry, shuttle, container, fighter } from './props.js';
 import { coverAt, propAt } from './layouts.js';
@@ -11,7 +11,7 @@ const PALE = [196, 204, 214], AMBER = [226, 150, 44], ICE = [150, 214, 255], WAR
 export const theme = { steel: [98, 106, 122], dark: [58, 64, 77], trim: [130, 138, 154], pipe: [112, 104, 96], paint: [206, 142, 44], lamp: [228, 240, 255], warn: [255, 168, 60], door: [255, 226, 178], exit: [255, 92, 60], exitOpen: [150, 255, 190] };
 
 export function hangar(plan) {
-  const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'hangar', w, h, s, L, T: theme, ambient: [0.30, 0.33, 0.41], darkAmbient: [0.055, 0.065, 0.1] };
+  const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'hangar', w, h, s, L, T: theme, ambient: [0.30, 0.33, 0.41], key: [0.9, 0.96, 1.08], darkAmbient: [0.055, 0.065, 0.1] };
   // ── DECK: three trades of floor, so the room has a plan you can read without arrows
   deck(s, 0, 0, w, h, { base: [86, 92, 106], pw: 24, ph: 20, g: 60, seed: 4 });
   deck(s, 236, 212, 164, 126, { base: [74, 80, 95], pw: 16, ph: 15, g: 30, seed: 14, trades: 1.12 });       // staging: small rough plates
@@ -31,6 +31,7 @@ export function hangar(plan) {
   for (const [x, y, a, b] of [[50, 24, 24, 2], [50, 24, 2, 20], [138, 24, 24, 2], [160, 24, 2, 20], [50, 122, 24, 2], [50, 104, 2, 20], [138, 122, 24, 2], [160, 104, 2, 20]]) paint(s, x, y, a, b, AMBER, { k: 0.8 });
   text(s, 'gf', 146, 112, 2, AMBER, { k: 0.76 }); text(s, '04', 318, 314, 4, AMBER, { k: 0.66 }); text(s, 'ecb', 244, 314, 2, PALE, { k: 0.7 });
   for (const [x, y, a] of [[246, 222, 144], [246, 222, 0]]) if (a) paint(s, x, y, a, 1, AMBER, { k: 0.6 });
+  level(s, 0, 146, w, 58, () => true, -3, { face: [112, 120, 136] }); level(s, 44, 18, 124, 108, () => true, 2, { face: [120, 128, 144] });       // the lane lies lower, the pad higher
   // ── WALLS AND DOORS
   wallN(room, -14, w + 14, { seed: 5, mods: [{ kind: 'lamps', at: 18, n: 1 }, { kind: 'blast', at: 105, w: 104 }, { kind: 'gallery', at: 296, w: 94 }, { kind: 'lamps', at: 238, n: 1 }, { kind: 'lamps', at: 360, n: 2, gap: 22 }] });
   flanks(room, s.y0, h + 24);

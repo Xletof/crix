@@ -1,7 +1,7 @@
 // REACTOR JUNCTION — a crossing hung over the main shaft. Dark teal iron and one fierce light source: the fire, which comes up
 // through the floor. The deck is real everywhere; where it is grating you see the shaft fall away under your boots.
 import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
-import { deck, well, paint, hazard, text, sc, mx, pipe } from './kit.js';
+import { deck, level, well, paint, hazard, text, sc, mx, pipe } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateSide } from './arch.js';
 import { column, manifold, rack, console_ } from './props.js';
 import { coverAt, propAt } from './layouts.js';
@@ -24,7 +24,7 @@ function channel(s, x, y, len, dir) {
 }
 
 export function reactor(plan) {
-  const w = 350, h = 350, s = new Slab(-34, -38, 418, 498), L = [], room = { id: 'corridor', w, h, s, L, T: theme, ambient: [0.28, 0.35, 0.4], darkAmbient: [0.05, 0.065, 0.085] }, c = 175;
+  const w = 350, h = 350, s = new Slab(-34, -38, 418, 498), L = [], room = { id: 'corridor', w, h, s, L, T: theme, ambient: [0.28, 0.35, 0.4], key: [0.86, 1, 1.05], darkAmbient: [0.05, 0.065, 0.085] }, c = 175;
   const oct = (x, y) => Math.max(Math.abs(x - c), Math.abs(y - c), (Math.abs(x - c) + Math.abs(y - c)) * 0.7071);
   // ── DECK
   deck(s, 0, 0, w, h, { base: [74, 88, 96], pw: 22, ph: 20, g: 90, seed: 61 });
@@ -39,6 +39,7 @@ export function reactor(plan) {
     const has = (x, y) => oct(x + 0.5, y + 0.5) < 48; well(s, c - 50, c - 50, 100, 100, has, { wall: [92, 108, 114], lip: [140, 156, 162], line: [255, 190, 100], depth: 17 });
     for (const y of [c - 6, c + 6]) for (let x = c - 47; x < c + 47; x++) for (let v = 0; v < 6; v++) if (has(x, y + v)) s.put(x, y + v, sc([120, 92, 62], (v === 0 ? 1.5 : v < 3 ? 1.05 : v === 5 ? 0.4 : 0.75) * (x % 15 < 3 ? 1.25 : 1)), { n: v < 2 ? N : v > 3 ? S : UP, z: -9, gy: y - 9 });
     for (let y = 196; y < c + 48; y++) for (let x = c - 25; x <= c + 25; x++) { const a = (x - c) / 25, z = y - 196; if (!has(x, y)) continue; const lit = (0.35 + 0.6 * Math.sqrt(1 - Math.min(1, a * a))) * (1 - z / 60), ring = z % 13 < 3; if (ring || Math.abs(a) > 0.6) s.put(x, y, sc([84, 92, 100], lit * (z % 13 === 0 ? 1.3 : 0.8)), { n: S, z: -z, gy: 196 }); else { s.put(x, y, [50, 32, 16], { n: S, z: -z, gy: 196 }); s.glow(x, y, z % 3 ? mx(HOT, CORE, Math.abs(a) < 0.25 ? 0.7 : 0) : [70, 40, 20], 0.95 - z * 0.012, 3); } } }
+  level(s, c - 92, c - 92, 185, 185, (x, y) => oct(x + 0.5, y + 0.5) <= 88, 3, { face: theme.trim }); if (!plan) level(s, c - 30, c - 33, 61, 61, (x, y) => oct(x + 0.5, y + 3.5) <= 27, 2, { face: theme.trim });
   // fire troughs: from the column to the crossing, and on to the walls
   if (!plan) channel(s, 62, 104, 72, 'v'); channel(s, 0, 169, 86, 'h'); channel(s, 264, 169, 86, 'h'); channel(s, 169, 264, 86, 'v');
   // ── PAINT

@@ -5,23 +5,37 @@ import { box, relief, sc, mx, UP, S, N, E, W } from './kit.js';
 const STEEL = [96, 104, 120], DARK = [50, 55, 66], PALE = [176, 184, 198];
 const AMB = [255, 176, 64], CY = [120, 214, 255], GRN = [120, 255, 170];
 
-/** Cargo container, ribbed, with a lid strap. body colour c. */
+/** Cargo crate: a lid with a sunk panel and a grip, two straps that run over the lid and down the front, corner castings, skids. */
 export function crate(s, x, y, o = {}) {
-  const { w = 24, d = 14, h = 13, c = [92, 98, 88], band = [196, 134, 52], seed = 1, z = 0 } = o, X = x - (w >> 1), Y = y - d;
+  const { w = 24, d = 14, h = 13, c = [92, 98, 88], band = [196, 134, 52], seed = 1, z = 0 } = o, X = x - (w >> 1), Y = y - d, small = w < 18, b0 = small ? 5 : 5, bw = small ? 3 : 3, strap = (u) => (small ? u >= b0 && u < b0 + bw : (u >= b0 && u < b0 + bw) || (u >= w - b0 - bw && u < w - b0)), first = (u) => u === b0 || (!small && u === w - b0 - bw), last = (u) => u === b0 + bw - 1 || (!small && u === w - b0 - 1);
+  const worn = (u, v, q) => 0.95 + 0.1 * noise((u + X) * 0.35, v * 0.35, seed + q);
   box(s, X, Y, w, d, h, { z, solid: o.solid,
-    top: (u, v) => { let k = 1.12, n = UP; const rim = u < 2 || v < 2 || u > w - 3 || v > d - 3; if (rim) { k = (u === 0 || v === 0) ? 1.35 : 1.05; if ((u < 3 || u > w - 4) && (v < 3 || v > d - 4)) k = 0.7; } else { k = (u - 2) % 5 === 0 ? 0.62 : (u - 2) % 5 === 1 ? 1.25 : 1; n = (u - 2) % 5 === 1 ? W : UP; }
-      if (!rim && Math.abs(v - (d >> 1)) < 1.5) return { c: sc(band, 0.9 - 0.25 * hash(u + X, v, seed)), n: UP }; return { c: sc(c, k * (0.94 + 0.12 * noise((u + X) * 0.4, v * 0.4, seed))), n }; },
-    front: (u, v) => { const post = u < 3 || u > w - 4, rail = v < 2 || v > h - 3; let k = 0.95, n = S; if (post) k = u === 0 || u === w - 3 ? 1.3 : u === 2 || u === w - 1 ? 0.6 : 1; else if (rail) k = v === 0 ? 1.4 : v === h - 1 ? 0.45 : v === 1 ? 0.65 : 1.05; else { const q = (u - 3) % 4; k = q === 0 ? 0.6 : q === 1 ? 1.12 : 0.92; }
-      if (o.lamp && u === w - 7 && v === 4) return { c, e: o.lamp }; if (!post && !rail && u > 5 && u < 11 && v > 4 && v < 8) return { c: sc(PALE, 0.75 - 0.3 * hash(u, v, seed)) };
-      return { c: sc(c, k * (0.92 + 0.14 * noise((u + X) * 0.5, v * 0.5, seed + 4))), n }; } });
+    top: (u, v) => {
+      const corner = (u < 3 || u > w - 4) && (v < 3 || v > d - 4), rim = u < 2 || v < 2 || u > w - 3 || v > d - 3;
+      if (strap(u)) return { c: sc(band, first(u) ? 1.25 : last(u) ? 0.62 : 0.95), n: UP };
+      if (corner) return { c: sc(c, u === 1 && v === 1 ? 1.6 : 1.3), n: UP };
+      if (rim) return { c: sc(c, 1.16 * worn(u, v, 0)), n: UP };
+      if (u === 2 || v === 2) return { c: sc(c, 0.52), n: UP };                                                  // the panel is sunk: shade under its near rims,
+      if (u === w - 3 || v === d - 3) return { c: sc(c, 1.3), n: UP };
+      const gu = Math.abs(u - (w - 1) / 2), gv = Math.abs(v - (d - 1) / 2); if (!small && gu < 3.6 && gv < 2.1) return { c: sc(c, gu > 2.6 || gv > 1 ? 0.45 : 1.45), n: UP };   // the grip
+      return { c: sc(c, 0.86 * worn(u, v, 1)), n: UP };
+    },
+    front: (u, v) => {
+      const post = u < 2 || u > w - 3; if (v === h - 1 && !post && !(Math.abs(u - (w - 1) / 2) < 2)) return { c: [12, 13, 17] };         // it stands on skids
+      if (strap(u) && v < h - 2) { const buckle = v > 3 && v < 7; return { c: buckle ? sc(PALE, v === 4 ? 1 : 0.62) : sc(band, first(u) ? 1.1 : last(u) ? 0.55 : 0.85) }; }
+      if (post) return { c: sc(c, u === 0 ? 1.35 : u === w - 1 ? 0.7 : 1.05) }; if (v === 0) return { c: sc(c, 1.35) }; if (v === 1) return { c: sc(c, 0.42) };       // the lid's lip and its shade
+      if (v >= h - 3) return { c: sc(c, v === h - 3 ? 1.12 : 0.72) };
+      const mid = u > b0 + bw && u < w - b0 - bw - 1; if (!small && mid) { if (o.lamp && u === (w >> 1) + 2 && v === 5) return { c, e: o.lamp }; if (u < (w >> 1) + 1 && v > 3 && v < 7) return { c: sc(PALE, v === 5 ? 0.45 : 0.8) }; }
+      return { c: sc(c, (v === 2 ? 0.75 : 0.95) * worn(u, v, 4)) };
+    } });
 }
-export function crateStack(s, x, y, o = {}) { crate(s, x, y, o); crate(s, x - 4, y - 3, { ...o, w: 13, d: 9, h: 7, z: o.h || 13, seed: 7, lamp: null, solid: false, c: o.c2 || o.c }); }
+export function crateStack(s, x, y, o = {}) { crate(s, x, y, o); crate(s, x - 4, y - 3, { ...o, w: 14, d: 9, h: 8, z: o.h || 13, seed: 7, lamp: null, solid: false, c: o.c2 || o.c }); }
 
 /** A standing control desk. Its screens lean toward the viewer and light the operator's side. */
 export function console_(s, x, y, o = {}) {
   const { w = 24, d = 12, tall = 16, c = [70, 77, 92], screen = CY, alt = AMB, seed = 1 } = o, X = x - (w >> 1), Y = y - d;
-  relief(s, X, Y, w, d, (u, v) => (v < 4 ? tall : v < 9 ? tall - 1 - (v - 3) * 1.15 : 7), (u, v, z, front) => {
-    const side = u < 2 || u > w - 3; let k = side ? (u === 0 ? 1.35 : u === w - 1 ? 0.6 : 0.95) : 1;
+  relief(s, X, Y, w, d, (u, v) => (v < 9 && (u < 2 || u > w - 3) ? (v < 3 ? null : 6) : v < 4 ? tall : v < 9 ? tall - 1 - (v - 3) * 1.15 : 7), (u, v, z, front) => {
+    const wing = v < 9 && (u < 2 || u > w - 3); if (wing) return { c: sc(c, front ? (z < 2 ? 0.45 : 0.75) : u === 0 ? 1.4 : 1.1) }; const side = v < 9 ? u < 3 || u > w - 4 : u < 2 || u > w - 3; let k = side ? (u === 0 ? 1.35 : u === w - 1 ? 0.6 : 0.95) : 1;
     if (!front && v < 4) return { c: sc(c, k * (v === 0 ? 1.5 : v === 3 ? 0.7 : 1.15)), g: 40 };
     if (!front && v < 9 && !side) return { c: sc(DARK, 0.8) };
     if (front && v >= 3 && v < 8 && !side) {                                                              // the leaning screens
@@ -64,8 +78,8 @@ export function shuttle(s, x, y, o = {}) {
   const c = o.c || [178, 186, 200], cd = [104, 112, 128], w = 104, cx = 52, d = 78, X = x - cx, Y = y - d;
   const seam = (u, v, k) => ((u % 13 === 0 || v % 11 === 0) ? k * 0.72 : k);
   // wings
-  relief(s, X, Y, w, d, (u, v) => { const t = Math.abs(u - cx); if (t < 8 || t > 49) return null; const a = 6 + t * 0.34, b = 56 - t * 0.42; return v < a || v > b ? null : 8 + t * 0.4; }, (u, v, z, front) => {
-    const t = Math.abs(u - cx), a = 6 + t * 0.34, b = 56 - t * 0.42; if (front) return z > 6 + t * 0.4 ? sc(cd, 0.8) : null;
+  relief(s, X, Y, w, d, (u, v) => { const t = Math.abs(u - cx); if (t < 8 || t > 49) return null; const q = Math.round(8 + t * 0.4), b = 56 - t * 0.42; return v < q + Math.round(-2 - t * 0.06) || v > b ? null : q; }, (u, v, z, front) => {
+    const t = Math.abs(u - cx), a = Math.round(8 + t * 0.4) + Math.round(-2 - t * 0.06), b = 56 - t * 0.42; if (front) return z > 6 + t * 0.4 ? sc(cd, 0.8) : null;
     if (v < a + 2 || v > b - 2 || t > 47) return sc(c, 1.05); if (v > a + 5 && v < b - 5 && t > 15 && t < 43) return { c: sc(cd, (Math.round(v - a) % 4 === 0 ? 0.6 : 0.92) * (t % 14 === 0 ? 0.6 : 1)), g: 40 }; return sc(c, seam(u, v, 0.93)); }, { floor: 6, soft: 0.7 });
   // hull
   const hw = (v) => (v < 6 ? 6 + v * 0.7 : v < 48 ? 11 : v < 66 ? 11 - (v - 48) * 0.26 : 6.3 - (v - 66) * 0.42);
@@ -91,10 +105,11 @@ export function column(s, x, y, o = {}) {
 }
 /** Valve manifold: pipes, a wheel, a gauge. */
 export function manifold(s, x, y, o = {}) {
-  const w = 50, d = 14, c = [88, 96, 104], cu = o.pipe || [168, 112, 60], X = x - 25, Y = y - d;
+  const w = 50, d = 14, c = [112, 122, 132], cu = o.pipe || [168, 112, 60], X = x - 25, Y = y - d;
   box(s, X, Y, w, d, 7, { top: (u, v) => sc(c, v === 0 ? 1.35 : u % 12 === 0 ? 0.6 : 0.95), front: (u, v) => sc(c, v === 0 ? 1.25 : v === 6 ? 0.45 : u % 12 < 2 ? 0.6 : 0.85) });
   for (const [u, h, r] of [[5, 15, 3], [15, 20, 4], [27, 13, 3], [38, 18, 4]]) { relief(s, X + u, Y + 2, r * 2 + 1, 9, (a, b) => { const q = ((a - r) / (r + 0.3)) ** 2 + ((b - 4) / 4.4) ** 2; return q > 1 ? null : 7 + h; }, (a, b, z, front) => { const k = 0.55 + 0.6 * Math.sqrt(Math.max(0, 1 - ((a - r) / r + 0.35) ** 2 * 0.8)), e = r > 3 ? cu : c; return sc(e, front ? k * (z % 7 === 0 ? 0.55 : z % 7 === 6 ? 1.25 : 1) : 1.1); }, { floor: 7, soft: 0.5 }); }
-  for (let a = 0; a < 16; a++) { const q = a / 16 * Math.PI * 2; s.put(Math.round(X + 31.5 + Math.cos(q) * 4), Math.round(y - 9 + Math.sin(q) * 4), a % 4 ? [214, 144, 50] : [120, 76, 30], { n: S, z: 8, gy: y + 1 }); } s.glow(X + 45, y - 5, [255, 190, 90], 1, 3); s.glow(X + 45, y - 4, [255, 190, 90], 0.5, 3);
+  for (const u of [6, 12, 31]) for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { if ((i % 4 === 0) && (j % 4 === 0)) continue; const rim = i % 4 === 0 || j % 4 === 0; s.put(X + u + i, y - 6 + j, rim ? [26, 28, 34] : [120, 128, 132], { n: S, z: 5 - j, gy: y }); if (!rim) s.glow(X + u + i, y - 6 + j, i === 2 && j === 2 || i === 3 && j === 1 ? [40, 30, 20] : [214, 176, 110], 0.8, 3); }     // pressure gauges
+  s.glow(X + 45, y - 5, [255, 190, 90], 1, 3); s.glow(X + 45, y - 4, [255, 190, 90], 0.5, 3);
 }
 /** Cell furniture: a steel locker pair, a bunk, a glazed guard post. */
 export function locker(s, x, y, o = {}) {
@@ -102,9 +117,14 @@ export function locker(s, x, y, o = {}) {
   box(s, X, y - d, w, d, h, { top: (u, v) => sc(c, v === 0 ? 1.4 : v === d - 1 ? 0.75 : 1.05), front: (u, v) => { const p = u % (w / n), q = Math.floor(u / (w / n)); if (p < 1) return sc(c, 0.4); if (q === open) return v < 2 ? sc(c, 0.7) : sc([26, 27, 33], v > h - 3 ? 1.6 : 1); if (v === 0) return sc(c, 1.35); if (v === h - 1) return sc(c, 0.4); if (v > 2 && v < 8 && p > 1.5 && p < w / n - 1.5) return sc(c, v % 2 ? 0.45 : 1.05); if (Math.abs(p - (w / n - 2)) < 0.6 && v > 9 && v < 13) return hash(q, 1, seed) > 0.5 ? { c: sc(c, 0.5), e: [255, 184, 90] } : { c: sc(c, 0.5), e: [150, 220, 255] }; return sc(c, 0.86 + 0.1 * hash(q, 2, seed)); } });
 }
 export function bunk(s, x, y, o = {}) {
-  const w = 32, d = 15, c = [92, 92, 104], m = o.m || [104, 100, 92], X = x - 16;
-  box(s, X, y - d, w, d, 6, { top: (u, v) => { if (u < 2 || u > w - 3 || v < 1 || v > d - 2) return sc(c, v === 0 ? 1.4 : 1); if (u < 9) return sc([168, 168, 172], v === 1 ? 1.1 : v > d - 4 ? 0.7 : 0.95); const f = noise(u * 0.3, v * 0.34, o.seed || 2); return sc(m, u === 9 ? 0.6 : 0.8 + 0.36 * f); }, front: (u, v) => (u < 2 || u > w - 3 ? sc(c, 0.9) : v < 3 ? sc(m, v === 0 ? 1 : 0.65) : sc([24, 24, 30], 1)) });
-  box(s, X - 1, y - d - 1, 2, d + 1, 11, { top: sc(c, 1.2), front: sc(c, 0.8) });
+  const w = 32, d = 15, c = [96, 96, 110], m = o.m || [104, 100, 92], X = x - 16;
+  box(s, X, y - d, w, d, 6, { top: (u, v) => {
+    if (u < 2 || u > w - 3 || v < 1 || v > d - 2) return sc(c, v === 0 ? 1.4 : 1.05);
+    if (u < 10) { const pu = u > 2 && u < 9 && v > 1 && v < d - 3; return pu ? sc([196, 196, 204], v === 2 || u === 3 ? 1.12 : v === d - 4 || u === 8 ? 0.62 : 0.95) : sc([84, 82, 90], 1); }     // the pillow on the sheet
+    if (u < 13) return sc([186, 184, 190], u === 10 ? 1.1 : u === 12 ? 0.6 : 0.9);                                                            // the blanket turned back
+    const f = Math.sin(u * 0.5 + v * 0.35 + (o.seed || 2)); return sc(m, f > 0.72 ? 1.25 : f < -0.8 ? 0.66 : 0.95); },
+  front: (u, v) => (u < 2 || u > w - 3 ? sc(c, 0.95) : v < 3 && u > 12 ? sc(m, v === 0 ? 1.15 : v === 2 ? 0.5 : 0.8) : v < 2 ? sc(c, 0.9) : [16, 16, 21]) });
+  box(s, X - 1, y - d - 1, 2, d + 1, 11, { top: sc(c, 1.25), front: sc(c, 0.85) });
 }
 export function guardPost(s, x, y, o = {}) {
   const w = 54, d = 27, h = 30, c = [90, 92, 106], lit = o.lit || [255, 214, 150], X = x - 27, Y = y - d;

@@ -24,16 +24,17 @@ export function deck(s, x, y, w, h, o) {
     else { const c = fitted(Math.floor((u + ox) / pw), Math.floor((v + oy) / ph), seed); id = c[0]; jd = c[1]; A = u + ox - c[0] * pw; B = v + oy - c[1] * ph; PW = c[2] * pw; PH = c[3] * ph; }
     const r = hash(id, jd, seed), r2 = hash(id, jd, seed + 9); let k = 1 - vary / 2 + r * vary, n = UP, gl = g * (0.5 + r2);
     if (!B || !A) { k *= seam; gl = 0; }
-    else if (B === 1) { n = N; k *= 1.12; } else if (A === 1) { n = W; k *= 1.07; } else if (B === PH - 1) { n = S; } else if (A === PW - 1) { n = E; k *= 0.95; }
+    else if (B === 1) { n = N; k *= 1.02; } else if (A === 1) { n = W; k *= 0.97; } else if (B === PH - 1) { n = S; } else if (A === PW - 1) { n = E; k *= 0.95; }
     else {
       const ca = A === 3 || A === PW - 3, cb = B === 3 || B === PH - 3; if (ca && cb) k *= 0.6; else if (ca && (B === 4 || B === PH - 2)) k *= 1.1;
       const t = r2 * trades, big = PW > 30 && PH > 16;
-      if (t > 0.88 && big) { if (A > 8 && A < PW - 8 && B > 5 && B < PH - 5) { const q = (B - 6) % 4; if (q === 0) { k *= 0.38; gl = 0; } else if (q === 1) { n = N; k *= 1.08; } } }
-      else if (t > 0.74) { if (A > 4 && A < PW - 4 && B > 4 && B < PH - 4) { const p = (A + B * 2) % 8, q = (A - B * 2 + 800) % 8; if (B % 4 === 1 && (B % 8 === 1 ? p < 2 : q < 2)) { k *= 1.14; n = N; } gl *= 0.4; } }
+      if (t > 0.88 && big) { if (A > 8 && A < PW - 8 && B > 5 && B < PH - 5) { const q = (B - 6) % 4; if (q === 0) { k *= 0.42; gl = 0; } } }
+      else if (t > 0.74) { if (A > 4 && A < PW - 4 && B > 4 && B < PH - 4) { const p = (A + B * 2) % 8, q = (A - B * 2 + 800) % 8; if (B % 4 === 1 && (B % 8 === 1 ? p < 2 : q < 2)) k *= 1.1; gl *= 0.4; } }
       else if (t > 0.66 && big) { const fx = A - 7, fy = B - 5, fw = PW - 14, fh = PH - 10; if (fx >= 0 && fy >= 0 && fx < fw && fy < fh) { if (!fx || !fy || fx === fw - 1 || fy === fh - 1) { k *= 0.58; gl = 0; } else if (fy === 1) { n = N; k *= 1.08; } else if (fx > 2 && fx < 6 && fy > (fh >> 1) - 2 && fy < (fh >> 1) + 2) k *= 0.5; } }
       else if (t > 0.6) { if (B === (PH >> 1)) k *= 0.7; else if (B === (PH >> 1) + 1) { n = N; k *= 1.06; } }
     }
-    const wn = noise(X * 0.09, Y * 0.11, seed + 3), gr = hash(X, Y, seed + 5); k *= 1 - wear * (cl(wn - 0.55, 0, 1) * 0.4); if (gr > 0.975) k *= 0.92; else if (gr < 0.015) k *= 1.07;
+    const wn = noise(X * 0.09, Y * 0.11, seed + 3), gr = hash(X, Y, seed + 5); if (B > 1 && A > 1) k = 1 + (k - 1) * 0.72;   // the deck is the stage: its own detail stays quiet
+    k *= 1 - wear * (cl(wn - 0.55, 0, 1) * 0.34); if (gr > 0.985) k *= 0.94;
     const sf = noise(X * 0.03 + 7, Y * 0.45, seed + 11); if (wear && sf > 0.85 && n === UP) { k *= 1.1; gl *= 0.5; }
     s.put(X, Y, sc(base, k), { n, z, g: cl(gl * (1.25 - wn * 0.9), 0, 255), gy: Y + z });
   }
@@ -56,8 +57,21 @@ export function pit(s, x, y, w, h, depth, o) {
 export function well(s, x0, y0, w, h, has, o = {}) {
   const D = o.depth || 15, c = o.wall || [70, 76, 88], lip = o.lip || [128, 136, 152], line = o.line;
   for (let x = x0; x < x0 + w; x++) { let run = 0; for (let y = y0 - 1; y < y0 + h; y++) { const i = s.i(x, y); if (i < 0) continue; if (!has(x, y)) { run = 0; continue; } const v = run++;
-    if (v < D) { const rib = (x - x0) % 12 < 2; s.put(x, y, sc(c, (v === 0 ? 1.5 : v === 3 ? 0.4 : v > 3 && v < 7 ? 0.62 : 0.85) * (rib && v ? 1.3 : 1) * (1 - v / D * 0.6)), { n: v ? S : N, z: -v, gy: y - v }); if (line && v === 1) s.glow(x, y, line, (x - x0) % 12 < 2 ? 0.4 : 1, 3); } else { s.a[i] = 0; s.eg[i] = 0; } s.H[i] = -24; } }
+    if (v < D) { const rib = (x - x0) % 12 < 2; s.put(x, y, sc(c, (v === 0 ? 1.5 : v === 3 ? 0.4 : v > 3 && v < 7 ? 0.62 : 0.85) * (rib && v ? 1.3 : 1) * (1 - v / D * 0.6)), { n: v ? S : N, z: -v, gy: y - v }); if (line && v === 1) s.glow(x, y, line, (x - x0) % 12 < 2 ? 0.4 : 1, 3); } else { const rim = !has(x - 1, y) || !has(x + 1, y) || !has(x, y + 1), soft = !rim && ((x + y) & 1) && (v === D || !has(x - 2, y) || !has(x + 2, y) || !has(x, y + 2)); if (rim || soft) s.put(x, y, [10, 12, 18], { n: S, z: -24, gy: y - 24 }); else { s.a[i] = 0; s.eg[i] = 0; } } s.H[i] = -24; } }
   for (let y = y0 - 2; y < y0 + h + 2; y++) for (let x = x0 - 2; x < x0 + w + 2; x++) { if (has(x, y)) continue; const n = has(x, y + 1) || has(x, y + 2), u = has(x, y - 1) || has(x, y - 2), e = has(x - 1, y) || has(x - 2, y), q = has(x + 1, y) || has(x + 2, y); if (!(n || u || e || q)) continue; const near = has(x, y + 1) || has(x, y - 1) || has(x - 1, y) || has(x + 1, y); s.put(x, y, sc(lip, near ? 1.3 : 0.62), { n: u ? N : UP, g: 60 }); if (line && !n && near) s.glow(x, y, line, 0.75, 3); }
+}
+/**
+ * A step in the deck: the region `has(x, y)` of a painted floor goes up (dz > 0) or down (dz < 0) with everything drawn on it, and
+ * the riser between the two levels comes into view. Two to four texels: enough to see, too little to trip over (bodies ignore it).
+ */
+export function level(s, x0, y0, w, h, has, dz, o = {}) {
+  const c = o.face || [104, 112, 126], F = ['c', 'e'], B = ['a', 'n', 'z', 'gy', 'gl', 'eg'], n = Math.abs(dz), up = dz > 0;
+  const riser = (x, y, v, gy, z) => s.put(x, y, sc(c, v === 0 ? 1.25 : v === n - 1 ? 0.55 : 0.8), { n: S, z, gy });
+  const move = (x, y) => { const i = s.i(x, y), j = s.i(x, y - dz); if (i < 0 || j < 0) return; for (const k of B) s[k][j] = s[k][i]; for (const k of F) for (let q = 0; q < 3; q++) s[k][j * 3 + q] = s[k][i * 3 + q]; if (s.a[j]) s.z[j] += dz; };
+  const inside = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (has(x0 + x, y0 + y)) { inside[y * w + x] = 1; const i = s.i(x0 + x, y0 + y); if (i >= 0 && s.H[i] > -8) s.H[i] += dz; }
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside[y * w + x];
+  if (up) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!at(x, y)) continue; move(x0 + x, y0 + y); if (!at(x, y + 1)) for (let v = 0; v < n; v++) riser(x0 + x, y0 + y + 1 - n + v, v, y0 + y + 1, dz - v); }
+  else for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) { if (!at(x, y)) continue; if (at(x, y + n)) move(x0 + x, y0 + y); if (!at(x, y - 1)) for (let v = 0; v < n; v++) if (at(x, y + v)) riser(x0 + x, y0 + y + v, v, y0 + y, -v); }
 }
 /** A walkable grate over a pit: bars that light from below passes. */
 export function grate(s, x, y, w, h, o = {}) {

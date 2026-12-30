@@ -1,6 +1,6 @@
 // DETENTION BLOCK — violet-grey steel, light that comes up from under the floor, and people behind the doors.
 import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
-import { deck, paint, hazard, text, sc, mx, pit } from './kit.js';
+import { deck, level, paint, hazard, text, sc, mx, pit } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateS, gateSide, WALL } from './arch.js';
 import { locker, bunk, guardPost, console_, rack, cellHouse } from './props.js';
 import { coverAt, propAt } from './layouts.js';
@@ -22,7 +22,7 @@ function cell(room, x, o = {}) {
 const FIG1 = ['..oo...', '..oo...', '.ooooo.', 'ooooooo', 'o.ooo.o', 'o.ooo.o', '..ooo..', '..o.o..'], FIG2 = ['.......', '..oo...', '..oo...', '.ooooo.', 'oooooo.', 'o.oooo.', '..oooo.', '..o.o..'], DK = { o: [22, 26, 36, 235] };
 
 export function detention(plan) {
-  const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'detention', w, h, s, L, T: theme, ambient: [0.33, 0.32, 0.4], darkAmbient: [0.06, 0.058, 0.085], cells: [] };
+  const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'detention', w, h, s, L, T: theme, ambient: [0.33, 0.32, 0.4], key: [1, 0.94, 1.08], darkAmbient: [0.06, 0.058, 0.085], cells: [] };
   // ── DECK: a long polished walk between two banks of rougher floor
   deck(s, 0, 0, w, h, { base: [88, 84, 98], pw: 24, ph: 18, g: 70, seed: 81 });
   deck(s, 0, 118, w, 114, { base: [102, 98, 112], pw: 34, ph: 38, g: 170, seed: 88, trades: 0.5, vary: 0.1 });
@@ -36,6 +36,7 @@ export function detention(plan) {
   for (const x of [178]) { hazard(s, x, 3, 44, 5, AMBER, { k: 0.76 }); hazard(s, x, h - 8, 44, 5, AMBER, { k: 0.76 }); } for (const y of [53, 253]) hazard(s, 390, y, 6, 44, AMBER, { k: 0.76 });
   text(s, '1138', 30, 160, 6, PALE, { k: 0.72, seed: 5 }); text(s, 'ebdf', 300, 158, 2, PALE, { k: 0.76 }); text(s, 'cag', 300, 184, 2, PALE, { k: 0.76 }); for (let x = 140; x < 290; x += 26) paint(s, x, 174, 14, 2, PALE, { k: 0.72 });
   text(s, 'a', 92, 90, 2, AMBER, { k: 0.8 }); text(s, 'b', 244, 216 + 38, 2, AMBER, { k: 0.8 });
+  const bay = (x, y) => (x >= 91 && x < 159 && y >= 82 && y < 142) || (x >= 241 && x < 309 && y >= 208 && y < 268); level(s, 0, 118, w, 114, (x, y) => !bay(x, y), -3, { face: theme.trim }); for (const [x, y] of [[91, 82], [241, 208]]) level(s, x, y, 68, 60, () => true, 2, { face: theme.trim });
   // ── WALLS: cells both sides of the north gate
   wallN(room, -14, w + 14, { seed: 23 }); [18, 50, 82, 114, 146, 254, 286, 318, 350, 382].forEach((x, i) => cell(room, x, { dark: i === 2 || i === 6 || i === 9 }));
   wallSide(room, 'W', -8, h + 12, [[153, 197]]); wallSide(room, 'E', -8, h + 12, [[53, 97], [148, 202], [253, 297]]); wallS(room, -14, w + 14, { gaps: [[180, 220]], deep: 22 });

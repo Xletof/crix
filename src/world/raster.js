@@ -54,29 +54,75 @@ export class Slab {
   solid(x, y, w, h, z) { const t = this.ref; for (let v = y; v < y + h; v++) for (let u = x; u < x + w; u++) { const i = t.i(u, v); if (i >= 0 && t.H[i] < z) t.H[i] = z; } }
 }
 
-// How dark the corner where a wall or box meets the deck is.
-function contact(s) {
-  const { w, h } = s, { H, w: rw, h: rh } = s.ref, ao = new Float32Array(w * h).fill(1), R = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [2, 0, .7], [-2, 0, .7], [0, 2, .7], [0, -2, .7], [2, 2, .5], [-2, 2, .5], [2, -2, .5], [-2, -2, .5], [4, 0, .4], [-4, 0, .4], [0, 4, .4], [0, -4, .4]];
-  for (let i = 0; i < w * h; i++) {
-    if (!s.a[i] || s.n[i] !== UP) continue;
-    const x = i % w + s.x0 - s.ref.x0, y = s.gy[i] - s.ref.y0, z = s.z[i]; let o = 0;
-    for (const [dx, dy, k] of R) { const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= rw || v >= rh) continue; const d = H[v * rw + u] - z; if (d > 0) o += k * Math.min(1, d / 6); }
-    ao[i] = 1 / (1 + o * 0.24);
-  }
-  return ao;
+// ── DEPTH ────────────────────────────────────────────────────────────────
+// What makes a lit picture read as solid, worked out once per slab from what the painters wrote (height, facing, ground row):
+//   KEY      one main light from the upper left, the same everywhere: tops are bright, fronts are not, and everything that stands
+//            throws a hard shadow down to the right. Lamps colour the room; the key gives it its form.
+//   SHADE    two sizes of it: a tight dark line where a thing meets the deck, and a wide soft fall-off beside anything tall or in
+//            anything deep.
+//   PLANES   the deck is the stage and stays the quietest and darkest plane; raised tops are lighter, fronts darken to their foot.
+//   EDGES    drawn from the depth, not by hand: where a near thing overlaps a far one the far side gets a dark line and the near
+//            side's upper-left edge a light one; where a top turns into a front, the corner catches the light.
+const kl = Math.hypot(0.56, 0.44, 0.74), KX = -0.56 / kl, KY = -0.44 / kl, KZ = 0.74 / kl;      // the way to the key light
+export const LOOK = { key: 0.5, amb: 0.72, lamp: 1.14, floor: 0.66, raised: 1.14, front: 1, foot: 0.55, fill: 0.55,  wide: 0.042, tight: 0.62, cast: 0.66, line: 0.34, lit: 1.42, corner: 1.3, crease: 0.58, sink: 0.035, out: 0.16, back: 2.4 };
+
+/** The same picture with an empty texel all round, where it touches its own edge: room for the line drawn round it. */
+export function roomy(s) {
+  const { w, h } = s; let e = 0; for (let x = 0; x < w; x++) e |= s.a[x] | s.a[(h - 1) * w + x]; for (let y = 0; y < h; y++) e |= s.a[y * w] | s.a[y * w + w - 1]; if (!e) return s;
+  const o = new Slab(s.x0 - 1, s.y0 - 1, w + 2, h + 2); o.ref = s.ref; if (s.v) o.v = new Float32Array(o.w * o.h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, j = (y + 1) * o.w + x + 1; if (!s.a[i]) continue; for (const k of ['a', 'n', 'z', 'gy', 'gl', 'eg']) o[k][j] = s[k][i]; for (let q = 0; q < 3; q++) { o.c[j * 3 + q] = s.c[i * 3 + q]; o.e[j * 3 + q] = s.e[i * 3 + q]; if (s.v) o.v[j * 3 + q] = s.v[i * 3 + q]; } }
+  return o;
 }
+function blurred(H, w, h, r, top) {   // the mean of min(H, top) over a (2r + 1) square
+  const A = new Float32Array(w * h), B = new Float32Array(w * h), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) { let q = 0; const o = y * w, at = (x) => Math.min(top, H[o + Math.max(0, Math.min(w - 1, x))]); for (let x = -r; x <= r; x++) q += at(x); for (let x = 0; x < w; x++) { A[o + x] = q / n; q += at(x + r + 1) - at(x - r); } }
+  for (let x = 0; x < w; x++) { let q = 0; const at = (y) => A[Math.max(0, Math.min(h - 1, y)) * w + x]; for (let y = -r; y <= r; y++) q += at(y); for (let y = 0; y < h; y++) { B[y * w + x] = q / n; q += at(y + r + 1) - at(y - r); } }
+  return B;
+}
+function depth(s) {
+  const { w, h } = s, R = s.ref, { H, w: rw, h: rh } = R, n = w * h, K = new Float32Array(n), A = new Float32Array(n).fill(1), M = new Float32Array(n).fill(1), wide = R.wide ||= blurred(H, rw, rh, 11, 30), q = LOOK;
+  const D = (i) => s.z[i] + s.gy[i];                 // nearness to the eye along its own line of sight
+  for (let i = 0; i < n; i++) {
+    if (!s.a[i]) continue; const x = i % w, y = (i / w) | 0, m = s.n[i], z = s.z[i], gx = x + s.x0 - R.x0, gy = s.gy[i] - R.y0, j = i * 3, V = s.v, inR = gx >= 0 && gy >= 0 && gx < rw && gy < rh, g = gy * rw + gx;
+    // the key, and what stands in its way
+    const nx = m === FREE ? V[j] : NX[m], ny = m === FREE ? V[j + 1] : NY[m], nz = m === FREE ? V[j + 2] : NZ[m], f = Math.max(0, nx * KX + ny * KY + nz * KZ) / KZ; let cast = 0;
+    for (let k = 1; k < 64; k++) { const e = k * 1.05, X = Math.floor(gx + 0.5 + KX * e), Y = Math.floor(gy + 0.5 + KY * e), rise = z + KZ * e; if (rise > 48 || X < 0 || Y < 0 || X >= rw || Y >= rh) break; const o = H[Y * rw + X]; if (o > rise + 0.7 && (k > 1 || o > z + 2)) { cast = 1; break; } }
+    K[i] = cast ? 0 : f; let a = 1 + q.fill * Math.max(0, ny), k = cast && (m === UP || f > 0.2) ? q.cast : 1;
+    if (inR) { const o = Math.max(0, wide[g] - Math.max(z, H[g] < 0 ? H[g] : 0)); a /= 1 + o * q.wide; k /= 1 + o * q.wide * 0.35; }
+    if (z < 0) k *= Math.max(0.35, 1 + z * q.sink);
+    if (m === UP) {
+      k *= z > 8 ? q.raised : z > 0 ? q.floor * 1.1 : z >= -4 ? q.floor : 1; let c = 0;
+      for (const [dx, dy, e] of NEAR) { const X = gx + dx, Y = gy + dy; if (X < 0 || Y < 0 || X >= rw || Y >= rh) continue; const d = H[Y * rw + X] - z; if (d > 0) c += e * Math.min(1, d / 5); }
+      if (c) { c = Math.min(1, c / 3.2); a *= 1 - c * q.tight; k *= 1 - c * q.tight * 0.55; }
+    } else if (m === S || m === SE || m === SW) { const up = Math.min(1, Math.max(0, z) / 11); k *= q.front * (z >= 0 ? q.foot + (1 - q.foot) * up : 1); }
+    // edges. a step of the depth between neighbours that no plane explains is one thing in front of another
+    const d = D(i), nb = (dx, dy) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= w || Y >= h ? -2 : s.a[Y * w + X] ? Y * w + X : -1; }, l = nb(-1, 0), r = nb(1, 0), u = nb(0, -1), v = nb(0, 1); let line = 1, lit = 1;
+    for (const o of [l, r, u, v]) if (o >= 0 && D(o) - d > 3.5) line = q.line;
+    if (line === 1 && z > 0) {
+      const far = (o) => o === -1 || (o >= 0 && d - D(o) > 3.5);
+      if (far(r) && z > 3) a *= q.back;                                                             // light off the deck along its shaded side
+      if (far(u) || (far(l) && m !== S && m !== SE)) lit = q.lit;                                   // its own upper-left edge
+      else if (v >= 0 && m === UP && (s.n[v] === S || s.n[v] === SW || s.n[v] === SE) && s.z[v] >= z - 1) lit = q.corner;   // a top turning into a front
+    }
+    if (line === 1 && z === 0 && m === UP && u >= 0 && s.n[u] !== UP && s.z[u] > 0 && s.z[u] < 3) line = q.crease;           // a front meeting the deck
+    M[i] = Math.max(0.2, k) * line * lit; A[i] = Math.max(0.3, a);
+  }
+  return { K, A, M };
+}
+const NEAR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [2, 0, .8], [-2, 0, .8], [0, 2, .8], [0, -2, .8], [2, 2, .5], [-2, 2, .5], [2, -2, .5], [-2, -2, .5], [3, 0, .5], [-3, 0, .5], [0, 3, .5], [0, -3, .5]];
 
 /**
  * lights: { x, y, z, r, c:[r,g,b], i, x2?, y2? (a strip), aim?, half? (a wedge, radians), mask?(x,y), shadow?=true, spec?=1, on?=3 circuit }
- * opts:   { ambient:[r,g,b], circuit: 1|2, add: true → black where unlit and no ambient or glow (an animated light layer) }
+ * opts:   { ambient:[r,g,b], key:[r,g,b], circuit: 1|2, add: true → black where unlit and no ambient or glow (an animated light
+ *           layer), flat: true → no depth work (a picture that hangs in space), line: true → a dark line round the whole shape }
  */
 export function bake(s, lights, opts = {}) {
-  const { w, h } = s, { H, w: rw, h: rh, x0: rx0, y0: ry0 } = s.ref, n = w * h, L = new Float32Array(n * 3), P = new Float32Array(n * 3), amb = opts.ambient || [0, 0, 0];
-  const ao = s.ao ||= contact(s), out = new Uint8ClampedArray(n * 4);
-  for (let i = 0, j = 0; i < n; i++, j += 3) { if (!s.a[i]) continue; const k = ao[i] * (s.n[i] === S ? 1.12 : 1); L[j] = amb[0] * k; L[j + 1] = amb[1] * k; L[j + 2] = amb[2] * k; }
+  const { w, h } = s, { H, w: rw, h: rh, x0: rx0, y0: ry0 } = s.ref, n = w * h, L = new Float32Array(n * 3), P = new Float32Array(n * 3), amb = opts.ambient || [0, 0, 0], key = opts.key || [0, 0, 0], ONE = LOOK;
+  const deep = opts.flat ? null : (s.deep ||= depth(s)), out = new Uint8ClampedArray(n * 4);
+  for (let i = 0, j = 0; i < n; i++, j += 3) { if (!s.a[i]) continue; const k = deep ? deep.A[i] * ONE.amb : 1, q = deep ? deep.K[i] * ONE.key : 0; for (let e = 0; e < 3; e++) L[j + e] = amb[e] * k + key[e] * q; }
   for (const l of lights) {
     if (l.on && opts.circuit && !(l.on & opts.circuit)) continue;
-    const r = l.r, z = l.z ?? 20, x2 = l.x2 ?? l.x, y2 = l.y2 ?? l.y, sx = x2 - l.x, sy = y2 - l.y, sl = sx * sx + sy * sy, I = l.i ?? 1, c = [l.c[0] / 255 * I, l.c[1] / 255 * I, l.c[2] / 255 * I];
+    const r = l.r, z = l.z ?? 20, x2 = l.x2 ?? l.x, y2 = l.y2 ?? l.y, sx = x2 - l.x, sy = y2 - l.y, sl = sx * sx + sy * sy, I = (l.i ?? 1) * (deep ? ONE.lamp : 1), c = [l.c[0] / 255 * I, l.c[1] / 255 * I, l.c[2] / 255 * I];
     const X0 = Math.max(0, Math.floor(Math.min(l.x, x2) - r - s.x0)), X1 = Math.min(w - 1, Math.ceil(Math.max(l.x, x2) + r - s.x0));
     const Y0 = Math.max(0, Math.floor(Math.min(l.y, y2) - r - 40 - s.y0)), Y1 = Math.min(h - 1, Math.ceil(Math.max(l.y, y2) + r - s.y0));
     const shadow = l.shadow !== false, spec = l.spec ?? 1;
@@ -118,14 +164,16 @@ export function bake(s, lights, opts = {}) {
   const STEPS = opts.steps ?? 22, dith = opts.dither ?? 0.26, circuit = opts.circuit ?? 1;
   for (let i = 0, j = 0, o = 0; i < n; i++, j += 3, o += 4) {
     if (!s.a[i]) continue;
-    let r = s.c[j] * L[j] + P[j] * 90, g = s.c[j + 1] * L[j + 1] + P[j + 1] * 90, b = s.c[j + 2] * L[j + 2] + P[j + 2] * 90;
+    const e = deep ? deep.M[i] : 1; let r = s.c[j] * L[j] * e + P[j] * 90, g = s.c[j + 1] * L[j + 1] * e + P[j + 1] * 90, b = s.c[j + 2] * L[j + 2] * e + P[j + 2] * 90;
     // light, then steps: bright light rolls off instead of clipping
     const m = Math.max(r, g, b, 0.001), lim = m > 150 ? 150 + (m - 150) * 0.45 : m, x = i % w, y = (i / w) | 0;
-    let q = Math.sqrt(lim / 255) * STEPS; q = Math.floor(q + 0.5 + BAYER[(y & 3) * 4 + (x & 3)] * dith); const k = (q / STEPS) * (q / STEPS) * 255 / m;
+    let q = Math.sqrt(lim / 255) * STEPS; q = Math.floor(q + 0.5 + BAYER[(y & 3) * 4 + (x & 3)] * (s.z[i] ? dith : dith * 0.6)); const k = (q / STEPS) * (q / STEPS) * 255 / m;
     r *= k; g *= k; b *= k;
     const eg = s.eg[i];
     if (eg && !opts.add && (eg > 3 ? false : eg & circuit)) { r = Math.max(r, s.e[j]); g = Math.max(g, s.e[j + 1]); b = Math.max(b, s.e[j + 2]); }
     out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255;
   }
+  // the line round a thing that stands on its own: its own colour, nearly black, on the empty texels beside it
+  if (opts.line && !opts.add) for (let i = 0; i < n; i++) { if (s.a[i]) continue; const x = i % w; let r = 0, g = 0, b = 0, c = 0; for (const o of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (o >= 0 && o < n && s.a[o]) { r += s.c[o * 3]; g += s.c[o * 3 + 1]; b += s.c[o * 3 + 2]; c++; } if (!c) continue; const k = LOOK.out / c; out[i * 4] = r * k; out[i * 4 + 1] = g * k; out[i * 4 + 2] = b * k * 1.15; out[i * 4 + 3] = 255; }
   return out;
 }
