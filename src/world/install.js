@@ -18,16 +18,17 @@ const EV = Phaser.Scenes.Events, T = 4;
 // how many numbers the shipped floor painter takes from Math.random, per room: taken here too, so the fight that follows is the same
 const DRAWS = { hangar: 310, corridor: 226, detention: 162, vader: 114 };
 export const worldStats = { baked: {}, sync: 0, errors: [] };
-const built = new Map(); let worker = null, variant = null;
+const built = new Map(); let worker = null, variant = null, arrive = null;
 
 function startWorker() {
   try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch (e) { worldStats.errors.push(String(e)); return; }
-  worker.onmessage = ({ data }) => { if (data.error) { worldStats.errors.push(data.error); return; } built.set(data.id, data.room); worldStats.baked[data.id] = 'worker'; };
-  worker.onerror = (e) => { worldStats.errors.push(e?.message || 'worker'); };
+  worker.onmessage = ({ data }) => { if (data.error) { worldStats.errors.push(data.error); fell(); return; } if (built.has(data.id)) return; built.set(data.id, data.room); worldStats.baked[data.id] = 'worker'; arrive?.(data.id); };
+  worker.onerror = (e) => { worldStats.errors.push(e?.message || 'worker'); fell(); };
+  const fell = () => { worker = null; for (const id of ['hangar', 'corridor', 'detention', 'vader']) arrive?.(id); };   // no painter off the thread: the page paints
   for (const id of ['hangar', 'corridor', 'detention', 'vader']) if (hasRoom(variant, id)) worker.postMessage({ variant, id });
 }
 function roomOf(id) {
-  let r = built.get(id); if (r) return r;
+  let r = built.get(id); if (r || worker) return r;   // still being painted: the room is entered bare and dressed when it arrives (`arrive`)
   r = buildRoom(variant, id); built.set(id, r); worldStats.sync++; worldStats.baked[id] ||= 'page'; return r;
 }
 
@@ -35,38 +36,41 @@ export function armWorld(preload) {
   variant = getWorld(); if (!variant) return;
   const gs = preload.scene.get('Game'); if (!gs || gs.__worldArmed) return; gs.__worldArmed = true;
   startWorker();
-  let view = null; const E = gs.sys.events, wrap = (name, fn) => { const was = gs[name]; gs[name] = function (...a) { return fn.call(this, was, a); }; };
-  E.on(EV.START, () => { view = null; }); E.on(EV.SHUTDOWN, () => { view?.end(); view = null; });
+  let view = null, pits = null, sealed = true; const E = gs.sys.events, wrap = (name, fn) => { const was = gs[name]; gs[name] = function (...a) { return fn.call(this, was, a); }; };
+  const leave = () => { view?.end(); pits?.end(); view = pits = null; sealed = true; };
+  E.on(EV.START, () => { view = pits = null; }); E.on(EV.SHUTDOWN, leave);
   // blasts light the deck: the scene's FX is made anew with each game
   const lit = (fx) => { if (!fx || fx.__lit) return; fx.__lit = true; const was = fx.explosion; fx.explosion = function (x, y, k = 1.5) { view?.flash('blast', x, y + 16, 260, Math.min(1, 0.4 + k * 0.3)); return was.apply(this, arguments); }; };
-  E.on(EV.POST_UPDATE, (t, d) => view?.tick(Math.min(d, 60)));
-  wrap('_clearRoomEntities', function (was, a) { view?.end(); view = null; return was.apply(this, a); });
+  E.on(EV.POST_UPDATE, (t, d) => { d = Math.min(d, 60); pits?.tick(d); view?.tick(d); });
+  wrap('_clearRoomEntities', function (was, a) { leave(); return was.apply(this, a); });
   wrap('loadRoom', function (was, [spec]) {
     if (!hasRoom(variant, spec.id)) return was.call(this, spec);
     if (variant === 'w2') spec = { ...spec, ...LAYOUTS[spec.id] };
-    const data = roomOf(spec.id), key = `backdrop-${spec.id}`;
+    const key = `backdrop-${spec.id}`;
     // the scene clears the last room first; only then may the new floor's key exist
-    const clear = this._clearRoomEntities; this._clearRoomEntities = function (...a) { const r = clear.apply(this, a); if (!this.textures.exists(key)) { this.textures.createCanvas(key, 4, 4); for (let i = 0; i < DRAWS[spec.id]; i++) Math.random(); } return r; };
+    const clear = this._clearRoomEntities; this._clearRoomEntities = function (...a) { const r = clear.apply(this, a); if (!this.textures.exists(key)) { const c = this.textures.createCanvas(key, 4, 4), g = c.getContext(); g.fillStyle = '#23262f'; g.fillRect(0, 0, 4, 4); c.refresh(); for (let i = 0; i < DRAWS[spec.id]; i++) Math.random(); } return r; };
     let r; try { r = was.call(this, spec); } finally { this._clearRoomEntities = clear; }
-    view = new View(this, spec, data); lit(this.fx); if (spec.pits) view.pits = new Pits(this, spec.pits);
+    lit(this.fx); if (spec.pits) pits = new Pits(this, spec.pits); dress(spec);
     return r;
   });
-  if (variant === 'w2') wrap('spawnEnemyAt', function (was, a) { const r = was.apply(this, a); for (const e of this.enemies.getChildren()) guide(e, () => view?.pits); return r; });
+  if (variant === 'w2') wrap('spawnEnemyAt', function (was, a) { const r = was.apply(this, a); for (const e of this.enemies.getChildren()) guide(e, () => pits); return r; });
+  const dress = (spec) => { const data = roomOf(spec.id); if (data && !view) view = new View(gs, spec, data, pits, sealed); };
+  arrive = (id) => { if (gs.sys.isActive() && !view && gs.roomSpec?.id === id) dress(gs.roomSpec); };
   // the coloured film over the whole screen that marks the sector: these rooms carry their own light
   wrap('_applySectorTint', function (was, a) { const r = was.apply(this, a); this._sectorTint?.setVisible?.(false); return r; });
-  wrap('drawDoor', function (was, a) { const r = was.apply(this, a); view?.door(a[1]); return r; });
+  wrap('drawDoor', function (was, a) { const r = was.apply(this, a); sealed = !!a[1]; view?.door(sealed); return r; });
   // a gate opens as its telegraph starts: the first thing `spawnAtGate` animates stands where the enemy will
   wrap('spawnAtGate', function (was, a) {
     const tw = this.tweens, add = tw.add; let at = null;
     tw.add = function (c) { if (!at && Number.isFinite(c?.targets?.x)) at = [c.targets.x, c.targets.y]; return add.apply(this, arguments); };
     try { return was.apply(this, a); } finally { delete tw.add; if (tw.add !== add) tw.add = add; if (at) view?.openGate(at[0], at[1]); }
   });
-  globalThis.__crixWorld = { stats: worldStats, view: () => view, built };
+  globalThis.__crixWorld = { stats: worldStats, view: () => view, pits: () => pits, built, arrive: (id, room) => { built.set(id, room); arrive(id); } };
 }
 
 class View {
-  constructor(scene, spec, data) {
-    this.scene = scene; this.spec = spec; this.data = data; this.objs = []; this.keys = []; this.gates = []; this.dark = []; this.power = 0; this.t = 0; this.ears = [];
+  constructor(scene, spec, data, pits, sealed) {
+    this.scene = scene; this.spec = spec; this.data = data; this.pits = pits; this.objs = []; this.keys = []; this.gates = []; this.dark = []; this.power = 0; this.t = 0; this.ears = [];
     const tx = scene.textures, gl = scene.game.renderer?.type === Phaser.WEBGL;
     const tex = (name, p) => { const key = `world-${data.id}-${name}`; if (tx.exists(key)) tx.remove(key); if (gl) tx.addUint8Array(key, p.px, p.w, p.h); else { const c = tx.createCanvas(key, p.w, p.h); c.getContext().putImageData(new ImageData(new Uint8ClampedArray(p.px), p.w, p.h), 0, 0); c.refresh(); } tx.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); this.keys.push(key); return key; };
     this.sheet = tex('sheet', data.sheet); const sheet = tx.get(this.sheet); this.nf = 0;
@@ -91,7 +95,7 @@ class View {
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this);
     this.hear('player-fire', (a) => { const p = scene.player; this.flash('shot', p.x + Math.cos(a) * 46, p.y + Math.sin(a) * 46 + 22, 90); });
-    this.door(true); this.openGateById('in', 900);
+    this.door(sealed); this.openGateById('in', 900);
   }
   hear(name, fn) { this.scene.events.on(name, fn); this.ears.push([name, fn]); }
   place(key, p, x, y, depth, lo) { const im = this.scene.add.image(x * T, y * T, key, p ? this.frame(p) : undefined).setOrigin(0, 0).setScale(T).setDepth(depth); if (lo) { im._loClass = lo; this.scene.roomLayer.add(im); } this.objs.push(im); return im; }
@@ -101,7 +105,7 @@ class View {
   openGate(x, y) { let best = null, bd = 190; for (const g of this.gates) { if (g.exit || g.id === 'in') continue; const d = Math.hypot(g.x * T - x, g.y * T - y); if (d < bd) { bd = d; best = g; } } if (best) { best.want = 1; best.hold = 1700; } }
   openGateById(id, ms) { const g = this.gates.find((q) => q.id === id); if (g) { g.open = g.want = 1; g.hold = ms; } }
   tick(dt) {
-    this.t += dt; this.pits?.tick(dt);
+    this.t += dt;
     for (const g of this.gates) {
       if (g.want && g.hold < 1e8 && (g.hold -= dt) <= 0) g.want = 0;
       const was = g.open; g.open += Math.max(-dt / 420, Math.min(dt / 190, g.want - g.open));
@@ -127,5 +131,5 @@ class View {
   flash(kind, x, y, ms, k = 1) { let f = this.flashes.find((q) => q.left <= 0 && q.kind === kind); if (!f) { if (this.flashes.length > 11) return; const p = this.data.marks[kind]; f = { kind, im: this.place(this.sheet, p, 0, 0, -7.9).setOrigin(0.5).setBlendMode(Phaser.BlendModes.ADD) }; this.flashes.push(f); } f.left = f.ms = ms; f.k = k; f.im.setPosition(Math.round(x / T) * T, Math.round(y / T) * T).setVisible(true).setAlpha(k); }
   fade(dt) { for (const f of this.flashes) { if (f.left <= 0) continue; f.left -= dt; f.im.setVisible(f.left > 0).setAlpha(Math.ceil(f.left / f.ms * 4) / 4 * f.k); } }
   fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
-  end() { this.live?.end(); this.pits?.end(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
+  end() { this.live?.end(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }
