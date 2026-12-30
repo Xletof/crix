@@ -165,7 +165,7 @@
     },
     "src/world/layouts.js": {
       "new": true,
-      "sha256": "ea798c174cb694e31a6bdb250028a3b5d33fd7df08e8013906e4977610433c18"
+      "sha256": "671c00a3ef2404416a18d28299b1c67c1ad65ab4c34ee2c0b38505023c8dd534"
     },
     "src/world/levels.js": {
       "new": true,
@@ -181,7 +181,7 @@
     },
     "src/world/raster.js": {
       "new": true,
-      "sha256": "f55fe167b743021af906de97564a1cf9910a0b32d6515a5859b2bc78589bd950"
+      "sha256": "e6b24bfe5f284ad209119ce4e5d5e71a3ea5cc83e6778dbef2bd663da1b28dee"
     },
     "src/world/reactor.js": {
       "new": true,

@@ -24,6 +24,7 @@ export const noise = (x, y, s = 0) => { const xi = Math.floor(x), yi = Math.floo
 export class Slab {
   // covers room texels x0..x0+w, y0..y0+h
   constructor(x0, y0, w, h) {
+    if (x0 % 1 || y0 % 1) throw new Error(`Slab at a part texel: ${x0}, ${y0}`);   // its pixels would sit between the room's
     this.x0 = x0; this.y0 = y0; this.w = w; this.h = h;
     const n = w * h;
     this.c = new Uint8ClampedArray(n * 3); this.a = new Uint8Array(n); this.n = new Uint8Array(n); this.v = null;

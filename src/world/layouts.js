@@ -33,4 +33,4 @@ export const LAYOUTS = {
 };
 /** Where a painted object stands, in texels: the middle of its front edge. */
 export const coverAt = (plan, i) => [plan.cover[i].x / 4, plan.cover[i].y / 4 + 10];
-export const propAt = (plan, i) => [plan.props[i].x / 4, plan.props[i].y / 4];
+export const propAt = (plan, i) => [Math.round(plan.props[i].x / 4), Math.round(plan.props[i].y / 4)];
