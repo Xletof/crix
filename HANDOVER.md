@@ -21,6 +21,15 @@ trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
+### CINEMA — A CAPTURE RIG AND A REEL (2026-12-30) — TOOLING ONLY, THE GAME IS UNCHANGED
+
+- **HUMAN request:** beautifully directed, authentic footage for devlogs, trailers, shorts and documentaries, and a rig that can film it again.
+- **`tools/cinema/`** (manual: its `README.md`): a second camera inside the running game, any commit from its own worktree, one simulation tick a frame, sound rendered with the
+  picture. Nothing under `src/` or `tests/` was touched and nothing here is part of a build.
+- **Plan, shot list, manifest, contact sheet, director's note:** `docs/evidence/cinema/`. The footage itself is not in the repository (size): it was handed over as ZIPs and
+  `shoot.mjs` + `export.mjs` make it again from the commits named in the manifest.
+- **What it is not:** offline frames say nothing about performance; directed clips are not playthroughs; filming a candidate approves nothing. Every open verdict below is still open.
+
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 
 - **HUMAN verdict on Z1:** "Rings do help". Not a freeze and not a change of default. Nothing said yet about the warning zones or the Super's new colour.

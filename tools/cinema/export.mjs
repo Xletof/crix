@@ -9,12 +9,12 @@ import { REEL, SLOW } from './reel.mjs';
 import { NOTES, KINDS, STATUS } from './notes.mjs';
 import { git, REPO } from './serve.mjs';
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d, has = (k) => process.argv.includes(`--${k}`);
-const from = opt('from', process.env.CINEMA_OUT || '/tmp/cinema'), to = opt('to', '/tmp/cinema-cut'), jobs = +opt('jobs', 2), only = opt('only', '').split(',').filter(Boolean), CRF = opt('crf', '15');
+const from = opt('from', process.env.CINEMA_OUT || '/tmp/cinema'), to = opt('to', '/tmp/cinema-cut'), jobs = +opt('jobs', 2), only = opt('only', '').split(',').filter(Boolean), CRF = opt('crf', '12');
 const SHAPE = { tall: ['9x16', '9:16'], wide: ['16x9', '16:9'], game: ['9x16_with-interface', '9:16'] };
 const run = (cmd, a) => new Promise((ok, bad) => { const p = spawn(cmd, a); let e = ''; p.stderr.on('data', (d) => { e += d; }); p.on('close', (c) => (c ? bad(new Error(`${cmd} ${a.join(' ')}\n${e.slice(-600)}`)) : ok())); });
 const probe = (f) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,nb_read_packets,pix_fmt', '-show_entries', 'format=duration,size', '-of', 'json', f]));
 // Pixels are never resized here. RGB goes to the standard HD colours by the exact matrix; the file says so, so no player guesses.
-const VIDEO = (vf = '') => ['-vf', `${vf}scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-tune', 'animation', '-g', '60', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', '60', '-movflags', '+faststart'];
+const VIDEO = (vf = '') => ['-vf', `${vf}scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p`, '-c:v', 'libx264', '-preset', 'medium', '-crf', CRF, '-tune', 'animation', '-g', '60', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', '60', '-movflags', '+faststart'];
 
 // The game's mix can go over full scale for an instant. Such a clip is turned down as a whole, and says so.
 const TOP = 0.95, LEVEL = (peak) => (peak > TOP ? ['-af', `volume=${(TOP / peak).toFixed(4)}`] : []);

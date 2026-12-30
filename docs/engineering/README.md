@@ -35,6 +35,7 @@ touches matching code; otherwise open what the task needs.
 - **Measurements, films, candidate notes:** `docs/evidence/<phase>/`.
 - **Cross-session handover snapshots:** `docs/handover/` (dated; newest first).
 - **Harness reference:** `tests/README.md` (per-suite purpose and failure modes).
+- **Filming the game** (any commit, its own camera, repeatable takes): `tools/cinema/README.md`.
 
 ## Notes
 

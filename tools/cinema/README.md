@@ -64,6 +64,7 @@ Three views: `tall` 1080x1920 and `wide` 1920x1080 hide the interface, health ba
 ## Traps
 
 - A room ends: above its walls there is nothing painted. Keep the frame inside or it shows black (portrait at 6 px: centre y of 488 or more).
-- The W1 Hangar's sky picture is 1216 px wide: no landscape version of `W01`.
+- The far pictures are only as big as the phone can ever see. The W1 Hangar's is 1216 px wide: no landscape version of `W01`. Vader's ends at the top, the right and
+  the foot of his windows if the camera goes where the game's cannot: look for hard black edges in the sky.
 - `?nodlg=1` is always on; without it a boss waits for a conversation.
 - Masters are lossless RGB H.264 in Matroska, about 0.1 MB a frame. Some players refuse them; `export.mjs` makes what people open.

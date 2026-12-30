@@ -19,10 +19,10 @@ takes.core = { ticks: 540, pre, set: calm(420, 520, -2), cam: { tall: (c) => c.c
 takes.shaft = { ticks: 600, pre, set: calm(700, 960, 0), beat(c, k) { const tall = c.view.h > c.view.w; c.thumbs.move(k > 90 && k < (tall ? 150 : 200) ? 0 : k >= (tall ? 150 : 200) && k < (tall ? 205 : 330) ? (tall ? -1.1 : -0.8) : null, 0.7); }, cam: { tall: (c) => c.cam.keys([[60, 620, 760, 6], [400, 800, 700, 6]]), wide: (c) => c.cam.keys([[60, 600, 700, 6], [540, 790, 680, 6]]) } };
 takes.heart = { ticks: 600, pre, set: calm(700, 1012, -1.57), cam: { tall: (c) => c.cam.keys([[70, 700, 820, 6], [530, 700, 596, 12]]), wide: (c) => c.cam.keys([[70, 700, 800, 5], [530, 700, 640, 10]]) } };
 // Detention
-takes.block = { ticks: 600, pre, set: calm(700, 700, 0), cam: { tall: (c) => c.cam.keys([[60, 560, 960, 5], [540, 800, 620, 5]]), wide: (c) => c.cam.keys([[60, 700, 900, 5], [540, 820, 380, 5]]) } };
+takes.block = { ticks: 600, pre, set: calm(700, 700, 0), cam: { tall: (c) => c.cam.keys([[60, 560, 800, 6], [540, 820, 496, 6]]), wide: (c) => c.cam.keys([[60, 700, 900, 5], [540, 820, 380, 5]]) } };
 takes.cells = { ticks: 660, pre, set: calm(560, 130, 0), beat(c, k) { c.thumbs.move(k > 60 && k < 560 ? 0 : null, 0.42); }, cam: { tall: (c) => c.cam.follow(c.cam.hero, { px: 10, lag: 0.5, lead: 0.15, box: [0, 236, 1384, 236] }), wide: (c) => c.cam.follow(c.cam.hero, { px: 8, lag: 0.5, lead: 0.15, box: [0, 118, 1120, 118] }) } };
 takes.fans = { ticks: 480, pre, set: calm(1250, 640, -1.2), beat(c, k) { c.thumbs.move(k > 150 && k < 205 ? -0.9 : null, 0.42); }, cam: { tall: (c) => c.cam.still(1290, 560, 9), wide: (c) => c.cam.still(1200, 560, 8) } };
 // Vader's chamber
-takes.mirror = { ticks: 660, pre, set: calm(800, 1160, -1.57), cam: { tall: (c) => c.cam.keys([[80, 470, 214, 8], [570, 800, 1120, 8]]), wide: (c) => c.cam.keys([[80, 660, 60, 6], [570, 800, 1100, 6]]) } };
+takes.mirror = { ticks: 660, pre, set: calm(800, 1160, -1.57), cam: { tall: (c) => c.cam.keys([[80, 470, 214, 9], [570, 800, 1120, 9]]), wide: (c) => c.cam.keys([[80, 660, 142, 7], [570, 800, 1100, 7]]) } };
 takes.sphere = { ticks: 540, pre, set: calm(1000, 900, 3), cam: { tall: (c) => c.cam.keys([[60, 520, 760, 6], [480, 350, 690, 12]]), wide: (c) => c.cam.keys([[60, 640, 700, 6], [480, 430, 660, 9]]) } };
-takes.windows = { ticks: 600, pre, set: calm(560, 260, -1.2), cam: { tall: (c) => c.cam.keys([[30, 330, 214, 8], [560, 1200, 214, 8]]), wide: (c) => c.cam.keys([[30, 500, 0, 8], [560, 980, 0, 8]]) } };
+takes.windows = { ticks: 600, pre, set: calm(560, 260, -1.2), cam: { tall: (c) => c.cam.keys([[30, 330, 214, 9], [560, 1170, 214, 9]]), wide: (c) => c.cam.keys([[30, 520, 138, 8], [560, 960, 138, 8]]) } };

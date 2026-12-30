@@ -19,7 +19,7 @@ export const REEL = [
   c('W16', 'detention-w2-block', 'WORLD', 'Two houses of cells', 'detention', 'block', { look: 'w2', spare: true }),
   c('W12', 'vader-mirror', 'WORLD', 'From the windows to the hero', 'vader', 'mirror', { formats: BOTH }),
   c('W13', 'vader-sphere', 'WORLD', 'The meditation sphere', 'vader', 'sphere', { ss: 2 }),
-  c('W14', 'vader-windows', 'WORLD', 'Along the windows', 'vader', 'windows', { formats: BOTH }),
+  c('W14', 'vader-windows', 'WORLD', 'Along the windows', 'vader', 'windows'),
   c('C01', 'hangar-lane', 'COMBAT', 'The launch lane', 'hangar', 'lane', { formats: BOTH }),
   c('C02', 'reactor-super', 'COMBAT', 'The Super, whole', 'corridor', 'superRing'),
   c('C03', 'mirror-super', 'COMBAT', 'Plasma over the black mirror', 'vader', 'superMirror', { formats: BOTH }),
