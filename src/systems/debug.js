@@ -613,6 +613,7 @@ export function applyVisualFlags(params) {
   setMuzzleAB(params.get('muzzle'));
   setMotion(params.get('motion'));
   setWorld(params.get('world'));
+  setModel(params.get('model'));
   setMotionSound(params.get('m1snd') !== '0');
 }
 
@@ -733,3 +734,15 @@ const WORLDS = ['w1', 'w2'];
 let world = null;
 export function setWorld(v) { world = WORLDS.includes(v) ? v : null; }
 export function getWorld() { return world; }
+
+// ── MODELS — THE FIGHTERS REPAINTED FOR THEIR SIZE (`…&model=s1`) ───────────
+//
+// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2026-12-30: "some models losing their
+// shape because it is small and it is pixel art I want you to audit and find
+// those and fix those best way"), NOT A DEFAULT. New pixels on the same sheets
+// (`src/models/`): every ordinary enemy, the three nemesis bodies and Vader.
+// Frame sizes, animations, bodies, weapons and rules stay as they are. Works
+// with or without the other presentation flags.
+let model = null;
+export function setModel(v) { model = v === 's1' ? 's1' : null; }
+export function isModelS1() { return model === 's1'; }

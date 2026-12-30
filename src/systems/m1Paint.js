@@ -6,9 +6,11 @@
 import { SpriteSheet } from './pixelArt.js';
 import { M1H, M1_HERO_FRAMES, HERO_GROUPS, heroGroup, heroCell } from './m1HeroPaint.js';
 import { RAMP, BLAST, blastFrame, blastSize } from './m1FxPaint.js';
+import { isModelS1 } from './debug.js';
+import { tidy } from '../models/hero.js';
 import { cells, cellAt, place, rot90, scale2x, stripOutline, outline, turn, bounds } from './m1Pixels.js';
 
-const KEYLINE = 0xff0a0706;                          // '#06070a' as 0xAABBGGRR
+export const KEYLINE = 0xff0a0706;                          // '#06070a' as 0xAABBGGRR
 const word = (h) => { const n = parseInt(h.slice(1), 16); return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
 const words = (g) => ({ w: g.w, h: g.h, c: g.c.map((v) => (typeof v === 'string' ? word(v) : v || 0)) });
 const hex = (v) => `#${((v & 255) << 16 | (v & 0xff00) | ((v >> 16) & 255)).toString(16).padStart(6, '0')}`;
@@ -28,7 +30,7 @@ export const FALL_DROP = { down: [3, 9, 15, 15, 15, 15], downF: [3, 9, 15, 15, 1
  * A sheet of cell grids as one texture, frames 0..n-1, `s` texture px per cell. With the engine's `tex` token on, the
  * cells ARE the texture's true resolution, so they are handed over as numbers; otherwise they are painted as runs.
  */
-function sheet(scene, key, frames, s = 4, cols = 12) {
+export function sheet(scene, key, frames, s = 4, cols = 12) {
   const w = frames[0].w, h = frames[0].h, C = Math.min(cols, frames.length), R = Math.ceil(frames.length / C), W = w * C, H = h * R;
   const px = new Uint32Array(W * H);
   frames.forEach((f, i) => { const X = (i % C) * w, Y = Math.floor(i / C) * h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f.c[y * w + x]; if (v) px[(Y + y) * W + X + x] = v; } });
@@ -44,18 +46,19 @@ function sheet(scene, key, frames, s = 4, cols = 12) {
 }
 
 const cellCache = new Map();
-/** One frame of a painted sheet as cells (0xAABBGGRR), read once. `s` = texture px per cell. */
+/** One frame of a painted sheet as cells (0xAABBGGRR), read once. `s` = texture px per cell. `data.cut` is the painted
+ * size; `cutWidth` is the size it is drawn at, which models/install.js sets apart for the swarmling. */
 export function readFrame(scene, key, name, s = 4) {
   const id = `${key}/${name}`;
   if (cellCache.has(id)) return cellCache.get(id);
-  const tex = scene.textures.get(key), fr = tex.get(name), w = Math.round(fr.cutWidth / s), h = Math.round(fr.cutHeight / s), g = cells(w, h), ras = tex._raster;
+  const tex = scene.textures.get(key), fr = tex.get(name), cut = fr.data.cut, w = Math.round(cut.w / s), h = Math.round(cut.h / s), g = cells(w, h), ras = tex._raster;
   if (tex._crixLogical && ras?.px && !ras.n && s % ras.g === 0) {
     const k = s / ras.g, W = tex.width / ras.g, X = fr.cutX / ras.g, Y = fr.cutY / ras.g;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g.c[y * w + x] = ras.px[(Y + y * k) * W + X + x * k];
   } else {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingEnabled = false;
-    c.drawImage(tex.getSourceImage(), fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, w, h);
+    c.drawImage(tex.getSourceImage(), fr.cutX, fr.cutY, cut.w, cut.h, 0, 0, w, h);
     const d = new Uint32Array(c.getImageData(0, 0, w, h).data.buffer);
     for (let i = 0; i < d.length; i++) g.c[i] = d[i] >>> 24 ? d[i] : 0;
   }
@@ -76,6 +79,7 @@ function heroSheet(scene, id, list) {
   const key = `m1-hero-${id}`, ss = new SpriteSheet(scene, key, M1H.w, M1H.h, list.length, 4);
   list.forEach((f, i) => {
     const g = heroCell(f);
+    if (isModelS1()) tidy(g);                                       // `&model=s1`: his small shapes in clean patches
     ss.frame(i); HERO[f.name] = { key, i };
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w;) { const v = g.c[y * g.w + x]; let n = 1; while (x + n < g.w && g.c[y * g.w + x + n] === v) n++; if (v) ss.rect(x, y, n, 1, v); x += n; }
   });

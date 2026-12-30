@@ -88,6 +88,7 @@ import { paintPolishP1 } from '../systems/p1Paint.js';
 import { paintFxP2A } from '../systems/p2aPaint.js';
 import { armMotion } from '../systems/m1Motion.js';
 import { armWorld } from '../world/install.js';
+import { armModels } from '../models/install.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -509,7 +510,10 @@ export class PreloadScene extends Phaser.Scene {
     // pixel effects on NEW `m1-*` keys, and the seam onto the Game scene
     // (systems/m1Motion.js). Last, because its fall frames are read from the
     // sheets painted above.
+    // `model=s1` only: the fighters' new pixels go in first (src/models/).
+    const placeModels = armModels(this);
     armMotion(this);
+    placeModels();
     // `world=…` only: the living arenas (src/world/). A no-op otherwise.
     armWorld(this);
     this.scene.start('Title');

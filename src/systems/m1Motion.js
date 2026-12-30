@@ -66,6 +66,8 @@ const HURT_GUN = { b: [[-2, 1], [-1, 1]], f: [[2, 2], [1, 1]], v: [[2, 2], [1, 1
 // his eight bodies, clockwise from the right: which painted view, and whether it is mirrored
 const BODY = [['side', false], ['down', false], ['front', false], ['down', true], ['side', true], ['up', true], ['back', false], ['up', false]];
 const MELEE_HAND = { down: { low: [8, 20], mid: [17, 18], high: [19, 12] }, up: { low: [20, 18], mid: [20, 9], high: [14, 4] } };      // the painted fists, for the blade's grip
+// one texel of a swarmling in its own units: 6, or what 4 px on screen is when its quad is trimmed (`&model=s1`)
+const grain = (e) => (e.frame.cutWidth === e.frame.data.cut.w ? 6 : 4 / 0.7);
 const turnOf = (a) => Math.round(a / (Math.PI / 4)) & 7;
 /** The eighth `a` falls in, holding on to `was` until it is clearly past the corner: a thumb resting on the line must not flicker. */
 function eighth(a, was) { if (was != null) { const d = Phaser.Math.Angle.Wrap(a - was * (Math.PI / 4)); if (Math.abs(d) < Math.PI / 8 + 0.11) return was; } return turnOf(a); }
@@ -651,7 +653,7 @@ class Motion {
     this.stats.flinch++;
     const bs = e._baseScale || 1;
     e.angle = 0; e.setScale(bs);
-    if (swarm) { const k = snap ? 1 : 0.5; e._displayOriginX -= Math.round(cs * k) * 6; e._displayOriginY += (snap ? 1 : 0) * 6; return used; }
+    if (swarm) { const k = snap ? 1 : 0.5, c = grain(e); e._displayOriginX -= Math.round(cs * k) * c; e._displayOriginY += (snap ? 1 : 0) * c; return used; }
     // the head snaps away from the shot, the shoulders follow, the feet stay where the gait put them
     const heavy = e.enemyType === 'shielded' || e.enemyType === 'bomber', hx = snap ? (heavy ? 1 : 2) : 1, tx = snap ? 1 : 0, hy = sg ? 0 : sn > 0 ? 1 : -1;
     return this._split(e, used, sg * hx, sg * tx, snap ? hy : 0, snap && !sg && sn > 0 ? 1 : 0);
@@ -664,7 +666,7 @@ class Motion {
     const a = e._aim || 0, cs = Math.cos(a), sn = Math.sin(a), S = M1.shot, snap = t < S.snapMs, held = t < S.holdMs, w = e.weaponSprite;
     this.stats.shots = (this.stats.shots || 0) + 1;
     e.angle = 0; e.setScale(e._baseScale || 1);
-    if (swarm) { const k = snap ? 2 : held ? 1 : 0; e._displayOriginX -= Math.round(cs * k) * 6; e._displayOriginY -= Math.round(sn * k) * 6; return used; }
+    if (swarm) { const k = snap ? 2 : held ? 1 : 0, c = grain(e); e._displayOriginX -= Math.round(cs * k) * c; e._displayOriginY -= Math.round(sn * k) * c; return used; }
     const side = Math.abs(cs) < 0.35 ? 0 : cs > 0 ? 1 : -1;
     if (d.bite) return held ? this._split(e, used, side * (snap ? 2 : 1), side, snap && !side ? (sn > 0 ? 1 : -1) : 0, 0) : used;
     if (t >= S.drawnMs && held) used = this._split(e, used, snap ? 0 : -side, -side, !side && !snap ? 1 : 0, side ? 0 : 1);
@@ -700,7 +702,10 @@ class Motion {
     const kind = e.enemyType === 'bomber' && !e._nemesis ? 'gib' : src === 'super' ? 'burn' : this.melee ? 'cut' : src === 'secondary' || src === 'volatile' || blast ? 'gib' : 'shot';
     // the shipped hit handler has already put him in his FRONT hurt frame: he dies as he was last drawn
     const D = this._data(e), L = D.last?.[0] === e.texture ? D.last : [e.texture, e.frame, e.flipX], w = e.weaponSprite, key = D.key || e.anims?.currentAnim?.key || '';
-    return { e, x: e.x, y: e.y, kind, push: this._pushOf(e), tex: e.texture.key, frame: L[1].name, flip: L[2], scale: e._baseScale || 1, dox: e._displayOriginX, doy: e._displayOriginY,
+    // a swarmling of `&model=s1` is drawn on a trimmed quad, 4 px a texel. Its corpse frames are whole: the same size on
+    // screen is their own scale, and the same place their own middle (its feet are 29.4 px under it)
+    const fr = L[1], cut = fr.data.cut, trim = fr.cutWidth !== cut.w, scale = trim ? 4 / 6 : e._baseScale || 1;
+    return { e, x: e.x, y: e.y, kind, push: this._pushOf(e), tex: e.texture.key, skin: trim ? `m1-dead-${e.texture.key}` : e.texture.key, frame: fr.name, flip: L[2], scale, dox: trim ? cut.w / 2 : e._displayOriginX, doy: trim ? cut.h - 29.4 / scale : e._displayOriginY,
       type: e.enemyType, vx: e.body?.velocity.x || 0, vy: e.body?.velocity.y || 0, aim: e._aim ?? 0, view: key.endsWith('back') ? 'back' : key.endsWith('front') ? 'front' : 'side',
       weapon: w?.active && w.visible && w.texture.key !== '__MISSING' ? w : null, seed: this._data(e).seed, fell: false, big: e._elite || e._miniBoss };
   }
@@ -754,7 +759,7 @@ class Motion {
   }
   // GIBS: a blast takes him apart: five pieces of his own body on ballistic arcs
   _gibs(d) {
-    const fr = this.scene.textures.get(d.tex).get(d.frame), W = fr.cutWidth, H = fr.cutHeight, sw = d.type === 'swarmling';
+    const fr = this.scene.textures.get(d.skin).get(d.frame), W = fr.cutWidth, H = fr.cutHeight, sw = d.type === 'swarmling';
     const cuts = sw ? [[0, 0, 0.5, 0.6], [0.5, 0, 0.5, 0.6], [0.2, 0.6, 0.6, 0.4]] : [[0.25, 0, 0.5, 0.42], [0.1, 0.42, 0.4, 0.28], [0.5, 0.42, 0.4, 0.28], [0.2, 0.68, 0.3, 0.32], [0.5, 0.68, 0.3, 0.32]];
     cuts.forEach(([x, y, w, h], i) => {
       const q = (v) => Math.round(v / 4) * 4, cx = q(x * W), cy = q(y * H), cw = q(w * W), ch = q(h * H), im = this._img(this._dark(d), d.frame).setFlipX(d.flip).setScale(d.scale).setTint(0x8c8480);
@@ -766,9 +771,9 @@ class Motion {
   }
   // BURNT: the Super. The body chars where it stands and leaves from the head down, cell by cell, on the wind of it
   _burn(d) {
-    const im = this._img(d.tex, d.frame).setFlipX(d.flip).setScale(d.scale).setPosition(d.x, d.y).setDepth(d.y).setTintFill(0xffffff), cell = d.type === 'swarmling' && FALLS[d.tex] ? FALLS[d.tex].cell : 4;
+    const im = this._img(d.skin, d.frame).setFlipX(d.flip).setScale(d.scale).setPosition(d.x, d.y).setDepth(d.y).setTintFill(0xffffff), cell = d.type === 'swarmling' && FALLS[d.tex] ? FALLS[d.tex].cell : 4;
     im._displayOriginX = d.dox; im._displayOriginY = d.doy;
-    this.bodies.push({ id: this.fallId, img: im, kind: 'burn', d, cell, g: readFrame(this.scene, d.tex, d.frame, cell), row: 0, x: d.x, y: d.y, t: -90, life: 1e9 });
+    this.bodies.push({ id: this.fallId, img: im, kind: 'burn', d, cell, g: readFrame(this.scene, d.skin, d.frame, cell), row: 0, x: d.x, y: d.y, t: -90, life: 1e9 });
     this.px.glow(d.x, d.y + 20, 56, 0xff7a30, 260, 0.16);
     this.px.scorch(d.x, d.y + 32, 26);
   }

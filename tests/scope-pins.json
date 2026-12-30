@@ -8,25 +8,49 @@
       "plus": 7,
       "minus": 3
     },
+    "src/models/arms.js": {
+      "new": true,
+      "sha256": "886da3122435f0c8b2eb38829d5b0fb80e5353290c7a9b2e76df45279e5de76b"
+    },
+    "src/models/guns.js": {
+      "new": true,
+      "sha256": "9a1dd6bdb8e6db53d796ffae3f6be143eab9bf93cfe64bee4051bafac822c99a"
+    },
     "src/models/heavies.js": {
       "new": true,
-      "sha256": "599eb974e601b2cb7a1c11df45b731bd26f570ec2b5cbe3b8b5255c9a84a4962"
+      "sha256": "70f43f5e113a15ac12db0faa981b897d165856d8b7464a07cf3a19297adb8654"
+    },
+    "src/models/hero.js": {
+      "new": true,
+      "sha256": "1a94efe12832a7d87a156d941f10a23736363be572d5ea46b9ec9e04180466b5"
+    },
+    "src/models/install.js": {
+      "new": true,
+      "sha256": "ca9653787b0c3887b3491af5193396983c63502a5947aa19dd3949f238de0393"
     },
     "src/models/kit.js": {
       "new": true,
-      "sha256": "ce0731069b0a2277cce582f910a8d591b7f0926b698b7b2570dc5b9cf3914c9e"
+      "sha256": "5c624bc57465e2d90ec528b7de52653f72391219c3c354568f7ff35acab94c15"
+    },
+    "src/models/marks.js": {
+      "new": true,
+      "sha256": "1e48d4c92c8f5551c8688fd72b67a519bbdd682c42b9e8e8c93078a8cfe6ab57"
     },
     "src/models/nemesis.js": {
       "new": true,
-      "sha256": "d6d70935d9013bb7067b5abed799aa1f02cb1f0c2a8e525218de204af1d4fd42"
+      "sha256": "f5b034e05891fd988310d8edf65e1a744209e84fd0418a3e5afc770411ebc16d"
+    },
+    "src/models/swarm.js": {
+      "new": true,
+      "sha256": "b56005540a5506b2c2f3a0d21d00793783af628dd526774a375fe4184195bd39"
     },
     "src/models/troopers.js": {
       "new": true,
-      "sha256": "9381b18af6622bb482edef11d413bced33ed0fe513d83467587aad412e26e69d"
+      "sha256": "8fbd0d8122d3abf79edcd3dd867504b85c256f8dc23fac4af3e7d52c6bcd8e07"
     },
     "src/models/vader.js": {
       "new": true,
-      "sha256": "63d1968a6841ed93233488467eca22a6f81dc38d125625c8dda71a3d744851a3"
+      "sha256": "297b24a677ff08c02744559c4de3519d56560aa3b2eb994d301bec6057de2981"
     },
     "src/scenes/BootScene.js": {
       "sha256": "4956a3b66a9123d4e2fc203f731829477df4407ea45069e2febc3513f7b366a4",
@@ -39,8 +63,8 @@
       "minus": 0
     },
     "src/scenes/PreloadScene.js": {
-      "sha256": "055fbdd2023a23c0bf7fc4b44bb22510df497b5fbfdd2ac4a748b13b9e84fc4d",
-      "plus": 9,
+      "sha256": "f2a02591fba5b89eabbc29d5af7dff827344ccdc0909c98578a83172e909ebd8",
+      "plus": 13,
       "minus": 0
     },
     "src/systems/HUD.js": {
@@ -54,8 +78,8 @@
       "minus": 0
     },
     "src/systems/debug.js": {
-      "sha256": "c79a09d28682768c475c310bf355b09d3c7897ac4e8044d85dcc06c49aec294a",
-      "plus": 40,
+      "sha256": "31e18826ac701d1060e95917cab4e843f2e7992d065223939eb3cfbf700e247d",
+      "plus": 53,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -109,15 +133,15 @@
     },
     "src/systems/m1HeroParts.js": {
       "new": true,
-      "sha256": "baf9f8ca961273dae83f425c69286afdf10832436a58dfb1a79f61afcca7c700"
+      "sha256": "4e842bb1aefb846dd233174e059b8b1f69afff3d76fbd7f25bd42d3803792c94"
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "b2a3a33574010143493933d206cafc2b5e3cf40059e09a9273361995ef7416f3"
+      "sha256": "bc6562ce6f42462c87c0269e15ac686f9fba28accbef366dc95cc318b050e82b"
     },
     "src/systems/m1Paint.js": {
       "new": true,
-      "sha256": "bac69e89a9fc699498c4f0d09dcc249421e1783697d8efebe3f5f01b5fbf52be"
+      "sha256": "59e3e56cf2dd1850a27d5b20a79f0dd57172bf740c5d239c9da0592d35b19ada"
     },
     "src/systems/m1Pixels.js": {
       "new": true,

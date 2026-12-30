@@ -82,6 +82,7 @@ const BOOTS = {
   kick: [-2, 0, ['BBB', 'BB.', 'uB.']],      // swung up behind him, sole to the rear
   air: [0, 0, ['BBB.', '.BBu']],             // reaching, toe a little down
 };
+const BOOTMAP = { near: { B: '#1d1b20', u: '#6a5a46', v: '#2c282a' }, far: { B: '#141317', u: HU.lit, v: '#1f1c1e' } };
 const LIMB = { near: ['#453b30', '#5f523f', HU.dk], far: ['#2f2923', '#3d352c', '#1c1916'] };
 export function legP(g, [hip, knee, foot, boot = 'flat'], near = true) {
   const [c, lit, dk] = near ? LIMB.near : LIMB.far, steep = (a, b) => Math.abs(b[1] - a[1]) >= Math.abs(b[0] - a[0]);
@@ -98,7 +99,7 @@ export function legP(g, [hip, knee, foot, boot = 'flat'], near = true) {
   seg(hip, knee, steep(hip, knee) ? 3 : 2, near ? HS.dk : HS.sh);                  // the thigh plate
   g.hl(knee[1], knee[0] + 1, knee[0] + 2, near ? HS.mid : HS.dk); if (near) g.px(knee[0] + 2, knee[1], HS.lit);
   const [bx, by, rows] = BOOTS[boot];
-  g.art(foot[0] + bx, foot[1] + by, rows, near ? { B: '#1d1b20', u: '#6a5a46', v: '#2c282a' } : { B: '#141317', u: HU.lit, v: '#1f1c1e' });
+  g.art(foot[0] + bx, foot[1] + by, rows, near ? BOOTMAP.near : BOOTMAP.far);
 }
 // The eight positions of a running leg in profile, drawn by hand (hip at column 5, row 0 under the belt). t/T/d thigh cloth,
 // k/K knee plate, g/G/s greave, B boot, u its lit toe cap, v the sole.
@@ -140,6 +141,17 @@ Object.assign(RUNLEG, {
 // the same poses seen end on: [cells ahead of the hip, rows off the deck]
 const AHEAD = { 0: [6, 0], 1: [3, 0], 2: [0, 0], 3: [-4, 0], 4: [-5, 1], 5: [-4, 2], 6: [0, 1], 7: [5, 1], goN: [3, 0], goF: [-2, 0], under: [0, 0], tuck: [1, 1], lead: [3, 0], trail: [-3, 0], digN: [5, 0], digF: [2, 0], sitN: [3, 0], sitF: [-2, 0], st: [0, 0] };
 
+/**
+ * `&model=s1` (models/hero.js): the same legs in fewer, larger patches. A greave is one plate with a shaded back edge, a knee
+ * is one lit block, and the boots are lighter than their own outline, with the whole toe lit instead of one texel of it.
+ */
+export function clearLegs() {
+  Object.assign(LEGMAP.near, { t: '#5b4e3d', T: '#77664a', d: '#3a3228', k: HS.lit, K: HS.lit, g: HS.mid, G: HS.mid, s: HS.dk, B: '#484954', u: '#90929f', v: '#2b2b35', cap: 1 });
+  Object.assign(LEGMAP.far, { t: '#342d25', T: '#3f372d', d: '#2a241e', k: HS.dk, K: HS.dk, g: '#414a57', G: '#414a57', s: HS.sh, B: '#2f2f39', u: '#484954', v: '#1e1e26', cap: 1 });
+  Object.assign(BOOTMAP.near, { B: '#484954', u: '#90929f', v: '#2b2b35' }); Object.assign(BOOTMAP.far, { B: '#2f2f39', u: '#484954', v: '#1e1e26' });
+  LIMB.near.splice(0, 3, '#5b4e3d', '#77664a', '#3a3228'); LIMB.far.splice(0, 3, '#342d25', '#3f372d', '#2a241e');
+}
+
 /** One leg in profile, its hip's left cell at (x, y). `tilt`: rows down per cell ahead, for a stride seen from three quarters. */
 export function runLeg(g, x, y, k, near = true, tilt = 0, flip = false) {
   const map = near ? LEGMAP.near : LEGMAP.far;
@@ -156,7 +168,7 @@ function legF(g, x, hip, ahead, lift, outer) {
   g.rect(x, hip, 3, foot - hip, c[0]); g.vl(outer, hip, foot - 1, c[1]);
   g.hl(knee, x, x + 2, back ? HS.dk : HS.mid); if (!back) g.px(x, knee, HS.lit);
   if (foot - knee > 1) { g.rect(x, knee + 1, 3, foot - knee - 1, back ? HS.sh : HS.dk); if (!back) g.px(x + 1, knee + 1, HS.mid); }
-  g.rect(x, foot, 3, 2, back ? '#141317' : '#1f1d22'); g.px(x + 1, foot, back ? '#3f372d' : '#77654d'); if (ahead > 2) g.hl(foot, x, x + 2, '#77654d');
+  const F = back ? LEGMAP.far : LEGMAP.near; g.rect(x, foot, 3, 2, F.B); g.px(x + 1, foot, F.u); if (ahead > 2 || F.cap) g.hl(foot, x, x + 2, F.u);
 }
 /**
  * Both legs, pointing one of eight ways (`d`: 0 right, 1 down-right, 2 toward the camera ... 7 up-right) whatever the body
