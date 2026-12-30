@@ -20,4 +20,4 @@ takes.hurt = { ticks: 330, pre: 60, set: stage(700, 700, 0), beat(c, k) { const 
 // One after another they go down under the rifle, each in their own way.
 takes.falls = { ticks: 600, pre: 10, set(c) { stage(520, 700, 0)(c); c.mem.q = ['grunt', 'shooter', 'swarmling', 'sniper', 'shielded', 'grunt']; },
   beat(c, k) { if (k % 88 === 4 && c.mem.q.length) c.mem.e = c.spawn(c.mem.q.shift(), 900, 700 + (k % 176 === 4 ? -30 : 40)); const e = c.near(); c.thumbs.aim(e && Math.hypot(e.x - c.P.x, e.y - c.P.y) < 420 && k > 30 ? c.to(e) : null); },
-  cam: { tall: (c) => c.cam.still(740, 690, 11), wide: (c) => c.cam.still(700, 690, 10) } };
+  cam: { tall: (c) => c.cam.still(700, 690, 10), wide: (c) => c.cam.still(700, 690, 10) } };
