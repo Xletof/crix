@@ -518,7 +518,7 @@ class Motion {
     for (const o of this._held()) {
       const dx = o.x - x0, dy = o.y - y0;
       if (dx || dy) { o.x = x0 + c * dx - s * dy; o.y = y0 + s * dx + c * dy; }
-      o.rotation = o.rotation === r0 && o !== w ? r0 + da : o === w ? o.rotation : o.rotation + da;
+      if (o !== w) o.rotation += da;
       if (flip !== null) o.flipY = flip;
     }
     w.rotation = r0 + da;

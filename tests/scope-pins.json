@@ -189,7 +189,7 @@
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "cac2bb43d0637be3dcf48e683d32ad7dccacdec488d4e19817d6641c2a8328ae"
+      "sha256": "fdd7067d987a2419d88560e1bb9e2e83594afa324ab8eeaef766ec173c2feb8a"
     },
     "src/systems/m1Paint.js": {
       "new": true,
