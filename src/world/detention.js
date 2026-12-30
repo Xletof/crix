@@ -2,7 +2,7 @@
 import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
 import { deck, paint, hazard, text, sc, mx, pit } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateS, gateSide, WALL } from './arch.js';
-import { locker, bunk, guardPost, console_, rack } from './props.js';
+import { locker, bunk, guardPost, console_, rack, cellHouse } from './props.js';
 import { surface } from './far.js';
 import { droid, steam, blob, art } from './bits.js';
 
@@ -20,7 +20,7 @@ function cell(room, x, o = {}) {
 }
 const FIG1 = ['..oo...', '..oo...', '.ooooo.', 'ooooooo', 'o.ooo.o', 'o.ooo.o', '..ooo..', '..o.o..'], FIG2 = ['.......', '..oo...', '..oo...', '.ooooo.', 'oooooo.', 'o.oooo.', '..oooo.', '..o.o..'], DK = { o: [22, 26, 36, 235] };
 
-export function detention() {
+export function detention(plan) {
   const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'detention', w, h, s, L, T: theme, ambient: [0.33, 0.32, 0.4], darkAmbient: [0.06, 0.058, 0.085], cells: [] };
   // ── DECK: a long polished walk between two banks of rougher floor
   deck(s, 0, 0, w, h, { base: [88, 84, 98], pw: 24, ph: 18, g: 70, seed: 81 });
@@ -45,9 +45,11 @@ export function detention() {
   L.push({ x: 125, y: 100, z: 44, r: 62, c: [255, 244, 220], i: 1.9, on: 3 }, { x: 275, y: 226, z: 44, r: 62, c: [255, 244, 220], i: 1.9, on: 3 }, { x: 66, y: 300, z: 42, r: 88, c: SODIUM, i: 1.0, on: 1 }, { x: 330, y: 320, z: 40, r: 70, c: theme.lamp, i: 0.75, on: 1 }, { x: 330, y: 80, z: 40, r: 76, c: theme.lamp, i: 0.8, on: 1 }, { x: 170, y: 300, z: 40, r: 80, c: theme.lamp, i: 0.7, on: 1 });
   // ── OBJECTS
   room.props = []; const prop = (key, x, y, wd, up, fn, o) => { const p = new Slab(x - (wd >> 1), y - up, wd, up + 3); p.ref = s; fn(p, x, y, o); room.props.push({ key, s: p, y }); };
+  if (plan) planned(prop, L, room); else {
   prop('post', 65, 307, 62, 64, guardPost); prop('bunk0', 175, 120, 40, 32, bunk); prop('bunk1', 195, 136, 40, 32, bunk, { m: [112, 92, 80], seed: 7 }); prop('bunk2', 322, 220, 40, 32, bunk, { m: [112, 92, 80], seed: 9 }); prop('bunk3', 105, 240, 40, 32, bunk, { seed: 12 });
   for (const [i, [x, y, fn, o]] of [[110, 80, locker, { open: 1 }], [210, 80, locker, { seed: 3 }], [310, 80, console_, { c: [84, 80, 96] }], [110, 280, locker, { seed: 5 }], [210, 280, locker, { open: 2, seed: 6 }], [310, 280, locker, { seed: 8 }], [150, 180, console_, { c: [84, 80, 96], seed: 6 }], [250, 180, rack, { c: [84, 80, 96] }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
   for (const [x, y] of [[310, 84], [150, 184]]) L.push({ x, y, z: 9, r: 30, c: [110, 200, 255], i: 0.7, on: 3, shadow: false }); L.push({ x: 46, y: 309, x2: 84, y2: 309, z: 14, r: 40, c: [255, 214, 150], i: 1.0, on: 3, shadow: false });
+  }
   room.far = () => [{ key: 'below', w: 320, h: 170, sf: 0.55, mx: 8, my: 26, px: surface(320, 170, { base: [50, 46, 60], win: [255, 196, 120], seed: 9 }) }];
   // ── LIFE: a fan turning in the ceiling, prisoners at the slots, a failing lamp, steam off the drains
   const D = droid(), fan = (x, y, r, c, i, n = 5) => ({ t: 'gobo', ms: 90, house: 1, sets: Array.from({ length: n }, (_, f) => [{ x, y, z: 60, r, c, i, spec: 0, mask: (px, py) => { const a = Math.atan2(py - y, px - x) + f / n * Math.PI / 2, d = Math.hypot(px - x, py - y), m = r * 0.7; if (d > m) return 0; if (d < 6 || d > m - 3) return 0.25; const q = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); return q < 0.62 ? 0.12 : 1; } }]) });
@@ -60,5 +62,13 @@ export function detention() {
     { t: 'steam', x: 47, y: 70, every: 5200, frames: steam() }, { t: 'steam', x: 350, y: 336, every: 6200, ph: 0.4, frames: steam() }, { t: 'steam', x: 361, y: 72, every: 7100, ph: 0.8, frames: steam() },
     { t: 'droid', path: [[14, 104], [90, 104], [90, 24], [170, 24], [170, 52], [230, 52], [230, 24], [380, 24], [380, 46], [14, 46]], frames: [...D.R, ...D.L, ...D.D, ...D.U] }, { t: 'droid', path: [[386, 330], [240, 330], [240, 306], [130, 306], [130, 334], [20, 334], [20, 250], [90, 250], [90, 306]], frames: [...D.R, ...D.L, ...D.D, ...D.U] },
   ];
+  if (plan) for (const [x, y] of room.streets) room.live.push({ t: 'walker', x, w: 6, y, v: 0.0026, depth: 475 + (y > 200 ? 630 : 0), frames: fig });
   return room;
+}
+// the blocks plan (layouts.js): two houses of cells, streets between them
+function planned(prop, L, room) {
+  room.streets = []; for (const [y, dark] of [[117, [1]], [275, [3]]]) { prop('house' + y, 200, y, 108, 66, cellHouse, { dark }); for (let k = 0; k < 5; k++) if (!dark.includes(k)) { const x = 150 + k * 20; L.push({ x: x + 5, y: y + 2, x2: x + 14, y2: y + 2, z: 12, r: 46, c: CELL, i: 0.8, on: 3, shadow: false }); if (k % 2 === 0) room.streets.push([x + 5, y - 15]); } }
+  prop('post', 65, 310, 62, 64, guardPost); prop('bunk0', 310, 136, 40, 32, bunk, { m: [112, 92, 80], seed: 7 }); prop('bunk1', 90, 235, 40, 32, bunk, { seed: 12 }); L.push({ x: 46, y: 312, x2: 84, y2: 312, z: 14, r: 40, c: [255, 214, 150], i: 1.0, on: 3, shadow: false });
+  for (const [i, [x, y, fn, o]] of [[90, 80, locker, { open: 1 }], [310, 80, console_, { c: [84, 80, 96] }], [90, 280, locker, { seed: 5 }], [310, 280, locker, { seed: 8 }], [140, 185, console_, { c: [84, 80, 96], seed: 6 }], [290, 185, rack, { c: [84, 80, 96] }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
+  for (const [x, y] of [[310, 84], [140, 189]]) L.push({ x, y, z: 9, r: 30, c: [110, 200, 255], i: 0.7, on: 3, shadow: false });
 }

@@ -52,6 +52,13 @@ export function pit(s, x, y, w, h, depth, o) {
   for (let u = -1; u <= w; u++) { s.put(x + u, y - 1, sc(lip, 1), { n: N, g: 40 }); s.put(x + u, y + h, sc(lip, 0.95), { n: S, g: 30 }); }
   for (let v = 0; v < h; v++) { s.put(x - 1, y + v, lip, { n: W }); s.put(x + w, y + v, lip, { n: E }); }
 }
+/** A hole right through the deck, any shape: `has(x, y)`. Its far wall is seen going down; below that, whatever is under the room. */
+export function well(s, x0, y0, w, h, has, o = {}) {
+  const D = o.depth || 15, c = o.wall || [70, 76, 88], lip = o.lip || [128, 136, 152], line = o.line;
+  for (let x = x0; x < x0 + w; x++) { let run = 0; for (let y = y0 - 1; y < y0 + h; y++) { const i = s.i(x, y); if (i < 0) continue; if (!has(x, y)) { run = 0; continue; } const v = run++;
+    if (v < D) { const rib = (x - x0) % 12 < 2; s.put(x, y, sc(c, (v === 0 ? 1.5 : v === 3 ? 0.4 : v > 3 && v < 7 ? 0.62 : 0.85) * (rib && v ? 1.3 : 1) * (1 - v / D * 0.6)), { n: v ? S : N, z: -v, gy: y - v }); if (line && v === 1) s.glow(x, y, line, (x - x0) % 12 < 2 ? 0.4 : 1, 3); } else { s.a[i] = 0; s.eg[i] = 0; } s.H[i] = -24; } }
+  for (let y = y0 - 2; y < y0 + h + 2; y++) for (let x = x0 - 2; x < x0 + w + 2; x++) { if (has(x, y)) continue; const n = has(x, y + 1) || has(x, y + 2), u = has(x, y - 1) || has(x, y - 2), e = has(x - 1, y) || has(x - 2, y), q = has(x + 1, y) || has(x + 2, y); if (!(n || u || e || q)) continue; const near = has(x, y + 1) || has(x, y - 1) || has(x - 1, y) || has(x + 1, y); s.put(x, y, sc(lip, near ? 1.3 : 0.62), { n: u ? N : UP, g: 60 }); if (line && !n && near) s.glow(x, y, line, 0.75, 3); }
+}
 /** A walkable grate over a pit: bars that light from below passes. */
 export function grate(s, x, y, w, h, o = {}) {
   const c = o.c || [78, 84, 96], p = o.p || 4, bar = o.bar || 10;

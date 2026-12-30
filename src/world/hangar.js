@@ -1,15 +1,15 @@
 // HANGAR BAY — a working flight deck, open to space along its whole south side. Steel blue, amber work lamps.
 import { Slab, UP, S, N, hash } from './raster.js';
-import { deck, pit, grate, pipe, paint, hazard, text, pill, sc } from './kit.js';
+import { deck, well, pit, grate, pipe, paint, hazard, text, pill, sc } from './kit.js';
 import { wallN, wallSide, gateN, gateSide, flanks } from './arch.js';
-import { crate, crateStack, console_, rack, drum, gantry, shuttle } from './props.js';
+import { crate, crateStack, console_, rack, drum, gantry, shuttle, container, fighter } from './props.js';
 import { space, destroyer } from './far.js';
 import { droid, officer, tie, tieShadow, steam, blob } from './bits.js';
 
 const PALE = [196, 204, 214], AMBER = [226, 150, 44], ICE = [150, 214, 255], WARM = [255, 200, 132], COOL = [226, 238, 255];
 export const theme = { steel: [98, 106, 122], dark: [58, 64, 77], trim: [130, 138, 154], pipe: [112, 104, 96], paint: [206, 142, 44], lamp: [228, 240, 255], warn: [255, 168, 60], door: [255, 226, 178], exit: [255, 92, 60], exitOpen: [150, 255, 190] };
 
-export function hangar() {
+export function hangar(plan) {
   const w = 400, h = 350, s = new Slab(-34, -38, 468, 498), L = [], room = { id: 'hangar', w, h, s, L, T: theme, ambient: [0.30, 0.33, 0.41], darkAmbient: [0.055, 0.065, 0.1] };
   // ── DECK: three trades of floor, so the room has a plan you can read without arrows
   deck(s, 0, 0, w, h, { base: [86, 92, 106], pw: 24, ph: 20, g: 60, seed: 4 });
@@ -43,18 +43,22 @@ export function hangar() {
     if (v === 2 && x % 24) s.glow(x, y, [214, 240, 255], 1, 3); else if ((v === 1 || v === 3) && x % 24 > 1 && x % 24 < 23) s.glow(x, y, [66, 140, 214], 1, 3);
   }
   L.push({ x: 0, y: h + 2, x2: w, y2: h + 2, z: 9, r: 98, c: [84, 164, 255], i: 1.25, on: 3 });
+  const slots = (plan?.pits || []).map(([x, y, a, b]) => [x / 4, y / 4, a / 4, y / 4 + b / 4 >= h ? h + 24 - y / 4 : b / 4]);
+  for (const [x, y, a, b] of slots) { const has = (X, Y) => X >= x && X < x + a && Y >= y && (Y < y + b || y + b > h); hazard(s, x - 6, y - 6, 4, Math.min(b, h - 11 - y) + 12, AMBER, { k: 0.8, step: 12 }); hazard(s, x + a + 2, y - 6, 4, Math.min(b, h - 11 - y) + 12, AMBER, { k: 0.8, step: 12, flip: true }); hazard(s, x - 2, y - 6, a + 4, 4, AMBER, { k: 0.8, step: 12 }); if (y + b < h) hazard(s, x - 2, y + b + 2, a + 4, 4, AMBER, { k: 0.8, step: 12 }); well(s, x, y, a, b, has, { wall: [92, 98, 114], line: [255, 206, 140] }); L.push({ x: x + a / 2, y: y + 6, x2: x + a / 2, y2: Math.min(h, y + b) - 6, z: 3, r: 46, c: [150, 190, 255], i: 0.8, on: 3, shadow: false }); }
   // ── LAMPS. White over the lane, amber where people work.
   for (const x of [28, 114, 200, 286, 372]) L.push({ x, y: 170, z: 44, r: 82, c: COOL, i: 1.25, on: 1 });
   L.push({ x: 108, y: 66, z: 58, r: 104, c: COOL, i: 1.4, on: 1 }, { x: 330, y: 58, z: 32, r: 86, c: WARM, i: 1.35, on: 1 }, { x: 84, y: 262, z: 38, r: 100, c: WARM, i: 1.5, on: 1 }, { x: 258, y: 262, z: 40, r: 96, c: WARM, i: 1.15, on: 1 });
   // ── OBJECTS: each on its own slab, lit by this room's lamps, sorted by where it stands
   room.props = [];
   const prop = (key, x, y, wd, up, fn, o) => { const p = new Slab(x - (wd >> 1), y - up, wd, up + 3); p.ref = s; fn(p, x, y, o); room.props.push({ key, s: p, y }); };
+  if (plan) planned(prop, L); else {
   prop('shuttle', 105, 117, 112, 118, shuttle); prop('gantry', 105, 285, 90, 50, gantry);
   for (const [i, [x, y, fn, o]] of [[130, 100, crateStack, { c: [112, 118, 104] }], [210, 100, console_, {}], [270, 100, crate, { c: [100, 110, 130], lamp: AMBER, seed: 5 }], [130, 280, rack, {}], [210, 280, crate, { c: [112, 118, 104], lamp: AMBER }], [270, 280, crateStack, { c: [100, 110, 130], c2: [150, 112, 70] }], [170, 140, console_, { seed: 4 }], [230, 240, crate, { c: [140, 106, 68], seed: 9 }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
   for (const [i, [x, y, o]] of [[327, 62, { label: 1 }], [345, 75, { c: [104, 112, 130] }], [312, 282, { c: [104, 112, 130] }]].entries()) prop('drum' + i, x, y, 22, 26, drum, o);
   for (const [x, y] of [[210, 104], [170, 144]]) L.push({ x, y, z: 9, r: 32, c: [110, 200, 255], i: 0.8, on: 3, shadow: false });
   L.push({ x: 136, y: 284, z: 9, r: 26, c: [110, 200, 255], i: 0.5, on: 3, shadow: false });
-  room.far = () => [{ key: 'space', w: 304, h: 150, sf: 0.35, mx: 8, my: 22, px: space(304, 150, { px: 210, py: 226, pr: 150 }) }];
+  }
+  room.far = () => plan ? [{ key: 'space', w: 338, h: 416, sf: 0.5, full: 1, px: space(338, 416, { px: 262, py: 372, pr: 196 }) }] : [{ key: 'space', w: 304, h: 150, sf: 0.35, mx: 8, my: 22, px: space(304, 150, { px: 210, py: 226, pr: 150 }) }];
   // ── LIFE
   const D = droid(), g = room.galleries[0];
   room.terminals = [[200, 175]];
@@ -71,5 +75,12 @@ export function hangar() {
     { t: 'light', wave: 'arc', ms: 4300, ph: 0.3, lights: [{ x: 92, y: 246, z: 7, r: 74, c: [170, 214, 255], i: 2.2 }], x: 88, y: 238, frames: [blob(5, [230, 244, 255], 4)] },
     { t: 'light', wave: 'fault', ms: 6100, house: 1, lights: [{ x: 356, y: 268, z: 40, r: 80, c: COOL, i: 0.9 }] },
   ];
+  if (plan) { room.live = room.live.filter((a) => a.t !== 'overfly'); const rack1 = (y) => { const f = new Slab(250, y - 14, 30, 29); f.ref = s; fighter(f, 265, y); return f; }; room.live.push({ t: 'launch', x: 250, y: 76, every: 9000, first: 3500, end: 520, frames: [rack1(90), blob(8, [120, 190, 255], 5)] }, { t: 'launch', x: 250, y: 236, every: 15000, first: 9000, end: 520, frames: [rack1(250), blob(8, [120, 190, 255], 5)] }); }
   return room;
+}
+// the launch-trench plan's freight (layouts.js)
+function planned(prop, L) {
+  prop('shuttle', 105, 117, 112, 118, shuttle); prop('gantry', 105, 285, 90, 50, gantry); prop('long0', 332, 110, 44, 36, container); prop('long1', 332, 260, 44, 36, container, { c: [140, 106, 68], band: [90, 104, 130], seed: 5 }); prop('drum0', 312, 60, 22, 26, drum, { label: 1 });
+  for (const [i, [x, y, fn, o]] of [[190, 85, crateStack, { c: [112, 118, 104] }], [180, 140, console_, {}], [220, 240, crate, { c: [100, 110, 130], lamp: AMBER, seed: 5 }], [170, 280, rack, {}], [220, 310, crateStack, { c: [112, 118, 104], lamp: AMBER }], [310, 160, crate, { c: [100, 110, 130], lamp: AMBER }], [310, 225, crateStack, { c: [100, 110, 130], c2: [150, 112, 70] }], [150, 170, crate, { c: [140, 106, 68], seed: 9 }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
+  L.push({ x: 180, y: 144, z: 9, r: 32, c: [110, 200, 255], i: 0.8, on: 3, shadow: false }, { x: 176, y: 284, z: 9, r: 26, c: [110, 200, 255], i: 0.5, on: 3, shadow: false });
 }

@@ -5,9 +5,11 @@ import { hangar } from './hangar.js';
 import { reactor } from './reactor.js';
 import { detention } from './detention.js';
 import { chamber } from './chamber.js';
+import { LAYOUTS } from './layouts.js';
 
 const W1 = { hangar, corridor: reactor, detention, vader: chamber };
-export const PAINTERS = { w1: W1, w2: { ...W1 } };
+// w1: the shipped floor plans. w2: the plans in layouts.js, handed to the same painters
+export const PAINTERS = { w1: W1, w2: Object.fromEntries(Object.entries(W1).map(([id, f]) => [id, () => f(LAYOUTS[id])])) };
 export const hasRoom = (variant, id) => !!PAINTERS[variant]?.[id];
 
 // only the part of a picture that has something in it

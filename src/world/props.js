@@ -120,3 +120,29 @@ export function sphere(s, x, y, o = {}) {
     if (south && z > jaw && z < top) { const k = 1 - Math.abs(a) * 0.55; if (Math.abs(a) < 0.3 && z < 29) return Math.abs(a) < 0.2 ? { c: [20, 22, 28] } : { c: [40, 44, 54], e: sc(inner, 0.35) }; return { c: [60, 64, 76], e: sc(inner, k * (z > top - 3 ? 0.7 : 1)), on: 3 }; }
     if (south && (Math.abs(z - jaw) < 1.2 || Math.abs(z - top) < 1.2)) return { c: sc(c, 1.7), g: 120 }; const lat = Math.round(z) === 38 || (!south && v === 9); return { c: sc(c, lat ? 0.55 : z > 41 ? 1.2 : z < jaw ? 0.8 : 1), g: 150 }; }, { floor: 5, soft: 0.9 });
 }
+
+/** A long freight container on its skids. */
+export function container(s, x, y, o = {}) {
+  const w = o.w || 40, d = o.d || 15, h = 16, c = o.c || [92, 104, 124], b = o.band || [196, 134, 52], X = x - (w >> 1), Y = y - d, seed = o.seed || 1;
+  box(s, X, Y, w, d, h, { top: (u, v) => { const rim = u < 2 || v < 2 || u > w - 3 || v > d - 3; if (rim) return sc(c, u === 0 || v === 0 ? 1.4 : 1.02); const q = u % 4; return { c: sc(u > w - 12 && u < w - 7 ? b : c, (q === 0 ? 0.62 : q === 1 ? 1.2 : 0.96) * (0.9 + 0.2 * noise((u + X) * 0.3, v * 0.5, seed))), n: q === 1 ? W : UP }; },
+    front: (u, v) => { if (v > h - 3) return u % 10 < 3 ? sc(c, 0.6) : [16, 18, 22]; if (u < 2 || u > w - 3 || v === 0 || v === h - 3) return sc(c, v === 0 || u === 0 ? 1.35 : 0.62); if (u > w - 12 && u < w - 7) return sc(b, 0.85 - 0.3 * hash(u, v, seed)); if (u > 4 && u < 13 && v > 3 && v < 9) return sc(PALE, (u + v * 2) % 5 < 2 ? 0.8 : 0.5); if (u === w - 5 && v === 4) return { c, e: AMB }; const q = u % 4; return sc(c, (q === 0 ? 0.55 : q === 1 ? 1.12 : 0.88) * (0.9 + 0.16 * noise((u + X) * 0.4, v * 0.4, seed + 3))); } });
+}
+/** A black monolith with one seam of light. */
+export function monolith(s, x, y, o = {}) {
+  const w = 18, d = 16, h = 27, c = [62, 68, 84], ice = [196, 224, 255], X = x - 9, Y = y - d;
+  relief(s, X - 3, Y - 2, w + 6, d + 4, () => 3, (u, v, z, front) => (front ? sc(c, z === 2 ? 1.5 : 0.6) : { c: sc(c, 0.9), g: 160 }), { soft: 0.3 });
+  box(s, X, Y, w, d, h, { z: 3, g: 210, top: (u, v) => ({ c: sc(c, u < 1 || v < 1 ? 1.7 : u > 4 && u < w - 5 && v > 4 && v < d - 5 ? 0.6 : 1.05), g: 220 }), front: (u, v) => { if (v === 0) return sc(c, 1.7); if (v === h - 1) return sc(c, 0.4); if (Math.abs(u - 8.5) < 1 && v > 3 && v < h - 4) return { c, e: sc(ice, v < 6 || v > h - 7 ? 0.6 : 1), on: 3 }; return { c: sc(c, (u < 2 ? 1.2 : u > w - 3 ? 0.55 : Math.abs(u - 8.5) < 3 ? 0.55 : 0.9)), g: 0 }; } });
+}
+/** A cell house: a street of doors on its south side, plant on its roof. */
+export function cellHouse(s, x, y, o = {}) {
+  const w = o.w || 100, d = o.d || 42, h = 20, c = o.c || [98, 93, 112], cold = [176, 222, 255], X = x - (w >> 1), Y = y - d, dark = o.dark || [];
+  box(s, X, Y, w, d, h, { top: (u, v) => { const rim = u < 3 || v < 3 || u > w - 4 || v > d - 4; if (rim) return sc(c, u === 0 || v === 0 ? 1.45 : u === 2 || v === 2 || v === d - 1 ? 0.6 : 1.1); const q = Math.hypot(u - 24, v - (d >> 1)); if (q < 11) return q > 9 ? sc(c, 1.25) : { c: sc(c, Math.round(Math.atan2(v - (d >> 1), u - 24) * 3) % 3 === 0 ? 0.28 : 0.5), n: UP }; if (u > 44 && u < 78 && v > 9 && v < d - 10) { const a = (v - 9) % 7; return { c: sc(a < 5 ? [104, 92, 90] : c, a === 0 ? 1.35 : a === 4 ? 0.5 : a > 4 ? 0.6 : 1), n: a === 0 ? N : UP }; } if (u > 82 && v > 8 && v < 24) return v % 3 === 0 ? sc(c, 0.4) : sc(c, 0.95); if (u % 20 === 0) return sc(c, 0.6); return sc(c, 0.86 + 0.1 * noise(u * 0.2, v * 0.2, 4)); },
+    front: (u, v) => { if (v < 2) return sc(c, v ? 0.6 : 1.45); if (v > h - 3) return sc(c, 0.4); const q = u % 20, k = Math.floor(u / 20); if (q < 2 || q > 17) return sc(c, q === 0 || q === 18 ? 1.2 : 0.6); if (v === 2) return sc(c, 0.45); if (q > 4 && q < 15 && v > 4 && v < 11) { if ((q - 4) % 4 === 0) return sc(c, 0.7); return dark.includes(k) ? sc([30, 34, 42], 0.8) : { c: [30, 34, 42], e: sc(cold, v < 7 ? 0.95 : 0.62), on: 3 }; } if (q === 16 && v === 13) return { c, e: dark.includes(k) ? [120, 90, 50] : AMB, on: 3 }; return sc(c, v === 12 ? 0.5 : v === 13 ? 1.2 : 0.8); } });
+}
+/** A fighter in its launch rack, seen from above. */
+export function fighter(s, x, y) {
+  const c = [112, 120, 138], q = (n, z = -14) => ({ n, z, gy: y });
+  for (const sd of [-1, 1]) for (let v = -12; v <= 12; v++) for (let u = 0; u < 3; u++) { const X = x + sd * (10 + u); if (Math.abs(v) > 12 - u) continue; s.put(X, y + v, u === 1 ? sc([40, 44, 58], v % 4 === 0 ? 1.6 : 1) : sc(c, Math.abs(v) > 10 ? 1.25 : 0.9), q(sd < 0 ? W : E)); }
+  for (let u = -9; u <= 9; u++) for (let v = -1; v <= 1; v++) s.put(x + u, y + v, sc(c, v < 0 ? 1.2 : v ? 0.5 : 0.85), q(v < 0 ? N : UP));
+  for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) { const r = Math.hypot(u, v); if (r > 5.4) continue; const z = Math.sqrt(Math.max(0, 30 - r * r)) / 5.5; s.put(x + u, y + v, r < 2.4 ? sc([50, 56, 74], (u + v) % 2 ? 1 : 1.4) : sc(c, 1.05), { v: [u / 5.5, v / 5.5, z], z: -10, gy: y }); }
+}

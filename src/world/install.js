@@ -11,6 +11,8 @@ import Phaser from 'phaser';
 import { getWorld } from '../systems/debug.js';
 import { buildRoom, hasRoom } from './build.js';
 import { Live } from './live.js';
+import { LAYOUTS } from './layouts.js';
+import { Pits, guide } from './levels.js';
 
 const EV = Phaser.Scenes.Events, T = 4;
 // how many numbers the shipped floor painter takes from Math.random, per room: taken here too, so the fight that follows is the same
@@ -39,13 +41,15 @@ export function armWorld(preload) {
   wrap('_clearRoomEntities', function (was, a) { view?.end(); view = null; return was.apply(this, a); });
   wrap('loadRoom', function (was, [spec]) {
     if (!hasRoom(variant, spec.id)) return was.call(this, spec);
+    if (variant === 'w2') spec = { ...spec, ...LAYOUTS[spec.id] };
     const data = roomOf(spec.id), key = `backdrop-${spec.id}`;
     // the scene clears the last room first; only then may the new floor's key exist
     const clear = this._clearRoomEntities; this._clearRoomEntities = function (...a) { const r = clear.apply(this, a); if (!this.textures.exists(key)) { this.textures.createCanvas(key, 4, 4); for (let i = 0; i < DRAWS[spec.id]; i++) Math.random(); } return r; };
     let r; try { r = was.call(this, spec); } finally { this._clearRoomEntities = clear; }
-    view = new View(this, spec, data);
+    view = new View(this, spec, data); if (spec.pits) view.pits = new Pits(this, spec.pits);
     return r;
   });
+  if (variant === 'w2') wrap('spawnEnemyAt', function (was, a) { const r = was.apply(this, a); for (const e of this.enemies.getChildren()) guide(e, () => view?.pits); return r; });
   // the coloured film over the whole screen that marks the sector: these rooms carry their own light
   wrap('_applySectorTint', function (was, a) { const r = was.apply(this, a); this._sectorTint?.setVisible?.(false); return r; });
   wrap('drawDoor', function (was, a) { const r = was.apply(this, a); view?.door(a[1]); return r; });
@@ -92,7 +96,7 @@ class View {
   openGate(x, y) { let best = null, bd = 190; for (const g of this.gates) { if (g.exit || g.id === 'in') continue; const d = Math.hypot(g.x * T - x, g.y * T - y); if (d < bd) { bd = d; best = g; } } if (best) { best.want = 1; best.hold = 1700; } }
   openGateById(id, ms) { const g = this.gates.find((q) => q.id === id); if (g) { g.open = g.want = 1; g.hold = ms; } }
   tick(dt) {
-    this.t += dt;
+    this.t += dt; this.pits?.tick(dt);
     for (const g of this.gates) {
       if (g.want && g.hold < 1e8 && (g.hold -= dt) <= 0) g.want = 0;
       const was = g.open; g.open += Math.max(-dt / 420, Math.min(dt / 190, g.want - g.open));
@@ -103,9 +107,9 @@ class View {
   }
   reflect() {
     const s = this.scene, who = [s.player, ...s.enemies.getChildren(), s.boss].filter((a) => a?.active && a.visible && a.frame); let i = 0;
-    for (const a of who) { const g = this.ghosts[i] ||= this.fresh(); i++; if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name); const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84); g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(this.data.mirror * a.alpha).setVisible(true); }
+    for (const a of who) { const g = this.ghosts[i] ||= this.fresh(); i++; if (g.texture.key !== a.texture.key || g.frame.name !== a.frame.name) g.setTexture(a.texture.key, a.frame.name); const feet = a.y + Math.min(60, a.displayHeight * (1 - a.originY)) * (a === s.boss ? 0.92 : 0.84); if (this.pits?.inside(a.x, feet + 12, 0)) { g.setVisible(false); continue; } g.setOrigin(a.originX, 1 - a.originY).setPosition(a.x, 2 * feet - a.y).setScale(a.scaleX, a.scaleY).setRotation(-a.rotation).setFlip(a.flipX, !a.flipY).setAlpha(this.data.mirror * a.alpha).setVisible(true); }
     for (; i < this.ghosts.length; i++) this.ghosts[i].setVisible(false);
   }
   fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
-  end() { this.live?.end(); if (this._scare) this.scene.events.off('player-fire', this._scare); for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
+  end() { this.live?.end(); this.pits?.end(); if (this._scare) this.scene.events.off('player-fire', this._scare); for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }
