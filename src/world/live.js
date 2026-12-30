@@ -44,7 +44,7 @@ const KIND = {
   /** the errand droid: runs its rounds along `path`, stops, looks about, and bolts from a blast */
   droid(L, a) {
     const sets = { R: [0, 1], L: [2, 3], D: [4], U: [5] }, fr = a.frames.map((p) => L.v.frame(p)), m = L.im(a, 0, 0, 0, 10), P = a.path; let i = 0, x = P[0][0], y = P[0][1], wait = 0, hurry = 0;
-    L.v.scene.events.on('player-fire', L.v._scare = () => { const p = L.v.scene.player; if (p && Math.hypot(p.x / T - x, p.y / T - y) < 60) hurry = 900; });
+    L.v.hear('player-fire', () => { const p = L.v.scene.player; if (p && Math.hypot(p.x / T - x, p.y / T - y) < 60) hurry = 900; });
     return (t, dt) => { hurry -= dt; const [tx, ty] = P[(i + 1) % P.length], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy); if (wait > 0 && hurry <= 0) { wait -= dt; } else { const v = dt * (hurry > 0 ? 0.085 : 0.034); if (d <= v) { x = tx; y = ty; i = (i + 1) % P.length; wait = L.rnd() < 0.5 ? 0 : 500 + L.rnd() * 1700; } else { x += dx / d * v; y += dy / d * v; } }
       const s = sets[Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : dy < 0 ? 'U' : 'D'], f = s[wait > 0 ? 0 : Math.floor(t / 90) % s.length]; m._k !== f && show(m, f, fr[f]); m.setPosition(Math.round(x) * T, Math.round(y - a.frames[f].h) * T).setDepth(y * T); };
   },

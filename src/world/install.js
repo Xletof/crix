@@ -64,7 +64,7 @@ export function armWorld(preload) {
 
 class View {
   constructor(scene, spec, data) {
-    this.scene = scene; this.spec = spec; this.data = data; this.objs = []; this.keys = []; this.gates = []; this.dark = []; this.power = 0; this.t = 0;
+    this.scene = scene; this.spec = spec; this.data = data; this.objs = []; this.keys = []; this.gates = []; this.dark = []; this.power = 0; this.t = 0; this.ears = [];
     const tx = scene.textures, gl = scene.game.renderer?.type === Phaser.WEBGL;
     const tex = (name, p) => { const key = `world-${data.id}-${name}`; if (tx.exists(key)) tx.remove(key); if (gl) tx.addUint8Array(key, p.px, p.w, p.h); else { const c = tx.createCanvas(key, p.w, p.h); c.getContext().putImageData(new ImageData(new Uint8ClampedArray(p.px), p.w, p.h), 0, 0); c.refresh(); } tx.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); this.keys.push(key); return key; };
     this.sheet = tex('sheet', data.sheet); const sheet = tx.get(this.sheet); this.nf = 0;
@@ -89,6 +89,7 @@ class View {
     scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
     this.live = new Live(this); this.door(true); this.openGateById('in', 900);
   }
+  hear(name, fn) { this.scene.events.on(name, fn); this.ears.push([name, fn]); }
   place(key, p, x, y, depth, lo) { const im = this.scene.add.image(x * T, y * T, key, p ? this.frame(p) : undefined).setOrigin(0, 0).setScale(T).setDepth(depth); if (lo) { im._loClass = lo; this.scene.roomLayer.add(im); } this.objs.push(im); return im; }
   lights(parts) { return (parts || []).map((p) => this.place(this.sheet, p, p.x, p.y, p.depth).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)); }
   setPower(v) { this.power = v; for (const d of this.dark) d.setAlpha(v).setVisible(v > 0.004); }
@@ -111,5 +112,5 @@ class View {
     for (; i < this.ghosts.length; i++) this.ghosts[i].setVisible(false);
   }
   fresh() { const g = this.scene.add.image(0, 0, '__WHITE').setDepth(-8.55); this.objs.push(g); return g; }
-  end() { this.live?.end(); this.pits?.end(); if (this._scare) this.scene.events.off('player-fire', this._scare); for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
+  end() { this.live?.end(); this.pits?.end(); for (const [n, f] of this.ears) this.scene.events.off(n, f); this.ears = []; for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
 }
