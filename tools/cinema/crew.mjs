@@ -38,7 +38,7 @@ export async function film(page, { shot, take, view, out, stills = null, sound =
   const done = new Promise((r) => ff.on('close', r));
   sinks.set(id, {
     async frame(p, body) { q.set(+p.get('n'), await inflate(body)); if (writing) return; writing = true; while (q.has(next)) { const b = q.get(next); q.delete(next++); if (!ff.stdin.write(b)) await new Promise((r) => ff.stdin.once('drain', r)); } writing = false; },
-    async pcm(p, body) { wav = body; const f = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'f32le', '-ar', p.get('rate'), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', `${out}.wav`]); f.stdin.end(body); await new Promise((r) => f.on('close', r)); },
+    async pcm(p, body) { wav = body; const f = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'f32le', '-ar', p.get('rate'), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', `${out}.wav`]); f.stdin.end(body); await new Promise((r) => f.on('close', r)); },
   });
   let res; try { res = await page.evaluate((o) => window.__rig.roll(o), { shot, take, view, id, stills, sound }); } finally { ff.stdin.end(); await done; sinks.delete(id); }
   if (err) throw new Error(`ffmpeg: ${err}`); if (!stills) renameSync(`${out}.part.mkv`, `${out}.mkv`);

@@ -2,7 +2,7 @@
 // manifest and a contact sheet. Reads what shoot.mjs wrote; films nothing.
 // usage: CINEMA_OUT=masters node tools/cinema/export.mjs --to=DIR [--only=W01,C*] [--jobs=2] [--list]     (--list: manifest and sheet only)
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, statSync, readdirSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { REEL, SLOW } from './reel.mjs';
@@ -16,6 +16,9 @@ const probe = (f) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_
 // Pixels are never resized here. RGB goes to the standard HD colours by the exact matrix; the file says so, so no player guesses.
 const VIDEO = (vf = '') => ['-vf', `${vf}scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-tune', 'animation', '-g', '60', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', '60', '-movflags', '+faststart'];
 
+// The game's mix can go over full scale for an instant. Such a clip is turned down as a whole, and says so.
+const TOP = 0.95, LEVEL = (peak) => (peak > TOP ? ['-af', `volume=${(TOP / peak).toFixed(4)}`] : []);
+
 const cuts = []; for (const c of REEL) { if (c.spare || (only.length && !only.some((o) => c.id === o || (o.endsWith('*') && c.id.startsWith(o.slice(0, -1)))))) continue; for (const f of c.formats) { const src = join(from, `${c.id}-${f}`); if (!existsSync(`${src}.mkv`)) { console.error(`not filmed: ${c.id}-${f}`); continue; } cuts.push({ c, f, src, name: `${c.id}_${c.slug}_${SHAPE[f][0]}` }); } }
 const slows = SLOW.map((s) => ({ ...s, c: REEL.find((c) => c.id === s.id), src: join(from, `${s.id}-${s.format}`) })).filter((s) => cuts.some((q) => q.c === s.c) && existsSync(`${s.src}.mkv`)).map((s) => ({ ...s, name: `${s.id}_${s.c.slug}_${SHAPE[s.format][0]}_SLOW-HALF-SPEED` }));
 
@@ -24,8 +27,8 @@ if (!has('list')) {
     const mp4 = join(to, q.c.section, `${q.name}.mp4`), mute = join(to, 'SILENT', q.c.section, `${q.name}_silent.mp4`), wav = join(to, 'SFX', q.c.section, `${q.name}_sfx.wav`); for (const f of [mp4, mute, wav]) mkdirSync(dirname(f), { recursive: true });
     if (existsSync(mp4) && statSync(mp4).mtimeMs > statSync(`${q.src}.mkv`).mtimeMs) return;
     const { frames, peak } = JSON.parse(readFileSync(`${q.src}.json`));
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${q.src}.mkv`, ...(peak > 0 ? ['-i', `${q.src}.wav`, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] : []), ...VIDEO(), '-t', String(frames / 60), mp4]);
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-map', '0:v', '-c', 'copy', '-movflags', '+faststart', mute]); if (peak > 0) copyFileSync(`${q.src}.wav`, wav);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${q.src}.mkv`, ...(peak > 0 ? ['-i', `${q.src}.wav`, '-map', '0:v', '-map', '1:a', ...LEVEL(peak), '-c:a', 'aac', '-b:a', '256k'] : []), ...VIDEO(), '-t', String(frames / 60), mp4]);
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-map', '0:v', '-c', 'copy', '-movflags', '+faststart', mute]); if (peak > 0) await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${q.src}.wav`, ...LEVEL(peak), '-c:a', 'pcm_s24le', wav]);
     const p = probe(mp4), v = p.streams.find((s) => s.codec_type === 'video'); if (+v.nb_read_packets !== frames || v.r_frame_rate !== '60/1') throw new Error(`${q.name}: ${v.nb_read_packets} of ${frames} frames at ${v.r_frame_rate}`);
     console.log(`${q.name} ${frames} frames ${(p.format.size / 1e6).toFixed(1)} MB`);
   }), ...slows.map((s) => async () => {
@@ -41,7 +44,7 @@ const game = git('log', '-1', '--format=%H', '37b0273', '--', 'src', 'public', '
 const same = !git('diff', '--name-only', newest, 'HEAD', '--', 'src', 'public', 'index.html', 'package.json'); if (!same) throw new Error('the game has changed since the newest build named here');
 const rows = cuts.map(({ c, f, src, name }) => {
   const m = JSON.parse(readFileSync(`${src}.json`)), n = NOTES[c.id] || {}, old = c.ref !== 'HEAD', p = join(to, c.section, `${name}.mp4`);
-  return { id: c.id, title: c.title, file: `${c.section}/${name}.mp4`, seconds: +(m.frames / 60).toFixed(2), frames: m.frames, fps: 60, aspect: SHAPE[f][1], size: m.size.join('x'), section: c.section, commit: old ? m.commit : newest, commitDate: git('log', '-1', '--format=%cs', old ? m.commit : newest), version: old ? 'earlier build' : c.look === 'default' ? 'newest code, shipped default' : 'newest code, opt-in looks', flags: m.flags || '(none)', room: c.room || 'as the build starts', interface: f === 'game', sceneType: KINDS[c.kind], status: STATUS[c.status] || STATUS[c.look] || STATUS.candidate, group: c.group || '', framing: n.framing || '', about: n.about || '', sound: m.peak > 0, caveats: [n.caveat, m.peak > 0 ? '' : 'The game makes no sound here, so the clip has no sound track.', KINDS[`${c.kind}_note`], f === 'game' ? KINDS.game_note : ''].filter(Boolean).join(' '), still: Math.min(n.still ?? Math.round(m.frames / 2), m.frames - 1), seed: c.seed ?? 4242, take: `${c.shot}/${c.take}`, errors: m.errors, bytes: existsSync(p) ? statSync(p).size : null };
+  return { id: c.id, title: c.title, file: `${c.section}/${name}.mp4`, seconds: +(m.frames / 60).toFixed(2), frames: m.frames, fps: 60, aspect: SHAPE[f][1], size: m.size.join('x'), section: c.section, commit: old ? m.commit : newest, commitDate: git('log', '-1', '--format=%cs', old ? m.commit : newest), version: old ? 'earlier build' : c.look === 'default' ? 'newest code, shipped default' : 'newest code, opt-in looks', flags: m.flags || '(none)', room: c.room || 'as the build starts', interface: f === 'game', sceneType: KINDS[c.kind], status: STATUS[c.status] || STATUS[c.look] || STATUS.candidate, group: c.group || '', framing: n.framing || '', about: n.about || '', sound: m.peak > 0, caveats: [n.caveat, m.peak > 0 ? '' : 'The game makes no sound here, so the clip has no sound track.', m.peak > TOP ? `The sound is turned down by ${(20 * Math.log10(m.peak / TOP)).toFixed(1)} dB so that its loudest instant fits.` : '', KINDS[`${c.kind}_note`], f === 'game' ? KINDS.game_note : ''].filter(Boolean).join(' '), still: Math.min(n.still ?? Math.round(m.frames / 2), m.frames - 1), seed: c.seed ?? 4242, take: `${c.shot}/${c.take}`, errors: m.errors, bytes: existsSync(p) ? statSync(p).size : null };
 });
 for (const s of slows) { const b = rows.find((r) => r.id === s.id && r.file.includes(SHAPE[s.format][0])); rows.push({ ...b, title: `${b.title}: half speed`, file: `VARIANTS/${s.name}.mp4`, seconds: +((s.to - s.from) / 30).toFixed(2), frames: (s.to - s.from) * 2, section: 'VARIANTS', caveats: `Editorial variant, not real speed: frames ${s.from} to ${s.to} of ${b.file}, each true frame shown twice, nothing drawn in between, no sound. ${b.caveats}`, still: null, sound: false, group: '', bytes: null }); }
 mkdirSync(to, { recursive: true });

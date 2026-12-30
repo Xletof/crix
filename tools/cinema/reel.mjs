@@ -7,7 +7,7 @@ export const REEL = [
   c('W01', 'hangar-orbit-to-deck', 'WORLD', 'Up from orbit to the deck', 'hangar', 'orbit'),
   c('W02', 'hangar-loader-droid', 'WORLD', 'A loader droid on the launch lane', 'hangar', 'droid'),
   c('W03', 'hangar-gallery', 'WORLD', 'Officers in the gallery', 'hangar', 'gallery', { spare: true }),
-  c('W04', 'hangar-w2-trench', 'WORLD', 'The launch trench', 'hangar', 'trench', { look: 'w2' }),
+  c('W04', 'hangar-w2-trench', 'WORLD', 'The launch trench', 'hangar', 'trench', { look: 'w2', spare: true }),
   c('W05', 'hangar-w2-launch', 'WORLD', 'Launch, close', 'hangar', 'trenchClose', { look: 'w2' }),
   c('W06', 'reactor-ring', 'WORLD', 'The ring', 'corridor', 'ring', { spare: true }),
   c('W07', 'reactor-core', 'WORLD', 'Into the core', 'corridor', 'core', { ss: 2 }),

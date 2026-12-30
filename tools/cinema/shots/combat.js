@@ -25,20 +25,20 @@ takes.superRing = { ticks: 330, pre: 20, set: stage(700, 1000, -PI / 2, [['shoot
 // 3. The same weapon over Vader's black mirror, close to the deck.
 takes.superMirror = { ticks: 320, pre: 20, set: stage(690, 1240, -1.1, [['shooter', 880, 860], ['shooter', 760, 830]], { super: 4 }),
   beat(c, k) { const T = c.thumbs, a = Math.atan2(900 - 1240, 830 - 690); if (k === 6) { c.spawn('grunt', 900, 780); c.spawn('shielded', 830, 860); } if (k >= 45 && k < 118) T.super(a); if (k === 118) T.fire(); if (k > 185 && k < 330) { const e = c.near(); T.aim(e && Math.hypot(e.x - c.P.x, e.y - c.P.y) < 460 ? c.to(e) : null); } },
-  cam: { tall: (c) => c.cam.keys([[110, 790, 1080, 9], [165, 800, 1010, 9]]), wide: (c) => c.cam.still(800, 1050, 8) } };
+  cam: { tall: (c) => c.cam.keys([[110, 790, 1080, 9], [165, 800, 1010, 9]]), wide: (c) => c.cam.still(800, 960, 6) } };
 
 // 4. Detention: the whole block, then in close where he works, then out again. The fight never stops for the camera.
 const blockIn = waves([[100, 'grunt', 300, 700], [150, 'shooter', 330, 560], [210, 'grunt', 1150, 700], [260, 'swarmling', 420, 900], [270, 'swarmling', 460, 920], [300, 'grunt', 350, 700], [380, 'shooter', 1120, 640], [430, 'shielded', 330, 720], [480, 'grunt', 1160, 760], [540, 'shooter', 360, 560]]);
 takes.block = { ticks: 780, pre: 40, set: both(stage(780, 720, PI, [['shielded', 420, 760], ['sniper', 330, 560], ['grunt', 420, 900], ['shooter', 480, 640]], { super: 3 }), bot({ seed: 23, stay: [720, 700, 170], range: 260 })),
   beat(c, k) { blockIn(c, k); c.mem.bot.tick(k); },
-  cam: (c) => { const w = c.cam.follow(pair(c, 1.6, 1), { px: 6, lag: 0.7 }), t = c.cam.follow(c.cam.hero, { px: 11, lag: 0.35 }); return c.cam.blend(c.cam.blend(w, t, 170, 300), w, 500, 640); } };
+  cam: (c) => { const w = c.cam.follow(pair(c, 1.6, 1), { px: 6, lag: 0.7, box: [360, 490, 1240, 860] }), t = c.cam.follow(c.cam.hero, { px: 10, lag: 0.16 }); return c.cam.blend(c.cam.blend(w, t, 170, 300), w, 500, 640); } };
 
 // 5. Vader: the shove he telegraphs, the dash out of it, the combo after.
 const duel = (x, y, mech, n = 1) => (c) => { stage(x, y + 330, -PI / 2)(c); const v = c.mem.v = c.vader(x, y, { encounter: n }); v._mechanics = mech; v._moveCd = 1e9; c.steps(70); c.put(x, y + 330, -PI / 2); };
 takes.vader = { ticks: 560, set: duel(800, 620, ['reflect']),
   beat(c, k) { const T = c.thumbs, v = c.mem.v, a = c.to(v); v._moveCd = 1e9; if (k === 50) c.gs._castBossMove(v, 'forcepush'); if (k === 290) c.gs._castBossMove(v, 'sabercombo');
-    T.aim((k > 8 && k < 56) || (k > 170 && k < 275) || k > 440 ? a : null); T.move(k > 60 && k < 130 ? 0.9 : k > 180 && k < 270 ? 3.0 : k > 300 && k < 400 ? 2.2 : null); if (k === 84 || k === 326) T.dash(); },
-  cam: { tall: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1.1]), { px: 8, lag: 0.45, box: [300, 480, 1300, 1160] }), wide: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1]), { px: 8, lag: 0.45, box: [480, 300, 1120, 1320] }) } };
+    T.aim((k > 8 && k < 56) || (k > 170 && k < 275) || k > 440 ? a : null); T.move(k > 60 && k < 130 ? 0.9 : k > 180 && k < 270 ? 3.0 : k > 304 && k < 352 ? 3.0 : k > 420 && k < 470 ? -0.5 : null); if (k === 84) T.dash(); },
+  cam: { tall: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1.1]), { px: 7, lag: 0.35, box: [320, 500, 1280, 1060] }), wide: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1]), { px: 8, lag: 0.45, box: [480, 300, 1120, 1320] }) } };
 // The lights go out: only the blade, the bolts and what they touch.
 takes.dark = { ticks: 570, set: (c) => { duel(800, 700, ['blackout', 'afterimages', 'reflect'], 3)(c); c.gs._blackoutT = 0; c.spawn('grunt', 560, 860); c.spawn('shooter', 1040, 760); },
   beat(c, k) { const T = c.thumbs, v = c.mem.v, a = c.to(v); v._moveCd = 1e9; if (k === 100 || k === 330) c.gs.requestLightsOut('blackout'); if (k === 170) c.gs._castBossMove(v, 'saberthrow'); if (k === 400) c.gs._castBossMove(v, 'sabercombo'); if (k === 250) { c.spawn('grunt', 1080, 900); c.spawn('grunt', 540, 780); }

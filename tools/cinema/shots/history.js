@@ -18,7 +18,7 @@ takes.horde = age({ px: 8, pre: 1260 });                                       /
 takes.bay = age({ px: 8, pre: 2310 });
 
 // ARENAS: he comes in, crosses the floor and stops.
-takes.hangar = { ticks: 480, pre: 30, set: stage(240, 690, 0), beat(c, k) { c.thumbs.move(k > 40 && k < 190 ? 0 : k > 300 && k < 330 ? -PI / 2 : null, 0.85); }, cam: { tall: (c) => c.cam.keys([[40, 480, 700, 6], [330, 760, 640, 6]]), wide: (c) => c.cam.keys([[40, 680, 640, 6], [330, 860, 600, 6]]) } };
+takes.hangar = { ticks: 480, pre: 30, set: stage(240, 690, 0), beat(c, k) { c.thumbs.move(k > 40 && k < 140 ? 0 : k > 300 && k < 330 ? -PI / 2 : null, 0.85); }, cam: { tall: (c) => c.cam.keys([[40, 480, 700, 6], [330, 760, 640, 6]]), wide: (c) => c.cam.keys([[40, 680, 640, 6], [330, 860, 600, 6]]) } };
 takes.reactor = { ticks: 420, pre: 30, set: stage(700, 1300, -PI / 2), beat(c, k) { c.thumbs.move(k > 40 && k < 105 ? -PI / 2 : null, 0.85); }, cam: { tall: (c) => c.cam.keys([[40, 700, 820, 6], [360, 700, 640, 6]]), wide: (c) => c.cam.keys([[40, 700, 1000, 6], [360, 700, 700, 6]]) } };
 takes.vader = { ticks: 420, pre: 30, set: stage(800, 1380, -PI / 2), beat(c, k) { c.thumbs.move(k > 40 && k < 130 ? -PI / 2 : null, 0.85); }, cam: { tall: (c) => c.cam.keys([[40, 760, 1000, 6], [360, 700, 700, 6]]), wide: (c) => c.cam.keys([[40, 760, 1100, 6], [360, 760, 700, 6]]) } };
 

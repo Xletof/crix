@@ -16,7 +16,7 @@ takes.trenchClose = { ticks: 480, set: calm(1000, 720, -1.57, 10900), cam: (c) =
 // Reactor
 takes.ring = { ticks: 540, pre, set: calm(700, 1040, -1.57), cam: { tall: (c) => c.cam.keys([[60, 700, 960, 5], [500, 640, 640, 5]]), wide: (c) => c.cam.keys([[60, 700, 860, 5], [500, 640, 420, 5]]) } };
 takes.core = { ticks: 540, pre, set: calm(420, 520, -2), cam: { tall: (c) => c.cam.keys([[60, 420, 520, 6], [480, 290, 300, 12]]), wide: (c) => c.cam.keys([[60, 640, 480, 6], [480, 400, 280, 9]]) } };
-takes.shaft = { ticks: 600, pre, set: calm(700, 960, 0), beat(c, k) { c.thumbs.move(k > 90 && k < 200 ? 0 : k >= 200 && k < 330 ? -0.8 : null, 0.7); }, cam: { tall: (c) => c.cam.keys([[60, 560, 760, 6], [540, 880, 700, 6]]), wide: (c) => c.cam.keys([[60, 600, 700, 6], [540, 790, 680, 6]]) } };
+takes.shaft = { ticks: 600, pre, set: calm(700, 960, 0), beat(c, k) { const tall = c.view.h > c.view.w; c.thumbs.move(k > 90 && k < (tall ? 150 : 200) ? 0 : k >= (tall ? 150 : 200) && k < (tall ? 205 : 330) ? (tall ? -1.1 : -0.8) : null, 0.7); }, cam: { tall: (c) => c.cam.keys([[60, 620, 760, 6], [400, 800, 700, 6]]), wide: (c) => c.cam.keys([[60, 600, 700, 6], [540, 790, 680, 6]]) } };
 takes.heart = { ticks: 600, pre, set: calm(700, 1012, -1.57), cam: { tall: (c) => c.cam.keys([[70, 700, 820, 6], [530, 700, 596, 12]]), wide: (c) => c.cam.keys([[70, 700, 800, 5], [530, 700, 640, 10]]) } };
 // Detention
 takes.block = { ticks: 600, pre, set: calm(700, 700, 0), cam: { tall: (c) => c.cam.keys([[60, 560, 960, 5], [540, 800, 620, 5]]), wide: (c) => c.cam.keys([[60, 700, 900, 5], [540, 820, 380, 5]]) } };
