@@ -612,6 +612,7 @@ export function applyVisualFlags(params) {
   setFxPilot(params.get('fxPilot'));
   setMuzzleAB(params.get('muzzle'));
   setMotion(params.get('motion'));
+  setWorld(params.get('world'));
   setMotionSound(params.get('m1snd') !== '0');
 }
 
@@ -718,3 +719,16 @@ let motionSound = true;
 export function setMotionSound(on) { motionSound = on !== false; }
 /** M1's own sound (the slide's scrape and landing, `m1Voice.js`): on with M1, `&m1snd=0` silences it. */
 export function isMotionSound() { return isMotionM1() && motionSound; }
+
+// ── WORLD — LIVING ARENAS (`…&world=w1` | `w2`) ─────────────────────────────
+//
+// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2026-12-30: "dramatically audit the next
+// visual overhaul the levels and textures … more alive environments and better
+// levels … make candidates and show me"), NOT A DEFAULT. The arenas repainted
+// by the world engine (`src/world/`): lit floors, walls outside the walkable
+// room, moving parts. `w1` keeps every arena's floor plan; `w2` also changes
+// floor plans. Works with or without the other presentation flags.
+const WORLDS = ['w1', 'w2'];
+let world = null;
+export function setWorld(v) { world = WORLDS.includes(v) ? v : null; }
+export function getWorld() { return world; }

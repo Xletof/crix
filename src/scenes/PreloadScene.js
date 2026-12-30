@@ -87,6 +87,7 @@ import { paintVisualPilot } from '../systems/visualPilot.js';
 import { paintPolishP1 } from '../systems/p1Paint.js';
 import { paintFxP2A } from '../systems/p2aPaint.js';
 import { armMotion } from '../systems/m1Motion.js';
+import { armWorld } from '../world/install.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -509,6 +510,8 @@ export class PreloadScene extends Phaser.Scene {
     // (systems/m1Motion.js). Last, because its fall frames are read from the
     // sheets painted above.
     armMotion(this);
+    // `world=…` only: the living arenas (src/world/). A no-op otherwise.
+    armWorld(this);
     this.scene.start('Title');
   }
 }

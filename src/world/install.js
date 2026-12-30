@@ -1,0 +1,100 @@
+// THE LIVING ARENAS IN THE GAME (`…&world=w1`). Installed once by PreloadScene; without the flag nothing here runs.
+//
+// `GameScene.js` is frozen and not edited. This layer wraps a few of that scene's methods on the instance: it hands `loadRoom`
+// a finished floor (the scene paints only when the texture is missing), then stands its own pictures where the shipped ones
+// were and hides those. Bodies, cover, navigation, line of sight, gates, spawns and the fight's own random numbers stay the
+// scene's: with `w1` a seeded fight is the same fight (tests/smoke-world.mjs).
+//
+// WHAT IT DRAWS, by depth: far pictures (-30) · the lit room (-10) · changing lights (-8, and just over each object) ·
+// objects at the row they stand on · everything the game already draws.
+import Phaser from 'phaser';
+import { getWorld } from '../systems/debug.js';
+import { buildRoom, hasRoom } from './build.js';
+import { Live } from './live.js';
+
+const EV = Phaser.Scenes.Events, T = 4;
+// how many numbers the shipped floor painter takes from Math.random, per room: taken here too, so the fight that follows is the same
+const DRAWS = { hangar: 310, corridor: 226, detention: 162, vader: 114 };
+export const worldStats = { baked: {}, sync: 0, errors: [] };
+const built = new Map(); let worker = null, variant = null;
+
+function startWorker() {
+  try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); } catch (e) { worldStats.errors.push(String(e)); return; }
+  worker.onmessage = ({ data }) => { if (data.error) { worldStats.errors.push(data.error); return; } built.set(data.id, data.room); worldStats.baked[data.id] = 'worker'; };
+  worker.onerror = (e) => { worldStats.errors.push(e?.message || 'worker'); };
+  for (const id of ['hangar', 'corridor', 'detention', 'vader']) if (hasRoom(variant, id)) worker.postMessage({ variant, id });
+}
+function roomOf(id) {
+  let r = built.get(id); if (r) return r;
+  r = buildRoom(variant, id); built.set(id, r); worldStats.sync++; worldStats.baked[id] ||= 'page'; return r;
+}
+
+export function armWorld(preload) {
+  variant = getWorld(); if (!variant) return;
+  const gs = preload.scene.get('Game'); if (!gs || gs.__worldArmed) return; gs.__worldArmed = true;
+  startWorker();
+  let view = null; const E = gs.sys.events, wrap = (name, fn) => { const was = gs[name]; gs[name] = function (...a) { return fn.call(this, was, a); }; };
+  E.on(EV.START, () => { view = null; }); E.on(EV.SHUTDOWN, () => { view?.end(); view = null; });
+  E.on(EV.POST_UPDATE, (t, d) => view?.tick(Math.min(d, 60)));
+  wrap('_clearRoomEntities', function (was, a) { view?.end(); view = null; return was.apply(this, a); });
+  wrap('loadRoom', function (was, [spec]) {
+    if (!hasRoom(variant, spec.id)) return was.call(this, spec);
+    const data = roomOf(spec.id), key = `backdrop-${spec.id}`;
+    // the scene clears the last room first; only then may the new floor's key exist
+    const clear = this._clearRoomEntities; this._clearRoomEntities = function (...a) { const r = clear.apply(this, a); if (!this.textures.exists(key)) { this.textures.createCanvas(key, 4, 4); for (let i = 0; i < DRAWS[spec.id]; i++) Math.random(); } return r; };
+    let r; try { r = was.call(this, spec); } finally { this._clearRoomEntities = clear; }
+    view = new View(this, spec, data);
+    return r;
+  });
+  // the coloured film over the whole screen that marks the sector: these rooms carry their own light
+  wrap('_applySectorTint', function (was, a) { const r = was.apply(this, a); this._sectorTint?.setVisible?.(false); return r; });
+  wrap('drawDoor', function (was, a) { const r = was.apply(this, a); view?.door(a[1]); return r; });
+  // a gate opens as its telegraph starts: the first thing `spawnAtGate` animates stands where the enemy will
+  wrap('spawnAtGate', function (was, a) {
+    const tw = this.tweens, add = tw.add; let at = null;
+    tw.add = function (c) { if (!at && Number.isFinite(c?.targets?.x)) at = [c.targets.x, c.targets.y]; return add.apply(this, arguments); };
+    try { return was.apply(this, a); } finally { delete tw.add; if (tw.add !== add) tw.add = add; if (at) view?.openGate(at[0], at[1]); }
+  });
+  globalThis.__crixWorld = { stats: worldStats, view: () => view, built };
+}
+
+class View {
+  constructor(scene, spec, data) {
+    this.scene = scene; this.spec = spec; this.data = data; this.objs = []; this.keys = []; this.gates = []; this.dark = []; this.power = 0; this.t = 0;
+    const tx = scene.textures, gl = scene.game.renderer?.type === Phaser.WEBGL;
+    const tex = (name, p) => { const key = `world-${data.id}-${name}`; if (tx.exists(key)) tx.remove(key); if (gl) tx.addUint8Array(key, p.px, p.w, p.h); else { const c = tx.createCanvas(key, p.w, p.h); c.getContext().putImageData(new ImageData(new Uint8ClampedArray(p.px), p.w, p.h), 0, 0); c.refresh(); } tx.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); this.keys.push(key); return key; };
+    this.sheet = tex('sheet', data.sheet); const sheet = tx.get(this.sheet); this.nf = 0;
+    this.frame = (p) => { if (!p.f) p.f = `f${p.fx}-${p.fy}`; if (!sheet.has(p.f)) sheet.add(p.f, 0, p.fx, p.fy, p.w, p.h); return p.f; };
+    // ── the room
+    this.base = this.place(tex('base', data.base), null, data.base.x, data.base.y, -10, 'floor');
+    this.dark.push(this.place(tex('dark', data.dark), null, data.dark.x, data.dark.y, -9.5).setAlpha(0));
+    for (const o of scene.roomLayer.getChildren()) if (o.texture?.key === `backdrop-${data.id}`) o.setVisible(false);
+    // ── objects: the shipped cover and props keep their bodies and lose their pictures
+    const mine = new Set(this.objs); for (const o of scene.roomLayer.getChildren()) if (!mine.has(o) && (o._loClass === 'prop' || o._loClass === 'console') && !scene.terminals.some((t) => t.sprite === o)) o.setVisible(false);
+    for (const p of data.props) { this.place(this.sheet, p, p.x, p.y, p.row * T, 'prop'); this.dark.push(this.place(this.sheet, p.dark, p.dark.x, p.dark.y, p.row * T + 0.3).setAlpha(0).setVisible(false)); }
+    // ── doors and lights
+    for (const g of data.gates) { const pics = g.frames.map((f) => this.place(this.sheet, f, f.x, f.y, -9, 'wall')); this.gates.push({ ...g, pics, open: 0, want: 0, hold: 0, light: this.lights(g.light) }); }
+    // ── the far pictures
+    const cam = scene.cameras.main, b = cam.getBounds(), sy = b.bottom - cam.height, sx = b.x;
+    data.far.forEach((f, i) => { const im = this.place(tex(`far${i}`, f), null, 0, 0, -30 + i); im.setScrollFactor(f.sf); im.setPosition(sx * f.sf - (f.mx || 0) * T, spec.bounds.h - sy + sy * f.sf - (f.my || 0) * T); });
+    // ── LIGHTS OUT drives this room's emergency picture
+    scene.envLight?.destroy(); scene.envLight = { setPower: (v) => this.setPower(v), destroy() {}, power: 0 };
+    this.live = new Live(this); this.door(true); this.openGateById('in', 900);
+  }
+  place(key, p, x, y, depth, lo) { const im = this.scene.add.image(x * T, y * T, key, p ? this.frame(p) : undefined).setOrigin(0, 0).setScale(T).setDepth(depth); if (lo) { im._loClass = lo; this.scene.roomLayer.add(im); } this.objs.push(im); return im; }
+  lights(parts) { return (parts || []).map((p) => this.place(this.sheet, p, p.x, p.y, p.depth).setBlendMode(Phaser.BlendModes.ADD).setVisible(false)); }
+  setPower(v) { this.power = v; for (const d of this.dark) d.setAlpha(v).setVisible(v > 0.004); }
+  door(sealed) { const s = this.scene; s.doorGfx?.setVisible(false); s._doorLabel?.setVisible(!sealed); const g = this.gates.find((q) => q.exit); if (g) { g.want = sealed ? 0 : 1; g.hold = sealed ? 0 : 1e9; } }
+  openGate(x, y) { let best = null, bd = 190; for (const g of this.gates) { if (g.exit || g.id === 'in') continue; const d = Math.hypot(g.x * T - x, g.y * T - y); if (d < bd) { bd = d; best = g; } } if (best) { best.want = 1; best.hold = 1700; } }
+  openGateById(id, ms) { const g = this.gates.find((q) => q.id === id); if (g) { g.open = g.want = 1; g.hold = ms; } }
+  tick(dt) {
+    this.t += dt;
+    for (const g of this.gates) {
+      if (g.want && g.hold < 1e8 && (g.hold -= dt) <= 0) g.want = 0;
+      const was = g.open; g.open += Math.max(-dt / 420, Math.min(dt / 190, g.want - g.open));
+      if (was !== g.open || g.shown === undefined) { const k = g.open < 0.08 ? 0 : g.open < 0.5 ? 1 : g.open < 0.92 ? 2 : 3; if (k !== g.shown) { g.shown = k; g.pics.forEach((p, i) => p.setVisible(i === k)); } const a = Math.round(g.open * 6) / 6; for (const l of g.light) l.setVisible(a > 0).setAlpha(a); }
+    }
+    this.live.tick(dt);
+  }
+  end() { this.live?.end(); if (this._scare) this.scene.events.off('player-fire', this._scare); for (const o of this.objs) if (o.active) o.destroy(); this.objs = []; const tx = this.scene.textures; for (const k of this.keys) if (tx.exists(k)) tx.remove(k); this.keys = []; }
+}

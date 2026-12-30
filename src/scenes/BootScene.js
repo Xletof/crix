@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import {
+import { getWorld,
   setDialogueMuted, setDuelRequest, parseDuelParams, setHitstopMuted, setMoveNamesMuted,
   setEncDebug, setEncForce, parseEncDebugParams, setChampDebug, setChampWhich, setChampPlacementOff, setVanguardScreenOff, setVanguardFrontOff,
   setCapTel, setB0, setB1Variant, setB2, setShowColliders, applyGameplayFlags, applyVisualFlags,
@@ -106,7 +106,8 @@ export class BootScene extends Phaser.Scene {
     // `keep`: recovery from a GPU loss (systems/gpuRecovery.js). Opt-in; after `tex`, before anything is painted.
     if (isEng('keep')) installGpuRecovery(this.game);
     // `floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
-    if (isEng('floor')) installFloorAhead(this.game);
+    // The world engine brings its own floors, so with `world=…` there is nothing for it to paint.
+    if (isEng('floor') && !getWorld()) installFloorAhead(this.game);
     // `clock`: the game runs at one speed from its first frame (systems/frameClock.js).
     if (isEng('clock')) installFrameClock(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
