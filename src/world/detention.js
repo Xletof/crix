@@ -3,6 +3,7 @@ import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
 import { deck, paint, hazard, text, sc, mx, pit } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateS, gateSide, WALL } from './arch.js';
 import { locker, bunk, guardPost, console_, rack, cellHouse } from './props.js';
+import { coverAt, propAt } from './layouts.js';
 import { surface } from './far.js';
 import { droid, steam, blob, art } from './bits.js';
 
@@ -45,7 +46,7 @@ export function detention(plan) {
   L.push({ x: 125, y: 100, z: 44, r: 62, c: [255, 244, 220], i: 1.9, on: 3 }, { x: 275, y: 226, z: 44, r: 62, c: [255, 244, 220], i: 1.9, on: 3 }, { x: 66, y: 300, z: 42, r: 88, c: SODIUM, i: 1.0, on: 1 }, { x: 330, y: 320, z: 40, r: 70, c: theme.lamp, i: 0.75, on: 1 }, { x: 330, y: 80, z: 40, r: 76, c: theme.lamp, i: 0.8, on: 1 }, { x: 170, y: 300, z: 40, r: 80, c: theme.lamp, i: 0.7, on: 1 });
   // ── OBJECTS
   room.props = []; const prop = (key, x, y, wd, up, fn, o) => { const p = new Slab(x - (wd >> 1), y - up, wd, up + 3); p.ref = s; fn(p, x, y, o); room.props.push({ key, s: p, y }); };
-  if (plan) planned(prop, L, room); else {
+  if (plan) planned(prop, L, plan, room); else {
   prop('post', 65, 307, 62, 64, guardPost); prop('bunk0', 175, 120, 40, 32, bunk); prop('bunk1', 195, 136, 40, 32, bunk, { m: [112, 92, 80], seed: 7 }); prop('bunk2', 322, 220, 40, 32, bunk, { m: [112, 92, 80], seed: 9 }); prop('bunk3', 105, 240, 40, 32, bunk, { seed: 12 });
   for (const [i, [x, y, fn, o]] of [[110, 80, locker, { open: 1 }], [210, 80, locker, { seed: 3 }], [310, 80, console_, { c: [84, 80, 96] }], [110, 280, locker, { seed: 5 }], [210, 280, locker, { open: 2, seed: 6 }], [310, 280, locker, { seed: 8 }], [150, 180, console_, { c: [84, 80, 96], seed: 6 }], [250, 180, rack, { c: [84, 80, 96] }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
   for (const [x, y] of [[310, 84], [150, 184]]) L.push({ x, y, z: 9, r: 30, c: [110, 200, 255], i: 0.7, on: 3, shadow: false }); L.push({ x: 46, y: 309, x2: 84, y2: 309, z: 14, r: 40, c: [255, 214, 150], i: 1.0, on: 3, shadow: false });
@@ -66,9 +67,9 @@ export function detention(plan) {
   return room;
 }
 // the blocks plan (layouts.js): two houses of cells, streets between them
-function planned(prop, L, room) {
+function planned(prop, L, plan, room) {
   room.streets = []; for (const [y, dark] of [[117, [1]], [275, [3]]]) { prop('house' + y, 200, y, 108, 66, cellHouse, { dark }); for (let k = 0; k < 5; k++) if (!dark.includes(k)) { const x = 150 + k * 20; L.push({ x: x + 5, y: y + 2, x2: x + 14, y2: y + 2, z: 12, r: 46, c: CELL, i: 0.8, on: 3, shadow: false }); if (k % 2 === 0) room.streets.push([x + 5, y - 15]); } }
-  prop('post', 65, 310, 62, 64, guardPost); prop('bunk0', 310, 136, 40, 32, bunk, { m: [112, 92, 80], seed: 7 }); prop('bunk1', 90, 235, 40, 32, bunk, { seed: 12 }); L.push({ x: 46, y: 312, x2: 84, y2: 312, z: 14, r: 40, c: [255, 214, 150], i: 1.0, on: 3, shadow: false });
-  for (const [i, [x, y, fn, o]] of [[90, 80, locker, { open: 1 }], [310, 80, console_, { c: [84, 80, 96] }], [90, 280, locker, { seed: 5 }], [310, 280, locker, { seed: 8 }], [140, 185, console_, { c: [84, 80, 96], seed: 6 }], [290, 185, rack, { c: [84, 80, 96] }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
-  for (const [x, y] of [[310, 84], [140, 189]]) L.push({ x, y, z: 9, r: 30, c: [110, 200, 255], i: 0.7, on: 3, shadow: false });
+  prop('post', ...propAt(plan, 0), 62, 64, guardPost); prop('bunk0', ...propAt(plan, 3), 40, 32, bunk, { m: [112, 92, 80], seed: 7 }); prop('bunk1', ...propAt(plan, 4), 40, 32, bunk, { seed: 12 }); L.push({ x: 46, y: 312, x2: 84, y2: 312, z: 14, r: 40, c: [255, 214, 150], i: 1.0, on: 3, shadow: false });
+  for (const [i, [fn, o]] of [[locker, { open: 1 }], [console_, { c: [84, 80, 96] }], [locker, { seed: 5 }], [locker, { seed: 8 }], [console_, { c: [84, 80, 96], seed: 6 }], [rack, { c: [84, 80, 96] }]].entries()) prop('cover' + i, ...coverAt(plan, i), 34, 34, fn, o);
+  for (const i of [1, 4]) { const [x, y] = coverAt(plan, i); L.push({ x, y: y + 4, z: 9, r: 30, c: [110, 200, 255], i: 0.7, on: 3, shadow: false }); }
 }

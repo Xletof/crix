@@ -4,6 +4,7 @@ import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
 import { deck, well, paint, text, sc, mx, pill } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateS, gateSide, WALL } from './arch.js';
 import { sphere, console_, rack, monolith } from './props.js';
+import { coverAt } from './layouts.js';
 import { surface, space } from './far.js';
 import { steam, blob } from './bits.js';
 
@@ -35,7 +36,7 @@ export function chamber(plan) {
   // ── OBJECTS
   room.props = []; const prop = (key, x, y, wd, up, fn, o) => { const p = new Slab(x - (wd >> 1), y - up, wd, up + 3); p.ref = s; fn(p, x, y, o); room.props.push({ key, s: p, y, mirror: 1 }); };
   prop('sphere', 85, 185, 72, 92, sphere); L.push({ x: 85, y: 190, z: 22, r: 74, c: [214, 232, 255], i: 1.7, on: 3, shadow: false }, { x: 74, y: 120, z: 92, r: 96, c: MOON, i: 1.7, on: 3, shadow: false, spec: 0 });
-  if (plan) { for (const [i, [x, y]] of [[110, 120], [290, 120], [110, 300], [290, 300]].entries()) { prop('cover' + i, x, y, 34, 44, monolith); L.push({ x, y: y + 4, z: 16, r: 46, c: ICE, i: 1.0, on: 3, shadow: false }); } } else {
+  if (plan) { for (let i = 0; i < 4; i++) { const [x, y] = coverAt(plan, i); prop('cover' + i, x, y, 34, 44, monolith); L.push({ x, y: y + 4, z: 16, r: 46, c: ICE, i: 1.0, on: 3, shadow: false }); } } else {
   for (const [i, [x, y, fn, o]] of [[110, 120, console_, { c: [54, 60, 74] }], [310, 120, console_, { c: [54, 60, 74], seed: 4 }], [110, 320, rack, { c: [54, 60, 74] }], [310, 320, console_, { c: [54, 60, 74], seed: 8 }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
   for (const [x, y] of [[110, 124], [310, 124], [310, 324]]) L.push({ x, y, z: 9, r: 32, c: [120, 200, 255], i: 0.8, on: 3, shadow: false });
   }

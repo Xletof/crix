@@ -4,6 +4,7 @@ import { Slab, UP, S, N, E, W, hash, noise } from './raster.js';
 import { deck, well, paint, hazard, text, sc, mx, pipe } from './kit.js';
 import { wallN, wallSide, wallS, gateN, gateSide } from './arch.js';
 import { column, manifold, rack, console_ } from './props.js';
+import { coverAt, propAt } from './layouts.js';
 import { shaft } from './far.js';
 import { droid, steam, blob } from './bits.js';
 
@@ -57,7 +58,7 @@ export function reactor(plan) {
   L.push({ x: 175, y: 175, z: 52, r: 118, c: theme.lamp, i: 1.35, on: 1 }, { x: 300, y: 46, z: 36, r: 78, c: theme.lamp, i: 1.15, on: 1 }, { x: 56, y: 300, z: 40, r: 80, c: theme.lamp, i: 0.85, on: 1 }, { x: 300, y: 250, z: 40, r: 84, c: theme.lamp, i: 0.75, on: 1 });
   // ── OBJECTS
   room.props = []; const prop = (key, x, y, wd, up, fn, o) => { const p = new Slab(x - (wd >> 1), y - up, wd, up + 3); p.ref = s; fn(p, x, y, o); room.props.push({ key, s: p, y }); };
-  if (plan) planned(prop, L); else {
+  if (plan) planned(prop, L, plan); else {
   prop('column', 65, 100, 78, 104, column); prop('man0', 287, 295, 60, 40, manifold); prop('man1', 307, 120, 60, 40, manifold, { pipe: [104, 128, 136] });
   for (const [i, [x, y, fn, o]] of [[230, 100, rack, { c: [92, 110, 118], glow: [255, 186, 90] }], [270, 240, console_, { c: [88, 106, 114], screen: [255, 190, 96], alt: [150, 226, 246], seed: 3 }], [70, 240, rack, { c: [96, 112, 118], glow: [150, 226, 246], seed: 5 }], [110, 300, rack, { c: [92, 110, 118], glow: [255, 186, 90], seed: 8 }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
   L.push({ x: 270, y: 244, z: 9, r: 30, c: [255, 190, 96], i: 0.7, on: 3, shadow: false });
@@ -78,8 +79,8 @@ export function reactor(plan) {
   return room;
 }
 // the ring plan's furniture (layouts.js)
-function planned(prop, L) {
-  prop('column', 175, 197, 78, 104, column); prop('man0', 287, 307, 60, 40, manifold); prop('man1', 307, 120, 60, 40, manifold, { pipe: [104, 128, 136] });
-  for (const [i, [x, y, fn, o]] of [[240, 90, rack, { c: [92, 110, 118], glow: [255, 186, 90] }], [275, 250, console_, { c: [88, 106, 114], screen: [255, 190, 96], alt: [150, 226, 246], seed: 3 }], [70, 250, rack, { c: [96, 112, 118], glow: [150, 226, 246], seed: 5 }], [110, 300, rack, { c: [92, 110, 118], glow: [255, 186, 90], seed: 8 }], [120, 80, console_, { c: [88, 106, 114], screen: [150, 226, 246], alt: [255, 190, 96], seed: 6 }], [240, 300, rack, { c: [96, 112, 118], glow: [150, 226, 246], seed: 2 }]].entries()) prop('cover' + i, x, y, 34, 34, fn, o);
-  L.push({ x: 275, y: 254, z: 9, r: 30, c: [255, 190, 96], i: 0.7, on: 3, shadow: false }, { x: 120, y: 84, z: 9, r: 30, c: [150, 226, 246], i: 0.7, on: 3, shadow: false });
+function planned(prop, L, plan) {
+  prop('column', 175, 197, 78, 104, column); prop('man0', ...propAt(plan, 1), 60, 40, manifold); prop('man1', ...propAt(plan, 2), 60, 40, manifold, { pipe: [104, 128, 136] });
+  for (const [i, [fn, o]] of [[rack, { c: [92, 110, 118], glow: [255, 186, 90] }], [console_, { c: [88, 106, 114], screen: [255, 190, 96], alt: [150, 226, 246], seed: 3 }], [rack, { c: [96, 112, 118], glow: [150, 226, 246], seed: 5 }], [rack, { c: [92, 110, 118], glow: [255, 186, 90], seed: 8 }], [console_, { c: [88, 106, 114], screen: [150, 226, 246], alt: [255, 190, 96], seed: 6 }], [rack, { c: [96, 112, 118], glow: [150, 226, 246], seed: 2 }]].entries()) prop('cover' + i, ...coverAt(plan, i), 34, 34, fn, o);
+  for (const [i, c] of [[1, [255, 190, 96]], [4, [150, 226, 246]]]) { const [x, y] = coverAt(plan, i); L.push({ x, y: y + 4, z: 9, r: 30, c, i: 0.7, on: 3, shadow: false }); }
 }
