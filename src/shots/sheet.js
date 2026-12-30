@@ -67,16 +67,21 @@ export function setBolt(im, kind, x, y, ang, len, ph) {
   im.setOrigin(0, 0).setScale(4).setFlip(left, up).setPosition((X + (left ? -(m.x + m.w - 1) : m.x)) * 4, (Y + (up ? -(m.y + m.h - 1) : m.y)) * 4);
   return im;
 }
+// Flashes and hits are fields of petals, too dear to work out every frame: each frame of each, at each of 32 headings, is kept
+// as runs of cells once it has been seen. [x, y, w, shade], brightest last.
+const runs = new WeakMap(), FACES = 32;
+export const splatStats = { made: 0, ms: 0 };
+function runsOf(form, i, h) {
+  let m = runs.get(form); if (!m) runs.set(form, (m = new Map()));
+  const id = i * FACES + h; let r = m.get(id); if (r) return r;
+  const t0 = performance.now(), a = (h / FACES) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), R = Math.min(form.R, Math.ceil(form.reach?.[i] ?? 99)), RR = (R + 1) * (R + 1), by = [[], [], [], [], []];
+  for (let j = -R; j <= R; j++) for (let k = -R, run = 0, col = 0; k <= R + 1; k++) { const v = k > R || k * k + j * j > RR ? 0 : form.f(i, k * c + j * s, -k * s + j * c); if (v === col) continue; if (col) by[col - 1].push(run, j, k - run); run = k; col = v; }
+  m.set(id, (r = by.map((q) => Int8Array.from(q))));
+  splatStats.made++; splatStats.ms += performance.now() - t0;
+  return r;
+}
 /** One frame of a flash or a hit, drawn into `g` as upright cells round the cell of (x, y). */
 export function splat(g, form, i, x, y, ang, pal) {
-  const c = Math.cos(ang), s = Math.sin(ang), R = form.R, X = Math.floor(x / 4), Y = Math.floor(y / 4);
-  for (let j = -R; j <= R; j++) {
-    let run = 0, col = 0;
-    for (let k = -R; k <= R + 1; k++) {
-      const v = k > R ? 0 : form.f(i, k * c + j * s, -k * s + j * c);
-      if (v === col) continue;
-      if (col) { g.fillStyle(pal[col - 1], 1); g.fillRect((X + run) * 4, (Y + j) * 4, (k - run) * 4, 4); }
-      run = k; col = v;
-    }
-  }
+  const r = runsOf(form, i, ((Math.round((ang / (Math.PI * 2)) * FACES) % FACES) + FACES) % FACES), X = Math.floor(x / 4), Y = Math.floor(y / 4);
+  for (let q = 0; q < 5; q++) { const b = r[q]; if (!b.length) continue; g.fillStyle(pal[q], 1); for (let k = 0; k < b.length; k += 3) g.fillRect((X + b[k]) * 4, (Y + b[k + 1]) * 4, b[k + 2] * 4, 4); }
 }

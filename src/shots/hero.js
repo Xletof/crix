@@ -27,11 +27,10 @@ export class HeroFire {
     const S = this.shots, s = this.scene, v = s._p2a?.loadout?.view || null;
     const held = v && v.visible && v.alpha > 0 && /^p1-rifle/.test(v.texture?.key || ''), on = held ? [v] : null, late = [];
     let tip = null;
-    for (const o of s.children.list) {
-      if (!o.visible || o.type !== 'Image') continue;
+    for (const o of S.found.hero) {
       const key = o.texture.key;
       if (key.startsWith('b2-spill')) { S.hide(o); if (!low && o.alpha > 0.02) S._pool(o.x, o.y + 4, o.tintTopLeft, Math.min(0.5, o.alpha * 1.15)); continue; }
-      if (!/^b2r(\d?$|-)/.test(key)) { if (held && o !== v && /^p2a3-cell/.test(key) && o.rotation === v.rotation) on.push(o); continue; }
+      if (key.startsWith('p2a3')) { if (held && o.rotation === v.rotation) on.push(o); continue; }
       const [what, st, f] = o.frame.name.split('-');
       if (what === 'gun' || what === 'heat') { if (held) on.push(o); continue; }
       if (what === 'slug' || what === 'bolt') { S.hide(o); this._round(o, st, ph, low); }

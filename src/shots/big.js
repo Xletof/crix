@@ -106,13 +106,8 @@ export class Big {
 
   // ── the picture ───────────────────────────────────────────────────────────
   draw(ph, low) {
-    const S = this.shots, s = this.scene;
-    for (const o of s.children.list) {
-      if (!o.visible || o.type !== 'Image') continue;
-      const k = o.texture.key;
-      if (k === 'muzzle' || k === 'muzzle-r4') S.hide(o);                 // a missile's flame, or a flash drawn elsewhere
-      else if (k === 'grenade') { S.hide(o); this.stats.pods++; S.now(POD, o.isTinted && o.tintTopLeft !== 0xffffff ? 1 : 0, o.x, o.y, (Math.round(o.rotation / (TAU / 12)) * TAU) / 12, PALETTE.pod, o.depth); }
-    }
+    const S = this.shots;
+    for (const o of S.found.big) { S.hide(o); this.stats.pods++; S.now(POD, o.isTinted && o.tintTopLeft !== 0xffffff ? 1 : 0, o.x, o.y, o.rotation, PALETTE.pod, o.depth); }
     for (const q of this.rings) this._ring(q);
     for (const q of this.pulls) this._pull(q);
     if (this.orb?.visible) this._orb(this.orb, low);

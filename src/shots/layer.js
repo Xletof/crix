@@ -26,6 +26,7 @@ const HEIGHT = 22;                                                        // how
 const BY_TINT = new Map([[0xff8840, 'scatter'], [0xffd040, 'flak'], [0x60d8ff, 'lance'], [0x80ff80, 'repeater']]);
 const MUZZLE_OF = { needle: 'needle', scatter: 'scatter', flak: 'flak', lance: 'lance', rail: 'lance', repeater: 'repeater', captain: 'captain', seeker: 'flak' };
 const HIT_OF = { captain: 'b', flak: 'b', needle: 'm', lance: 'm', rail: 'b', scatter: 's', repeater: 's', seeker: 'b', pellet: 'b' };
+const SORT = new Map();                                                    // texture -> 'gone' (drawn anew) | 'hero' | 'big' | ''
 const SHIPPED_FLASH = new Set(['fx-rif-muzzle', 'fx-mrk-muzzle', 'fx-gun-muzzle', 'fx-blw-muzzle']);
 export const palOf = (kind) => PALETTE[KINDS[kind][1]];
 
@@ -33,6 +34,7 @@ export class Shots {
   constructor(scene) {
     this.scene = scene; this.off = []; this.clock = 0; this.undo = []; this.tag = new WeakMap();
     this.live = []; this.dying = []; this.splats = []; this.ims = []; this.pools = []; this.gs = []; this.nIm = this.nPool = 0;
+    this.found = { hero: [], big: [] };
     this.px = new M1Fx(scene);
     for (const k of ['floor', 'jets', 'air', 'light']) this.px[k].setName(`f1-${k}`);
     this.stats = { fired: 0, bolts: 0, peak: 0, flashes: 0, strikes: {}, cloaked: 0, hidden: 0, joinMax: 0 };
@@ -178,7 +180,7 @@ export class Shots {
     px.scorch(x + c * 6, y + s * 6, big ? 20 : 11);
   }
   // what is left of it follows the nose in
-  _sink(b, t, kind, x, y, ang) { const len = t.len || 0; if (len > 8) this.dying.push({ kind, x, y, ang, len, v: Math.max(500, b._speed || 600), t: -1, over: t.over }); }
+  _sink(b, t, kind, x, y, ang) { const len = t.len || 0; if (len > 8) this.dying.push({ kind, x, y, ang, len, v: Math.max(1000, (b._speed || 600) * 1.7), t: -1, over: t.over }); }
   /** Where a round flying along (c, s) meets the face of the wall that (x, y) is inside of or about to enter. */
   _face(x, y, c, s, ahead = 0) {
     let best = null;
@@ -237,7 +239,7 @@ export class Shots {
     if (!s.sys.isVisible?.() && s.sys.settings.visible === false) return;
     this.back(); this.nIm = this.nPool = this.nG = 0;
     const low = isLowQuality(), ph = Math.floor(this.clock / 50) & 1;
-    for (const o of s.children.list) if (o.visible && SHIPPED_FLASH.has(o.texture?.key)) this.hide(o);
+    this._sort(s.children.list);
     for (const b of this.live) this._round(b, ph, low);
     for (const d of this.dying) { d.shown = true; setBolt(this._im(), d.kind, d.x, d.y, d.ang, d.len / C, ph).setDepth(d.y + (d.over ?? OVER)).setAlpha(1); }
     this.hero.draw(ph, low);
@@ -248,6 +250,17 @@ export class Shots {
     for (let i = this.nIm; i < this.ims.length; i++) this.ims[i].visible = false;
     for (let i = this.nPool; i < this.pools.length; i++) this.pools[i].visible = false;
     if (this.nIm > this.stats.peak) this.stats.peak = this.nIm;
+  }
+  // one walk over everything in the room: what each picture is, by its texture, is worked out once per texture
+  _sort(list) {
+    const { hero, big } = this.found; hero.length = big.length = 0;
+    for (const o of list) {
+      if (!o.visible || !o.texture) continue;
+      const key = o.texture.key; let k = SORT.get(key);
+      if (k === undefined) SORT.set(key, (k = SHIPPED_FLASH.has(key) || key === 'muzzle' || key === 'muzzle-r4' ? 'gone' : key === 'grenade' ? 'big' : /^b2-spill|^b2r(\d?$|-)|^p2a3-cell/.test(key) ? 'hero' : ''));
+      if (!k) continue;
+      if (k === 'gone') this.hide(o); else this.found[k].push(o);
+    }
   }
   _round(b, ph, low) {
     const t = this.tag.get(b);

@@ -11,8 +11,8 @@ const P = (...c) => c.map(int);
 const hero = (p) => { const [core, body, rim, trail] = [p.core, p.body, p.rim, p.trail].map(int); return [mix(rim, 0x0a0410, 0.42), mix(rim, trail, 0.35), body, mix(body, core, 0.62), 0xffffff]; };
 
 export const PALETTE = {
-  trooper: P('#0b4024', '#148a3c', '#34d957', '#b0ff9e', '#f8fff0'),
-  needle: P('#063c3a', '#0b8468', '#22e2a4', '#a6ffe0', '#f4fffb'),
+  trooper: P('#07351c', '#169c40', '#3cf460', '#c2ffae', '#fcfff6'),
+  needle: P('#063c3a', '#0c9474', '#26f0b0', '#a6ffe0', '#f4fffb'),
   scatter: P('#541a06', '#b8430c', '#ff7d24', '#ffc985', '#fff6e2'),
   flak: P('#523606', '#b0800e', '#ffca2a', '#fff094', '#fffce8'),
   lance: P('#0a2e56', '#1470bc', '#36b8ff', '#aeeeff', '#f6feff'),

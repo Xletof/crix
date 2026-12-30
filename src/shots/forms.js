@@ -80,19 +80,19 @@ export function missile({ body, L }) {
 }
 
 export const BOLTS = {
-  trooper: slug({ L: 15, hw: 2.45 }),
-  needle: slug({ L: 27, hw: 1.6, nose: 4, body: 0.3, pow: 0.7, hot: 0.6, barb: 0 }),
-  scatter: slug({ L: 9, hw: 2.4, nose: 2.6, body: 0.4, hot: 0.6, wide: 1.9 }),
+  trooper: slug({ L: 17, hw: 2.95, hot: 0.56, wide: 1.75 }),
+  needle: slug({ L: 27, hw: 2.1, nose: 4, body: 0.3, pow: 0.7, hot: 0.6, barb: 0 }),
+  scatter: slug({ L: 11, hw: 2.9, nose: 2.8, body: 0.42, hot: 0.6, wide: 1.7 }),
   flak: shell({ r: 3.3, L: 13 }),
   lance: slug({ L: 25, hw: 1.6, nose: 3, body: 0.42, pow: 0.6, hot: 0.75, barb: 4 }),
-  repeater: slug({ L: 12, hw: 1.6, nose: 2.4, body: 0.5, hot: 0.6 }),
+  repeater: slug({ L: 13, hw: 2.45, nose: 2.6, body: 0.5, hot: 0.6, wide: 1.7 }),
   captain: slug({ L: 20, hw: 3.3, nose: 2.4, body: 0.52, pow: 0.8, hot: 0.4, wide: 1.5, gap: [11.2, 12.6] }),
-  hero: slug({ L: 19, hw: 2.45, nose: 4, body: 0.36, pow: 0.85, hot: 0.5 }),
+  hero: slug({ L: 20, hw: 2.9, nose: 4, body: 0.4, pow: 0.8, hot: 0.5, wide: 1.7 }),
   pellet: comet({ L: 18, hw: 4.4 }),
   seeker: shell({ r: 4.4, L: 13 }),
   missile: missile({ body: 8, L: 14 }),
 };
-export const BOLT_LEN = { trooper: 15, needle: 27, scatter: 9, flak: 13, lance: 25, repeater: 12, captain: 20, hero: 19, pellet: 18, seeker: 13, missile: 14 };
+export const BOLT_LEN = { trooper: 17, needle: 27, scatter: 11, flak: 13, lance: 25, repeater: 13, captain: 20, hero: 20, pellet: 18, seeker: 13, missile: 14 };
 
 // ── flashes and hits: sums of petals ─────────────────────────────────────────
 // A petal is a tongue of light: from `from` to `to` cells out along `a`, `w` cells wide where it is widest (`at`, a share of
@@ -114,7 +114,7 @@ const shade = (h) => (h <= 0.06 ? 0 : h < 0.24 ? 1 : h < 0.42 ? 2 : h < 0.62 ? 3
 const bothSides = (list) => list.flatMap((p) => (p.s ? [p, { ...p, s: -p.s }] : [p]));
 
 /** A muzzle flash: frames of petals and discs. Frame 0 is one tick of white; the light is then drawn back into the barrel. */
-const flash = (frames, R, ms) => ({ R, ms, n: frames.length, f: (i, u, v) => { const fr = frames[i]; let h = 0; for (const [x, r, q] of fr.d || []) h = Math.max(h, disc(u, v, x, r, q)); return shade(Math.max(h, heatOf(fr.p, u, v))); } });
+const flash = (frames, R, ms) => ({ R, ms, n: frames.length, reach: frames.map((fr) => Math.max(0, ...fr.p.map((p) => p.to + Math.abs(p.x || 0) + 0.5), ...(fr.d || []).map(([x, r]) => Math.abs(x) + r + 0.5))), f: (i, u, v) => { const fr = frames[i]; let h = 0; for (const [x, r, q] of fr.d || []) h = Math.max(h, disc(u, v, x, r, q)); return shade(Math.max(h, heatOf(fr.p, u, v))); } });
 const F = (p, d) => ({ p: bothSides(p), d });
 export const FLASHES = {
   trooper: flash([
@@ -147,7 +147,8 @@ export const FLASHES = {
   repeater: flash([
     F([petal(0, 0, 7, 1.5, 1.15), petal(48, 0, 4, 0.9, 0.85)], [[0.9, 1.9, 1.1]]),
     F([petal(0, 1, 6, 0.9, 0.7), petal(44, 3, 5, 0.5, 0.45)], []),
-  ], 8, [28, 34]),
+    F([petal(0, 3, 6, 0.5, 0.36)], []),
+  ], 8, [28, 30, 34]),
   captain: flash([
     F([petal(0, 0, 11, 2.6, 1.2), petal(34, 0, 8.5, 1.6, 0.98), petal(112, 0, 6, 1.4, 0.85)], [[1.6, 3.2, 1.15]]),
     F([petal(0, 0, 9.5, 1.9, 0.95), petal(32, 2, 9.5, 1.1, 0.7), petal(114, 2, 7, 1, 0.55)], [[1, 2, 1]]),
