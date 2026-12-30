@@ -67,8 +67,8 @@
       "minus": 0
     },
     "src/scenes/PreloadScene.js": {
-      "sha256": "0a8819c9bdf38c2542f66a0755e125d68a962dfd2adf0bd398b9fef02970ed12",
-      "plus": 18,
+      "sha256": "668ed860b535c5f8cc75c9c9bfb52ba46e20ef3c0795c60bed864ec68622ee02",
+      "plus": 20,
       "minus": 0
     },
     "src/shots/big.js": {
@@ -85,7 +85,7 @@
     },
     "src/shots/hero.js": {
       "new": true,
-      "sha256": "0102482234642f67a4262584c0b03aab33faf1af9b21557e9b2d47b0e84ef978"
+      "sha256": "ed3f9a7563cf13b953b6627cb9239091558be8f1aebef92e9a89fddc953e2846"
     },
     "src/shots/install.js": {
       "new": true,
@@ -125,9 +125,13 @@
       "plus": 7,
       "minus": 0
     },
+    "src/systems/carry.js": {
+      "new": true,
+      "sha256": "8b6c3af78579b1c9401cebc428d602a7e3ee21788bcd361cf4919e1e546f5fd9"
+    },
     "src/systems/debug.js": {
-      "sha256": "3752357b8494570618b53028bd48ffa5ae9c719308167ad6d758f092d78ded8d",
-      "plus": 76,
+      "sha256": "9488fdc3c65e6da3198ec7728089ce59da90c67dfecd2ed4391cd50de1a234e3",
+      "plus": 86,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -185,7 +189,7 @@
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "bc6562ce6f42462c87c0269e15ac686f9fba28accbef366dc95cc318b050e82b"
+      "sha256": "cac2bb43d0637be3dcf48e683d32ad7dccacdec488d4e19817d6641c2a8328ae"
     },
     "src/systems/m1Paint.js": {
       "new": true,
@@ -201,7 +205,7 @@
     },
     "src/systems/m1RunPoses.js": {
       "new": true,
-      "sha256": "d04d49bc2cca61ed7b27264cf8236d8b9ce972c0ec433afa7508f66846a97a16"
+      "sha256": "90dfba59c78d98af307c8edece087a030392e34995617d7503c64184fb781efb"
     },
     "src/systems/m1Voice.js": {
       "new": true,
