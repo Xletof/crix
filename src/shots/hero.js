@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 import { turn, scale2x, stripOutline } from '../systems/m1Pixels.js';
 import { readFrame, KEYLINE } from '../systems/m1Paint.js';
-import { splat, setBolt } from './sheet.js';
+import { setBolt } from './sheet.js';
 import { BOLT_LEN, FLASHES, HITS, FIZZ } from './forms.js';
 import { PALETTE } from './palette.js';
 

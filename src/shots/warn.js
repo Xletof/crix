@@ -1,7 +1,6 @@
 // F1 — WHAT COMES BEFORE THE SHOT: the marksman's sight line. The shipped one is two smooth strokes from his middle; this is
 // the same line in cells, from the mouth of his rifle. Same reach, same colours, same moments: sparse and walking toward
 // you while he tracks, one solid line once he has locked.
-import Phaser from 'phaser';
 
 const C = 4;
 

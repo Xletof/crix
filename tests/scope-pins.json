@@ -81,7 +81,7 @@
     },
     "src/shots/hero.js": {
       "new": true,
-      "sha256": "65d06a83533eac04f39a0d37c4f441a0105901bc3e0c5484963a046ba85392b4"
+      "sha256": "0102482234642f67a4262584c0b03aab33faf1af9b21557e9b2d47b0e84ef978"
     },
     "src/shots/install.js": {
       "new": true,
@@ -105,7 +105,7 @@
     },
     "src/shots/warn.js": {
       "new": true,
-      "sha256": "35e8d61caba430f2506bebd51c525fdb075064d6ebe89bdebf098f72b6f54f79"
+      "sha256": "76857d0f4377684fbf4d5a0437470d8da340f2d7ed5a89e541445130347fc6c2"
     },
     "src/systems/HUD.js": {
       "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
