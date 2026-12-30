@@ -31,7 +31,10 @@ command, fix the line.*
 - **Drawing only.** Rounds, hit circles, speeds, timing and the fight's random stream are the game's: 1040 ticks with every kind of round are
   identical, in the full look and in the shipped game. Weapon presentation (P2-A3), B2 and projectile sizes stay frozen as shipped; no frozen file was edited.
 - **Audit, pictures, film, phone questions:** `docs/evidence/shots/README.md`. **Rules and traps:** `docs/engineering/shots.md`. **Suite:** `tests/smoke-shots.mjs`.
-- **Validation:** full suite running at `c88ebb4`; result follows in the next commit.
+- **Validation at `c88ebb4`:** full suite **54 of 56, not green**: `pathing` and `deflect`, both also failing on `886a1c3` (the build before this
+  phase); `deflect`, known to be intermittent (`tests/README.md`), failed in 3 of 4 runs alone here and 3 of 3 there. Three more (`clock`, `vanguard-front`, `vanguard-reinforce`) failed only under the
+  three-way parallel load and pass alone. `smoke-shots` 92/92, `smoke-models` 158/158, `smoke-world` 134/134, `smoke-motion-m1` 82/82, `smoke-b2r10` 56/57
+  (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
 - **Not in this language yet, next candidates if the HUMAN wants them:** the thin rings under fighters, the attack warning zones
   (`Telegraph`), Vader's saber (frozen), the aura's arcs (approved), damage numbers, touch buttons.
 
