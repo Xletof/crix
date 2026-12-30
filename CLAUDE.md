@@ -85,6 +85,9 @@ gates below still apply.
 - The eight engine fixes (`systems/engFlags.js`: lc31, hudtext, gfx, b2td, tex,
   nofx, floor, clock) are ON by default by HUMAN decision (2026-12-29; `clock`
   2026-12-30), whatever the baseline. `?eng=off` runs without them; `?eng=<tokens>` runs exactly those.
+- Candidates awaiting a phone verdict, opt-in, not approved: M1 motion (`&motion=m1`),
+  the living arenas (`&world=w1` look, `&world=w2` look and new floor plans;
+  `docs/engineering/world.md`).
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven

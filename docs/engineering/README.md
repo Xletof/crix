@@ -17,6 +17,7 @@ touches matching code; otherwise open what the task needs.
 | [`environment.md`](environment.md) | the four frozen arenas, EnvLight, colour rules, pixel shape language; the opt-in Visual Identity V2 Hangar pass | `rooms.js`, `EnvLight.js`, `consoleKit.js`, `pixelArt.js`, `vpHangar.js` |
 | [`performance.md`](performance.md) | textures at true resolution, uploads, stalls, boot cost, the engine fixes (`?eng=`) | `engFlags.js`, `texRaster.js`, `floorAhead.js`, `leanBoot.js`, `gfxCache.js` |
 | [`motion.md`](motion.md) | the quality bar for animation and effects; the opt-in M1 layer (`?motion=m1`): how it draws over frozen systems, traps | `m1Motion.js`, `m1Fx.js`, `m1Paint.js`, `m1HeroPaint.js` |
+| [`world.md`](world.md) | the opt-in living arenas (`?world=w1`, `w2`): painters, lighting, life, floor plans with holes | `src/world/` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |
 | [`design-doctrine.md`](design-doctrine.md) | deciding changes: HUMAN requirements vs interpretations, authorizing new mechanics, signature geometry; the outcome-driven method (adopted 2026-12-11) | — |
 

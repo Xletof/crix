@@ -15,11 +15,29 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-30 (M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`, on `FRIX`, awaiting the phone verdict. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
+
+### W — THE LIVING ARENAS (2026-12-30) — TWO OPT-IN CANDIDATES, AWAITING THE FIRST PHONE VERDICT
+
+- **HUMAN brief:** "I want to dramatically audit the next visual overhaul the levels and textures. WE can do outstanding jobs
+  more alive environments and better levels. Create the most ambitious plan aiming biggest jump in quality. I want you to make
+  candidates and show me."
+- **W1** (`&world=w1`): the four arenas repainted and lit by their own lamps, with life in them. Same floor plans; the fight is
+  identical tick for tick. **W2** (`&world=w2`): the same look on four new floor plans, with holes that stop walking, let fire
+  over, and are cleared by a dash. Both go on top of the M1 link.
+- **What they are not:** a default, an approval, or an edit of a frozen file. The arenas stay frozen; this brief authorized
+  candidates. W2 changes how rooms play: cover, routes, sight lines.
+- **Audit, pictures, film, the seven-step plan, phone questions:** `docs/evidence/world/README.md`. **How it works, traps:**
+  `docs/engineering/world.md`. **Suite:** `tests/smoke-world.mjs`.
+- **Open:** the verdict per room and between W1 and W2; the cost on the A08 and the iPhone 12 (not measured); then the plan's
+  step 2 (fighters lit by the room), which touches frozen roster visuals and needs the HUMAN's word.
+- **Tests:** `smoke-world` 115 of 115 checks. **Full suite 50 of 54, not green:** boss-moves, pathing, music-tiers (each also
+  fails on the previous live build `ab5eb3e`, run beside it) and vanguard-front (one check under load, 30 of 30 alone).
+  `smoke-motion-m1` 82 of 82; `smoke-b2r10` fails only on the authorized `b2td` diff. Details: the evidence page, section 6.
 
 ### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE; ROUNDS 1 AND 2 PLAYED, ROUND 3 (THE STEP DASH) AWAITING A VERDICT
 
