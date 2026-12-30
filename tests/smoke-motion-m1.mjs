@@ -21,7 +21,6 @@
 //   9  NOT TOUCHED: Vader, the Shock Captain, the Super's own pops
 //  10  THE PREVIOUS BUILD: without the flag, the same fight and the same frames as `--old=URL` (a server of an older build)
 //  11  THE STEP'S SOUND: one push and one landing a step, no Math.random, short and quiet, `m1snd=0` silent
-//  12  ONE GAME SPEED: a frame is worth the time it took from the first frame on, and a hitch is dropped, not replayed
 // `--selftest` injects, in B only, one Math.random draw per frame and one un-restored pose: sections 2 and 3 must FAIL.
 //
 // usage: node tests/smoke-motion-m1.mjs [--only=0,2] [--ticks=N] [--selftest] [--base=URL] [--old=URL]
@@ -515,30 +514,6 @@ if (on(11)) {
   check('&m1snd=0: silent', off.stats.pushes === 0 && off.stats.bites === 0, JSON.stringify(off.stats));
   check('the push is quiet and over before the step is half done', b.push.peak > 0.02 && b.push.peak < 0.3 && b.push.after < b.push.on / 50, JSON.stringify(b.push));
   check('the landing is the louder of the two, low, short, and the same every time it is rendered', b.bite.peak < 0.6 && b.bite.on > b.push.on && b.bite.hz < 700 && b.bite.after < b.bite.on / 50 && b.bite.same, JSON.stringify(b.bite));
-}
-
-// ── 12. ONE GAME SPEED ────────────────────────────────────────────────────
-// The loop's own smoothing, fed by hand as the browser would: the game's speed is what it is given over what was real.
-if (on(12)) {
-  console.log('\n== 12. one game speed');
-  const run = async (flags) => {
-    const p = await boot(flags);
-    const r = await p.evaluate(() => {
-      const L = window.game.loop, T = 1000 / 60, feed = (list) => list.map((d) => L.smoothDelta(d)), of = (n, d) => new Array(n).fill(d), sum = (l) => l.reduce((x, y) => x + y, 0), out = {};
-      const fresh = () => { L.inFocus = true; L.focus(); feed(of(400, T)); L.focus(); };                  // back to the page: Phaser starts its 120 frames again
-      for (const ms of [T, 25, 33.4, 50]) { fresh(); const real = of(60, ms); out[`at${Math.round(1000 / ms)}`] = sum(feed(real)) / sum(real); }
-      fresh(); feed(of(400, T)); const h = feed([180, ...of(20, T)]); out.hitch = Math.max(...h) / T; out.after = h[20] / T;
-      fresh(); feed(of(400, T)); out.long = Math.max(...feed([900, ...of(20, T)])) / T;
-      fresh(); feed(of(400, T)); feed(of(30, 100)); out.slow = sum(feed(of(20, 100))) / 2000;
-      feed(of(400, T)); return out;
-    });
-    await p.close(); return r;
-  };
-  const [a, b] = await Promise.all([run(E), run(E + M)]), near = (x, y, d) => Math.abs(x - y) <= d;
-  check('from the first frame, at 60, 40, 30 and 20 fps, the game runs at real speed', near(b.at60, 1, 0.01) && near(b.at40, 1, 0.05) && near(b.at30, 1, 0.08) && near(b.at20, 1, 0.12), JSON.stringify(b));
-  check('A: the defect. At 30 fps the first seconds run at half speed', a.at30 < 0.55 && a.at20 < 0.4, JSON.stringify(a));
-  check('a hitch is dropped: no step after it is more than 1.25 frames, and ten frames later it is forgotten (A: twice the speed)', b.hitch <= 1.25 && b.long <= 1.25 && near(b.after, 1, 0.001) && a.hitch > 1.8, `B ${b.hitch.toFixed(2)} A ${a.hitch.toFixed(2)}`);
-  check('a phone that is slow all the time is followed, not slowed', near(b.slow, 1, 0.02), b.slow.toFixed(3));
 }
 
 // ── 10. THE PREVIOUS BUILD ────────────────────────────────────────────────

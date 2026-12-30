@@ -14,6 +14,7 @@ import { installGfxCache } from '../systems/gfxCache.js';
 import { installTexRaster } from '../systems/texRaster.js';
 import '../systems/leanBoot.js';   // `nofx` acts before the game is constructed
 import { installFloorAhead } from '../systems/floorAhead.js';
+import { installFrameClock } from '../systems/frameClock.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
 
 export class BootScene extends Phaser.Scene {
@@ -106,6 +107,8 @@ export class BootScene extends Phaser.Scene {
     if (isEng('keep')) installGpuRecovery(this.game);
     // `floor`: the next floor painted ahead of time in a worker (systems/floorAhead.js). After `tex`, whose textures it reads.
     if (isEng('floor')) installFloorAhead(this.game);
+    // `clock`: the game runs at one speed from its first frame (systems/frameClock.js).
+    if (isEng('clock')) installFrameClock(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
     if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });

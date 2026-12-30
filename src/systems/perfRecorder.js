@@ -51,6 +51,7 @@ import { gfxCacheStats } from './gfxCache.js';
 import { texStats } from './texRaster.js';
 import { leanBootStats } from './leanBoot.js';
 import { floorStats } from './floorAhead.js';
+import { frameClockStats } from './frameClock.js';
 import { recoveryStats } from './gpuRecovery.js';
 import { installGpuLog, gpuLog } from './gpuLog.js';
 
@@ -320,7 +321,7 @@ export function installPerfRecorder(game, mode = '1', meta = {}) {
       heapMB: { available: heapNow !== null, precision: heapNow !== null ? 'coarse (browser-bucketed)' : null, start: S.heap.startMB, peak: S.heap.peakMB, now: heapNow },
       recorder: { hookMs: r1(S.own.hookMs), overlayMs: r1(S.own.overlayMs), perRecordUs: S.own.records ? r1(S.own.hookMs * 1000 / S.own.records) : null, maxRecordUs: r1(S.own.maxRecordMs * 1000) },
       gfxCache: gfx,
-      candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats }, keep: { ...recoveryStats } },
+      candidates: { tex: { ...texStats }, nofx: { ...leanBootStats }, floor: { ...floorStats }, clock: { ...frameClockStats }, keep: { ...recoveryStats } },
       gpuLog: gpuLog(),
       definitions: DEFINITIONS,
     };

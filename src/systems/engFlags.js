@@ -1,6 +1,7 @@
 // ENGINE FIXES — lossless optimizations and resource-lifecycle corrections, ON BY DEFAULT since 2026-12-29 (HUMAN:
-// "Make fixes the default"). None of them changes gameplay values, presentation, audio or timing: each was shown
-// equivalent to the game without it in the lab (tests/lab/, docs/evidence/efi/, efi-2/, perf-tex/).
+// "Make fixes the default"). None of them changes gameplay values, presentation or audio. All but `clock` were shown
+// equivalent to the game without them in the lab (tests/lab/, docs/evidence/efi/, efi-2/, perf-tex/); `clock` corrects how
+// fast the game runs where Phaser gets it wrong, and is Phaser's own value everywhere else (tests/smoke-clock.mjs).
 //
 //   no `eng` parameter     all of DEFAULT below
 //   `?eng=off`             none: the code paths shipped before 2026-12-29, nothing constructed, wrapped or listened to
@@ -28,15 +29,17 @@
 //   nofx     — Phaser's PreFX / PostFX pipelines, which nothing here uses, are not built at boot (systems/leanBoot.js).
 //   floor    — the next room's floor is painted ahead of time in a Web Worker by the same painters
 //              (systems/floorAhead.js); loadRoom paints as shipped whenever one is not ready.
+//   clock    — one game speed (systems/frameClock.js): no slow motion for the first 120 frames after boot or a return to
+//              the page, no burst of speed after a hitch. Default since 2026-12-30 (HUMAN: "Fix the normal game").
 //   keep     — recovery from a GPU loss (systems/gpuRecovery.js): art is repainted, a run is paused, and a notice shows
 //              while WebGL is away. OPT-IN, not in DEFAULT; needs `tex`. The link is `?eng=on,keep`.
 //
 // PACKAGES name a FIXED set of tokens, so a link's meaning never changes when later candidates arrive:
 //   efi2     — lc31 + hudtext + gfx
 // Tokens and packages combine (`?eng=efi2` or `?eng=gfx,hudtext`, `?eng=efi2,b2td`). Unknown tokens are ignored.
-const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor', 'keep']);
+const KNOWN = new Set(['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor', 'clock', 'keep']);
 const PACKAGES = { efi2: ['lc31', 'hudtext', 'gfx'] };
-export const DEFAULT = ['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor'];
+export const DEFAULT = ['lc31', 'hudtext', 'gfx', 'b2td', 'tex', 'nofx', 'floor', 'clock'];
 let eng = new Set();
 
 const split = (raw) => String(raw ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);

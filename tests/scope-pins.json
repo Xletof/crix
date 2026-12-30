@@ -9,8 +9,8 @@
       "minus": 3
     },
     "src/scenes/BootScene.js": {
-      "sha256": "de0e0fdcd42f1a87ed484467c74415c61da166c2ef74e8fc206b6f3cbc48a981",
-      "plus": 20,
+      "sha256": "dd80116bfcb421b20f9c19fa31cd8dafe9f3cc1723c5183463a3d059deef25e9",
+      "plus": 23,
       "minus": 0
     },
     "src/scenes/GameScene.js": {
@@ -40,7 +40,7 @@
     },
     "src/systems/engFlags.js": {
       "new": true,
-      "sha256": "537922dfb2f9fbc6cbee29c284d4bba3898b0e7bbbfcc22bc34604d18bca26e8"
+      "sha256": "81c072a5dc8d3aa9b224bf560ce77dfbe1f40870e3d2080d85ea01eb9e292555"
     },
     "src/systems/floorAhead.js": {
       "new": true,
@@ -49,6 +49,10 @@
     "src/systems/floorWorker.js": {
       "new": true,
       "sha256": "1a63fbaa0d67b5fa70b2aea8c4c14ac9653b0927dd47daa3c755a481129a3e0f"
+    },
+    "src/systems/frameClock.js": {
+      "new": true,
+      "sha256": "d2b6893200af4315c2b9a0d16bbf08e5ed9eb5c23e2f6db1f2c776fd76c1fd50"
     },
     "src/systems/gfxCache.js": {
       "new": true,
@@ -71,10 +75,6 @@
       "new": true,
       "sha256": "d849eb021ee8af864d3d149685258f94df87789633d97a79992da7fed7b025bb"
     },
-    "src/systems/m1Clock.js": {
-      "new": true,
-      "sha256": "7e686479969e203090ba5e31c09808a6610427517955ddf5a492aa77f9d4dde8"
-    },
     "src/systems/m1Fx.js": {
       "new": true,
       "sha256": "97a2abf55c04d7c19b101ca3179052ed18b7bd5bc8b1d462d7d77aecf33cc311"
@@ -93,7 +93,7 @@
     },
     "src/systems/m1Motion.js": {
       "new": true,
-      "sha256": "2823df661bf717f9a851bbc7a8b9b53ae7ed4189b1fdc9be16ddfab5918f153f"
+      "sha256": "b2a3a33574010143493933d206cafc2b5e3cf40059e09a9273361995ef7416f3"
     },
     "src/systems/m1Paint.js": {
       "new": true,
@@ -121,7 +121,7 @@
     },
     "src/systems/perfRecorder.js": {
       "new": true,
-      "sha256": "ed1ab2843d2bff6a35eba71b61899b78824194a29351dc16f11c365d3962e83b"
+      "sha256": "e414ed2b06e494725486d0dbdc2c4a2ee70ea1f7af49e698828ac9c02f2c3721"
     },
     "src/systems/texRaster.js": {
       "new": true,

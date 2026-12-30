@@ -38,6 +38,7 @@ const TESTS = [
   'smoke-boss-moves',
   'smoke-camera',
   'smoke-champion',
+  'smoke-clock',
   'smoke-champion-placement',
   'smoke-vanguard-screen',
   'smoke-vanguard-front',

@@ -115,8 +115,8 @@ check('own time: the recorder times itself, per record, for every record', r1.re
   // the link a player opens: no eng parameter at all
   const { ctx: c7, page: p7 } = await boot(browser, { base: build.url, q: 'perf=2', bare: true });
   const rd = await p7.evaluate(() => window.__crixPerf.report());
-  check('meta: a link with no eng parameter runs all seven engine fixes, and they are installed', !/eng=/.test(p7.__url) && rd.meta.eng.byDefault === true && [...rd.meta.eng.active].sort().join() === 'b2td,floor,gfx,hudtext,lc31,nofx,tex'
-    && rd.gfxCache.installed && rd.candidates.tex.installed && rd.candidates.nofx.applied && rd.candidates.floor.installed, JSON.stringify(rd.meta.eng));
+  check('meta: a link with no eng parameter runs all eight engine fixes, and they are installed', !/eng=/.test(p7.__url) && rd.meta.eng.byDefault === true && [...rd.meta.eng.active].sort().join() === 'b2td,clock,floor,gfx,hudtext,lc31,nofx,tex'
+    && rd.gfxCache.installed && rd.candidates.tex.installed && rd.candidates.nofx.applied && rd.candidates.floor.installed && rd.candidates.clock.installed, JSON.stringify(rd.meta.eng));
   allErrs.push(...p7.__errs);
   await c7.close();
 }
