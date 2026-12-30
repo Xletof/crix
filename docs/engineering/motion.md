@@ -40,8 +40,7 @@ P2-A / B2 layers are frozen. It listens to the Game scene's START / CREATE / SHU
 
 - `m1RunPoses.js` says how he moves (`RUN`, `REST`, `DASH`: pure data for a view, a direction and a beat); `m1HeroParts.js` holds the
   legs and the cape, `m1QuarterPaint.js` the two diagonal views, `m1HeroPaint.js` the rest; `m1Paint.js`, `m1FxPaint.js` and
-  `m1Pixels.js` paint; `m1Fx.js` draws particles; `m1Voice.js` is the step's sound; `m1Clock.js` the frame clock; `m1Motion.js`
-  decides.
+  `m1Pixels.js` paint; `m1Fx.js` draws particles; `m1Voice.js` is the step's sound; `m1Motion.js` decides.
 - Frames are named `<action>-<view>-<way>-<beat>`: `dash-back-2-skid` is a body seen from behind going down the screen. `way` counts
   eighths clockwise from the right, in the PAINTED view: a mirrored body (`BODY`) sees the world mirrored, `(12 - way) & 7`.
 - A set of eight is painted when it is first wanted (`heroFrame`), and one missing set every seven frames (`warmHero`).
@@ -85,5 +84,5 @@ Decal layer 2, M1 floor particles 8.6, the dead 9 to 9.8 (a dropped gun 0.3 over
 - **Jets are drawn at his depth minus 2.5**, not in the air layer: pointing up the screen they would burn over his chest.
 - **Against a wall his travel changes**, and so do his legs. Test directions on open deck: (1260, 720) in the Hangar has 338 px.
 - **B2's trigger has a 40-round magazine** (`scene._b2.state`). In a reload he is not firing, and the gun goes with the body.
-- **Phaser's frame clock lies for its first 120 frames** (`TimeStep.smoothDelta`, again after every focus): `m1Clock.js`. A rig that
+- **Phaser's frame clock lies for its first 120 frames** (`TimeStep.smoothDelta`, again after every focus): `frameClock.js`, engine fix `clock`. A rig that
   steps the game by hand never sees it.

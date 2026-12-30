@@ -96,11 +96,11 @@ leans 3 to 4 cells, his feet stay under him):
 The grammar (jets at the origin, exposures on the way, a contour on the side the force is on) is the Shock Captain's, in the
 hero's own cyan. **Sound:** a short burst as he leaves and a low thump as he lands, under the shipped whoosh (`&m1snd=0`: off).
 
-**The slow start, found and fixed on this link** (`src/systems/m1Clock.js`). Phaser caps every frame at 16.67 ms for 120 frames after
+**The slow start, found on this link and fixed for the whole game** (engine fix `clock`, `src/systems/frameClock.js`). Phaser caps every frame at 16.67 ms for 120 frames after
 boot and after every return to the page. A phone that is slower than 60 fps in those seconds plays in slow motion, then
 jumps to full speed. Measured on a throttled browser: 0.19 to 0.48 of real speed for 5.5 seconds, then 1.0. With M1: 1.0 from the
-first half second. A frame that takes too long is dropped instead of played back fast. **The default game still has the
-defect** (register #38).
+first half second. A frame that takes too long is dropped instead of played back fast. Made the default on
+2026-12-30 (HUMAN: "Fix the normal game"; register #38; numbers and checks in `clock.md`).
 
 **Also found while filming:**
 
@@ -124,7 +124,7 @@ defect** (register #38).
 
 ## 3. What was proved
 
-`node tests/smoke-motion-m1.mjs` (13 sections, each written to fail on the shipped build where a defect is claimed):
+`node tests/smoke-motion-m1.mjs` (12 sections, each written to fail on the shipped build where a defect is claimed):
 
 - **The fight is the same.** Seeded replays with dashes, melee chains, Supers, cluster, real damage and a player death:
   player, camera, enemies, bullets and every `Math.random` draw identical on every tick, 9 setups up to 1200 ticks
@@ -136,7 +136,7 @@ defect** (register #38).
 - **All 64 pairs of aim and dash, while firing:** the body faces the aim, the legs take the dash, the gun is where the shipped game
   has it on every tick.
 - **The run:** eight ways; the legs move while he shoots; the stride runs backward when he backs away.
-- **One game speed** at 60, 40, 30 and 20 fps from the first frame; the same check fails without M1.
+- **One game speed** at 60, 40, 30 and 20 fps from the first frame; the same check fails with `?eng=off` (now `tests/smoke-clock.mjs`).
 - **The self-test** injects a random draw and an unrestored pose; both are caught.
 - Vader and the Shock Captain are drawn frame for frame as before.
 - **A GPU loss is survived** with `?eng=on,keep`: `tests/lab/gpu-loss-check.mjs --x=motion=m1`, 16/16 in WebGL and 13/13
@@ -150,11 +150,11 @@ rerun next to the build that was live (`2af1b01`), both at once:
 | vader | "the power CUTS": 1 of 116 checks, a sampling check (the first changed frame it sees is at 0.36 to 0.57, it wants 0.6) | 6 of 6 fail | 2 of 2 |
 | flight | the sink over the cap | 4 of 4 | 3 of 3 |
 | pathing | the sampler reads an efficiency over 1.0 | 4 of 4 | 3 of 3 |
-| fx-p2a3, section 7 | a SWARM TIDE replay leaves its twin at tick 1280 (register #37) | not rerun; the same three checks, the same tick as in round 2 | failed in round 2 |
+| fx-p2a3, section 7 | a SWARM TIDE replay leaves its twin at tick 1280 (register #37; solved 2026-12-30, a test-rig trap: `clock.md`) | not rerun; the same three checks, the same tick as in round 2 | failed in round 2 |
 | b2r10 | `b2Flagship.js` is not `803155a`'s (the authorized `b2td` fix) | same file | same file |
 
 None is new. boss-moves, deflect and captain-closeout, which failed in round 2's run, passed in this one: they come and go on both
-builds. The M1 suite itself: 89 of 89 checks.
+builds. The M1 suite itself: 89 of 89 checks (85 since its clock section moved to `tests/smoke-clock.mjs`).
 The scope contracts hold; `Enemy.js` is untouched; the self-test catches both injected faults; the production build is clean.
 
 Cost, container figures (software renderer: compare A with B only, not with a phone):

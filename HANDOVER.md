@@ -15,7 +15,7 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-29 (M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the seven engine fixes are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-30 (M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
@@ -35,8 +35,7 @@ command, fix the line.*
 - **Round 3 (M1.2), awaiting the phone:** helmet, trunk and gun face the aim; legs, lean and cape follow the travel, for all 64
   pairs, running, shooting and dashing. The dash bursts off the line, runs and skids to a halt; its speed, distance and timing
   are the game's. A burst and a thump of its own (`&m1snd=0` off).
-- **The slow-then-fast start the HUMAN saw** is fixed on this link only (`src/systems/m1Clock.js`); the default game still has it
-  (register #38).
+- **The slow-then-fast start the HUMAN saw** was found here and fixed for everyone on 2026-12-30 (engine fix `clock`, register #38).
 - **What it is:** `&motion=m1`, live only over P1 (`visualPilot=v2c&polish=p1`). New painted animations for the hero
   (run, dash, breathing, hurt, melee, somersault, death) and every ordinary enemy (breathing, flinch, shot, bite, four kinds of
   death, spawn), new pixel explosions, blood, smoke and debris, and no more full-screen flashes for everyday events.
@@ -48,8 +47,8 @@ command, fix the line.*
 - **Full suite for round 3: 50/55, not green:** vader (one sampling check), flight, pathing, fx-p2a3 (section 7), b2r10 (the
   authorized `b2td` diff). None is new: vader, flight and pathing also fail on the previous live build `2af1b01` in reruns side by
   side; the other two failed the same way in round 2 (table in the evidence README). The M1 suite: 89/89 checks.
-- **Open:** the phone verdict on the step dash, the run and the sound; the cost on the A08 (not measured); the four default-build
-  defects this work found (register #35, #36, #38, #39).
+- **Open:** the phone verdict on the step dash, the run and the sound; the cost on the A08 (not measured); three default-build
+  defects this work found (register #35, #36, #39).
 
 ### NEXT SESSION FOCUS — MOBILE PERFORMANCE (HUMAN, 2026-12-02)
 
@@ -83,9 +82,14 @@ command, fix the line.*
   - Optimization must preserve every approved or frozen system (CLAUDE.md "Human gates"; the B2 package as
     approved 2026-12-02 above).
   - Performance work that changes how an approved system looks, sounds or plays needs the HUMAN's say.
-- **THE ENGINE FIXES ARE THE DEFAULT (2026-12-29, HUMAN: "Make fixes the default").** All seven tokens: `lc31`, `hudtext`,
-  `gfx`, `b2td`, `tex`, `nofx`, `floor`. Evidence: `docs/evidence/perf-tex/default-on.md`.
-  - No `eng` parameter = all seven. `?eng=off` = the game without them. `?eng=<tokens>` = exactly those, so older links that
+- **THE ENGINE FIXES ARE THE DEFAULT (2026-12-29, HUMAN: "Make fixes the default").** Tokens: `lc31`, `hudtext`, `gfx`, `b2td`,
+  `tex`, `nofx`, `floor`. Evidence: `docs/evidence/perf-tex/default-on.md`. **Eighth, 2026-12-30 (HUMAN: "Fix the normal game"):
+  `clock`**, one game speed from the first frame (register #38). Unlike the others it changes timing: that is its purpose.
+  - `clock`, full suite: **50 of 56, not green:** boss-moves, deflect, readability, pathing, music-tiers (each also fails on the
+    previous build `1ead759`, run side by side) and b2r10 (the authorized `b2td` diff). Two rigs had leaned on the
+    slow start and were corrected, checks unchanged: the stepped ones (register #37) and `smoke-captain-closeout`, which now
+    passes 6 of 6 here and 3 of 3 on `1ead759`. Counts: `docs/evidence/motion-m1/clock.md`.
+  - No `eng` parameter = all eight. `?eng=off` = the game without them. `?eng=<tokens>` = exactly those, so older links that
     name tokens keep their meaning. **Older reference links (no `eng`) now run WITH the fixes: add `&eng=off`.**
   - Decided with the A08's freeze after a restart unexplained (`floor` suspected) and its GPU loss open (register #33). The
     link without `floor`: `?eng=efi2,b2td,tex,nofx`.
@@ -2318,8 +2322,8 @@ approved behaviour needs its own human gate).
 | 34 | **Audio distorts at loud moments on the Galaxy A08** (HUMAN, 2026-12-29: "it was always a problem"; flagged for a separate investigation). B2 audio is frozen | reported, not investigated | SEPARATE INVESTIGATION | this row |
 | 35 | **Dead enemies are never seen in the default game** (M1 audit, 2026-12-29). The corpse slide and fade run at depth `y - 2000`, below the floor at -10, in every arena | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; a default fix needs the HUMAN's word (frozen presentation) | `motion-m1/README.md` row 1; suite section 5 |
 | 36 | **A hit enemy faces the camera for one tick**, 140 ms after the hit, whatever way he faces (the hit handler plays the front idle, gait v2 corrects it a tick later) | confirmed defect, shipped | FIXED ONLY BEHIND `&motion=m1`; same | `motion-m1/README.md` row 3; suite section 6 |
-| 37 | **A seeded SWARM TIDE fight (production baseline, sector 3) stops repeating itself at tick 1280**, about 21 s in: two runs of the same link and seed part there (found 2026-12-29) | confirmed on `d20fd12` and on M1.1, M1 off; cause unknown | OPEN; seeded comparisons past tick 1280 of that fight prove nothing until it is found | `smoke-fx-p2a3.mjs --only=7`; `motion-m1/README.md` §3 |
-| 38 | **The game starts in slow motion on a phone below 60 fps, then speeds up** (HUMAN, 2026-12-29: "started slow motion at first second and then … the whole game was faster"). Phaser's `TimeStep.smoothDelta` caps each frame at 16.67 ms for 120 frames after boot and after every return to the page | confirmed defect, shipped: 0.19 to 0.48 of real speed for 5.5 s on a throttled browser, 0.5 at a steady 30 fps | FIXED ONLY BEHIND `&motion=m1` (`m1Clock.js`); a default fix needs the HUMAN's word | `motion-m1/README.md` §1c; suite section 12 |
+| 37 | **A seeded SWARM TIDE fight (production baseline, sector 3) stopped repeating itself at tick 1280** (found 2026-12-29). SOLVED 2026-12-30: a test-rig trap, not the game. The stepped rigs left `game.loop.delta` at the page's last real frame time, and the game reads it; two pages holding 15 and 18.33 ms part at exactly tick 1280, two holding the same value never do | solved | CLOSED; every stepped rig now pins the value | `docs/engineering/testing.md` ("Pinned 2026-12-30"); `smoke-fx-p2a3.mjs` 85/85 |
+| 38 | **The game started in slow motion on a phone below 60 fps, then sped up** (HUMAN, 2026-12-29: "started slow motion at first second and then … the whole game was faster"). Phaser's `TimeStep.smoothDelta` caps each frame at 16.67 ms for 120 frames after boot and after every return to the page. FIXED 2026-12-30 on the HUMAN's instruction ("Fix the normal game"): engine fix `clock`, on by default; `?eng=off` keeps Phaser's clock. It also drops a hitch instead of playing it back at up to twice the speed | fixed, not yet confirmed on a phone | CLOSED unless the HUMAN objects | `src/systems/frameClock.js`, `tests/smoke-clock.mjs`, `motion-m1/README.md` §1c |
 | 39 | **The "slow motion" beats make bodies faster, not slower.** `GameScene._slowMo` sets `physics.world.timeScale` to 0.2 to 0.7, but Arcade multiplies its STEP by it: a smaller value runs more steps per frame. At 0.3 bodies move about 3 times their normal distance per frame while timers crawl. Seven callers: stealth kill, slam finisher, the Super, a boss hit of 400 or more, a multikill of 3 or more, the player's death, room clear | confirmed defect, shipped (measured 19 px a frame against 6.3) | OPEN, not touched: `GameScene.js` is frozen and the fight's feel was approved with it; a HUMAN decision | this row |
 
 ### Process and evidence caveats the next session needs

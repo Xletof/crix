@@ -1,6 +1,6 @@
 # Performance: textures, uploads and stalls
 
-**Status (2026-12-29):** all seven engine fixes are on by default (HUMAN decision); `?eng=off` runs the game without them,
+**Status (2026-12-30):** all eight engine fixes are on by default (HUMAN decision); `?eng=off` runs the game without them,
 `?eng=<tokens>` exactly those (`HANDOVER.md` §0). A lab arm that names no `eng` is the reference: `boot()` adds `eng=off`. Evidence: `docs/evidence/perf-tex/`,
 `docs/evidence/efi-2/`.
 
