@@ -42,6 +42,7 @@ const TESTS = [
   'smoke-world',
   'smoke-models',
   'smoke-shots',
+  'smoke-zones',
   'smoke-champion-placement',
   'smoke-vanguard-screen',
   'smoke-vanguard-front',
