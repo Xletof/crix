@@ -34,8 +34,8 @@
       "minus": 0
     },
     "src/systems/debug.js": {
-      "sha256": "bafdb2181c289fcc79866c6b3b5b4df5c69a25ec8a538dc2d2c11344373d6acc",
-      "plus": 39,
+      "sha256": "c79a09d28682768c475c310bf355b09d3c7897ac4e8044d85dcc06c49aec294a",
+      "plus": 40,
       "minus": 0
     },
     "src/systems/engFlags.js": {
@@ -157,7 +157,7 @@
     },
     "src/world/install.js": {
       "new": true,
-      "sha256": "5522fa777e8900fb9fb54294134e5aec3c46fd1f2552e2070115e5a39e63ab3e"
+      "sha256": "91dc9e844d36285d3c3bfbc883ca86f446f878f0f0a5c240ac7d91dea34eaa51"
     },
     "src/world/kit.js": {
       "new": true,

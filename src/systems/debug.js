@@ -727,7 +727,8 @@ export function isMotionSound() { return isMotionM1() && motionSound; }
 // levels … make candidates and show me"), NOT A DEFAULT. The arenas repainted
 // by the world engine (`src/world/`): lit floors, walls outside the walkable
 // room, moving parts. `w1` keeps every arena's floor plan; `w2` also changes
-// floor plans. Works with or without the other presentation flags.
+// floor plans. Works with or without the other presentation flags. With either,
+// `&room=corridor` (or `detention`, `vader`) starts each run in that arena.
 const WORLDS = ['w1', 'w2'];
 let world = null;
 export function setWorld(v) { world = WORLDS.includes(v) ? v : null; }

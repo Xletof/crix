@@ -35,7 +35,7 @@ command, fix the line.*
   `docs/engineering/world.md`. **Suite:** `tests/smoke-world.mjs`.
 - **Open:** the verdict per room and between W1 and W2; the cost on the A08 and the iPhone 12 (not measured); then the plan's
   step 2 (fighters lit by the room), which touches frozen roster visuals and needs the HUMAN's word.
-- **Tests:** `smoke-world` 115 of 115 checks. **Full suite 50 of 54, not green:** boss-moves, pathing, music-tiers (each also
+- **Tests:** `smoke-world` 116 of 116 checks. **Full suite 50 of 54, not green:** boss-moves, pathing, music-tiers (each also
   fails on the previous live build `ab5eb3e`, run beside it) and vanguard-front (one check under load, 30 of 30 alone).
   `smoke-motion-m1` 82 of 82; `smoke-b2r10` fails only on the authorized `b2td` diff. Details: the evidence page, section 6.
 

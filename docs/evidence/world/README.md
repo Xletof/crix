@@ -16,7 +16,8 @@ Full links:
 
 - W1: `https://xletof.github.io/crix/?visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1&motion=m1&world=w1`
 - W2: the same with `&world=w2`. Compare: the same without `&world`.
-- One room at once: add `&room=hangar`, `corridor` (the Reactor), `detention` or `vader`.
+- One room at once: add `&room=corridor` (the Reactor), `detention` or `vader`; without it a run starts in the Hangar. The
+  shipped rooms need `&encdbg=1&room=…`, which also shows a debug overlay.
 
 `film.mp4`: shipped, W1 and W2 side by side, one scripted run through each room. `hangar.jpg`, `reactor.jpg`, `detention.jpg`,
 `chamber.jpg`: the whole room, shipped, W1, W2.
@@ -97,10 +98,11 @@ are now programs: a new lighting of a room is a list of lamps, not a new paintin
 
 ## 6. Tests
 
-- `smoke-world`: 115 checks, all pass (paint rules 66, same fight 6, rooms 32, holes 11).
+- `smoke-world`: 116 checks, all pass (paint rules 66, same fight 6, rooms 32, holes and links 12).
 - Full suite at `351f0a6`: **50 of 54, not green.** boss-moves, pathing and music-tiers also fail on the previous live build
-  `ab5eb3e`, run beside it. vanguard-front failed one check in the loaded run and passed 30 of 30 on its own. One change came
-  after that run, the show-through in `src/world/install.js`, which does not run without the flag; `smoke-world` ran again.
+  `ab5eb3e`, run beside it. vanguard-front failed one check in the loaded run and passed 30 of 30 on its own. Two changes came
+  after that run, the show-through and the room links, both in `src/world/install.js`, which does not run without the flag;
+  `smoke-world` ran again.
 - `smoke-motion-m1`: 82 of 82. `smoke-b2r10`: its one known failure, the authorized `b2td` diff.
 
 ## 7. What to judge on the phone
