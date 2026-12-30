@@ -164,6 +164,7 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 | `smoke-progress.mjs` | Upgrades apply and stack, rooms tear down, stats persist — driven through the real `UPGRADES[].apply`, `GameScene.loadRoom` and the actual `loadStats`/`saveStats` pair |
 | `smoke-readability.mjs` | **Can the player SEE the attack coming?** Every move draws a zone before it damages, one zone per attack, he is planted and his body winds up, the zone tracks its caster, he settles at saber range, a super cannot shove him, and a final pass with NOTHING silenced asserts the two systems never attack together |
 | `smoke-clock.mjs` | One game speed from the first frame (engine fix `clock`): the loop's clock fed by hand, and a slowed-down page live; A = `?eng=off` |
+| `smoke-world.mjs` | The living arenas (`&world=w1`, `w2`), in four parts that can run side by side (`--part=pure|same|rooms|levels`): colour rules counted on the painted floor, pictures on their bodies, every place walkable, the seeded fight identical with `w1` in all four rooms, no leak, holes and the dash. `pure` needs no browser |
 | `smoke-restart.mjs` | Restarts leave no duplicate handlers and no stale arena |
 | `smoke-rng.mjs` | Runs are reproducible from a seed, and the named streams do not couple |
 | `smoke-score.mjs` | Kills, chain multiplier and wave bonuses all score |
