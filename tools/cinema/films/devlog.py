@@ -5,7 +5,7 @@ from edit import *
 BEAT, BAR = 24, 96
 #        master: (commit number, date shown)
 BUILD = {'P01': (1, 'MAY 26 21:41'), 'P02': (5, 'MAY 27 00:39'), 'P03': (6, 'MAY 27 01:02'), 'P04': (7, 'MAY 27 09:27'), 'P05': (9, 'MAY 27 10:17'), 'P06': (26, 'MAY 28 03:13'), 'P07': (27, 'MAY 28 03:34'), 'P08': (29, 'MAY 28 14:02'), 'P09': (37, 'MAY 29 11:36'), 'P10': (38, 'MAY 29 12:08'),
-         'P11': (71, 'JUL 10 13:19'), 'P12': (78, 'JUL 11 22:50'), 'P13': (88, 'JUL 22 12:53'), 'P14': (93, 'JUL 23 08:28'), 'P15': (105, 'JUL 24 12:52'), 'P16': (110, 'JUL 26 14:30'), 'P17': (190, 'AUG 5 11:02'), 'P18': (271, 'AUG 14 14:23'), 'P22': (311, 'AUG 25 09:22'), 'P19': (319, 'AUG 27 11:30'), 'P20': (340, 'SEP 2 10:22'), 'P21': (342, 'SEP 2 14:40'),
+         'P11': (71, 'JUL 10 13:19'), 'P12': (78, 'JUL 11 22:50'), 'P13': (88, 'JUL 22 12:53'), 'P14': (93, 'JUL 23 08:28'), 'PDB': (93, 'JUL 23 08:28'), 'P15': (105, 'JUL 24 12:52'), 'P16': (110, 'JUL 26 14:30'), 'P17': (190, 'AUG 5 11:02'), 'P18': (271, 'AUG 14 14:23'), 'P22': (311, 'AUG 25 09:22'), 'P19': (319, 'AUG 27 11:30'), 'P20': (340, 'SEP 2 10:22'), 'P21': (342, 'SEP 2 14:40'),
          'P23': (372, 'SEP 14 11:59'), 'P24': (503, 'NOV 3 18:56'), 'P26': (506, 'NOV 4 09:16'), 'P25': (701, 'NOV 30 21:43'), 'P27': (933, 'DEC 30 08:26'), 'END': (966, 'DEC 31 08:54')}
 
 def cut(E):
@@ -34,12 +34,12 @@ def cut(E):
     a = shot('P11', 216, E.pick(30, 88), name='sneak'); say('IT IS A STEALTH GAME.', a + 40, 150, cell=E.pick(4, 4))
     a = shot('P12', 264, 4, name='swarm'); say('IT IS NOT A STEALTH GAME.', a + 12, 100, how='slam'); E.shake(a, 18, 18); E.shake(a + 92, 22, 18); E.shake(a + 188, 22, 18)
     a = shot('P13', 216, 0, name='mute'); say('WE ADDED MUSIC.', a + 24, 78); say('(IT IS PLAYING NOW.)', a + 118, 98, cell=mid, out=0)
-    a = shot('P14', 192, 6, name='drop'); say('FIX: INAUDIBLE MUSIC', a, 96, how='slam', out=5); E.white(a, 10, amt=0.85); E.shake(a, 20, 16); E.punch(a, 0.08, 14)
+    a = shot('P14', 96, 6, name='drop'); shot('PDB', 96, 6, name='drop2'); E.punch(a + 96, 0.05, 10); say('FIX: INAUDIBLE MUSIC', a, 96, how='slam', out=5); E.white(a, 10, amt=0.85); E.shake(a, 20, 16); E.punch(a, 0.08, 14)
     # the Super that squeezed him: stopped at its smallest
     a = shot('P15', 144, 0, name='shrink', map=lambda k: 12 + k if k < 15 else 27 if k < 120 else 27 + (k - 119)); say('THE SUPER MAKES HIM SMALLER.', a + 24, 96); measure(E, a + 26, 94)
     a = shot('P16', 96, 14, name='pop', **bolt, px=10); say('FIXED.', a + 26, 64); E.shake(a + 11, 24, 18); E.white(a + 10, 6, amt=0.6)
     # ── AUGUST ──
-    a = shot('P17', 144, 20, name='vader', **bolt, px=8); say('WE ADDED VADER.', a + 14, 118)
+    a = shot('P17', 144, E.pick(20, 0), name='vader', **bolt, px=8); say('WE ADDED VADER.', a + 14, 118)
     a = shot('P18', 144, 40, name='twice', wipe='slide', wn=10); say('EVERY HIT ON HIM IS PRINTED TWICE.', a + 10, 134, cell=mid, out=0); say('EVERY HIT ON HIM IS PRINTED TWICE.', a + 48, 96, cell=mid, y=cy + E.pick(0.085, 0.085), out=0)
     f0 = E.now
     for i, t in enumerate(['P22', 'P19', 'P20', 'P21']): a = shot(t, 48, 10, **bolt, px=8); E.punch(a, 0.03, 8)

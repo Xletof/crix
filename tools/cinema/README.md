@@ -66,6 +66,7 @@ cd tools/cinema/films
 python3 edit.py count $CINEMA_OUT sheet.png --stills=0,60,120 [--tall]     # look at frames first
 python3 scores.py count $CINEMA_OUT count.wav [--tall]                     # its score, with each clip's own sound in place
 python3 edit.py count $CINEMA_OUT count.mp4 --sound=count.wav [--tall] [--4k]
+python3 check.py count $CINEMA_OUT [--tall]; python3 check.py count.mp4             # before: no clip looks past the wall of its room; after: sync, length, black
 ```
 
 `E.shot(take, frames, from, wipe=, map=)`, `E.flat`, `E.text(words, at, frames, how='rise|type|slam|cut|drop')`, `E.logo`, `E.only(at, frames, 'red')` (every other color leaves), `E.shake`, `E.punch`,
