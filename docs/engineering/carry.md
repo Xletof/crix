@@ -1,6 +1,6 @@
 # The stream rides with him (`&carry=c1`)
 
-Opt-in, not approved. `src/systems/carry.js`, installed from `PreloadScene`. HUMAN, 2026-12-30: "when you're running right and
+HUMAN-APPROVED / FROZEN 2026-12-31, opt-in. `src/systems/carry.js`, installed from `PreloadScene`. HUMAN, 2026-12-30: "when you're running right and
 shooting right, the bullets seem to be closer apart. And when you're running further from the bullets, they seem to be spacing
 out. I want to fix this physics."
 

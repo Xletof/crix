@@ -3,7 +3,7 @@
 **Round 1 was played: "Very very good", but too flat, and some fighters lose their shape. Both are answered in [`depth.md`](depth.md);
 the pictures and the film on this page show the rooms before that pass.**
 
-**Status: two opt-in candidates awaiting the HUMAN's handset verdict.** The default game did not change. The four arenas stay
+**HUMAN verdict, 2026-12-31: "W2 was perfect perfect lock it in and approve." W2 is APPROVED / FROZEN; W1 was not chosen.** As written on 2026-12-30: two opt-in candidates awaiting the handset verdict. The default game did not change. The four arenas stay
 frozen until the HUMAN says otherwise.
 
 HUMAN brief: *"I want to dramatically audit the next visual overhaul the levels and textures. WE can do outstanding jobs more

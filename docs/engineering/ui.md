@@ -1,7 +1,10 @@
 # The interface: menus, cards, HUD
 
-**Status (2026-12-31):** the shipped interface predates the pixel-art language, except the title's logo (`src/title/`, shipped for everyone on HUMAN instruction, not yet judged on a phone).
-A renovation is the next focus; its brief, a picture of every screen and what is visibly off: `docs/evidence/ui-baseline/README.md`. No UI design language is written yet.
+**Status (2026-12-31):** the shipped interface predates the pixel-art language, except the title's logo (`src/title/`, shipped for everyone, HUMAN-APPROVED 2026-12-31).
+A renovation is the next focus; its brief, a picture of every screen and what is visibly off: `docs/evidence/ui-baseline/README.md`. The soul it has to carry: `identity.md`. No UI design language is written yet.
+
+**HUMAN decisions, 2026-12-31:** "NEW UI goes live everyone" (no flag, like the logo). "HUD and everything goes in the audit everything is subject" (the frozen interface files and looks below are open for this
+renovation). The arenas it stands next to are W2's.
 
 ## Where each screen lives
 
@@ -21,9 +24,10 @@ A renovation is the next focus; its brief, a picture of every screen and what is
 
 - **There is no shared kit.** Pause, Controls and Debug each carry their own `_button`, GameOver has `impButton`, Title and Upgrade draw theirs inline. These files hold over a hundred colours
   and 26 type sizes, counting the HUD. `HANDOVER.md` says of the combat text only that it needed no general UI framework.
-- **Frozen files:** `HUD.js`, `SuperButton.js`, `Joystick.js`, `controlLayout.js`, `p1Banner.js`, `juice.js`, `FX.js`, `GameScene.js`, `config.js` (fonts too), `main.js`, `src/data/`. `tests/scope-ledger.mjs`
-  fails on any byte. The pattern used so far is a seam: a new module that installs over them behind a flag. The menu scenes themselves are not frozen; after editing one, `scope-ledger.mjs --pin`.
-- **Approved and frozen looks inside the HUD:** the P1 banners and Super-ready gauge (`&polish=p1`), the P2-A3 weapon readouts (`&fxPilot=p2a3`), the B2 Super's targeting. Opt-in, but closed.
+- **Frozen files, opened for the interface renovation only (HUMAN, above):** `HUD.js`, `SuperButton.js`, `Joystick.js`, `controlLayout.js`, `p1Banner.js`, `juice.js`, `FX.js`, `GameScene.js`, `config.js` (fonts too), `main.js`, `src/data/`. `tests/scope-ledger.mjs`
+  fails on any byte. So an edit needs its record: `--authorize=<file> --by="<the HUMAN's words>" --candidates=<…>` (`--never-pin` for `config.js`, `main.js`, `src/data/`), exact and reviewed. It covers what those files DRAW and
+  lay out as interface; fights, camera, damage, input response and tuning in the same files stay frozen. A seam in a new module is still the smaller change where it fits. The menu scenes themselves are not frozen; after editing one, `scope-ledger.mjs --pin`.
+- **Approved and frozen looks inside the HUD:** the P1 banners and Super-ready gauge (`&polish=p1`), the P2-A3 weapon readouts (`&fxPilot=p2a3`), the B2 Super's targeting. Their designs are approved and now subject to the audit too; what the Super's targeting DOES is not interface and stays.
 - **The canvas is 720x1280, `Scale.FIT`, `pixelArt: true`.** A cell must land on whole canvas pixels or it comes out uneven; a big upright text needs `setResolution(2)`. Nothing reads the safe area.
 - **Scenes are reused.** Phaser keeps one instance: reset every field in `create`, `_closing` first, or the second opening is dead. Restarts already leak listeners (register #31): do not add any.
 - **Closing a card must resume both Game and HUD**, or the fight or the sticks stay frozen.

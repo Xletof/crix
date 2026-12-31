@@ -1,6 +1,6 @@
 # Z1 — rings and warning zones in pixel art (`&zones=z1`), 2026-12-30
 
-HUMAN: "After fixing continue to rings and warning zones." Opt-in candidate, awaiting the phone verdict. Drawing only.
+HUMAN: "After fixing continue to rings and warning zones." **HUMAN verdict, 2026-12-31: APPROVED ("They are so good perfect I love it"; `HANDOVER.md` §0).** Opt-in. Drawing only.
 
 Pictures (before above, now below; both with `world=w1`, `model=s1`, `shots=f1`): `vader.jpg` (Force push, saber combo, vanish slash), `nemesis.jpg` (bait slam,
 slide smash, sweep), `floor.jpg` (the ranks' rings; reload, lock and silent takedown; the Super's aim; the melee's reach; the spawn mark; the Captain's grenade), `film.mp4` (the same seeded

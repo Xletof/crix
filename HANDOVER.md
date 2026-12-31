@@ -15,17 +15,32 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-31 (the films, the new CRIX logo on the title screen, and the interface photographed and documented before its renovation, the next focus the HUMAN named: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-31 (HUMAN verdicts: W2 and the whole new look approved, the interface renovation authorized; the films, the title logo: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### INTERFACE — THE NEXT FOCUS (HUMAN, 2026-12-31) — ONLY THE TITLE LOGO IS DONE
+### HUMAN VERDICTS, 2026-12-31 — THE NEW LOOK IS APPROVED, THE INTERFACE IS NEXT
 
-- **HUMAN brief:** "We will now handle all the UI and MENU we need big audits research and renovation"; the whole brief, a picture of every screen and what is visibly off: `docs/evidence/ui-baseline/README.md`.
-- **Done:** the new logo on the title screen, shipped for everyone without a flag (HUMAN: "yes, put the new logo on the title screen"), `04c85ec`, `smoke-title` 15/15. Not judged on the phone yet.
-- **Not started:** the audit, the research, any design. Map, frozen files and traps: `docs/engineering/ui.md`.
+> "NEW UI goes live everyone. HUD and everything goes in the audit everything is subject. W2 was perfect perfect lock it in and approve. ITs so good gave a language much better than before. They are so good
+> perfect I love it actually the latest works and the videos are CRIX's EXACT soul."
+
+The third and fourth sentences answer two questions: which arenas, W1 or W2; and how the title logo, the repainted fighters, the evenly spaced bullets, the warning zones and the Super's color look on the phone. So:
+
+| item | status since 2026-12-31 |
+|---|---|
+| W2 arenas and floor plans, `&world=w2` | **HUMAN-APPROVED / FROZEN 🔒**. W1 was not chosen: a comparison flag |
+| Title logo, `src/title/`, no flag | **HUMAN-APPROVED / FROZEN 🔒** |
+| Repainted fighters `&model=s1`; fire and Super `&shots=f1`; rings and warning zones `&zones=z1`; even rounds `&carry=c1` | **HUMAN-APPROVED / FROZEN 🔒**, as built at `04c85ec` |
+| M1 motion, `&motion=m1` (round 3, the step dash) | **HUMAN-ACCEPTED — NOT FROZEN**: covered by "the latest works", but it was not in the question and was not named |
+| New interface | **AUTHORIZED NEXT**: ships to everyone, no flag; HUD, touch controls, banners, gauges and readouts are all subject to it |
+
+- **These approvals win over the headings and "open" lines in the blocks below**, which keep their text as history.
+- **The default did not change.** R1 is still what a player without flags gets: the old arenas and fighters. Nobody has said yet whether the approved look becomes the default; a new interface for everyone will
+  stand on the old look until then. **Open HUMAN question.** Phone cost of the full look: never measured.
+- **Interface, not started:** the audit, the research, any design. Brief and pictures: `docs/evidence/ui-baseline/README.md`; map, traps, how to record an edit to a frozen file: `docs/engineering/ui.md`; the soul in
+  words: `docs/engineering/identity.md`.
 
 ### CINEMA — A CAPTURE RIG AND A REEL (2026-12-30) — TOOLING ONLY, THE GAME IS UNCHANGED
 
@@ -43,9 +58,9 @@ command, fix the line.*
 - **THREE MORE FILMS (2026-12-31, HUMAN request: "at least three", each horizontal and vertical, "like a devlog", "more humor", less zoom):** PATCH NOTES (devlog, 966 commits in one run to the right),
   COUNT (launch trailer) and COLORS (a first reader), each as a 4K wide and a 1080x1920 tall cut. Editor, shot lists, edits and scores: `tools/cinema/films/`; every claim made on screen, what is staged, builds:
   `docs/evidence/cinema/THREE_FILMS.md`. They show the six candidates that still await a phone verdict and approve none. No game file changed. HUMAN on COUNT and the tall COLORS: "perfect" (PATCH NOTES not yet seen then); the closing CRIX logo was then repainted in the current pixel art
-  (`films/mark.py`) and, on HUMAN instruction the same day, put on the game's title screen for everyone, no flag (`src/title/`; how it looks on the phone is not judged yet). HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
+  (`films/mark.py`) and, on HUMAN instruction the same day, put on the game's title screen for everyone, no flag (`src/title/`; approved since). HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
 
-### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, APPROVED 2026-12-31
 
 - **HUMAN verdict on Z1:** "Rings do help". Not a freeze and not a change of default. Nothing said yet about the warning zones or the Super's new colour.
 - **HUMAN request:** rounds bunch up when he runs the way he shoots and spread when he runs the other way: "I want to fix this physics and also how it's presented."
@@ -63,7 +78,7 @@ command, fix the line.*
   `a581d83`), `smoke-motion-m1` 82/82, `smoke-b2r10` 56/57 (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
 - **Still open with the HUMAN:** W1 or W2 (or a mix), a word on `&model=s1`, whether warning zones read faster, the Super's colour, register #39.
 
-### Z1 — RINGS AND WARNING ZONES, AND THE SUPER'S PLASMA (2026-12-30) — OPT-IN; THE RINGS HELP (HUMAN)
+### Z1 — RINGS AND WARNING ZONES, AND THE SUPER'S PLASMA (2026-12-30) — OPT-IN, APPROVED 2026-12-31
 
 - **HUMAN verdict on F1:** on spotting and dodging enemy bullets: "Yes very good I like it a lot." On the Super: "I like the new super I just want the
   old colorway and make it better like reflection stuff but the raw plasma energy of white red was better than fire orange. After fixing continue to rings
@@ -85,7 +100,7 @@ command, fix the line.*
 - **Not in this language yet:** Vader's saber (frozen), the aura's arcs (approved), off-screen arrows, damage numbers, bars over heads, touch buttons.
 - **Still open with the HUMAN:** W1 or W2 (or a mix), a word on `&model=s1`, register #39.
 
-### F1 — THE FIRE IN PIXEL ART (2026-12-30) — OPT-IN; BULLETS LIKED ON THE PHONE, THE SUPER REDONE SINCE
+### F1 — THE FIRE IN PIXEL ART (2026-12-30) — OPT-IN, APPROVED 2026-12-31
 
 - **HUMAN:** "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets, firing."
   Then: "Start on bullets".
@@ -101,7 +116,7 @@ command, fix the line.*
   (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
 - **NEXT (HUMAN):** rings and warning zones: done as Z1 above.
 
-### S1 — DEPTH IN THE ARENAS, AND THE FIGHTERS REPAINTED (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
+### S1 — DEPTH IN THE ARENAS, AND THE FIGHTERS REPAINTED (2026-12-30) — OPT-IN, APPROVED 2026-12-31
 
 - **HUMAN verdict on W, round 1:** "Very very good. I am very astonished by the scope and details … a lot of things that lacks depth
   even though art is good it all looks too flat … I love the new additions I don't want any quality diminish and I just want depth
@@ -122,7 +137,7 @@ command, fix the line.*
   `smoke-b2r10` 56/57 (its known authorized `b2td` diff), `enemy-frozen` and `scope-ledger` clean, build OK. Phone cost not measured.
 - **NEXT (HUMAN):** bullets and firing: done as F1 above.
 
-### W — THE LIVING ARENAS (2026-12-30) — TWO OPT-IN CANDIDATES; ROUND 1 PLAYED ("very very good", too flat: S1 above), W1 OR W2 NOT CHOSEN
+### W — THE LIVING ARENAS (2026-12-30) — W2 APPROVED 2026-12-31, OPT-IN; W1 NOT CHOSEN
 
 - **HUMAN brief:** "I want to dramatically audit the next visual overhaul the levels and textures. WE can do outstanding jobs
   more alive environments and better levels. Create the most ambitious plan aiming biggest jump in quality. I want you to make
@@ -140,7 +155,7 @@ command, fix the line.*
   fails on the previous live build `ab5eb3e`, run beside it) and vanguard-front (one check under load, 30 of 30 alone).
   `smoke-motion-m1` 82 of 82; `smoke-b2r10` fails only on the authorized `b2td` diff. Details: the evidence page, section 6.
 
-### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN CANDIDATE; ROUNDS 1 AND 2 PLAYED, ROUND 3 (THE STEP DASH) AWAITING A VERDICT
+### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN; ACCEPTED 2026-12-31, NOT FROZEN
 
 - **HUMAN brief:** "I want to audit and overhaul the visual effects and animations. More animations for enemies and
   player (dashing is simple tween now could be dash animation and better visuals) … I want a good audit and set our
@@ -1236,7 +1251,7 @@ command, fix the line.*
   captain-closeout (fails identically on `dc7d9ea`: inherited) and nemesis
   (its VOLATILE check fails 2 of 4 runs on HEAD and on `dc7d9ea`: inherited,
   intermittent) — `docs/evidence/b0-combat-baseline/suites.txt`.
-- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31.md`. This block and the register are the orientation.
+- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31-2.md`. This block and the register are the orientation.
   Before it: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-10.md` (PERF-0 / TEST-0 closed; B2 closed; the
   top-of-§0 blocks are newer than this paragraph).
   P2-A3 is APPROVED / FROZEN (opt-in, sharp discharge;

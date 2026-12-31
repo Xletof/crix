@@ -11,6 +11,11 @@ The cards are opened directly with sample data (the dialogue without its bust, s
 > "We will now handle all the UI and MENU we need big audits research and renovation. Everything clicks until now we have to catch the VIBE and represent that on the menu and UI as well. Our design
 > language and how good games and gaming UIs look and we will make better the best one because it's ours, own unique and not generic. Still intuitive and smart in design like the videos."
 
+Answers the same day, after the handover's questions (verbatim):
+
+> "NEW UI goes live everyone. HUD and everything goes in the audit everything is subject. W2 was perfect perfect lock it in and approve. ITs so good gave a language much better than before. They are so good
+> perfect I love it actually the latest works and the videos are CRIX's EXACT soul."
+
 ## Seen while photographing (observations, not an audit; nothing was changed)
 
 - Only the name on the title and the arena with the full look speak the pixel-art language. Every panel is a rounded vector box with a thin neon border and Orbitron / Rajdhani text.

@@ -1,5 +1,9 @@
 # PATCH NOTES, COUNT, COLORS: three CRIX films
 
+![stills in order, two rows a film](three-films.jpg)
+
+HUMAN, 2026-12-31: "the videos are CRIX's EXACT soul." What that soul is, in words: `docs/engineering/identity.md`.
+
 Three short films, each cut twice: 3840x2160 for a wide screen and 1080x1920 for a phone held upright (its own framing, takes and lettering, not a crop of the other).
 60 frames a second, stereo. Asked for on 2026-12-31 after ROUNDS: "at least three", "all should have vertical and horizontal", "like a devlog", "more humor", the CRIX logo, real
 editing, and nothing as zoomed-in as the closest shots of ROUNDS. The closest shot here is 11 output pixels to a texel, on the small early heroes only; the present game is shot at 8 or 9.
@@ -47,7 +51,7 @@ Dates (UTC), commit numbers and quoted messages are from `git log`; the line alo
 ## Builds and looks
 
 The present-day takes are `a649295`'s game (`src/` unchanged since) with the newest candidates on: living arenas `world=w2`, motion `motion=m1`, repainted fighters `model=s1`, pixel fire `shots=f1`, pixel rings `zones=z1`,
-even rounds `carry=c1`, over V2C, P1, P2-A3 and the B2 Super. **That is not the game's default, and those six are still waiting for a phone verdict.** The films approve nothing.
+even rounds `carry=c1`, over V2C, P1, P2-A3 and the B2 Super. **That is not the game's default, and those six were still waiting for a phone verdict when it was cut** (since then: `HANDOVER.md` §0). The films approve nothing.
 
 ## Sound
 

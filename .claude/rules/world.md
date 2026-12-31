@@ -3,7 +3,7 @@ paths:
   - "src/world/**"
   - "tests/smoke-world.mjs"
 ---
-# The world engine (opt-in candidate, not approved)
+# The world engine (W2: HUMAN-APPROVED / FROZEN 2026-12-31, opt-in; W1 a comparison flag)
 
 `&world=w1` (look) and `&world=w2` (look and new floor plans) draw over the frozen scene. No `Math.random` in `src/world`; the
 scene keeps every body; no red and no small bright green on the floor; plan and picture share `layouts.js`; cover stands on

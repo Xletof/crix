@@ -1,7 +1,7 @@
 # F1 — the fire in pixel art (`&shots=f1`), 2026-12-30
 
 HUMAN: "I want to move to things that are not the same language as rest of the game now. Like bullets and enemy bullets, firing."
-and "Start on bullets". Opt-in candidate, awaiting the phone verdict. Drawing only.
+and "Start on bullets". **HUMAN verdict, 2026-12-31: APPROVED ("They are so good perfect I love it"; `HANDOVER.md` §0).** Opt-in. Drawing only.
 
 **Phone verdict, 2026-12-30:** on whether enemy bullets can be spotted and dodged as fast: "Yes very good I like it a lot." On the Super: "I like the new super I just want the
 old colorway and make it better like reflection stuff but the raw plasma energy of white red was better than fire orange." The Super has been redone since: `super.jpg` (shipped, first

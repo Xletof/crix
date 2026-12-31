@@ -4,7 +4,7 @@ paths:
   - "tests/smoke-shots.mjs"
 ---
 
-`&shots=f1`, opt-in, not approved. Read `docs/engineering/shots.md` first: the eight rules of the language, then the traps.
+`&shots=f1`: HUMAN-APPROVED / FROZEN 2026-12-31, opt-in. Change it only on a HUMAN instruction naming it. Read `docs/engineering/shots.md` first: the eight rules of the language, then the traps.
 
 - Drawing only, between `prerender` and `postrender`. No `Math.random`, no timers, no hand on a round's body, texture or scale.
 - The shipped effects still run, unseen (`cloak`): the fight's random stream passes through them.

@@ -2,7 +2,7 @@
 
 HUMAN: "when you're running right and shooting right, the bullets seem to be closer apart. And when you're running further from the bullets, they seem to be
 spacing out. I want to fix this physics and also how it's presented. Also, please look at the gun while we're running. It stays too stable. There's no bob. I want
-it to be like a real when you're running and carrying a gun, and it has to move with you." Opt-in candidates, awaiting the phone verdict.
+it to be like a real when you're running and carrying a gun, and it has to move with you." **HUMAN verdict, 2026-12-31: APPROVED ("They are so good perfect I love it"; `HANDOVER.md` §0).** Opt-in.
 
 Pictures, before above and now below: `stream.jpg` (running at them, backing away, a dash, backing away again), `gun.jpg` (one stride: carrying to the right,
 down and up-right, then shooting right while running left), `film.mp4` (the same thumbs on both: carrying in four directions, then shooting both ways, a dash, a diagonal).
