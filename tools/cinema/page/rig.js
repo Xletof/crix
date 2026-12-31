@@ -85,10 +85,10 @@ function send(url, n) {
 }
 
 /** Film one take. `take` comes from a shot (shots/*.js); frames and sound go to the server that served this page. */
-export async function roll({ shot, take, view, id, stills = null, sound = true, from = 0 }) {
+export async function roll({ shot, take, view, id, stills = null, sound = true, from = 0, to = null }) {
   const m = await import(`/__cinema/shots/${shot}.js`), T = m.takes[take]; if (!T) throw new Error(`no take ${take} in ${shot}`);
   const gs = S.gs, api = S.api, post = (path, body) => fetch(`/__cinema/${path}`, { method: 'POST', body, headers: { 'content-type': 'application/octet-stream' } }).then((r) => { if (!r.ok) throw new Error(`sink ${r.status}`); });
-  const dur = T.ticks, ctx = { ...api, S, gs, P: gs.player, cam, k: 0, dur, mem: {}, view };
+  const dur = Math.min(T.ticks, to || T.ticks), ctx = { ...api, S, gs, P: gs.player, cam, k: 0, dur, mem: {}, view };
   if (T.warm) await T.warm(ctx);
   let audio = null; if (sound && !stills) { audio = C.sound(dur / 60 + 0.05); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F15', code: 'F15', keyCode: 126 })); S.fx?.setMusicVolume?.(0); S.fx?.setSFXVolume?.(S.fx.getSFXVolume?.() ?? 0.6); }
   C.seed(T.seed ?? 9001); await T.set?.(ctx);

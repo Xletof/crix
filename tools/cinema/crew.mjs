@@ -28,7 +28,7 @@ export async function set({ ref = 'HEAD', flags = '', seed, start, room, settle,
 }
 
 /** Lossless frames and the game's own sound of one take. `out` without extension: writes out.mkv (or out-%d.png for stills) and out.wav. */
-export async function film(page, { shot, take, view, out, stills = null, sound = true }) {
+export async function film(page, { shot, take, view, out, stills = null, sound = true, from = 0, to = null }) {
   const id = `${process.pid}-${Math.random().toString(36).slice(2)}`; mkdirSync(dirname(out), { recursive: true });
   const { w, h, ss = 1 } = view, W = w * ss, H = h * ss, q = new Map(); let writing = false, next = 0, ff = null, err = '', wav = null;
   const vf = `vflip${ss > 1 ? `,scale=${w}:${h}:flags=area` : ''}`;
@@ -40,7 +40,7 @@ export async function film(page, { shot, take, view, out, stills = null, sound =
     async frame(p, body) { q.set(+p.get('n'), await inflate(body)); if (writing) return; writing = true; while (q.has(next)) { const b = q.get(next); q.delete(next++); if (!ff.stdin.write(b)) await new Promise((r) => ff.stdin.once('drain', r)); } writing = false; },
     async pcm(p, body) { wav = body; const f = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'f32le', '-ar', p.get('rate'), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', `${out}.wav`]); f.stdin.end(body); await new Promise((r) => f.on('close', r)); },
   });
-  let res; try { res = await page.evaluate((o) => window.__rig.roll(o), { shot, take, view, id, stills, sound }); } finally { ff.stdin.end(); await done; sinks.delete(id); }
+  let res; try { res = await page.evaluate((o) => window.__rig.roll(o), { shot, take, view, id, stills, sound, from, to }); } finally { ff.stdin.end(); await done; sinks.delete(id); }
   if (err) throw new Error(`ffmpeg: ${err}`); if (!stills) renameSync(`${out}.part.mkv`, `${out}.mkv`);
   if (wav) { const f = new Float32Array(wav.buffer, wav.byteOffset, wav.byteLength / 4); let pk = 0; for (const v of f) pk = Math.max(pk, Math.abs(v)); res.peak = +pk.toFixed(3); }
   return res;
