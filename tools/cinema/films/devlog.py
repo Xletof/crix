@@ -50,7 +50,7 @@ def cut(E):
     a = shot('P25', 216, 0, name='button', **bolt, px=8); say('134 COMMITS. ONE BUTTON.', a + 12, 84); E.shake(a + 104, 30, 26); E.white(a + 103, 8, amt=0.5)
     a = shot('P27', 96, 10, name='floor2', wipe='fall', wn=14, px=8); say('THEN WE DREW THE FLOOR AGAIN.', a + 8, 88, out=0)
     # ── DECEMBER: what it is now ──
-    for i, (t, src, n) in enumerate([('T91', 60, 48), ('T94', 40, 48), ('T93', 100, 48), ('T82', 40, 48), ('T05', 130, 96)]): a = shot(t, n, src, name=f'now{i}', build='END' if not i else None, **(bolt if i else {}), px=8); E.punch(a, 0.04, 8)
+    for i, (t, src, n) in enumerate([('T91', 60, 48), ('T94', 40, 48), ('T93', 34, 48), ('T82', 40, 48), ('T92', 30, 48), ('T84', 50, 48)]): a = shot(t, n, src, name=f'now{i}', build='END' if not i else None, **(bolt if i else {}), px=8); E.punch(a, 0.04, 8)
     # ── THE NAME: four title screens ──
     for i, (t, src, lg, sub, w, ang) in enumerate([('P03', 40, 'yellow-logo1', 'yellow-arena', 0.50, 2), ('P04', 200, 'western-logo1', 'western-wanted', 0.52, 3), ('P08', 40, 'courier-logo1', 'courier-a', 0.50, 0)]):
         a = shot(t, 48, src, name=f'name{i}', build='END'); E.dim(a, 48, 0.45, 1, 1); E.logo(lg, a, 48, E.pick(w, 0.86), y=E.pick(0.42, 0.42), pose=lambda k, g=ang: dict(drop(k), turn=g)); E.logo(sub, a, 48, E.pick(0.34, 0.62), y=E.pick(0.72, 0.555)); E.shake(a, 12, 10)
@@ -61,10 +61,10 @@ def cut(E):
 
 def title(E, a, n, w=None, y=None, sub=True):
     """the name as it is today, one letter a sixteenth, and its line"""
-    w = w or E.pick(0.62, 0.90); y = y or E.pick(0.36, 0.34); C = [(0, 0.302), (0.302, 0.617), (0.617, 0.706), (0.706, 1.0)]
+    w = w or E.pick(0.56, 0.90); y = y or E.pick(0.255, 0.34); C = [(0, 0.302), (0.302, 0.617), (0.617, 0.706), (0.706, 1.0)]
     for i, c in enumerate(C): E.logo('crix-logo1', a + i * 6, n - i * 6, w, y=y, cut=c, pose=lambda k: dict(dy=-round(26 * (1 - ease['out'](clamp(k / 6)))), white=clamp(1 - (k - 1) / 6), alpha=clamp((n - k - 1) / 8) if n - k < 9 else 1.0))
     E.shake(a + 18, 16, 14); E.white(a, 5, (255, 60, 50), 0.35)
-    if sub: E.logo('crix-a', a + 48, n - 48, w * 0.78, y=y + E.pick(0.225, 0.085), pose=lambda k: dict(alpha=clamp(k / 10) * (clamp((n - 48 - k - 1) / 8) if n - 48 - k < 9 else 1)))
+    if sub: E.logo('crix-a', a + 48, n - 48, w * 0.78, y=E.pick(0.735, y + 0.085), pose=lambda k: dict(alpha=clamp(k / 10) * (clamp((n - 48 - k - 1) / 8) if n - 48 - k < 9 else 1)))
 
 def measure(E, at, n):
     """how tall he is, how tall he should be"""

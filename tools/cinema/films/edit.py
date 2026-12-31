@@ -80,18 +80,21 @@ class Edit:
     def impact(s, at, n=2, dark=INK, light=PALE, level=70): s.fx.append(('impact', int(at), n, (dark, light, level)))
     def dim(s, at, n, amt=0.5, a=8, b=8, box=None): s.fx.append(('dim', int(at), int(n), (amt, a, b)))
     def grey(s, at, n, amt=1.0, a=6, b=6): s.fx.append(('grey', int(at), int(n), (amt, a, b)))
-    def only(s, at, n, hue, amt=1.0, a=1, b=1, rest=0.62):
-        """one colour is left in the picture and everything else goes to dark grey. hue: name in HUES"""
-        s.fx.append(('only', int(at), int(n), (hue, amt, a, b, rest)))
+    def only(s, at, n, hue, rest=0.88):
+        """one color is left in the clip that starts at `at`, and everything else in it goes to gray. hue: name in HUES"""
+        next(c for c in s.base if c['at'] == at)['only'] = (hue, rest)
     def white(s, at, n=8, color=(255, 255, 255), amt=1.0): s.fx.append(('white', int(at), n, (color, amt)))
     # ── drawing ──
     def source(s, c, f):
+        im = s.raw(c, f); im = only(im, *c['only']) if 'only' in c else im
+        return im if im.shape[0] == s.H else cv2.resize(im, (s.W, s.H), interpolation=cv2.INTER_NEAREST)
+    def raw(s, c, f):
         if 'color' in c:
             if '_f' not in c: c['_f'] = np.full((s.H, s.W, 3), c['color'], np.uint8)
             return c['_f']
         if c.get('phone'): return s.phone(c, f)
-        if not os.path.exists(f"{s.M}/{c['take']}-{'tall' if s.tall else 'wide'}.mkv"): c['color'] = (70, 20, 70); print('missing', c['take'], file=sys.stderr); return s.source(c, f)
-        if '_r' not in c: c['_r'] = Reader(f"{s.M}/{c['take']}-{'tall' if s.tall else 'wide'}.mkv", s.W, s.H, c['src'])
+        if not os.path.exists(f"{s.M}/{c['take']}-{'tall' if s.tall else 'wide'}.mkv"): c['color'] = (70, 20, 70); print('missing', c['take'], file=sys.stderr); return s.raw(c, f)
+        if '_r' not in c: c['_r'] = Reader(f"{s.M}/{c['take']}-{'tall' if s.tall else 'wide'}.mkv", s.w, s.h, c['src'])
         k = f - c['at']; i = c['src'] + (c['map'](k) if 'map' in c else math.floor(k * c['speed'] + 1e-6)); im = c['_r'].get(int(i)); return im[:, ::-1] if c['flip'] else im
     def phone(s, c, f):
         """a master of a whole upright screen, interface and all: held up in the wide picture, filling the tall one"""
@@ -117,7 +120,6 @@ class Edit:
                 d, l, lv = v; g = im.max(axis=2) > lv; im = np.where((g if q % 2 == 0 else ~g)[:, :, None], np.array(l, np.uint8), np.array(d, np.uint8))
             elif kind == 'dim': a = v[0] * clamp(min((q + 1) / v[1], (n - q) / v[2])); im = cv2.convertScaleAbs(im, alpha=1 - a)
             elif kind == 'grey': a = v[0] * clamp(min((q + 1) / v[1], (n - q) / v[2])); g = cv2.cvtColor(cv2.cvtColor(im, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB); im = cv2.addWeighted(im, 1 - a, g, a, 0)
-            elif kind == 'only': a = v[1] * clamp(min((q + 1) / v[2], (n - q) / v[3])); im = cv2.addWeighted(im, 1 - a, only(im, v[0], v[4]), a, 0) if a < 1 else only(im, v[0], v[4])
             elif kind == 'white': a = v[1] * (1 - q / n) ** 1.6; im = cv2.addWeighted(im, 1 - a, np.full_like(im, v[0]), a, 0)
         for z, _, at, n, fn in s._top:
             if at <= f < at + n: r = fn(im, f - at, f); im = im if r is None else r
@@ -125,12 +127,14 @@ class Edit:
     def seal(s): s._ats = [c['at'] for c in s.base]; s._top = sorted(s.top, key=lambda q: q[:2]); return s
 
 #       hue from, to (0..180, may wrap), least saturation, least brightness
-HUES = {'green': (38, 88, 90, 60), 'red': (168, 8, 120, 90), 'orange': (6, 26, 120, 90), 'blue': (88, 118, 90, 110), 'purple': (120, 165, 60, 50), 'white': None, 'none': None}
+HUES = {'green': (38, 88, 90, 60), 'red': (168, 8, 120, 90), 'orange': (5, 33, 95, 110), 'blue': (88, 118, 140, 110), 'purple': (120, 165, 60, 50), 'white': None, 'none': None}
 def only(im, hue, rest):
     g = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY); G = cv2.cvtColor(cv2.convertScaleAbs(g, alpha=rest), cv2.COLOR_GRAY2RGB)
     if hue == 'none': return G
-    if hue == 'white': m = ((im.min(axis=2) > 150)).astype(np.uint8) * 255; m = cv2.dilate(m, np.ones((3, 3), np.uint8)); return np.where(m[:, :, None] > 0, im, cv2.convertScaleAbs(G, alpha=0.8))
-    h, u, s1, v1 = HUES[hue]; q = cv2.cvtColor(im, cv2.COLOR_RGB2HSV); H = q[:, :, 0]; m = ((H >= h) & (H <= u) if h <= u else (H >= h) | (H <= u)) & (q[:, :, 1] >= s1) & (q[:, :, 2] >= v1); return np.where(m[:, :, None], im, G)
+    if hue == 'white': m = ((im.min(axis=2) > 150)).astype(np.uint8) * 255; m = cv2.dilate(m, np.ones((3, 3), np.uint8)); return np.where(m[:, :, None] > 0, im, cv2.convertScaleAbs(G, alpha=0.72))
+    h, u, s1, v1 = HUES[hue]; q = cv2.cvtColor(im, cv2.COLOR_RGB2HSV); H, U, V = q[:, :, 0], q[:, :, 1], q[:, :, 2]; m = (((H >= h) & (H <= u) if h <= u else (H >= h) | (H <= u)) & (U >= s1) & (V >= v1)).astype(np.uint8)
+    e = max(3, im.shape[0] // 60 | 1); near = cv2.dilate(m, np.ones((e, e), np.uint8)); m |= near & (V > 205).astype(np.uint8)                                 # the white heart of a round belongs to its color
+    q[:, :, 1] = cv2.convertScaleAbs(U, alpha=1.35); return np.where(m[:, :, None] > 0, cv2.cvtColor(q, cv2.COLOR_HSV2RGB), G)
 
 class Line:
     def __init__(s, E, m, X, x, y, cell, color, how, out, n, first, per, edge, alpha): s.__dict__.update(E=E, m=m, X=X, x=x, y=y, c=cell, col=color, how=how, out=out, n=n, first=first, per=per, edge=edge, alpha=alpha); s.done = None
@@ -231,7 +235,7 @@ def main():
         P = [subprocess.Popen([sys.executable, __file__, film, masters, f'{t}/{i}.mp4', *own, f'--from={cutp[i]}', f'--to={cutp[i + 1]}', '--jobs=1']) for i in range(jobs)]; assert all(p.wait() == 0 for p in P)
         open(f'{t}/l.txt', 'w').writelines(f"file '{os.path.abspath(t)}/{i}.mp4'\n" for i in range(jobs)); au = ['-i', O['sound']] if 'sound' in O else []; tr = ['-ss', f'{a / 60}', '-t', f'{(b - a) / 60}'] if au and (a or b != E.now) else []
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{t}/l.txt', *tr, *au, '-c:v', 'copy', *(['-c:a', 'aac', '-b:a', '320k', '-af', f"volume={O.get('gain', '-0.8')}dB", '-shortest'] if au else []), '-movflags', '+faststart', out], check=True); subprocess.run(['rm', '-r', t]); print(out, b - a, 'frames'); return
-    enc = ['-c:v', 'libx264', '-preset', O.get('preset', 'medium'), '-crf', O.get('crf', '14'), '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-g', '120', '-bf', '2', '-threads', '2']
+    enc = ['-c:v', 'libx264', '-preset', O.get('preset', 'faster' if S > 1 else 'medium'), '-crf', O.get('crf', '14'), '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-g', '120', '-bf', '2', '-threads', '2']
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{E.W}x{E.H}', '-r', '60', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int', *enc, out], stdin=subprocess.PIPE)
     for f in range(a, b): p.stdin.write(E.draw(f).tobytes())
     p.stdin.close(); assert p.wait() == 0

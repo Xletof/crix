@@ -98,7 +98,7 @@ def devlog(d):
                 duck=[(m('button', 100) * F, m('floor2') * F, k, -60) for k in ('drums', 'bass', 'chip', 'lead')])
 
 def count(d):
-    b = Band(d); m = lambda n, k=0: d.E.marks[n] + k; fx = d['fx']; d.game({'two': 0.7, 'five': 1.15, 'hush': 0})
+    b = Band(d); m = lambda n, k=0: d.E.marks[n] + k; fx = d['fx']; d.game({'two': 0.7}); A = m('five'); d.part('T05', 0, 150, A * F, 1.1); d.part('T05', 150, 100, (A + 164) * F, 1.2)
     big = lambda f, g=1.0, note=36.7: (fx.lay(f * F, slam(), g), fx.lay(f * F, braam(note, 1.5), 0.32 * g))
     pulse = lambda f0, beats, g=0.5, note='D1': [b.bass(f0 + 6 * i, 6, note, g * (1 if i % 4 == 0 else 0.55), 420) for i in range(beats * 4)]
     clock = lambda f0, n, g=0.3: [fx.lay((f0 + B * i) * F, tick(1900 if i % 2 else 2500), g) for i in range(n)]
@@ -106,7 +106,7 @@ def count(d):
     A = m('two'); big(A, 0.9); b.tom(A + 24, 'low', 1.0); b.beat(A + 48, 10, hats=2, kicks=(0, 1.5, 2), fill=True); b.line(A + 48, 10, ['D1', 'A#0', 'C1'], 0.9); b.arp(A + 48, 10, [['D4', 'F4', 'A4', 'D5'], ['A#3', 'D4', 'F4', 'A#4'], ['C4', 'E4', 'G4', 'C5']], 0.6)
     A = m('three'); big(A); b.tom(A + 24, 'low', 1.0); pulse(A + 48, 5, 0.6); fx.lay((A + 120) * F, riser(48 * F, 200, 2600), 0.35); big(A + 168, 0.6, 32.7); pulse(A + 192, 2, 0.5, 'C1'); big(A + 240, 0.7, 29.1); clock(A + 264, 2, 0.4)
     for i, n in enumerate(('four', 'four2', 'four3', 'four4')): A = m(n); big(A, 0.75, [36.7, 43.65, 49.0, 27.5][i]); b.beat(A, 2, hats=4, kicks=(0, 0.75), snares=(1,)); b.line(A, 2, [['D1', 'F1', 'G1', 'A0'][i]], 1.0); b.tune(A, [(0, 0.5, ['D5', 'F5', 'G5', 'A5'][i]), (0.75, 1.1, ['D5', 'F5', 'G5', 'A5'][i])], 0.8)
-    A = m('five'); big(A, 0.9); b.tom(A + 36, 'low', 0.9); pulse(A + 48, 4, 0.6); fx.lay((A + 56) * F, riser(88 * F, 120, 4200), 0.6); fx.lay((A + 146) * F, I.boom(95, 28, 2.6, 0.08, 0.7), 0.7)
+    A = m('five'); big(A, 0.9); b.tom(A + 36, 'low', 0.9); pulse(A + 48, 4, 0.6); fx.lay((A + 58) * F, riser(92 * F, 120, 4200), 0.6); fx.lay((A + 150) * F, I.boom(95, 28, 2.6, 0.08, 0.7)[:n_of(0.2)] * np.linspace(1, 0, n_of(0.2)), 0.9); fx.lay((A + 164) * F, I.boom(95, 28, 2.6, 0.08, 0.7), 0.9); fx.lay((A + 164) * F, crash(1.6), 0.4)
     A = m('six'); big(A, 0.9); b.tom(A + 24, 'low', 0.9); pulse(A + 48, 6, 0.55)
     for i in range(6): f = A + 186 + 24 * i; b.kick(f, 1.1); b.snare(f, 0.7); fx.lay(f * F, I.clank(110 + 14 * i, 1.0), 0.18); b.lead(f, 20, ['D5', 'C5', 'A4', 'G4', 'F4', 'D4'][i], 1.0); b.brass(f, 20, ['D2', 'C2', 'A1', 'G1', 'F1', 'D1'][i], 1.0)
     [b.hat(A + 168 + 6 * i, 0.8) for i in range(28)]
@@ -127,7 +127,7 @@ def count(d):
 
 SCALE = dict(white='C5', green='D5', red='E5', orange='F5', blue='G5', purple='A5', gray='B5')
 def colours(d):
-    b = Band(d); m = lambda n, k=0: d.E.marks[n] + k; fx = d['fx']; d.game({'orange': 1.1})
+    b = Band(d); m = lambda n, k=0: d.E.marks[n] + k; fx = d['fx']; d.game(); d.part('C04', d.E.pick(34, 14), 100, m('orange') * F, 1.1)
     # the tune: eight beats a verse, over a tuba that is doing its best
     V = [(0, 'G5'), (0.5, 'E5'), (1, 'C5'), (1.5, 'E5'), (2, 'G5'), (3, 'E5'), (4, 'F5'), (4.5, 'D5'), (5, 'B4'), (5.5, 'D5'), (6, 'F5'), (7, 'D5')]; OOM = ['C2', 'G2', 'C2', 'G2', 'G1', 'D2', 'G1', 'B1']
     def verse(f0, beats, g=1.0, wob=0.0, start=0):
@@ -141,7 +141,7 @@ def colours(d):
     verse(m('white'), 6, 0.9); verse(m('white', 240), 0)
     verse(m('green'), 8, 0.9); verse(m('red'), 3, 0.9)
     for i in range(3): fx.lay(m(f'red{i + 1}') * F, slam(), 0.35 + 0.1 * i); b.box(m(f'red{i + 1}'), ['E5', 'F5', 'F#5'][i], 1.0, 0.004 * (i + 1))
-    fx.lay(m('red3', 40) * F, slam(), 0.6); fx.lay((m('orange0') - 40) * F, riser(40 * F, 250, 2600), 0.35)
+    fx.lay(m('red3', 30) * F, slam(), 0.6); fx.lay((m('orange0') - 40) * F, riser(40 * F, 250, 2600), 0.35)
     fx.lay(m('orange0') * F, I.boom(110, 34, 1.6), 0.9); fx.lay(m('orange', 48) * F, I.boom(100, 30, 2.2), 0.7)
     verse(m('orange', 96), 3, 0.7, 0.006); verse(m('blue'), 4, 0.85, 0.004); verse(m('blue2'), 5, 0.85, 0.006)
     A = m('purple'); [b.box(A + 24 * i, x, 0.7, 0.01) for i, x in enumerate(['A4', 'E5', 'A4', 'E5'])]; [fx.lay((A + 120 + 24 * i) * F, tick(1500), 0.16) for i in range(5)]

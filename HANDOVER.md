@@ -34,6 +34,9 @@ command, fix the line.*
 - **What it is not:** offline frames say nothing about performance; directed clips are not playthroughs; filming a candidate approves nothing. Every open verdict below is still open.
 - **ROUNDS, the film (2026-12-31, HUMAN request: "your film"):** 1:49, native 4K, edited, scored and mixed from code in `tools/cinema/film/`; sources, builds and what is directed:
   `docs/evidence/cinema/ROUNDS.md`. A 0:26 upright cut goes with it. The MP4s were handed over, not committed. The word CRIX on the lane floor and the droid's routes exist only in the film. No game file changed.
+- **THREE MORE FILMS (2026-12-31, HUMAN request: "at least three", each horizontal and vertical, "like a devlog", "more humor", less zoom):** PATCH NOTES (devlog, 966 commits in one run to the right),
+  COUNT (launch trailer) and COLORS (a first reader), each as a 4K wide and a 1080x1920 tall cut. Editor, shot lists, edits and scores: `tools/cinema/films/`; every claim made on screen, what is staged, builds:
+  `docs/evidence/cinema/THREE_FILMS.md`. They show the six candidates that still await a phone verdict and approve none. No game file changed. HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
 
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 

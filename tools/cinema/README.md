@@ -32,6 +32,8 @@ files are served live.
 | `page/actors.js`, `page/thumbs.js`, `page/bot.js` | Place enemies and bosses; press the phone's own controls; play by itself. |
 | `page/clock.js` | One clock, one line of random numbers, sound rendered offline. |
 | `film/` | ROUNDS, the film: its shot list, `timeline.json` (the edit), `cut.py` (picture), `sound.py` + `instruments.py` (score, rooms, foley, mix). |
+| `films/` | The cutting room and three films (below). `*.shots.mjs` what to shoot, `*.py` the edits, `edit.py` the editor, `scores.py` + `band.py` the music and the mix. |
+| `page/type.js`, `films/font.json` | A pixel alphabet, painted on the deck in the game or set over the picture by the editor. |
 | `serve.mjs`, `crew.mjs` | A dev server per commit (old ones from detached worktrees), the browser, the encoder. |
 
 ## A take
@@ -51,6 +53,24 @@ takes.super = {
 perfectly sharp; a move that changes `px` needs `ss: 2` in the reel.
 
 Three views: `tall` 1080x1920 and `wide` 1920x1080 hide the interface, health bars and damage numbers; `game` is the phone's whole screen.
+
+## Cut a film
+
+A film is a Python file with one function, `cut(E)`, that lays clips, words, logos and hits on a timeline of sixtieths. It is drawn once for the wide picture and once for the tall one
+(`E.pick(wide, tall)` where they differ).
+
+```sh
+node tools/cinema/shoot.mjs --reel=films/count.shots.mjs --missing         # masters, both shapes
+node tools/cinema/films/logos.mjs $CINEMA_OUT/../a                         # the logos, lifted from each build's own title screen, into ../a next to the masters
+cd tools/cinema/films
+python3 edit.py count $CINEMA_OUT sheet.png --stills=0,60,120 [--tall]     # look at frames first
+python3 scores.py count $CINEMA_OUT count.wav [--tall]                     # its score, with each clip's own sound in place
+python3 edit.py count $CINEMA_OUT count.mp4 --sound=count.wav [--tall] [--4k]
+```
+
+`E.shot(take, frames, from, wipe=, map=)`, `E.flat`, `E.text(words, at, frames, how='rise|type|slam|cut|drop')`, `E.logo`, `E.only(at, frames, 'red')` (every other color leaves), `E.shake`, `E.punch`,
+`E.impact`, `E.white`, `E.dim`, `E.grey`. Wipes: `bolt`, `iris`, `fall`, `slide`, `door`, `fade`. The 4K picture is the 1080p master with every pixel four pixels, which for this art is what a 4K
+capture gives, with the lettering drawn at full size. What the three films claim and where it comes from: `docs/evidence/cinema/THREE_FILMS.md`.
 
 ## What is true about the footage
 
