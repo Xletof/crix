@@ -454,7 +454,9 @@ if (on(2)) {
     const base = await runFight(M.R9, q, { ...o, god });
     for (const k of ['R10', 'DIAG']) {
       const r = await runFight(M[k], q, { ...o, god }); const d = firstDiff(base.hashes, r.hashes);
-      check(`${k}, ${label}, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R9 link tick for tick`, d < 0 && r.supers === 4 && r.shots > 100, d < 0 ? `${r.shots} rounds, ${r.supers} Supers, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
+      // How many of the four taps find a full meter depends on the seeded fight once he can be hurt. Until 2026-12-31 every canvas text
+      // of the old HUD drew one of its random numbers (Phaser's object ids); without them the same seed is another fight, with three.
+      check(`${k}, ${label}, 1500 ticks, Supers on taps and a Broken Wings chain: = the R9 link tick for tick`, d < 0 && r.supers === base.supers && r.supers >= (god ? 4 : 3) && r.shots > 100, d < 0 ? `${r.shots} rounds, ${r.supers} Supers, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
     }
   }
 }
