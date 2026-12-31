@@ -9,15 +9,11 @@
 // It also checks the layout survives a reload (localStorage) and that RESET
 // puts everything back.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { pause, press } from './ui.mjs';
 
 const OUT = new URL('./out/', import.meta.url).pathname;
 
-// Pause card: cardY = 1280*0.06, baseY = cardY + 410, 92px pitch.
-const CONTROLS_ROW = Math.round(1280 * 0.06 + 410 + 92 * 5);
-// ControlsScene card: cardY = 56 → slider at +208, buttons at +288.
-const SLIDER_Y = 56 + 208;
-const RESET_BTN = [360 - 158, 56 + 288];
-const DONE_BTN = [360 + 158, 56 + 288];
+const SLIDER_Y = 254;   // ControlsScene's row of lamps: x 100..620, 45% to 145%
 // Where the dash button starts, and where this test drags it to.
 const DASH_HOME = [416, 1102];
 const DASH_MOVED = [620, 700];
@@ -63,10 +59,8 @@ const drag = async (from, to, steps = 12) => {
 };
 
 const openEditor = async () => {
-  await page.mouse.click(676, 120);          // HUD pause button
-  await page.waitForTimeout(900);
-  await page.mouse.click(360, CONTROLS_ROW); // CONTROLS row
-  await page.waitForTimeout(900);
+  await pause(page);
+  await press(page, 'Pause', 'MOVE THE CONTROLS', 900);
 };
 
 // What the LIVE HUD widgets are, not what the store says.
@@ -116,9 +110,9 @@ const afterDrag = await page.evaluate(() => {
 
 await page.mouse.click(126, 1154);           // select the move stick
 await page.waitForTimeout(250);
-await page.mouse.move(570, SLIDER_Y);        // slider hard right = SCALE_MAX
+await page.mouse.move(600, SLIDER_Y);        // the last lamp = SCALE_MAX
 await page.mouse.down();
-await page.mouse.move(575, SLIDER_Y);
+await page.mouse.move(610, SLIDER_Y);
 await page.waitForTimeout(120);
 await page.mouse.up();
 await page.waitForTimeout(250);
@@ -134,7 +128,7 @@ const edited = await page.evaluate(() => {
 });
 
 // Close: this is where the live HUD is supposed to pick the layout up.
-await page.mouse.click(DONE_BTN[0], DONE_BTN[1]);
+await press(page, 'Controls', 'DONE');
 await page.waitForTimeout(800);
 const closed = await page.evaluate(() => {
   const h = window.game.scene.getScene('HUD');
@@ -179,9 +173,9 @@ await page.screenshot({ path: `${OUT}/controls-4-reloaded.png` });
 
 // ── RESET puts it back ──────────────────────────────────────────────────────
 await openEditor();
-await page.mouse.click(RESET_BTN[0], RESET_BTN[1]);
+await press(page, 'Controls', 'RESET');
 await page.waitForTimeout(300);
-await page.mouse.click(DONE_BTN[0], DONE_BTN[1]);
+await press(page, 'Controls', 'DONE');
 await page.waitForTimeout(800);
 const reset = await readHud();
 await page.screenshot({ path: `${OUT}/controls-5-reset.png` });
@@ -215,7 +209,7 @@ if (!near(applied.dash.x, DASH_MOVED[0], 6) || !near(applied.dash.y, DASH_MOVED[
   fails.push(`HUD dash button did not move: ${applied.dash.x},${applied.dash.y}`);
 }
 if (!near(applied.move.r, 90 * 1.45, 1)) fails.push(`move stick radius did not scale: ${applied.move.r}`);
-if (!near(applied.baseScale, (90 * 1.45) / 110, 0.02)) fails.push(`move stick sprite did not scale: ${applied.baseScale}`);
+if (!near(applied.baseScale, 4 * 1.45, 0.02)) fails.push(`move stick sprite did not scale: ${applied.baseScale}`);
 if (!near(applied.baseX, applied.move.x) || !near(applied.baseY, applied.move.y)) {
   fails.push('move stick base is not sitting at its home position after a resize');
 }

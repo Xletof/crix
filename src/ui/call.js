@@ -45,17 +45,23 @@ export class Calls {
   live() { return this.s.time.now < this.until ? this.bottom : 0; }
   say(text, own) {
     const [line, color] = call(text, own), b = this.banner, pause = this.s._pauseBtn, w = pause ? 2 * (pause.x - pause.r - 8 - MIDX) : SAFE, { cell, lines } = lay(line, w, [6, 4, 3], 4);
-    b.setText(lines); this.bannerH = LINE(cell) * lines.length; this.until = this.s.time.now + HOLD.banner; this.place(); this.slam(b, cell, color, HOLD.banner, 'banner', lines.length > 1 || width(lines[0]) * (cell + 2) > SAFE ? 0 : 2);
+    b.setText(lines); this.bannerH = LINE(cell) * lines.length; this.until = this.s.time.now + HOLD.banner; this.place(true);
+    // At its loudest it is still clear of the pause lid: a line with no room to be a size up drops onto its place from two cells above.
+    const big = lines.length === 1 && width(lines[0]) * (cell + 2) <= w; this.slam(b, cell, color, HOLD.banner, 'banner', big ? 2 : 0);
+    if (!big) { b.y -= 2 * CELL; this.timers.banner.push(this.s.time.delayedCall(50, () => { if (b.scene) this.place(); })); }
   }
-  /** The banner's lane: its home, or under whatever is above it by now. */
-  place() { const h = this.bannerH || 0; this.banner.y = Math.round(Math.max(this.duelBar.visible ? LANE.duel : LANE.banner, this.floor() + LANE.gap + h / 2, T + 18 + h / 2)); this.bottom = this.banner.y + h / 2; }
+  /** Everybody's lane: the banner at home or under a bar or the sign, then the count, then the medal. Who is already there is pushed down, never up. */
+  place(fresh) {
+    const h = this.bannerH || 0; this.banner.y = Math.round(Math.max(this.duelBar.visible ? LANE.duel : LANE.banner, this.floor() + LANE.gap + h / 2, T + 18 + h / 2, !fresh && this.live() ? this.banner.y : 0)); this.bottom = this.banner.y + h / 2; let under = Math.max(this.floor(), this.live());
+    for (const [o, k] of [[this.combo, this.comboH], [this.medal, this.medalH]]) if (o?.alpha) { o.y = Math.round(Math.max(o.y, under + LANE.gap + k / 2)); under = o.y + k / 2; }
+  }
   award(name, points, own) {
     const [line, color] = call(name, own), m = this.medal ||= words(this.s, MIDX, LANE.medal, ' ', { cell: 3, depth: 35, lead: 1 }), t = points ? `${line} ${points < 0 ? '-' : '+'}${comma(Math.abs(points))}` : line, { cell, lines } = lay(t, SAFE, [3, 2], 2), h = LINE(cell) * lines.length;
-    m.setText(lines); m.y = Math.round(Math.max(LANE.medal, this.live() + LANE.gap + h / 2, this.floor() + LANE.gap + h / 2)); this.slam(m, cell, points < 0 ? C.red : color, HOLD.medal, 'medal', 0);
+    m.setText(lines); this.medalH = h; this.slam(m, cell, points < 0 ? C.red : color, HOLD.medal, 'medal', 0); m.y = LANE.medal; this.place();
   }
   count(n) {
-    const tier = n >= 10 ? 2 : n >= 5 ? 1 : 0, mile = n >= 10 && n % 10 === 0, cell = [3, 4, 6][tier], c = this.combo, h = LINE(cell + (mile ? 2 : 0));
-    c.setText(`X${n}`); c.y = Math.round(Math.max(LANE.combo + (tier === 2 ? 26 : 0), this.live() + LANE.gap + h / 2, this.floor() + LANE.gap + h / 2)); this.slam(c, cell, mile ? '#ffffff' : [C.pale, C.gold, C.gold][tier], HOLD.combo[tier], 'combo', mile ? 4 : tier ? 2 : 1);
+    const tier = n >= 10 ? 2 : n >= 5 ? 1 : 0, mile = n >= 10 && n % 10 === 0, cell = [3, 4, 6][tier], big = mile ? 4 : tier ? 2 : 1, c = this.combo;
+    c.setText(`X${n}`); this.comboH = LINE(cell + big); this.slam(c, cell, mile ? '#ffffff' : [C.pale, C.gold, C.gold][tier], HOLD.combo[tier], 'combo', big); c.y = LANE.combo + (tier === 2 ? 26 : 0); this.place();
   }
   open(sector, down) {
     const t = down > 0 ? `SECTOR ${sector} IS EMPTY. ${down} DOWN.` : `SECTOR ${sector} IS EMPTY.`; if (t !== this.signText) { this.signText = t; this.signSub.setText(t); }

@@ -174,7 +174,7 @@ check(alive.contextLost === false, 'the WebGL context is intact', `contextLost=$
 
 check(medals.medalAlive, 'a medal after a restart draws onto a LIVE text object',
   `_medalText active=${medals.medalAlive} — a destroyed one is truthy and throws on setText`);
-check(!!medals.medalText && medals.medalText.includes('FLAWLESS'),
+check(!!medals.medalText && medals.medalText.includes('NOT A SCRATCH') && medals.medalText.includes('500'),
   'and the medal actually rendered its name', `text=${JSON.stringify(medals.medalText)}`);
 check(medals.queueDraining, 'and the medal queue is still draining, not stranded',
   '_medalShowing left true from a previous run silently swallows every future medal');

@@ -134,7 +134,7 @@ const card = await page.evaluate(async () => {
     hudPaused: gs.scene.isPaused('HUD'),
     // The bust must actually be on the card. A missing texture key would
     // silently draw nothing and the card would still "work".
-    hasBust: !!dlg?.children?.list?.some((o) => o.texture?.key === 'bust-grunt'),
+    hasBust: !!dlg?.children?.list?.some((o) => o.texture?.key === 'nem-brute' || o.texture?.key === 'grunt'),
     hasRegalia: !!dlg?.children?.list?.some((o) => o.texture?.key === 'reg-armored'),
   };
 });
@@ -143,7 +143,7 @@ check(card.open, 'a queued card opens the Dialogue scene');
 check(card.gamePaused && card.hudPaused,
   'and pauses BOTH Game and HUD',
   `game ${card.gamePaused}, hud ${card.hudPaused} — pausing only one leaves the HUD animating over a frozen arena`);
-check(card.hasBust, 'the portrait is on the card', 'no bust-grunt image found among its children');
+check(card.hasBust, 'the portrait is on the card', 'none of his sheets among its children');
 check(card.hasRegalia, 'and so are the trait badges');
 
 // A real tap, through the input system, not a direct method call — the thing

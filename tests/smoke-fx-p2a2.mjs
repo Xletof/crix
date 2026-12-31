@@ -311,7 +311,7 @@ if (on(4)) {
       let tookAt = -1;
       for (let i = 0; i < 200 && tookAt < 0; i++) { window.__adv(1); if (P.secondary === 'rifle') tookAt = i; }
       K.W.isDown = false;
-      const after = { sec: P.secondary, ammo: P.secondaryAmmo, hud: hud.secText.text, icon: hud.secIcon.texture.key, iconScale: hud.secIcon.scaleX, heat: c ? +c.heat.toFixed(2) : null };
+      const after = { sec: P.secondary, ammo: P.secondaryAmmo, hud: hud.second.num.text, icon: hud.second.icon.frame.name, heat: c ? +c.heat.toFixed(2) : null };
       // fire bursts until it runs dry
       const shotTicks = [], ammoTrail = [], carried = new Set(), shapes = [];
       let fired = 0; const onRifle = () => { fired++; shotTicks.push(window.__tick); if (c) { const f0 = c.flashes[c.flashes.length - 1]; } };
@@ -329,7 +329,7 @@ if (on(4)) {
       }
       gs.events.off('player-fire-rifle', onRifle);
       for (let i = 0; i < 30; i++) { P.tryFire(-0.2); window.__adv(1); carried.add(window.__carried()); }
-      const end = { sec: P.secondary, ammo: P.secondaryAmmo, hudIcon: hud.secIcon.visible, hudText: hud.secText.text };
+      const end = { sec: P.secondary, ammo: P.secondaryAmmo, hudIcon: hud.second.icon.visible, hudText: hud.second.num.visible ? hud.second.num.text : '' };
       const styles = c ? { ...c.stats.styles } : null;
       return { pick, tookAt, after, shotTicks, fired, ammoTrail, emptyAt, end, carried: [...carried], styles, shapes: [...new Set(shapes)], draws: window.__draws, lstats: c?.loadout ? { ...c.loadout.stats } : null };
     });
@@ -345,7 +345,7 @@ if (on(4)) {
   const gaps = rB.shotTicks.slice(1).map((t, i) => t - rB.shotTicks[i]);
   check('the burst keeps its shipped rhythm (75ms: 5 ticks between bolts in a burst, the 300ms cooldown — 9 ticks — before the next)', gaps.filter((g) => g <= 5).length >= 18 && gaps.filter((g) => g >= 8).length >= 8, gaps.slice(0, 9).join(','));
   check('B draws the module pickup (p2a2-pickup-override) labelled OVERRIDE / 3-SHOT BURST; P2-A the shipped rifle pickup', rB.pick.tex === 'p2a2-pickup-override' && rB.pick.label === 'OVERRIDE\n3-SHOT BURST' && rA.pick.tex === 'pickup-rifle', JSON.stringify([rA.pick.tex, rB.pick.tex, rB.pick.label]));
-  check('B: the HUD reads OVERRIDE with its round count and the 3-SHOT BURST module; P2-A: DC-15', /^OVERRIDE {2}27$/.test(rB.after.hud) && rB.after.icon === 'p2a2-hud-override' && /^DC-15/.test(rA.after.hud), JSON.stringify([rA.after.hud, rB.after.hud, rB.after.icon]));
+  check('the readout is the interface\'s in both (rifle, 27 rounds): the P2-A2 restyle stands aside since 2026-12-31', [rA, rB].every((r) => r.after.hud === '27' && r.after.icon === 'i-rifle'), JSON.stringify([rA.after, rB.after]));
   check('B: OVERRIDE engaged primes the barrel (heat 3 on collection, one frame of its 90ms half-life later >= 2.5)', rB.after.heat >= 2.5 && rB.lstats.primes >= 1, JSON.stringify({ heat: rB.after.heat, primes: rB.lstats?.primes }));
   check('B draws the bursts as OVERRIDE with both discharge shapes; the ordinary shots after it as STANDARD', rB.styles.override === 27 && rB.shapes.includes('p2a2-mz-o0') && rB.shapes.includes('p2a2-mz-o1') && (rB.styles.standard || 0) > 0, JSON.stringify({ styles: rB.styles, shapes: rB.shapes }));
   check('B: the same rifle model on every tick — OVERRIDE, then STANDARD after it ran dry (P2-A switches rifle -> pistol)', rB.carried.every((k) => /^p1-rifle/.test(k)) && rA.carried.some((k) => /^p1-rifle/.test(k)) && rA.carried.some((k) => /^p1-pistol/.test(k)), `${rB.carried} / ${rA.carried}`);
@@ -365,12 +365,12 @@ if (on(5)) {
       // OVERRIDE, part used, then a cluster pod replaces it
       P.equipSecondary('rifle'); window.__adv(1);
       for (let i = 0; i < 40; i++) { P.tryFire(0); window.__adv(1); }
-      out.partial = { sec: P.secondary, ammo: P.secondaryAmmo, carried: window.__carried(), hud: hud.secText.text };
+      out.partial = { sec: P.secondary, ammo: P.secondaryAmmo, carried: window.__carried(), hud: hud.second.num.text };
       gs.weaponPickups.push(new window.__WP(gs, P.x, P.y, 'cluster')); window.__adv(3);
-      out.cluster = { sec: P.secondary, ammo: P.secondaryAmmo, carried: window.__carried(), hud: hud.secText.text, icon: hud.secIcon.texture.key, iconScale: +hud.secIcon.scaleX.toFixed(2) };
+      out.cluster = { sec: P.secondary, ammo: P.secondaryAmmo, carried: window.__carried(), hud: hud.second.num.text, icon: hud.second.icon.frame.name };
       for (let i = 0; i < 3; i++) { P.fireCooldown = 0; P.tryFire(0); window.__adv(30); }
       window.__adv(120);
-      out.clusterSpent = { sec: P.secondary, carried: window.__carried(), hudIcon: hud.secIcon.visible };
+      out.clusterSpent = { sec: P.secondary, carried: window.__carried(), hudIcon: hud.second.icon.visible };
       for (let i = 0; i < 10; i++) { P.fireCooldown = 0; P.tryFire(0); window.__adv(1); }
       out.backToStandard = { sec: P.secondary, carried: window.__carried(), shots: gs.playerBullets.getChildren().filter((b) => b.active).length };
       // Super ready + shield while firing
@@ -394,7 +394,7 @@ if (on(5)) {
   const mech = (x) => JSON.stringify([x.spawn.sec, x.partial.sec, x.partial.ammo, x.cluster.sec, x.cluster.ammo, x.clusterSpent.sec, x.backToStandard.sec, x.backToStandard.shots, x.ringsFire.bolt]);
   check('the mechanical sequence (spawn -> OVERRIDE -> part used -> cluster pod -> spent -> ordinary fire; Super-ready + shield fire) is P2-A\'s, with its draws', mech(o) === mech(a) && rA.draws === rB.draws, `${mech(a)} / ${mech(o)}`);
   check('B carries the rifle at spawn, in OVERRIDE, with the cluster pod, after it, with both rings up', [o.spawn, o.partial, o.cluster, o.clusterSpent, o.backToStandard, o.ringsFire].every((s) => /^p1-rifle/.test(s.carried)), [o.spawn, o.partial, o.cluster, o.backToStandard].map((s) => s.carried).join(' '));
-  check('B: with the cluster pod the HUD is the shipped cluster panel (icon, 0.42 scale, CLUSTER)', o.cluster.icon === 'pickup-cluster' && o.cluster.iconScale === 0.42 && /^CLUSTER/.test(o.cluster.hud), JSON.stringify(o.cluster));
+  check('B: with the cluster pod the readout is the pod and its three', o.cluster.icon === 'i-cluster' && o.cluster.hud === '3', JSON.stringify(o.cluster));
   check('Super ready and the shield both up while firing: the ring and the bubble are drawn and the shot leaves', o.ringsFire.ring && o.ringsFire.shield && o.ringsFire.bolt >= 1, JSON.stringify(o.ringsFire));
   check('death hides the carried rifle (alpha 0) and the revive shows it again (A\'s rule)', o.dead.alpha === 0 && o.revived.alpha === 1 && a.dead.alpha === 0 && /^p1-rifle/.test(o.revived.carried), JSON.stringify([o.dead, o.revived]));
   // restarts and quit-to-title

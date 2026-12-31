@@ -11,6 +11,7 @@
 // than as an invitation.
 
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { said, lid, press } from './ui.mjs';
 
 const URL = 'http://localhost:5173/';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -41,34 +42,16 @@ const load = async (stats) => {
   await page.waitForTimeout(4200);
 };
 
-const snapshot = () => page.evaluate(() => {
-  const t = window.game.scene.getScene('Title');
-  const box = (o) => { const b = o.getBounds(); return { t: o.text ?? '(sprite)', x: b.x, y: b.y, r: b.right, b: b.bottom }; };
-  const texts = t.children.list.filter((o) => o.type === 'Text' && o.visible && o.text.trim());
-  const find = (frag) => { const o = texts.find((x) => x.text.includes(frag)); return o ? box(o) : null; };
-  const sprite = t.children.list.find((o) => o.type === 'Sprite');
-  // The character occupies roughly the middle of its frame — the rest of the
-  // spritesheet cell is transparent padding, and Phaser reports the whole cell
-  // as the bounds. Comparing raw bounds against neighbouring text reports an
-  // overlap the screen plainly does not have, so inset to the drawn area. The
-  // check still catches the regression that matters (a band moved onto the
-  // sprite) without failing on empty pixels.
-  const visible = (o) => {
-    const b = o.getBounds();
-    const pad = b.height * 0.14;
-    return { t: '(portrait)', x: b.x, y: b.y + pad, r: b.right, b: b.bottom - pad };
-  };
+const snapshot = async () => {
+  const texts = await said(page, 'Title'), find = (frag) => texts.find((o) => o.t.includes(frag)) || null;
+  const box = (l) => l && { t: l.text, x: l.x - l.w / 2, y: l.y - l.h / 2, r: l.x + l.w / 2, b: l.y + l.h / 2 };
+  // He occupies roughly the middle of his frame; the rest of the cell is transparent padding, so inset to the drawn area.
+  const portrait = await page.evaluate(() => { const b = window.game.scene.getScene('Title').hero.getBounds(), pad = b.height * 0.14; return { t: '(him)', x: b.x, y: b.y + pad, r: b.right, b: b.bottom - pad }; });
   return {
-    all: texts.map((o) => o.text),
-    best: find('BEST'),
-    rankLine: find('RANK '),
-    prompt: find('SURVIVE THE SECTORS'),
-    endless: find('ENDLESS'),
-    campaign: find('CAMPAIGN'),
-    records: find('RECORDS'),
-    portrait: sprite ? visible(sprite) : null,
+    all: texts.map((o) => o.t), best: find('BEST'), rankLine: find('RANK '), prompt: find('NO SCORE YET'), portrait,
+    endless: box(await lid(page, 'Title', 'ENDLESS')), campaign: box(await lid(page, 'Title', 'CAMPAIGN')), records: box(await lid(page, 'Title', 'RECORDS')),
   };
-});
+};
 
 await load(SAVE);
 const withRecord = await snapshot();
@@ -82,20 +65,13 @@ const expectedRank = await page.evaluate(async (best) => {
 }, SAVE.bestScoreEndless);
 
 // Records overlay.
-const records = await page.evaluate(async () => {
-  const t = window.game.scene.getScene('Title');
-  // The RECORDS zone sits at 0.925 of the screen height. Firing every zone
-  // starts a run instead, and picking "the lowest" caught the wrong one.
-  const zones = t.children.list.filter((o) => o.type === 'Zone' && o.input);
-  const target = 1280 * 0.925;
-  zones.sort((a, b) => Math.abs(a.y - target) - Math.abs(b.y - target))[0].emit('pointerup');
-  await new Promise((res) => setTimeout(res, 600));
-  // The overlay's rows live inside a Container, so they are not in the scene's
-  // own display list — reading that list returned the title screen's text and
-  // made this look like a content bug rather than a probe that never opened it.
-  const container = t.children.list.find((o) => o.type === 'Container' && o.visible && o.list?.length);
-  return (container?.list || []).filter((o) => o.type === 'Text' && o.text.trim()).map((o) => o.text);
-});
+await press(page, 'Title', 'RECORDS', 600);
+const page1 = await said(page, 'Title');
+// A row is a name on the left and its value on the right, on one line.
+const row = (name) => { const n = page1.find((o) => o.t === name); return n ? page1.filter((o) => o !== n && Math.abs(o.y + o.b - n.y - n.b) < 20 && o.x > n.r).map((o) => o.t).join(' ') : ''; };
+const records = { endless: row('BEST SCORE, ENDLESS'), campaign: row('BEST SCORE, CAMPAIGN'), all: page1.map((o) => o.t) };
+await press(page, 'Title', 'BACK', 300);
+const back = (await said(page, 'Title')).some((o) => o.t === 'BEST SCORE, ENDLESS');
 
 await load(null);
 const fresh = await snapshot();
@@ -141,12 +117,10 @@ check(!!fresh.endless && !!fresh.campaign && fresh.endless.y < fresh.campaign.y,
   'endless still leads on a fresh install', '');
 
 // ── Records overlay ──────────────────────────────────────────────────────
-const rec = records.join(' | ');
-check(/ENDLESS BEST:\s*283,542/.test(rec), 'the records screen leads with the endless best', rec.slice(0, 160));
-check(/CAMPAIGN BEST:\s*96,500/.test(rec), 'and carries the campaign best separately', rec.slice(0, 160));
-check(records.some((t) => /ENDLESS BEST/.test(t) && /\[[SABCD]\]/.test(t)),
-  'both bests are shown with the rank they earned',
-  records.filter((t) => /BEST/.test(t)).join(' | '));
+check(records.endless.startsWith('283,542'), 'the records page carries the endless best', records.all.join(' | ').slice(0, 200));
+check(records.campaign.startsWith('96,500'), 'and the campaign best separately', records.campaign);
+check(records.endless.endsWith(` ${expectedRank.endless}`) && / [SABCD]$/.test(records.campaign), 'both bests are shown with the rank they earned', `${records.endless} / ${records.campaign}`);
+check(!back, 'BACK takes the page off again', '');
 
 for (const c of checks) {
   console.log(`  ${c.ok ? 'ok  ' : 'FAIL'}  ${c.label}${c.ok || !c.detail ? '' : ' — ' + c.detail}`);

@@ -5,6 +5,7 @@
 // risk with a debug menu is those two diverging: the HUD renders from events on
 // the GameScene emitter, so a direct field write with no emit leaves it stale.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { pause, press } from './ui.mjs';
 
 const OUT = new URL('./out/', import.meta.url).pathname;
 
@@ -45,16 +46,13 @@ await page.evaluate(async () => {
 });
 
 // Open pause via the real HUD button, then the DEBUG row.
-await page.mouse.click(676, 120);
-await page.waitForTimeout(900);
+await pause(page);
 await page.screenshot({ path: `${OUT}/debug-1-pause.png` });
 
 const pauseOpen = await page.evaluate(() =>
   !!window.game.scene.getScene('Pause')?.sys?.isActive());
 
-// DEBUG button: cardY = 1280*0.06, baseY = cardY + 410, gap*6 (CONTROLS took gap*5).
-await page.mouse.click(360, Math.round(1280 * 0.06 + 410 + 92 * 6));
-await page.waitForTimeout(900);
+await press(page, 'Pause', 'DEBUG', 900);
 await page.screenshot({ path: `${OUT}/debug-2-panel.png` });
 
 const before = await page.evaluate(() => {
@@ -67,57 +65,20 @@ const before = await page.evaluate(() => {
     hp: Math.round(p.hp), ammo: p.ammo, timers: p.ammoTimers.length,
     superCharge: p.superCharge, meleeCharge: p.meleeCharge,
     dash: p.dashCharges, secondary: p.secondary, secondaryAmmo: p.secondaryAmmo,
-    // setReady() swaps the button TEXTURE — there is no `ready` field. Reading
+    // setReady() swaps the lid's FRAME — there is no `ready` field. Reading
     // one that does not exist gives a permanent false, which is a test that can
     // only ever fail.
-    hudSuperTex: hud?.superButton?.image?.texture?.key ?? null,
-    hudMeleeTex: hud?.meleeButton?.image?.texture?.key ?? null,
+    hudSuperTex: hud?.superButton?.image?.frame?.name ?? null,
+    hudMeleeTex: hud?.meleeButton?.image?.frame?.name ?? null,
   };
 });
 
-// Tap each control. Layout mirrors DebugScene.create().
-const cx = 360, half = 152, row = 56;   // MIRRORS DebugScene.create(); see the note there
-const cardY = 1280 * 0.03;
-let y = cardY + 96;
-const pos = {};
-const heading = () => { y += 34; };
-heading(); pos.god = [cx - half, y]; pos.heal = [cx + half, y]; y += row;
-heading(); pos.rifle = [cx - half, y]; pos.pod = [cx + half, y]; y += row;
-pos.ammo = [cx - half, y]; pos.podAmmo = [cx + half, y]; y += row;
-heading(); pos.superFill = [cx - half, y]; pos.meleeFill = [cx + half, y]; y += row;
-// REFILL DASH moved off centre when CAM DBG took the free half of this row —
-// the debug card is 1168 tall and CLOSE already sits within a few px of its
-// border, so the camera toggle had nowhere else to go. This file walks the
-// panel BY COORDINATE, so a button that moves and is not mirrored here taps
-// empty card and reads as "the feature is broken": that is exactly how it
-// failed, as `dash not refilled: 0`.
-pos.dash = [cx - half, y]; pos.camDbg = [cx + half, y]; y += row;
-heading(); pos.type = [cx - half, y]; pos.spawn = [cx + half, y]; y += row;
-pos.clear = [cx - half, y]; pos.skip = [cx + half, y]; y += row;
-// BOSSES — the proving ground. Mirrored here because this file walks the panel
-// by coordinate; a group added to the scene without adding it here silently
-// moves CLOSE out from under the tap and reads as "the panel will not close".
-heading(); pos.loadout = [cx - half, y]; pos.spawnNemesis = [cx + half, y]; y += row;
-pos.vaderN = [cx - half, y]; pos.spawnVader = [cx + half, y]; y += row;
-pos.loadChamber = [cx, y]; y += row;          // full width
-pos.loadJunction = [cx, y]; y += row;         // full width
-pos.loadDetention = [cx, y]; y += row;        // full width
-// THE CHAMPION STATE TRIGGERS. Added in B.2.1 and B.2.2 and NOT mirrored here
-// at the time, which is precisely the failure this file's own comment above
-// warns about: the walk is by COORDINATE, so three unmirrored rows moved CLOSE
-// 276px down the card and every check below it reported a feature as broken —
-// `debug panel did not close`, `game did not resume`, `CLEAR FIELD left 0
-// nemesis`. It reproduced identically on the pre-change tree, which is what
-// proved it was this file and not the scene.
-pos.champHit = [cx - half, y]; pos.champBreak = [cx + half, y]; y += row;
-pos.champLow = [cx - half, y]; pos.champNade = [cx + half, y]; y += row;
-pos.sector = [cx - half, y]; pos.clearField = [cx + half, y]; y += row;
-pos.forceMove = [cx, y]; y += row + 12;
-pos.close = [cx, y];
+// Tap each control by its label. (This walk used to mirror the card's coordinates, and three added rows once moved CLOSE out from under it.)
+const LABEL = { god: 'GOD', heal: 'FULL HEAL', rifle: 'GIVE RIFLE', pod: 'GIVE POD', ammo: 'REFILL AMMO', superFill: 'FILL SUPER', meleeFill: 'FILL MELEE', dash: 'REFILL DASH', spawn: 'SPAWN X4',
+  spawnNemesis: 'SPAWN NEMESIS', spawnVader: 'SPAWN VADER', loadChamber: 'CHAMBER', loadJunction: 'JUNCTION', loadDetention: 'DETENTION', clearField: 'CLEAR FIELD', close: 'CLOSE' };
 
 const tap = async (k) => {
-  await page.mouse.click(Math.round(pos[k][0]), Math.round(pos[k][1]));
-  await page.waitForTimeout(260);
+  await press(page, 'Debug', LABEL[k]);
 };
 
 for (const k of ['god', 'heal', 'pod', 'ammo', 'superFill', 'meleeFill', 'dash']) await tap(k);
@@ -138,11 +99,11 @@ const after = await page.evaluate(() => {
 const hud = await page.evaluate(() => {
   const h = window.game.scene.getScene('HUD');
   return {
-    superTex: h?.superButton?.image?.texture?.key ?? null,
-    meleeTex: h?.meleeButton?.image?.texture?.key ?? null,
-    secIconTex: h?.secIcon?.texture?.key ?? null,
-    secIconVisible: !!h?.secIcon?.visible,
-    secText: h?.secText?.text ?? null,
+    superTex: h?.superButton?.image?.frame?.name ?? null,
+    meleeTex: h?.meleeButton?.image?.frame?.name ?? null,
+    secIconTex: h?.second?.icon?.frame?.name ?? null,
+    secIconVisible: !!h?.second?.icon?.visible,
+    secText: h?.second?.num?.text ?? null,
   };
 });
 
@@ -327,9 +288,9 @@ if (!after.secondaryAmmo) fails.push('pod has no charges');
 if (after.superCharge < 4) fails.push(`super not filled: ${after.superCharge}`);
 if (after.meleeCharge < 3) fails.push(`melee not filled: ${after.meleeCharge}`);
 if (after.dash < 2) fails.push(`dash not refilled: ${after.dash}`);
-if (hud.superTex !== 'super-btn') fails.push(`HUD super button not showing ready (${hud.superTex}) — event desync`);
-if (hud.meleeTex !== 'melee-btn') fails.push(`HUD melee button not showing ready (${hud.meleeTex}) — event desync`);
-if (!hud.secIconVisible || hud.secIconTex !== 'pickup-cluster') {
+if (hud.superTex !== 'super-on') fails.push(`HUD super button not showing ready (${hud.superTex}) — event desync`);
+if (hud.meleeTex !== 'melee-on') fails.push(`HUD melee button not showing ready (${hud.meleeTex}) — event desync`);
+if (!hud.secIconVisible || hud.secIconTex !== 'i-cluster') {
   fails.push(`HUD secondary slot not showing the pod (${hud.secIconTex}, visible=${hud.secIconVisible}) — event desync`);
 }
 // Sanity: the pre-state must actually have been "not ready", or the post-state

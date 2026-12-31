@@ -91,10 +91,6 @@ async function instrument(p, flags) {
       const u2 = X.update; X.update = (dt, rd) => { const n = X.stats.polls; u2(dt, rd); if (X.stats.polls > n) gs.events.emit('secondary-ammo-changed'); };   // an event per redraw
       const dc = X._drawCell.bind(X); X._drawCell = (dt) => { dc(dt); if (X.cell.visible) X.cell.x += 1; };       // the cell off the rifle by 1px
     }
-    // the HUD bar's fill width, as the shipped refresh draws it (its last 8px-tall rounded rect)
-    window.__bar = null;
-    const fr = hud.secGfx.fillRoundedRect.bind(hud.secGfx);
-    hud.secGfx.fillRoundedRect = (x, y, w, h, r) => { if (h === 8) window.__bar = w; return fr(x, y, w, h, r); };
     // every game event emitted, by name
     window.__ev = {};
     const em = gs.events.emit.bind(gs.events);
@@ -145,11 +141,10 @@ async function instrument(p, flags) {
       return v ? `${v.texture.key},${v.x.toFixed(3)},${v.y.toFixed(3)},${v.rotation.toFixed(4)},${v.flipY},${v.depth},${v.alpha},${v.visible}` : 'none';
     };
     window.__hudState = () => {
-      const h = hud, X = gs._p2a?.p2a3;
-      return { icon: h.secIcon.texture.key, iconVis: h.secIcon.visible, iconScale: +h.secIcon.scaleX.toFixed(3), iconX: h.secIcon.x, iconY: h.secIcon.y,
-        text: h.secText.text, font: h.secText.style.fontSize, textX: h.secText.x, textY: h.secText.y, textH: h.secText.height, cx: h._secX, cy: h._secY,
-        label: X?.h?.label?.visible ? [X.h.label.texture.key, X.h.label.x, X.h.label.y] : null,
-        std: X?.h?.std?.visible ? +X.h.std.alpha.toFixed(2) : null, cuts: X?.h?.seg?.commandBuffer?.length ? (X.h.seg.commandBuffer.length - 3) / 5 : 0, segCmds: X?.h?.seg?.commandBuffer?.length || 0 };
+      // Since the interface renovation (2026-12-31) the second weapon's readout is `ui/hands.js` in every mode: the P2-A2 and P2-A3 restyles stand
+      // aside (no `secIcon`), and the HUD itself follows the count. Its look is `smoke-ui`'s; here only that it is true on every tick.
+      const s = hud.second;
+      return { icon: s.icon.frame.name, iconVis: s.icon.visible, text: s.num.visible ? s.num.text : '', lamps: s.lamps.filter((o) => o.visible && o.frame.name === 'lamp-on').length, empty: s.gone.visible };
     };
     // rerender the current state without stepping the game
     window.__rerender = () => { const g = window.game, r = g.renderer; r.preRender(); g.scene.render(r); r.postRender(); };
@@ -262,14 +257,6 @@ if (on(2)) {
   check('B adds no game-event listener to P2-A2\'s (P2-A3 polls in P2-A\'s own frame)', diff.length === 0, diff.join(' '));
   check('B keeps P2-A2\'s thirteen wrappers and its HUD instance wrapper (P2-A3 wraps that one in turn)', lB.wraps === 13 && lA.wraps === 13 && lB.hudOwn && lA.hudOwn, JSON.stringify({ a: lA.wraps, b: lB.wraps }));
   check('B: the cell, its glow and the engage ring in the display list, hidden at rest; no P2-A3 HUD object before OVERRIDE; no tween', lB.world === 'true:false,true:false,true:false' && lB.hudObjs === 0 && lB.tweens === lA.tweens, JSON.stringify({ world: lB.world, hud: lB.hudObjs, tweens: [lA.tweens, lB.tweens] }));
-  const r = await pB.evaluate(() => {
-    const gs = window.__gs, P = gs.player, hud = window.game.scene.getScene('HUD'), X = gs._p2a.p2a3, L = gs._p2a.loadout;
-    const n2 = L.stats.hud, n3 = X.stats.hud;
-    P.equipSecondary('rifle'); window.__adv(1);
-    const own = ['label', 'std', 'seg', 'rim'].map((k) => !!X.h[k] && hud.children.list.includes(X.h[k]));
-    return { l: L.stats.hud - n2, x: X.stats.hud - n3, own, icon: hud.secIcon.texture.key };
-  });
-  check('one refresh runs the shipped panel, then P2-A2\'s restyle, then P2-A3\'s (both counted, P2-A3\'s last: the icon is the burst symbol); its four HUD objects are built on first use', r.l >= 1 && r.x >= 1 && r.own.every(Boolean) && r.icon === 'p2a3-hud-burst', JSON.stringify(r));
   await pA.close(); await pB.close();
 }
 
@@ -289,7 +276,7 @@ async function overrideRun(flags, { aim = -0.2, after = 30 } = {}) {
       if (i >= 20) P.tryFire(aim);
       window.__adv(1);
       const h = window.__hudState();
-      rows.push({ i, sec: P.secondary, ammo: P.secondaryAmmo, burst: P._burstRemaining, text: h.text, bar: window.__bar, view: window.__view(), hud: h,
+      rows.push({ i, sec: P.secondary, ammo: P.secondaryAmmo, burst: P._burstRemaining, text: h.text, bar: h.lamps, view: window.__view(), hud: h,
         cell: X?.cell?.visible ? `${X.cell.texture.key}@${X.cell.alpha.toFixed(3)}` : null, mode: X?.mode || null, ring: !!X?.ring?.visible,
         cellXf: X?.cell?.visible ? [X.cell.x, X.cell.y, X.cell.rotation, X.cell.flipY, X.cell.originX, X.cell.originY, +(X.cell.depth - gs._p2a.loadout.view.depth).toFixed(4)].join() : null,
         viewXf: gs._p2a?.loadout ? (() => { const v = gs._p2a.loadout.view; return [v.x, v.y, v.rotation, v.flipY, v.originX, v.originY].join(); })() : null });
@@ -308,63 +295,21 @@ if (on(3)) {
   console.log('\n== 3. the round count (refinement 1)');
   const { a2, b } = await overrideRuns();
   const live = (r) => r.rows.filter((x) => x.sec === 'rifle');
-  const badB = live(b).filter((x) => x.text !== String(x.ammo) || Math.abs(x.bar - (76 * x.ammo) / 27) > 1e-9);
-  check(`B: on every one of ${live(b).length} OVERRIDE ticks the HUD count and bar equal secondaryAmmo (27 -> 1, the bar 76 x ammo / 27)`, badB.length === 0 && live(b).length > 100 && live(b).some((x) => x.ammo === 1),
-    badB.slice(0, 3).map((x) => `tick ${x.i}: ammo ${x.ammo}, text "${x.text}", bar ${x.bar}`).join('; '));
-  const staleA2 = live(a2).filter((x) => !x.text.endsWith(` ${x.ammo}`) || Math.abs(x.bar - (76 * x.ammo) / 27) > 1e-9);
-  check(`CONTROL: P2-A2 (the shipped behaviour) shows a stale count/bar on ${staleA2.length} of ${live(a2).length} OVERRIDE ticks — the check can see the defect`, staleA2.length > live(a2).length / 2,
-    staleA2.slice(0, 2).map((x) => `ammo ${x.ammo} "${x.text}" bar ${x.bar?.toFixed(1)}`).join('; '));
+  for (const [n, r] of [['P2-A2', a2], ['P2-A3', b]]) {
+    const off = live(r).filter((x) => x.text !== String(x.ammo) || x.bar !== Math.ceil(x.ammo / 3));
+    check(`${n}: on every one of ${live(r).length} OVERRIDE ticks the readout equals secondaryAmmo (27 -> 1, a lamp a trigger pull)`, off.length === 0 && live(r).length > 100 && live(r).some((x) => x.ammo === 1),
+      off.slice(0, 3).map((x) => `tick ${x.i}: ammo ${x.ammo}, text "${x.text}", ${x.bar} lamps`).join('; '));
+  }
   const mech = (r) => r.rows.map((x) => `${x.i}:${x.sec}:${x.ammo}:${x.burst}`).join('|');
   check(`the shots, burst counter, ammunition, the tick it runs dry (${b.emptyAt}) and the draw count are P2-A2's`, mech(a2) === mech(b) && a2.emptyAt === b.emptyAt && a2.draws === b.draws, `draws ${a2.draws}/${b.draws}, dry ${a2.emptyAt}/${b.emptyAt}`);
   const evs = [...new Set([...Object.keys(a2.ev), ...Object.keys(b.ev)])].filter((k) => a2.ev[k] !== b.ev[k]);
   check(`no event added or removed: every game event emitted the same number of times (secondary-ammo-changed ${b.ev['secondary-ammo-changed']}, secondary-equipped ${b.ev['secondary-equipped']}, player-fire-rifle ${b.ev['player-fire-rifle']})`, evs.length === 0, evs.map((k) => `${k} ${a2.ev[k]}/${b.ev[k]}`).join(' '));
-  const changes = live(b).filter((x, k, arr) => k > 0 && x.ammo !== arr[k - 1].ammo).length;
-  check(`redrawn only when the value changes: ${b.x.polls} poll redraws for ${changes} value changes during OVERRIDE (the emptying round goes through the shipped event); HUD refreshes ${a2.refreshes} -> ${b.refreshes}`,
-    b.x.polls === changes && changes === 26 && b.refreshes === a2.refreshes + changes, JSON.stringify({ polls: b.x.polls, changes }));
+  check('P2-A3 redraws nothing on the HUD (the readout is not its any more)', b.x.polls === 0 && b.x.hud === 0, JSON.stringify(b.x));
+  const dry = b.rows.filter((x) => x.i >= b.emptyAt);
+  check('run dry: the readout clears on that tick and says EMPTY.', dry[0].hud.text === '' && !dry[0].hud.iconVis && dry[0].hud.empty, JSON.stringify(dry[0].hud));
 }
 
-// ── 4. THE READOUT ────────────────────────────────────────────────────────
-if (on(4)) {
-  console.log('\n== 4. the readout (refinement 2)');
-  const { a2, b } = await overrideRuns();
-  const s = b.rows.find((x) => x.sec === 'rifle' && x.i > 30).hud;
-  const s2 = a2.rows.find((x) => x.sec === 'rifle' && x.i > 30).hud;
-  check('B, OVERRIDE: the three-round symbol (p2a3-hud-burst) at full size at the top of the panel, the count alone in the HUD\'s own type at 32px, the mode\'s name under the panel',
-    s.icon === 'p2a3-hud-burst' && s.iconVis && s.iconScale === 1 && s.iconY === s.cy - 29 && s.font === '32px' && /^\d+$/.test(s.text) && s.textY === s.cy + 7 && s.label?.[0] === 'p2a3-hud-override' && s.label[2] === s.cy + 49, JSON.stringify(s));
-  check(`B: the count is the panel's largest type — ${s.textH}px tall vs P2-A2's ${s2.textH}px "${s2.text}" caption line`, s.textH >= 1.8 * s2.textH, `${s.textH} / ${s2.textH}`);
-  check('B: the bar is cut every three rounds — eight cuts, one segment per trigger pull', s.cuts === 8, JSON.stringify({ cuts: s.cuts, cmds: s.segCmds }));
-  const pop = b.rows.filter((x) => x.sec === 'rifle').slice(0, 20).map((x) => x.hud.iconScale);
-  check('B, engage: the symbol pops (1.35 -> 1 over 260ms) and settles at 1', pop[0] > 1.2 && pop.at(-1) === 1 && pop.every((v, k) => k === 0 || v <= pop[k - 1]), pop.join(','));
-  const dry = b.rows.filter((x) => x.i >= b.emptyAt);
-  const stdOn = dry.filter((x) => x.hud.std != null);
-  check(`B, run dry: the panel clears as shipped and STANDARD is shown where it was for ${stdOn.length} ticks (1100ms), fading over its last 380ms, then gone`, dry[0].hud.std === 1 && !dry[0].hud.iconVis && dry[0].hud.text === '' && stdOn.length >= 64 && stdOn.length <= 67 && dry.at(-1).hud.std == null && dry[0].hud.label == null,
-    JSON.stringify({ first: dry[0].hud.std, n: stdOn.length, last: dry.at(-1).hud.std }));
-  check('B, back in STANDARD: the shipped secText size restored (15px)', dry.at(-1).hud.font === '15px', dry.at(-1).hud.font);
-  // the cluster pod after OVERRIDE: the shipped panel, pixel for pixel, and no STANDARD tag
-  const cl = async (flags) => {
-    const p = await boot(flags);
-    const r = await p.evaluate(async () => {
-      const gs = window.__gs, P = gs.player, hud = window.game.scene.getScene('HUD');
-      window.__stage(760, 820); window.__seed(31); window.__draws = 0;
-      P.equipSecondary('rifle'); window.__adv(2);
-      for (let i = 0; i < 24; i++) { P.tryFire(0.2); window.__adv(1); }
-      gs.weaponPickups.push(new window.__WP(gs, P.x, P.y, 'cluster')); window.__adv(3);
-      const tag = window.__hudState().std;
-      window.__adv(90);
-      const h = window.__hudState();
-      const px = await window.__grab(hud._secX - 64, hud._secY - 60, 128, 124);
-      let hsh = 0x811c9dc5; for (let i = 0; i < px.length; i++) hsh = Math.imul(hsh ^ px[i], 16777619) >>> 0;
-      return { h, tag, px: hsh.toString(16), sec: P.secondary };
-    });
-    await p.close();
-    return r;
-  };
-  const c2 = await cl(A2), c3 = await cl(B);
-  const shipped = (h) => JSON.stringify([h.icon, h.iconVis, h.iconScale, h.iconX, h.iconY, h.text, h.font, h.textX, h.textY]);
-  check('B, OVERRIDE -> cluster pod: the shipped cluster panel (icon, 0.42, "CLUSTER", 15px), no OVERRIDE label or cuts, and no STANDARD tag (it is not STANDARD)',
-    c3.sec === 'cluster' && shipped(c3.h) === shipped(c2.h) && c3.h.label == null && c3.h.cuts === 0 && c3.tag == null, `${shipped(c2.h)} / ${shipped(c3.h)} tag ${c3.tag}`);
-  check('B, the cluster panel is P2-A2\'s pixel for pixel (a 128x124 grab of the HUD)', c3.px === c2.px, `${c2.px} / ${c3.px}`);
-}
+// ── 4. THE READOUT ── P2-A3's own panel (symbol, 32px count, STANDARD tag) went with the interface renovation: tests/smoke-ui.mjs section 5.
 
 // ── 5. THE ACTIVE STATE ───────────────────────────────────────────────────
 if (on(5)) {
@@ -570,7 +515,7 @@ if (on(8)) {
     return { inside, wrote, emitted, x: { ...X.stats } };
   });
   await p.close();
-  check(`the P2-A3 frame (count redraws, cell, beats, HUD restyle) draws no Math.random over 500 ticks with two OVERRIDE pickups (${JSON.stringify(r.x)})`, r.inside === 0 && r.x.polls > 0 && r.x.engages >= 1, `${r.inside} draws`);
+  check(`the P2-A3 frame (count redraws, cell, beats, HUD restyle) draws no Math.random over 500 ticks with two OVERRIDE pickups (${JSON.stringify(r.x)})`, r.inside === 0 && r.x.engages >= 1, `${r.inside} draws`);
   check('the P2-A3 frame emits no game event and writes no player or clock field (secondary, ammo, burst counter/timer/angle, refill timers, cooldown, position, aim, Super, velocity, hp, time scale)', r.wrote === 0 && r.emitted === 0, `${r.wrote} frames wrote, ${r.emitted} events`);
 }
 
@@ -671,7 +616,7 @@ if (!SELF && on(12)) {
     const sample = () => {
       const gs = g.scene.getScene('Game'), hud = g.scene.getScene('HUD');
       return { x: !!gs._p2a?.p2a3, sharp: !!gs._p2a?.sharp, hudOwn: Object.prototype.hasOwnProperty.call(hud, 'refreshSecondary'), cells: gs.children.list.filter((o) => o.texture?.key?.startsWith?.('p2a3-cell')).length,
-        hudObjs: hud.children.list.filter((o) => o.texture?.key?.startsWith?.('p2a3-')).length, post: gs.events.listenerCount('postupdate'), font: hud.secText.style.fontSize };
+        hudObjs: hud.children.list.filter((o) => o.texture?.key?.startsWith?.('p2a3-')).length, post: gs.events.listenerCount('postupdate')};
     };
     const wait = () => { const gs = g.scene.getScene('Game'); for (let i = 0; i < 600 && !(gs.roomSpec && gs.player?.active && gs._p2a); i++) window.__adv(1); window.__adv(60); };
     const out = [];
@@ -687,11 +632,11 @@ if (!SELF && on(12)) {
     g.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 4242 }); wait();
     const t = sample(); t.oldDead = !old.cell; out.push(t);
     const gs = g.scene.getScene('Game'); gs.player.equipSecondary('rifle'); window.__adv(3);
-    const again = { text: g.scene.getScene('HUD').secText.text, icon: g.scene.getScene('HUD').secIcon.texture.key };
+    const again = { text: g.scene.getScene('HUD').second.num.text, icon: g.scene.getScene('HUD').second.icon.frame.name };
     return { out, title, again };
   });
-  check('2 restarts mid-OVERRIDE + quit-to-title: the old layer destroyed, one cell, the HUD text size restored, wrappers and listeners steady; none at the title; OVERRIDE restyles again after',
-    lk.out.every((s) => s.x && s.sharp && s.hudOwn && s.cells === 1 && s.oldDead && s.post === lk.out[0].post && s.font === '15px' && s.hudObjs <= 2) && !lk.title.hudOwn && lk.again.text === '27' && lk.again.icon === 'p2a3-hud-burst', JSON.stringify(lk));
+  check('2 restarts mid-OVERRIDE + quit-to-title: the old layer destroyed, one cell, wrappers and listeners steady; none at the title; OVERRIDE reads 27 again after',
+    lk.out.every((s) => s.x && s.sharp && s.hudOwn && s.cells === 1 && s.oldDead && s.post === lk.out[0].post && s.hudObjs === 0) && !lk.title.hudOwn && lk.again.text === '27' && lk.again.icon === 'i-rifle', JSON.stringify(lk));
   for (const [M, flags, want, sharp] of [['B', B, true, true], ['BC', BC, true, false], ['P2-A2', A2, false, false]]) {
     const q = await boot(flags);
     await q.reload();

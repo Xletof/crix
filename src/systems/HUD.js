@@ -253,6 +253,7 @@ export class HUDScene extends Phaser.Scene {
     gbind('lives-changed',        (n)              => this.drawLives(n));
     gbind('secondary-equipped',     (id)           => this.refreshSecondary(id));
     gbind('secondary-ammo-changed', ()             => this.refreshSecondary());
+    gbind('postupdate',             ()             => this.followRounds());
     gbind('takedown-available',     (avail)        => this.setTakedownVisible(avail));
     gbind('objective-update',       (done, total)  => this.refreshObjective(done, total));
     gbind('wave-update',            (n, total)     => this.refreshWave(n, total));
@@ -644,6 +645,10 @@ export class HUDScene extends Phaser.Scene {
     this.second?.set(id, p?.secondaryAmmo ?? 0, this._secX, this._secY);
   }
 
+  // A burst spends its rounds one at a time and says nothing about it (register #28): after the game's own update, so the readout is never a
+  // frame behind the gun.
+  followRounds() { const p = this.gameScene?.player; if (p?.secondary && p.secondaryAmmo !== this.second?.ammo) this.refreshSecondary(); }
+
   // What is under the beam at the left, one line each; a nemesis' bar pushes them down.
   _underBar() {
     const y = HUDCFG.topBarHeight + (this.duelBar?.visible ? 92 : 22), odd = this.modifierText.text ? 1 : 0;
@@ -677,8 +682,6 @@ export class HUDScene extends Phaser.Scene {
     const gs = this.gameScene, p = gs?.player;
     if (p && p.ammoTimers.length > 0) this.refreshAmmo();
     if (p) this.refreshHp();                       // regeneration moves it without an event; a value that did not change draws nothing
-    // A burst spends rounds one at a time and says nothing about it (register #28): the readout follows the real value.
-    if (p?.secondary && p.secondaryAmmo !== this.second.ammo) this.refreshSecondary();
     // Tick the timing-puzzle mini-game (no-op when idle)
     this.hackMinigame?.update(delta);
     // The dash ring, from the player's UPGRADED values, so EXTRA THRUSTER (more charges) and QUICK CHARGE (faster recharge) show on it.

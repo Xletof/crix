@@ -174,6 +174,7 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 | `smoke-score.mjs` | Kills, chain multiplier and wave bonuses all score |
 | `smoke-default.mjs` | What a plain link gets since 2026-12-31 (`src/systems/look.js`), in four parts (`--part=pure\|live\|same\|rooms`): how a link is read, every part live, the plain link is the long link tick for tick, four rooms load and restart |
 | `smoke-title.mjs` | Endless leads, and its record is the first thing you read |
+| `smoke-ui.mjs` | **The interface keeps its own promises** (docs/engineering/ui.md), in seven sections: every line the game can say fits, clear of the pause lid; nothing said lies on anything else said, in every order; the busiest HUD uploads nothing, draws no `Math.random`, makes no object and no canvas text; a door or the iris covers each fade and is gone after; the second weapon's lamps and count follow every round; a lid fires on release, not when slid off, RESTART asks once; every letter on every screen at a whole size and inside the picture. `--selftest` breaks each once |
 | `smoke-vader.mjs` | **The ladder is mechanics, not multipliers** — each Vader encounter adds a trick rather than a bigger number. Also: a DEFLECTION returns *the shot* (player texture, its own speed and reach, in `deflectedBullets`) and Vader's blade leaves its guard to meet it |
 | `smoke-boss-moves.mjs` | Vader performs his own moves, a cancelled move takes its zone with it, and his afterimages are a real threat |
 | `smoke-moves.mjs` | Nemesis moves MOVE the actor, and beating one pays (stagger + bonus damage) |
@@ -198,6 +199,7 @@ so telegraphs tick on and destroy themselves before the shutter.
 
 | File | What it photographs |
 |---|---|
+| `ui.mjs` | Helper, not a suite: `press(page, scene, label)`, `lid`, `said`, `pause`. **Find a button by what it says, never by a coordinate** |
 | `shot-ui.mjs` | Every menu, card and HUD state, 720x1280, in three arms that can run at once (`<outdir> a\|b\|c`) |
 | `shot-run.mjs` | A frame sequence across a whole attack run → `tests/out/` |
 | `shot-boss-moves.mjs` | Vader's moves, one frame per BEAT |

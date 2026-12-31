@@ -396,9 +396,9 @@ r.suppress = await page.evaluate(async () => {
   const probe = () => {
     arm();
     const o = {
-      hudSuperTex: hud.superButton?.image?.texture?.key,
-      hudMeleeTex: hud.meleeButton?.image?.texture?.key,
-      hudTinted: !!hud.superButton?.image?.isTinted && !!hud.meleeButton?.image?.isTinted,
+      hudSuperTex: hud.superButton?.image?.frame?.name,
+      hudMeleeTex: hud.meleeButton?.image?.frame?.name,
+      hudTinted: !!hud.superButton?.lock?.visible && !!hud.meleeButton?.lock?.visible,
     };
     const b0 = nB();
     o.primary = p.tryFire(0);
@@ -1174,8 +1174,8 @@ check(r.suppress.bypass.wings === false && r.suppress.bypass.super === false,
   'switching Super mode is not a way round it',
   JSON.stringify(r.suppress.bypass));
 check(r.suppress.during.hudTinted === true
-  && r.suppress.during.hudSuperTex === 'super-btn-off'
-  && r.suppress.during.hudMeleeTex === 'melee-btn-off',
+  && r.suppress.during.hudSuperTex === 'super-off'
+  && r.suppress.during.hudMeleeTex === 'melee-off',
   'both Super controls read as unavailable on the HUD',
   `${r.suppress.during.hudSuperTex} / ${r.suppress.during.hudMeleeTex}, tinted ${r.suppress.during.hudTinted}`);
 check(r.suppress.armedMs > r.suppress.dur * 0.9,
@@ -1185,7 +1185,7 @@ check(r.suppress.repeatMs === r.suppress.dur && r.suppress.midMs < r.suppress.du
   `${Math.round(r.suppress.midMs)} -> ${r.suppress.repeatMs}, full duration is ${r.suppress.dur}`);
 check(r.suppress.after.super === true && r.suppress.after.wings === true,
   'both Supers come back when it expires', JSON.stringify(r.suppress.after));
-check(r.suppress.after.hudSuperTex === 'super-btn' && !r.suppress.after.hudTinted,
+check(r.suppress.after.hudSuperTex === 'super-on' && !r.suppress.after.hudTinted,
   'and the HUD controls relight', `${r.suppress.after.hudSuperTex}, tinted ${r.suppress.after.hudTinted}`);
 check(r.suppress.withRifle.held === 'rifle' && r.suppress.withRifle.ammo === 7
   && r.suppress.withRifle.dropped === 0,

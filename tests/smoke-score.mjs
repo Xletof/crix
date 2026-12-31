@@ -16,6 +16,7 @@
 // quantity, so the multiplier checks drive _comboCount explicitly.
 
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { said, lid } from './ui.mjs';
 
 const URL = 'http://localhost:5173/';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -212,32 +213,22 @@ const r = await page.evaluate(async () => {
 // digits. Every assertion in this file passed on that build — the failure was
 // purely geometric, so it needs a geometric check. Bounds are measured from the
 // live scene, at the widest score the game can realistically produce.
-const layout = await page.evaluate(async () => {
+await page.evaluate(async () => {
   window.game.scene.getScene('Game').scene.start('GameOver', {
     win: false,
     mode: 'endless',
     stats: { clearTime: 742000, kills: 486, damageTaken: 5210, maxCombo: 2, score: 9876543, sector: 12 },
   });
   await new Promise((res) => setTimeout(res, 1600));
-  const go = window.game.scene.getScene('GameOver');
-  const texts = go.children.list.filter((o) => o.type === 'Text' && o.text && o.visible);
-  const box = (o) => { const b = o.getBounds(); return { t: o.text, x: b.x, y: b.y, r: b.right, b: b.bottom }; };
-  const find = (frag) => { const o = texts.find((t) => t.text.includes(frag)); return o ? box(o) : null; };
-  return {
-    all: texts.map(box),
-    score: find('SCORE'),
-    record: find('NEW RECORD'),
-    retry: find('RETRY'),
-    rank: (() => {
-      const o = texts.find((t) => /^[SABCD]$/.test(t.text));
-      return o ? box(o) : null;
-    })(),
-    rankBlurb: find('EXPERT') || find('SOLID') || find('FLAWLESS EXECUTION') || find('SERVICEABLE') || find('ROUGH'),
-    menu: find('MAIN MENU'),
-    rows: ['SECTOR REACHED', 'KILLS:', 'CHARGE PEAK', 'DAMAGE TAKEN'].map(find),
-    viewH: window.game.scale.height,
-  };
 });
+const all = await said(page, 'GameOver'), find = (frag) => all.find((o) => o.t.includes(frag)) || null;
+const face = async (label) => { const l = await lid(page, 'GameOver', label); return l && { t: label, x: l.x - l.w / 2, y: l.y - l.h / 2, r: l.x + l.w / 2, b: l.y + l.h / 2 }; };
+const layout = {
+  all, score: find('9,876,543'), record: find('THAT IS A RECORD'), retry: await face('AGAIN'), menu: await face('TITLE'),
+  rank: all.find((o) => /^[SABCD]$/.test(o.t)) || null, rankBlurb: find('RANK. '),
+  rows: ['DEEPEST SECTOR', 'DOWN', 'HIGHEST CHARGE', 'HP LOST'].map((t) => all.find((o) => o.t === t) || null),
+  viewH: await page.evaluate(() => window.game.scale.height),
+};
 
 await browser.close();
 
