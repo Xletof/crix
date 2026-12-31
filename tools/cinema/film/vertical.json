@@ -1,0 +1,21 @@
+{
+  "title": "ROUNDS, upright",
+  "format": "tall",
+  "fps": 60,
+  "clips": [
+    {"take": "R01", "up": 24, "in": 860, "out": 1104},
+    {"take": "R04", "in": 12, "out": 180},
+    {"take": "R15", "in": 14, "out": 158},
+    {"take": "R05", "in": 98, "out": 194},
+    {"take": "R08", "in": 44, "out": 92},
+    {"take": "R14", "in": 524, "out": 692},
+    {"take": "R16", "in": 16, "out": 88},
+    {"take": "R18", "in": 146, "out": 218},
+    {"tone": "black", "n": 24},
+    {"take": "R19", "in": 10, "out": 116},
+    {"tone": "white", "n": 6},
+    {"tone": "black", "n": 60},
+    {"take": "R21", "in": 528, "out": 828},
+    {"tone": "black", "n": 48}
+  ]
+}

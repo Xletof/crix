@@ -86,3 +86,15 @@ takes.title = { ticks: 960, async warm(c) { paintTitle(W().built.get('hangar'));
 const clear = (c) => { const B = [...c.gs.physics.world.staticBodies.entries], w = c.gs.physics.world.bounds, d = (x, y) => Math.min(...B.map((b) => Math.hypot(Math.max(b.x - x, 0, x - b.right), Math.max(b.y - y, 0, y - b.bottom))), x - w.x - 180, w.right - x - 180, y - w.y - 80, w.bottom - y - 80); let best = [c.P.x, c.P.y], q = -1e9; for (let x = w.x + 250; x < w.right - 250; x += 30) for (let y = w.y + 150; y < w.bottom - 150; y += 30) { const e = Math.min(d(x, y), d(x + 90, y), 260); if (e > q) { q = e; best = [x, y]; } } return best; };
 const echo = (px, o = {}) => ({ ticks: 110, pre: o.pre ?? 30, set(c) { c.hush(); c.bare?.(); const [x, y] = o.x ? [o.x, o.y] : clear(c); c.put(x, y, 0); for (const [t, dx, dy] of o.foes || [['grunt', 400, 0]]) c.spawn(t, x + dx, y + dy); }, beat(c, k) { c.thumbs.aim(o.held || k % 22 < 15 ? 0 : null); }, cam: (c) => c.cam.follow(c.cam.hero, { px, lag: 0.05 }) });
 takes.echo1 = echo(26); takes.echo2 = echo(26); takes.echo3 = echo(26); takes.echo4 = echo(22); takes.echo5 = echo(22); takes.echo6 = echo(20, { x: 470, y: 900 }); takes.echo7 = echo(18, { x: 470, y: 900, held: 1 });
+
+// ── THE VERTICAL CUT: the same takes tick for tick, framed again for a phone held upright (film/vertical.json). Height is depth here, so he looks up at what he faces.
+const upright = (name, cam) => { takes[name].cam = { wide: takes[name].cam, tall: cam }; };
+upright('first', (c) => c.cam.still(846, 676, 14));
+upright('run', (c) => c.cam.follow(c.cam.hero, { px: 8, lag: 0.5, dx: 120, dy: -30, box: [300, 480, 1300, 800] }));
+upright('hammer', (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 8, lag: 0.45, dy: -20, box: [300, 480, 1300, 1400] }));
+upright('chain', (c) => c.cam.keys([[44, 740, 690, 8], [90, 610, 684, 12]]));
+upright('nave', (c) => c.cam.keys([[60, 800, 480, 8], [430, 800, 800, 8]]));
+upright('shove', (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1.1]), { px: 10, lag: 0.5 }));
+upright('dark', (c) => c.cam.still(1060, 890, 12));
+upright('answer', (c) => c.cam.keys([[70, 480, 880, 14], [112, 740, 880, 7, 'out']]));
+upright('title', (c) => c.cam.blend(c.cam.follow(ofDroid(c), { px: 16, lag: 0.6, lead: 0.1 }), c.cam.still(928, 700, 9), 150, 440));
