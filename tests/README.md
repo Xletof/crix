@@ -3043,7 +3043,7 @@ what they ran".
   `cycle` (per 600 ticks: the Pause menu for 30 ticks, a terminal hack opened and failed, a room transition, a
   restart). `boot({ start: false })` leaves the Title up; `window.__startGame()` starts the run. The state judge
   hashes the wave INDEX, sector and room (it hashed the wave object, which stringifies to a constant).
-- `hudtext-edges.mjs` (was `hudtext-fonts.mjs`): `?eng=hudtext` against the shipped readout in three cases: a font
+- `hudtext-edges.mjs` **has had no subject since 2026-12-31** (the interface renovation: the health readout is no canvas text, `hudtext` switches nothing, its three source mutants no longer apply); run it on `origin/FRIX` at `cbd57c0` or older. It was `hudtext-fonts.mjs`: `?eng=hudtext` against the shipped readout in three cases: a font
   that lands after the HUD drew (`late`), a face swap with the same status and size (`swap`), and a WebGL context
   loss that clears the readout's canvas (`gpureset`). Preconditions: the shipped readout heals in each case. Source
   mutants: `hudtext-nofont` fails every case, `hudtext-noevents` only `swap`, `hudtext-norestore` only `gpureset`.

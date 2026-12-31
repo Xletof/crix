@@ -27,7 +27,7 @@ export class Calls {
   constructor(scene) {
     this.s = scene; const w = (o) => words(scene, MIDX, LANE.banner, ' ', { ...o }).setAlpha(0);
     this.banner = w({ cell: 6, depth: 36, lead: 1 }); this.combo = w({ cell: 4, depth: 35 }); this.medal = null;
-    this.until = 0; this.bottom = 0; this.timers = {}; this.pops = []; this.popAt = 0;
+    this.bottom = 0; this.timers = {}; this.pops = []; this.popAt = 0;
     this.sign = scene.add.container(MIDX, T + 78).setDepth(37).setVisible(false).setAlpha(0);
     this.signMain = words(scene, 0, 0, 'GO.', { cell: 8, color: C.green }); this.signSub = words(scene, 0, 68, '', { cell: 2 }); this.sign.add([this.signMain, this.signSub]); this.signOn = false;
     const W = 154; this.duelX = 16; this.duelW = (W - 2) * CELL; this.duelY = T + 40;
@@ -42,10 +42,12 @@ export class Calls {
     this.timers[slot] = [later(50, () => o.setFontSize(ROWS * cell).setColor(color)), later(ms, () => o.setAlpha(0))];
   }
   floor() { return Math.max(this.duelBar.visible ? T + 72 : 0, this.signOn ? this.sign.y + 90 : 0); }
-  live() { return this.s.time.now < this.until ? this.bottom : 0; }
+  /** A banner is there for as long as it can be seen: its timer stands still in a pause and stretches over dropped frames, the clock does not. */
+  get said() { return this.banner.alpha > 0; }
+  live() { return this.said ? this.bottom : 0; }
   say(text, own) {
     const [line, color] = call(text, own), b = this.banner, pause = this.s._pauseBtn, w = pause ? 2 * (pause.x - pause.r - 8 - MIDX) : SAFE, { cell, lines } = lay(line, w, [6, 4, 3], 4);
-    b.setText(lines); this.bannerH = LINE(cell) * lines.length; this.until = this.s.time.now + HOLD.banner; this.place(true);
+    b.setText(lines).setAlpha(1); this.bannerH = LINE(cell) * lines.length; this.place(true);
     // At its loudest it is still clear of the pause lid: a line with no room to be a size up drops onto its place from two cells above.
     const big = lines.length === 1 && width(lines[0]) * (cell + 2) <= w; this.slam(b, cell, color, HOLD.banner, 'banner', big ? 2 : 0);
     if (!big) { b.y -= 2 * CELL; this.timers.banner.push(this.s.time.delayedCall(50, () => { if (b.scene) this.place(); })); }

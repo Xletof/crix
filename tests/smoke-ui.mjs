@@ -54,11 +54,11 @@ const two = await page.evaluate(async (self) => {
   if (self) c.place = () => { c.banner.y = 200; c.bottom = 220; };
   const perm = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r]))); let n = 0;
   for (const top of [['duel'], ['sign'], ['duel', 'sign'], ['count'], ['duel', 'count'], ['sign', 'count']]) for (const p of perm([...top, 'banner', 'medal'])) {
-    c.over(); c.shut(); c.until = 0; c.combo.setAlpha(0); c.banner.setAlpha(0); c.medal?.setAlpha(0); for (const k of p) acts[k](); await wait(0);
+    c.over(); c.shut(); c.combo.setAlpha(0); c.banner.setAlpha(0); c.medal?.setAlpha(0); for (const k of p) acts[k](); await wait(0);
     const live = { banner: B(c.banner), medal: B(c.medal) }; if (c.combo.alpha) live.count = B(c.combo); if (c.duelBar.visible) { live.bar = B(c.duelBack); live.name = B(c.duelName); } if (c.signOn) { live.go = B(c.signMain); live.sub = B(c.signSub); } n++;
     const ks = Object.keys(live); for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (hit(live[ks[i]], live[ks[j]])) bad.push(`${p.join('>')}: ${ks[i]} on ${ks[j]}`);
   }
-  if (self) delete c.place; c.over(); c.shut(); c.until = 0; for (const o of [c.banner, c.medal, c.combo]) o?.setAlpha(0); return { bad: [...new Set(bad)], n };
+  if (self) delete c.place; c.over(); c.shut(); for (const o of [c.banner, c.medal, c.combo]) o?.setAlpha(0); return { bad: [...new Set(bad)], n };
 }, SELF);
 check(2, `nothing said lies on anything else said, in ${two.n} orders`, !two.bad.length, two.bad.slice(0, 6).join(' | '));
 
@@ -125,6 +125,15 @@ const CELLS = [2, 3, 4, 5, 6, 8, 10], screens = async (name, keys) => {
     check(7, `${name}: letters of the kit's sizes, inside the picture, no two lids on each other (${r.lids} lids)`, !r.bad.length, r.bad.slice(0, 5).join(' | '));
   }
 };
+{ // the lines under the beam give a banner the room for as long as it is THERE: a pause or a dropped frame moves the clock, not the banner
+  const r = await page.evaluate(async (self) => {
+    const both = (f) => { for (const k of ['Game', 'HUD']) game.scene.getScene(k).scene[f](); }, wait = (ms) => new Promise((o) => setTimeout(o, ms)), out = { up: 0, over: 0, back: false };
+    hud.refreshModifier('FRENZY'); hud.showBanner('ELITE GUARD', '#fff'); if (self) hud._giveRoom = () => hud.modifierText.setVisible(true);
+    const see = () => { const b = hud.calls.banner; if (b.visible && b.alpha > 0) { out.up++; if (hud.modifierText.visible || hud.multText.visible) out.over++; } }; hud.events.on('postupdate', see);
+    await wait(200); both('pause'); await wait(1500); both('resume'); await wait(2600); hud.events.off('postupdate', see); out.back = hud.modifierText.visible; if (self) delete hud._giveRoom; hud.refreshModifier(null); return out;
+  }, SELF);
+  check(7, 'no line under the beam stands behind a banner, a pause in the middle of it included, and it comes back after', r.up > 3 && r.over === 0 && r.back, JSON.stringify(r));
+}
 await screens('HUD', ['HUD']); await page.evaluate(() => { hud.showBanner('WAVE CLEAR!', '#fff'); hud.showMedal('FLAWLESS', 500, '#fff'); }); await pause(page); await screens('pause', ['Pause']); const still = await page.evaluate(() => [hud.calls.banner, hud.calls.medal, hud.calls.combo, hud.calls.sign].filter((o) => o?.visible && o.alpha > 0).length); check(7, 'nothing that was being said stands behind the pause card', SELF ? false : still === 0, `${still}`); await press(page, 'Pause', 'MOVE THE CONTROLS', 700); await screens('controls', ['Controls']); await press(page, 'Controls', 'DONE', 500);
 await pause(page); await press(page, 'Pause', 'DEBUG', 700); await screens('debug', ['Debug']); await press(page, 'Debug', 'CLOSE', 500);
 await page.evaluate(() => { gs.scene.launch('Upgrade', { game: gs }); gs.scene.pause(); hud.scene.pause(); }); await page.waitForTimeout(900); await screens('the draft', ['Upgrade']);

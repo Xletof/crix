@@ -166,7 +166,7 @@
       "minus": 36
     },
     "src/systems/HUD.js": {
-      "sha256": "62155c12f1db11cc1f6bc021ad471bbef9fbedadab28c6faab2fc735cefce85d",
+      "sha256": "64557214880e7a4c4d25fcdb7697f80796fb6cb2cec5f89574927d40de8c4b09",
       "plus": 189,
       "minus": 1268
     },
@@ -311,7 +311,7 @@
     },
     "src/ui/call.js": {
       "new": true,
-      "sha256": "ff4ff35c9cafce81e9d7f422bab83bb4e5b11c77f4d18f091d1541396800a943"
+      "sha256": "cebda1b94874075b65488ddfccbf831d0c9481400531f59b99744757f5562326"
     },
     "src/ui/controlsArt.js": {
       "new": true,

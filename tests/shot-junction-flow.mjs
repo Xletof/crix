@@ -98,7 +98,7 @@ const run = async (tag, cover) => {
       const hud = window.game.scene.getScene('HUD');
       // Screen-locked full-viewport overlays are HUD state, not room state, and
       // they would photograph as a wash over the thing being compared.
-      hud?._hitArcs?.splice(0);
+      hud?.edge?.clearBites();
       hud?.hitArcGfx?.clear();
       for (const ov of Object.values(hud?._overlays || {})) ov.setAlpha(0);
       // AND THE SECTOR WASH. `_sectorTint` is an ADD-blended screen-locked

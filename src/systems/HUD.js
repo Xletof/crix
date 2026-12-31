@@ -649,7 +649,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   // A line said over the fight lasts a second; what lies under the beam gives it the room, from the frame it lands.
-  _giveRoom() { const quiet = this.time.now >= this.calls.until; if (this.modifierText.visible !== quiet) { this.modifierText.setVisible(quiet); this.multText.setVisible(quiet); } }
+  _giveRoom() { const quiet = !this.calls.said; if (this.modifierText.visible !== quiet) { this.modifierText.setVisible(quiet); this.multText.setVisible(quiet); } }
 
   // A burst spends its rounds one at a time and says nothing about it (register #28): after the game's own update, so the readout is never a
   // frame behind the gun.
