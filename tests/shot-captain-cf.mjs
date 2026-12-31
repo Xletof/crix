@@ -30,7 +30,7 @@ const page = await browser.newPage({
 });
 page.on('pageerror', (e) => console.error('PAGE ERROR', String(e).slice(0, 300)));
 
-await page.goto('http://localhost:5173/?nodlg=1&nofreeze=1&champdbg=1');
+await page.goto('http://localhost:5173/?nodlg=1&look=r1&nofreeze=1&champdbg=1');
 await page.waitForTimeout(4500);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(800);

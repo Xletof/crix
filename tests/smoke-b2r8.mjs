@@ -61,7 +61,7 @@ const thm = await import(new URL('../src/systems/b2Thunder.js', import.meta.url)
 async function boot(flags, { base = NOW, q = Q_STAGE, seed = 4242, god = true, ctx = null, audio = false } = {}) {
   const page = ctx ? await ctx.newPage() : await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => { console.error(`pageerror: ${e.message}`); results.push({ name: `pageerror ${e.message}`, ok: false }); });
-  await page.goto(`${base}?nodlg=1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
+  await page.goto(`${base}?nodlg=1&look=r1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   if (audio) await page.keyboard.press('Shift');   // the game creates its AudioContext on the first gesture
   await page.evaluate(async ({ seed, god }) => {

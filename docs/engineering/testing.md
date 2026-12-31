@@ -28,6 +28,9 @@ vanguard-screen, captain), each A/B'd against the pre-T2 build. The live list is
 failing files exactly; never describe the suite as green when it is not, and
 never weaken a check to make it pass.
 
+- **The default changed again on 2026-12-31: a plain link is the full look** (`src/systems/look.js`). A rig that needs the
+  shipped-until-then game says `look=r1`; one that names any part of the look is already literal. Older builds ignore
+  `look`, so the same link works on both sides of a comparison.
 - **The default changed in R1.** No flags now means the integrated production
   configuration; a check that compares against pre-R1 behaviour must name
   `baseline=legacy` (`bootPage` pins it by default; the seven flag-aware

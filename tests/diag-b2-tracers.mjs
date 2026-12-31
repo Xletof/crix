@@ -6,7 +6,7 @@ const out = process.argv[2], base = process.argv[3] || 'http://localhost:5173/';
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('pageerror', (e) => console.log('pageerror', e.message));
-await page.goto(`${base}?nodlg=1&nofreeze=1&visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2range=1&b2dbg=1&room=hangar`);
+await page.goto(`${base}?nodlg=1&look=r1&nofreeze=1&visualPilot=v2c&polish=p1&fxPilot=p2a3&b2=B&b2range=1&b2dbg=1&room=hangar`);
 await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
 await page.evaluate(async () => {
   const g = window.game; g.loop.sleep(); g.loop.delta = 15;

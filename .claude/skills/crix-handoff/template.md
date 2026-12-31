@@ -62,7 +62,7 @@ only what the next session could plausibly touch.
 
 ## 5. Play it
 
-- R1 (production, no flags): https://xletof.github.io/crix/
+- What everyone gets (the full look): https://xletof.github.io/crix/ ; bare R1: `?look=r1`
 - <candidate>: <URL>
 
 ## 6. Defects and blockers

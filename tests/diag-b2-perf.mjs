@@ -23,7 +23,7 @@ async function run(label, flags) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`http://localhost:5173/?nodlg=1&nofreeze=1&${flags}&encdbg=mixed&room=hangar&sector=4`);
+  await page.goto(`http://localhost:5173/?nodlg=1&look=r1&nofreeze=1&${flags}&encdbg=mixed&room=hangar&sector=4`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const r = await page.evaluate(async ({ ticks, seg }) => {

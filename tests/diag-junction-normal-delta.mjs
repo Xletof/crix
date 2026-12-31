@@ -26,7 +26,7 @@ const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromi
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('pageerror', (e) => console.error('PAGE ERROR', e));
 
-await page.goto('http://localhost:5173/?nodlg=1&nofreeze=1');
+await page.goto('http://localhost:5173/?nodlg=1&look=r1&nofreeze=1');
 await page.waitForTimeout(4500);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(800);

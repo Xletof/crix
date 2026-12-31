@@ -11,7 +11,7 @@
 // structural gate is `smoke-encounters`.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 
-const URL = 'http://localhost:5173/?nodlg=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const browser = await chromium.launch({

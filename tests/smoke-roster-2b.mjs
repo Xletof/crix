@@ -93,11 +93,11 @@ const UNIT = () => {
 const ROLES = [['grunt', 'Rifleman', 'ro-rif'], ['sniper', 'Marksman', 'ro-mrk']];
 
 // ── units, legacy and v1 ─────────────────────────────────────────────────
-const pL = await stepped('?nodlg=1&nofreeze=1');
+const pL = await stepped('?nodlg=1&look=r1&nofreeze=1');
 await pL.evaluate(UNIT);
 const L = await pL.evaluate(() => ({ grunt: window.__unit('grunt'), 'grunt+E': window.__unit('grunt', { elite: true }), sniper: window.__unit('sniper'), 'sniper+E': window.__unit('sniper', { elite: true }) }));
 await pL.close();
-const pV = await stepped('?nodlg=1&nofreeze=1&roster=v1&move=v22');
+const pV = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&move=v22');
 await pV.evaluate(UNIT);
 const V = await pV.evaluate(() => ({ grunt: window.__unit('grunt'), 'grunt+E': window.__unit('grunt', { elite: true }), sniper: window.__unit('sniper'), 'sniper+E': window.__unit('sniper', { elite: true }),
   shooter: window.__unit('shooter'), bomber: window.__unit('bomber'), swarmling: window.__unit('swarmling'), shielded: window.__unit('shielded') }));
@@ -282,7 +282,7 @@ await pV.close();
 
 // ── THE SAME FIGHT: seeded SNIPER NEST, legacy vs v1, tick for tick ───────
 async function nest(q) {
-  const page = await stepped(`?nodlg=1&nofreeze=1&encdbg=sniperNest&room=corridor&sector=14&wave=1&move=v22${q}`);
+  const page = await stepped(`?nodlg=1&look=r1&nofreeze=1&encdbg=sniperNest&room=corridor&sector=14&wave=1&move=v22${q}`);
   const r = await page.evaluate(() => {
     const gs = window.__gs;
     const ids = new Map(); let nid = 0;
@@ -329,7 +329,7 @@ check(nL.lasers.length === nV.lasers.length && ld === -1 && nV.lasers.some((s) =
   `the sniper LASER TELEGRAPH draws identical commands on every one of ${nV.lasers.length} sniper-ticks (tracking and lock)`, ld < 0 ? '' : `${nL.lasers[ld]?.slice(0, 200)} vs ${nV.lasers[ld]?.slice(0, 200)}`);
 
 // ── cleanup leaves no 2B art behind ────────────────────────────────────────
-const pC = await stepped('?nodlg=1&nofreeze=1&roster=v1');
+const pC = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 const clean = await pC.evaluate(() => {
   const gs = window.__gs;
   const count = () => gs.children.list.filter((o) => o.active && o.texture && /^ro-(w-)?(rif|mrk)-/.test(o.texture.key)).length;

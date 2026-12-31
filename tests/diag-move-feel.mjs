@@ -16,7 +16,7 @@ const BASE = 'http://localhost:5173/';
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
 // ENC=sniperNest measures the Rifleman-heavy SNIPER NEST instead of CROSSFIRE;
 // TYPES=grunt limits the measured bodies to one archetype
-const Q = `?nodlg=1&nofreeze=1&roster=v1&encdbg=${process.env.ENC || 'crossfire'}&room=corridor&sector=14&wave=1`;
+const Q = `?nodlg=1&look=r1&nofreeze=1&roster=v1&encdbg=${process.env.ENC || 'crossfire'}&room=corridor&sector=14&wave=1`;
 const TYPES = (process.env.TYPES || 'shooter,grunt').split(',');
 async function run(extra) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });

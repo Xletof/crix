@@ -15,13 +15,26 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-31 (HUMAN verdicts: W2 and the whole new look approved, the interface renovation authorized; the films, the title logo: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2026-12-31 (HUMAN verdicts: W2 and the whole new look approved and made the default, the interface renovation authorized; the films, the title logo: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### HUMAN VERDICTS, 2026-12-31 — THE NEW LOOK IS APPROVED, THE INTERFACE IS NEXT
+### HUMAN VERDICTS, 2026-12-31 — THE NEW LOOK IS APPROVED AND IS THE DEFAULT, THE INTERFACE IS NEXT
+
+> "lock motion and make the full look default for everyone"
+
+- **The default is the full look.** A plain link gets V2C, P1, P2-A3, the B2-R10 Super, M1, W2, S1, F1, Z1 and C1 over the R1 gameplay rules. One new file decides it, `src/systems/look.js`, read once by
+  `BootScene`; no part of the look and no frozen file changed.
+- **It changes the fight for players**, not only the picture: W2's floor plans and holes, the B2 Super and its economy, evenly spaced rounds. All of it approved before.
+- **Old links keep their meaning:** a link that names any part, or a baseline, is taken literally over bare R1. `?look=r1` is bare R1, the default from 2026-11-03 to 2026-12-31. "Opt-in" and "not the default" in the
+  blocks below are history.
+- **The hero on the title** is the new one with it; he is drawn smaller there so that he clears the tagline and the score.
+- **Tests:** full suite against the new default still running at this commit (`tests/smoke-default.mjs` covers the rule itself).
+- **Not measured: what the full look costs on a phone** (A08, iPhone 12). `?perf=1` on the plain link measures it; `?look=r1&perf=1` is the comparison.
+
+Earlier the same day:
 
 > "NEW UI goes live everyone. HUD and everything goes in the audit everything is subject. W2 was perfect perfect lock it in and approve. ITs so good gave a language much better than before. They are so good
 > perfect I love it actually the latest works and the videos are CRIX's EXACT soul."
@@ -33,12 +46,10 @@ The third and fourth sentences answer two questions: which arenas, W1 or W2; and
 | W2 arenas and floor plans, `&world=w2` | **HUMAN-APPROVED / FROZEN 🔒**. W1 was not chosen: a comparison flag |
 | Title logo, `src/title/`, no flag | **HUMAN-APPROVED / FROZEN 🔒** |
 | Repainted fighters `&model=s1`; fire and Super `&shots=f1`; rings and warning zones `&zones=z1`; even rounds `&carry=c1` | **HUMAN-APPROVED / FROZEN 🔒**, as built at `04c85ec` |
-| M1 motion, `&motion=m1` (round 3, the step dash) | **HUMAN-ACCEPTED — NOT FROZEN**: covered by "the latest works", but it was not in the question and was not named |
+| M1 motion, `&motion=m1`, with round 3's step dash | **HUMAN-APPROVED / FROZEN 🔒** ("lock motion") |
 | New interface | **AUTHORIZED NEXT**: ships to everyone, no flag; HUD, touch controls, banners, gauges and readouts are all subject to it |
 
 - **These approvals win over the headings and "open" lines in the blocks below**, which keep their text as history.
-- **The default did not change.** R1 is still what a player without flags gets: the old arenas and fighters. Nobody has said yet whether the approved look becomes the default; a new interface for everyone will
-  stand on the old look until then. **Open HUMAN question.** Phone cost of the full look: never measured.
 - **Interface, not started:** the audit, the research, any design. Brief and pictures: `docs/evidence/ui-baseline/README.md`; map, traps, how to record an edit to a frozen file: `docs/engineering/ui.md`; the soul in
   words: `docs/engineering/identity.md`.
 
@@ -155,7 +166,7 @@ The third and fourth sentences answer two questions: which arenas, W1 or W2; and
   fails on the previous live build `ab5eb3e`, run beside it) and vanguard-front (one check under load, 30 of 30 alone).
   `smoke-motion-m1` 82 of 82; `smoke-b2r10` fails only on the authorized `b2td` diff. Details: the evidence page, section 6.
 
-### M1 — MOTION AND IMPACT (2026-12-29) — OPT-IN; ACCEPTED 2026-12-31, NOT FROZEN
+### M1 — MOTION AND IMPACT (2026-12-29) — APPROVED / FROZEN 2026-12-31
 
 - **HUMAN brief:** "I want to audit and overhaul the visual effects and animations. More animations for enemies and
   player (dashing is simple tween now could be dash animation and better visuals) … I want a good audit and set our

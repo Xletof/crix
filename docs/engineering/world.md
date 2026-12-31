@@ -1,4 +1,4 @@
-# The world engine (`&world=w1`, `&world=w2`) — W2 is HUMAN-APPROVED / FROZEN 2026-12-31, opt-in; W1 was not chosen and stays as a comparison flag
+# The world engine (`&world=w1`, `&world=w2`) — W2 is HUMAN-APPROVED / FROZEN 2026-12-31, part of the default; W1 was not chosen and stays as a comparison flag
 
 Rooms as programs: a painter writes what each texel is, `bake` lights it, the result stands in the game over the frozen scene.
 Audit, plan and phone questions: `docs/evidence/world/README.md`. Suite: `tests/smoke-world.mjs` (`--part=pure|same|rooms|levels`).

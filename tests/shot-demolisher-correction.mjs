@@ -117,7 +117,7 @@ async function quietRoom(page) {
 async function livePage(base, q, W = 720) {
   const page = await browser.newPage({ viewport: { width: W, height: 1280 } });
   page.on('pageerror', (e) => fail(`${base}: ${e.message}`));
-  await page.goto(base + `?nodlg=1&nofreeze=1&${q}`);
+  await page.goto(base + `?nodlg=1&look=r1&nofreeze=1&${q}`);
   await stepBoot(page);
   return page;
 }

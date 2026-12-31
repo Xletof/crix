@@ -128,7 +128,7 @@ async function quietRoom(page) {
 async function stillPage(extra = '') {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`still: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1${extra}&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1${extra}&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   return page;
@@ -137,7 +137,7 @@ async function stillPage(extra = '') {
 // ── SHEETS ────────────────────────────────────────────────────────────────
 async function sheets(R) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(BASE + '?nodlg=1&roster=v1');
+  await page.goto(BASE + '?nodlg=1&look=r1&roster=v1');
   await page.waitForFunction((k) => window.game?.textures?.exists(k), `${R.pre}-E`, { timeout: 45000 });
   for (const [key, file, title] of [
     [`${R.pre}-R`, `${R.file}-v1-sheet-regular.png`, `${R.name} REGULAR — ${R.pre}-R — 33 frames, 24x26 logical @4 (96x104), 1x`],
@@ -327,7 +327,7 @@ const PLAYER_SCRIPT = `
 async function live(q, file, FR = 600) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`live: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${q}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${q}`);
   await stepBoot(page);
   await page.evaluate(PLAYER_SCRIPT);
   const vw = videoWriter(OUT + file);
@@ -343,7 +343,7 @@ async function live(q, file, FR = 600) {
 
 async function ab(q, file, FR = 540) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const base = `?nodlg=1&nofreeze=1&${q}`, qL = '', qR = '&roster=v1';
+  const base = `?nodlg=1&look=r1&nofreeze=1&${q}`, qL = '', qR = '&roster=v1';
   await page.setContent(`<body style="margin:0;background:#000;display:flex;position:relative">
     <iframe src="${BASE}${base}${qL}" width="720" height="1280" style="border:0"></iframe>
     <iframe src="${BASE}${base}${qR}" width="720" height="1280" style="border:0"></iframe>

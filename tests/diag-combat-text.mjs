@@ -27,7 +27,7 @@ const ONLY_FROZEN = process.argv.includes('--only-frozen');
 const OUT = `docs/evidence/combat-text/${LABEL}`;
 if (SHOTS) mkdirSync(OUT, { recursive: true });
 
-const PAGE_URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const PAGE_URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const browser = await chromium.launch({

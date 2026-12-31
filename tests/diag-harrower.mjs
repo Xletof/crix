@@ -23,7 +23,7 @@ const results = [];
 for (const room of ROOMS) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => { console.error(`PAGE ERROR (${room}):`, String(e).split('\n')[0]); });
-  await page.goto(`http://localhost:5173/?nodlg=1&champdbg=1&encdbg=crossfire&room=${room}&sector=6`);
+  await page.goto(`http://localhost:5173/?nodlg=1&look=r1&champdbg=1&encdbg=crossfire&room=${room}&sector=6`);
   await page.waitForTimeout(4500);
   await page.mouse.click(360, 640);
   await page.waitForTimeout(800);

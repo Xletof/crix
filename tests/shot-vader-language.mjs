@@ -61,7 +61,7 @@ const ONLY = (() => {
   return i >= 0 ? argv[i + 1] : null;
 })();
 
-const PAGE_URL = `http://localhost:5173/?nodlg=1&nofreeze=1${NONAMES ? '&nonames=1' : ''}`;
+const PAGE_URL = `http://localhost:5173/?nodlg=1&look=r1&nofreeze=1${NONAMES ? '&nonames=1' : ''}`;
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const OUT = new URL(`./out/vlang/${NONAMES ? 'unlabelled' : 'labelled'}/`, import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });

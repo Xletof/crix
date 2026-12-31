@@ -1,4 +1,4 @@
-# Rings and warning zones (`&zones=z1`) — HUMAN-APPROVED / FROZEN 2026-12-31, opt-in
+# Rings and warning zones (`&zones=z1`) — HUMAN-APPROVED / FROZEN 2026-12-31, part of the default
 
 Everything smooth that lay on the floor, drawn in the game's own 4 px cells: the rings under the fighters, the attack warning
 zones, the mark where an enemy will appear, the lock, the reload, the hero's aim, mines, falling shells, the Captain's field, shock

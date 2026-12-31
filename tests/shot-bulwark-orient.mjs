@@ -146,7 +146,7 @@ async function stillFrame(frame) {
 async function stillPage(base = BASE) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`page: ${e.message}`));
-  await page.goto(base + `?nodlg=1&nofreeze=1&${FLAGS}&${STILL}`);
+  await page.goto(base + `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&${STILL}`);
   await stillFrame(page);
   return page;
 }
@@ -450,7 +450,7 @@ async function super4(file = 'bulwark-super-4way.webm', beats = 'PUNCTURE -> OPE
 async function vanguardLive() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`vanguard: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${FLAGS}&encdbg=vanguard&room=hangar&sector=8&wave=2&nochamp=1`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&encdbg=vanguard&room=hangar&sector=8&wave=2&nochamp=1`);
   await stepBoot(page);
   await page.evaluate(() => {
     const gs = window.__gs;
@@ -495,7 +495,7 @@ async function vanguardLive() {
 async function ab() {
   const panels = [['OLD (rejected)', OLD, null, '#ff9a8a'], ['NEW: material only', BASE, { inR: 6, inH: 5 }, '#ffe08a'], ['NEW (shipped)', BASE, null, '#7dff9a']];
   const page = await browser.newPage({ viewport: { width: 720 * 3, height: 1280 } });
-  const q = `?nodlg=1&nofreeze=1&${FLAGS}&${STILL}`;
+  const q = `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&${STILL}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex">${panels.map(([, b], i) => `<iframe src="${b}${q}&ab=${i}" width="720" height="1280" style="border:0"></iframe>`).join('')}</body>`);
   await page.waitForTimeout(2000);
   const frames = panels.map((_, i) => page.frames().find((f) => f.url().includes(`&ab=${i}`)));
@@ -781,7 +781,7 @@ async function ripVideo(file, { rapid }) {
 async function vgFinal(file = 'bulwark-vanguard-final.webm') {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`vanguard: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${FLAGS}&${VG_FINAL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&${VG_FINAL}`);
   await stepBoot(page);
   await page.evaluate(VG_SCRIPT);
   await record(page, file, 660, {
@@ -823,7 +823,7 @@ const VG_SCRIPT = `(() => {
 // ── V2. FINAL A/B: 5169399 vs NEW, the same VANGUARD, the same seed ───────
 async function finalAB() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const q = `?nodlg=1&nofreeze=1&${FLAGS}&${VG_FINAL}`;
+  const q = `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&${VG_FINAL}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex"><iframe src="${OLD}${q}&ab=0" width="720" height="1280" style="border:0"></iframe><iframe src="${BASE}${q}&ab=1" width="720" height="1280" style="border:0"></iframe></body>`);
   await page.waitForTimeout(2000);
   const fr = [0, 1].map((i) => page.frames().find((f) => f.url().includes(`&ab=${i}`)));
@@ -987,7 +987,7 @@ const FACE_SCRIPT = (sched) => `(() => {
 })();`;
 async function facingVideo(file, which, title) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const q = `?nodlg=1&nofreeze=1&${FLAGS}&${STILL}`;
+  const q = `?nodlg=1&look=r1&nofreeze=1&${FLAGS}&${STILL}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex"><iframe src="${OLD}${q}&fv=0" width="720" height="1280" style="border:0"></iframe><iframe src="${BASE}${q}&fv=1" width="720" height="1280" style="border:0"></iframe></body>`);
   await page.waitForTimeout(2000);
   const fr = [0, 1].map((i) => page.frames().find((f) => f.url().includes(`&fv=${i}`)));

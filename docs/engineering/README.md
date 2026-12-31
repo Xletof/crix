@@ -16,12 +16,13 @@ touches matching code; otherwise open what the task needs.
 | [`encounters.md`](encounters.md) | wave composition, Champion placement, VANGUARD, `?encdbg` harness | `encounters.js`, `GameScene._resolveEncounter` |
 | [`environment.md`](environment.md) | the four frozen arenas, EnvLight, colour rules, pixel shape language; the opt-in Visual Identity V2 Hangar pass | `rooms.js`, `EnvLight.js`, `consoleKit.js`, `pixelArt.js`, `vpHangar.js` |
 | [`performance.md`](performance.md) | textures at true resolution, uploads, stalls, boot cost, the engine fixes (`?eng=`) | `engFlags.js`, `texRaster.js`, `floorAhead.js`, `leanBoot.js`, `gfxCache.js` |
-| [`motion.md`](motion.md) | the quality bar for animation and effects; the opt-in M1 layer (`?motion=m1`): how it draws over frozen systems, traps | `m1Motion.js`, `m1Fx.js`, `m1Paint.js`, `m1HeroPaint.js` |
-| [`world.md`](world.md) | the opt-in living arenas (`?world=w1`, `w2`): painters, lighting, life, floor plans with holes | `src/world/` |
-| [`models.md`](models.md) | the opt-in repainted fighters (`?model=s1`): nine shape rules, how a sheet is repainted in place, guns drawn on the grid, traps | `src/models/` |
-| [`shots.md`](shots.md) | the opt-in fire in pixel art (`?shots=f1`): the language of rounds, flashes and strikes, how the shipped effects run unseen, traps | `src/shots/` |
-| [`zones.md`](zones.md) | the opt-in rings and warning zones in pixel art (`?zones=z1`): what a zone must tell, the painter, how any floor drawing is laid on the grid, traps | `src/zones/` |
-| [`carry.md`](carry.md) | the opt-in carried stream (`?carry=c1`): his rounds stay evenly spaced however he runs, what that changes in a fight, thin walls, the auto-aim lead | `src/systems/carry.js` |
+| [`motion.md`](motion.md) | the quality bar for animation and effects; the M1 layer (`?motion=m1`): how it draws over frozen systems, traps | `m1Motion.js`, `m1Fx.js`, `m1Paint.js`, `m1HeroPaint.js` |
+| [`world.md`](world.md) | the living arenas (`?world=w1`, `w2`): painters, lighting, life, floor plans with holes | `src/world/` |
+| [`models.md`](models.md) | the repainted fighters (`?model=s1`): nine shape rules, how a sheet is repainted in place, guns drawn on the grid, traps | `src/models/` |
+| [`shots.md`](shots.md) | the fire in pixel art (`?shots=f1`): the language of rounds, flashes and strikes, how the shipped effects run unseen, traps | `src/shots/` |
+| [`zones.md`](zones.md) | the rings and warning zones in pixel art (`?zones=z1`): what a zone must tell, the painter, how any floor drawing is laid on the grid, traps | `src/zones/` |
+| [`carry.md`](carry.md) | the carried stream (`?carry=c1`): his rounds stay evenly spaced however he runs, what that changes in a fight, thin walls, the auto-aim lead | `src/systems/carry.js` |
+| `src/systems/look.js` (its header) | what a plain link gets, and how links that name a part are read | — |
 | [`identity.md`](identity.md) | what CRIX is: look, color meanings, voice, type, timing, read out of the works the HUMAN called its "EXACT soul". Before designing anything a player sees or reads | the films, W2, the logo |
 | [`ui.md`](ui.md) | menus, cards, HUD: which screen lives where, what is frozen, traps, the title logo | `src/scenes/*Scene.js`, `src/title/`, `HUD.js` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |

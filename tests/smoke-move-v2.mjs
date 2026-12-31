@@ -70,10 +70,10 @@ async function claims(q) {
   });
   await page.close(); return r;
 }
-const off = await probe('?nodlg=1&nofreeze=1');
-const on = await probe('?nodlg=1&nofreeze=1&move=v2');
-const v21 = await probe('?nodlg=1&nofreeze=1&move=v21');
-const v22 = await probe('?nodlg=1&nofreeze=1&move=v22');
+const off = await probe('?nodlg=1&look=r1&nofreeze=1');
+const on = await probe('?nodlg=1&look=r1&nofreeze=1&move=v2');
+const v21 = await probe('?nodlg=1&look=r1&nofreeze=1&move=v21');
+const v22 = await probe('?nodlg=1&look=r1&nofreeze=1&move=v22');
 check(Object.values(off).every((v) => !v), 'default: no body runs the candidate locomotion', JSON.stringify(off));
 check(on.shooter && on.shooterE && on.grunt, '?move=v2: Gunner (regular + elite) and Rifleman run it', JSON.stringify(on));
 check(!on.shielded && !on.sniper && !on.bomber && !on.swarmling && !on.nemesis && !on.captain, '?move=v2: Bulwark, Marksman, Demolisher, swarmling, nemesis and Captain do not', JSON.stringify(on));
@@ -82,8 +82,8 @@ check(v22.shooter && v22.shooterE && v22.grunt && v22.shooterV22 && v22.shooterE
   '?move=v22: Gunner (regular + elite) and Rifleman run legs with destination ownership, and no permanent lane', JSON.stringify(v22));
 check(!v22.shielded && !v22.sniper && !v22.bomber && !v22.swarmling && !v22.nemesis && !v22.captain && !v22.shieldedV22 && !v22.sniperV22 && !v22.bomberV22 && !v22.swarmlingV22,
   '?move=v22: Bulwark, Marksman, Demolisher, swarmling, nemesis and Captain do not', JSON.stringify(v22));
-const c22 = await claims('?nodlg=1&nofreeze=1&roster=v1&move=v22');
-const c2 = await claims('?nodlg=1&nofreeze=1&roster=v1&move=v2');
+const c22 = await claims('?nodlg=1&look=r1&nofreeze=1&roster=v1&move=v22');
+const c2 = await claims('?nodlg=1&look=r1&nofreeze=1&roster=v1&move=v2');
 check(c22.claimGap >= 60 && c22.apart >= 90, `v22: two Gunners on one spot claim different places (${c22.claimGap}px apart) and end ${c22.apart}px apart`, JSON.stringify(c22));
 check(c22.legs >= 2 && c22.bent === 0, `v22: ${c22.legs} legs, each one direction from start to end (no per-frame re-scoring)`, JSON.stringify(c22));
 check(!c2.hasDest && c2.claimGap === -1, '(A/B) v2 publishes no destination at all — the check above can fail', JSON.stringify(c2));

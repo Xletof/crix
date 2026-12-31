@@ -33,7 +33,7 @@ const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 const errs = [];
 page.on('pageerror', (e) => { errs.push(String(e)); console.error('PAGE ERROR', e); });
 
-await page.goto('http://localhost:5173/?nodlg=1&nofreeze=1');
+await page.goto('http://localhost:5173/?nodlg=1&look=r1&nofreeze=1');
 await page.waitForTimeout(4500);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(800);

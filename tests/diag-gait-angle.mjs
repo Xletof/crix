@@ -14,7 +14,7 @@ const B = ['advance', 'oblique', 'lateral', 'back-oblique', 'retreat'];
 async function run(enc, types) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
-  await page.goto(`http://localhost:5173/?nodlg=1&nofreeze=1&roster=v1&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1`);
+  await page.goto(`http://localhost:5173/?nodlg=1&look=r1&nofreeze=1&roster=v1&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async (types) => {
     const g = window.game; g.loop.sleep(); g.loop.delta = 15;

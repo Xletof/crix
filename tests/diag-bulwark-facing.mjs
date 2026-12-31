@@ -42,7 +42,7 @@ export const CASES = {
 async function run(name, sched) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
-  await page.goto(`${BASE}?nodlg=1&nofreeze=1&roster=v1&gait=v2&move=v22&encdbg=1&room=detention&sector=1`);
+  await page.goto(`${BASE}?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&move=v22&encdbg=1&room=detention&sector=1`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const rows = await page.evaluate(async (sched) => {
     const g = window.game; g.loop.sleep(); g.loop.delta = 15;

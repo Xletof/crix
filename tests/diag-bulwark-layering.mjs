@@ -19,7 +19,7 @@ const SHOT = process.argv.includes('--shot');
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
-await page.goto(`${BASE}?nodlg=1&nofreeze=1&roster=v1&gait=v2`);
+await page.goto(`${BASE}?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2`);
 await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
 await page.evaluate(() => {
   const g = window.game; g.loop.sleep(); g.loop.delta = 15;

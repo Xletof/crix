@@ -22,9 +22,9 @@ const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 mkdirSync(OUT, { recursive: true });
 
 const CASES = {
-  A: { q: '?nodlg=1&nofreeze=1&encdbg=1&room=hangar&sector=8&wave=2', tag: 'A-vanguard-captain', cap: true },
-  B: { q: '?nodlg=1&nofreeze=1&encdbg=1&room=hangar&sector=8&wave=2&nochamp=1', tag: 'B-vanguard-baseline', cap: false },
-  C: { q: '?nodlg=1&nofreeze=1&encdbg=1&room=hangar&sector=16&wave=3', tag: 'C-crossfire-captain', cap: true },
+  A: { q: '?nodlg=1&look=r1&nofreeze=1&encdbg=1&room=hangar&sector=8&wave=2', tag: 'A-vanguard-captain', cap: true },
+  B: { q: '?nodlg=1&look=r1&nofreeze=1&encdbg=1&room=hangar&sector=8&wave=2&nochamp=1', tag: 'B-vanguard-baseline', cap: false },
+  C: { q: '?nodlg=1&look=r1&nofreeze=1&encdbg=1&room=hangar&sector=16&wave=3', tag: 'C-crossfire-captain', cap: true },
 };
 const only = process.argv[2];
 

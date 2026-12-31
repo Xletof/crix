@@ -58,10 +58,13 @@ export const BASE = opt('base', 'http://localhost:5173/');
 // flags name a baseline themselves — every label keeps its meaning, and an
 // older build (which ignores the parameter) still serves the legacy game.
 // `baseline: null` sends the flags exactly as given (the true no-flags page).
-export async function bootPage(browser, { base = BASE, q = 'encdbg=1&room=hangar&sector=1', flags = '', seed = 4242, viewport = { width: 720, height: 1280 }, baseline = 'legacy' } = {}) {
+export async function bootPage(browser, { base = BASE, q = 'encdbg=1&room=hangar&sector=1', flags = '', seed = 4242, viewport = { width: 720, height: 1280 }, baseline = 'legacy', plain = false } = {}) {
   const page = await browser.newPage({ viewport });
   page.on('pageerror', (e) => { console.error(`pageerror: ${e.message}`); process.exit(1); });
-  const fl = [baseline && !/(^|&)baseline=/.test(flags) ? `baseline=${baseline}` : '', flags].filter(Boolean).join('&');
+  // Without flags a rig means bare R1, the shipped game it was written against: since 2026-12-31 that has a name
+  // (src/systems/look.js). `plain`: the link a player opens. Older builds ignore `look`.
+  const r1 = plain || /(^|&)look=/.test(flags) ? '' : 'look=r1';
+  const fl = [r1, baseline && !/(^|&)baseline=/.test(flags) ? `baseline=${baseline}` : '', flags].filter(Boolean).join('&');
   await page.goto(`${base}?nodlg=1&nofreeze=1${fl ? `&${fl}` : ''}&${q}`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   await page.evaluate(async (seed) => {

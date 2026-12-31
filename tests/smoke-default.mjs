@@ -43,7 +43,7 @@ if (on('live')) {
 if (on('same')) {
   // one after the other the same dice, the same ticks (bootPage: a frozen loop stepped by hand)
   const run = async (flags) => {
-    const p = await bootPage(browser, { base: BASE, flags, baseline: null, q: 'encdbg=swarmTide&room=hangar&sector=4', viewport: { width: 360, height: 640 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    const p = await bootPage(browser, { base: BASE, flags, baseline: null, plain: true, q: 'encdbg=swarmTide&room=hangar&sector=4', viewport: { width: 360, height: 640 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     const r = await p.evaluate(async () => {
       window.__headless = true; const gs = window.__gs, P = gs.player, W = window.__crixWorld, { ROOMS } = await import('/src/data/rooms.js');
       if (W) await new Promise((f) => { const t0 = performance.now(), g = () => (W.built.has('hangar') || performance.now() - t0 > 30000 ? f() : setTimeout(g, 50)); g(); });
@@ -66,7 +66,7 @@ if (on('rooms')) {
     const p = await open(`room=${id}&encdbg=1&sector=3`);
     await p.evaluate(() => { game.scene.stop('Title'); game.scene.start('Game', { mode: 'endless' }); });
     const ready = () => p.waitForFunction(() => { const G = game.scene.getScene('Game'); return G.player?.active && game.scene.isActive('HUD'); }, null, { timeout: 60000 });
-    await ready(); await p.waitForTimeout(5000);
+    await ready(); await p.waitForTimeout(3000); await p.waitForFunction(() => { const G = game.scene.getScene('Game'); return G.enemies.countActive() > 0 || G.boss; }, null, { timeout: 45000 }).catch(() => {});
     const one = await p.evaluate(() => { const G = game.scene.getScene('Game'); return { t: G.time.now, e: G.enemies.countActive(), boss: !!G.boss }; });
     await p.evaluate(() => { game.scene.stop('HUD'); game.scene.stop('Game'); game.scene.start('Game', { mode: 'endless' }); }); await p.waitForTimeout(1500); await ready();
     const errs = p.errs; await p.context().close(); return { one, errs };

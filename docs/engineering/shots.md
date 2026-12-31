@@ -1,4 +1,4 @@
-# The fire (`&shots=f1`) — HUMAN-APPROVED / FROZEN 2026-12-31, opt-in
+# The fire (`&shots=f1`) — HUMAN-APPROVED / FROZEN 2026-12-31, part of the default
 
 Every round, muzzle flash, strike and firing effect drawn in the game's own 4 px cells: the troopers', the mini-bosses', the
 Captain's, what Vader sends back, the hero's stream, rifle and Super, the cluster pod. Drawing only. Rounds, hit circles,

@@ -19,7 +19,7 @@
 // sector wash is re-raised after the room banner.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const browser = await chromium.launch({ executablePath: CHROME,
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--autoplay-policy=no-user-gesture-required'] });

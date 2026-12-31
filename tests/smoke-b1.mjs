@@ -69,7 +69,7 @@ const join = (...a) => a.filter(Boolean).join('&');
 async function boot(flags, { base = NOW, q = Q_STAGE, seed = 4242, god = true, ctx = null, viewport = { width: 720, height: 1280 } } = {}) {
   const page = ctx ? await ctx.newPage() : await browser.newPage({ viewport });
   page.on('pageerror', (e) => { console.error(`pageerror: ${e.message}`); });
-  await page.goto(`${base}?nodlg=1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
+  await page.goto(`${base}?nodlg=1&look=r1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
   await page.evaluate(async ({ seed, god }) => {
     const g = window.game; g.loop.sleep(); g.loop.delta = 15;

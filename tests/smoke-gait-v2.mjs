@@ -40,7 +40,7 @@ async function stepped(q) {
   return page;
 }
 async function replay(enc, q) {
-  const page = await stepped(`?nodlg=1&nofreeze=1&roster=v1&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1${q}`);
+  const page = await stepped(`?nodlg=1&look=r1&nofreeze=1&roster=v1&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1${q}`);
   const r = await page.evaluate(() => {
     const gs = window.__gs, ids = new Map(); let nid = 0;
     const id = (e) => { if (!ids.has(e)) ids.set(e, nid++); return ids.get(e); };
@@ -71,7 +71,7 @@ for (const enc of ['crossfire', 'sniperNest']) {
 }
 
 // ── cadence ────────────────────────────────────────────────────────────────
-const pg = await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2&encdbg=1&room=detention&sector=1');
+const pg = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&encdbg=1&room=detention&sector=1');
 const cad = await pg.evaluate(() => {
   const gs = window.__gs; gs.arenaActive = false;
   for (const e of gs.enemies.getChildren().slice()) gs._destroyEnemyFully(e);
@@ -107,7 +107,7 @@ check(cad.edge.toggles <= 1 && cad.edge.frames.length === 1, `no walk/idle thras
 check(cad.normal.restarts === 0, 'the walk is never restarted: the base animation key does not churn while the gait picks frames', JSON.stringify(cad.normal));
 
 // ── structure ──────────────────────────────────────────────────────────────
-const pS = await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2');
+const pS = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2');
 const st = await pS.evaluate(async () => {
   const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /systems\/rosterPaint\.js/.test(n));
   const m = await import(url), gs = window.__gs;

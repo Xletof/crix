@@ -15,7 +15,7 @@ const CASES = [
 ];
 for (const [name, q] of CASES) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(`${BASE}?nodlg=1&nofreeze=1&roster=v1&gait=v2&move=v22&${q}`);
+  await page.goto(`${BASE}?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&move=v22&${q}`);
   await page.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 45000 });
   const r = await page.evaluate(async () => {
     const g = window.game; g.loop.sleep(); g.loop.delta = 15;

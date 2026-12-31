@@ -32,7 +32,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
 const TAG = process.argv[2] || 'detention-cf-after';
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const OUT = `docs/evidence/arena-pilot/${TAG}`;
 mkdirSync(OUT, { recursive: true });

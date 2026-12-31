@@ -46,7 +46,7 @@ function videoWriter(file) {
 }
 async function canvasPng(file, fn, arg) {
   const page = await browser.newPage();
-  await page.goto(BASE + '?nodlg=1&roster=v1&gait=v2');
+  await page.goto(BASE + '?nodlg=1&look=r1&roster=v1&gait=v2');
   await page.waitForFunction(() => window.game?.textures?.exists('ro-mrk-E'), null, { timeout: 45000 });
   const url = await page.evaluate(fn, arg);
   writeFileSync(OUT + file, Buffer.from(url.split(',')[1], 'base64'));
@@ -59,7 +59,7 @@ async function canvasPng(file, fn, arg) {
 // images, so one canvas can put old and new side by side.
 async function sheetsOld() {
   const page = await browser.newPage();
-  await page.goto(BASE + '?nodlg=1&roster=v1');
+  await page.goto(BASE + '?nodlg=1&look=r1&roster=v1');
   await page.waitForFunction(() => window.game?.textures?.exists('ro-mrk-E'), null, { timeout: 45000 });
   const out = await page.evaluate((keys) => Object.fromEntries(keys.map(([, k]) => [k, window.game.textures.get(k).getSourceImage().toDataURL()])), KEYS);
   await page.close();
@@ -146,7 +146,7 @@ async function stills() {
 // ── CONTROLLED clips: current | v2, identical scripted motion ─────────────
 async function pair(q) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const a = `${BASE}?nodlg=1&nofreeze=1&roster=v1&${q}`;
+  const a = `${BASE}?nodlg=1&look=r1&nofreeze=1&roster=v1&${q}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex;position:relative">
     <iframe src="${a}" width="720" height="1280" style="border:0"></iframe><iframe src="${a}&gait=v2" width="720" height="1280" style="border:0"></iframe>
     <div style="position:absolute;left:0;top:1236px;width:720px;text-align:center;font:bold 22px monospace;color:#fff;background:#000a;padding:6px 0">CURRENT gait</div>
@@ -225,7 +225,7 @@ async function live() {
   for (const enc of ['crossfire', 'sniperNest']) {
     const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
     page.on('pageerror', (e) => fail(`live: ${e.message}`));
-    await page.goto(`${BASE}?nodlg=1&nofreeze=1&roster=v1&gait=v2&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1`);
+    await page.goto(`${BASE}?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&move=v22&encdbg=${enc}&room=corridor&sector=14&wave=1`);
     await stepBoot(page); await page.evaluate(PLAYER);
     for (let i = 0; i < 390; i++) { await page.evaluate(() => window.__frame(2)); await vw.write(await page.screenshot({ type: 'jpeg', quality: 90 })); }
     await page.close();

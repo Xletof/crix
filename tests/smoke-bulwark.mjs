@@ -104,10 +104,10 @@ const UNIT = () => {
     return r;
   };
 };
-const pL = await stepped('?nodlg=1&nofreeze=1');
+const pL = await stepped('?nodlg=1&look=r1&nofreeze=1');
 await pL.evaluate(UNIT);
 const L = await pL.evaluate(() => ({ R: window.__unit(), E: window.__unit({ elite: true }) }));
-const pV = await stepped('?nodlg=1&nofreeze=1&roster=v1');
+const pV = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 await pV.evaluate(UNIT);
 const V = await pV.evaluate(() => ({ R: window.__unit(), E: window.__unit({ elite: true }), N: window.__unit({ legacyArt: true }) }));
 for (const [k, sfx, name] of [['R', 'R', 'Regular'], ['E', 'E', 'Elite']]) {
@@ -177,7 +177,7 @@ const sheetsV = await pV.evaluate(async (fn) => {
   return { out, cores, cycle: rp.GAIT_CYCLE_PX, muzzlePast: rp.BULWARK_MUZZLE_PAST_PIVOT };
 }, sheetProbe.toString());
 await pV.close();
-const pG = await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2');
+const pG = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2');
 const sheetsG = await pG.evaluate(async (fn) => {
   const out = (0, eval)(`(${fn})`)();
   const rp = await window.__mod(/systems\/rosterPaint\.js/);
@@ -420,7 +420,7 @@ check(Math.max(...orient.thick) - Math.min(...orient.thick) <= 2.5 && Math.min(.
 //     charge pip < discharge < farW < near.
 //   PIXELS — the gun is tint-filled pure magenta and photographed; no pure
 //     magenta pixel may remain inside the field.
-const pLay = await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2');
+const pLay = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2');
 const lay = await pLay.evaluate(async () => {
   const gs = window.__gs; window.__open();
   const cur = await window.__mod(/systems\/bulwarkCurtain\.js/);
@@ -612,7 +612,7 @@ const fac = await pG.evaluate(async () => {
   check(h.outside > 200 && h.wrong === 0 && h.aimIsShield,
     `the HUMAN's path with the real AI (south-west, south-east, round the east side to the north): the accumulated angle sits outside ±180 on ${h.outside} of ${h.n} frames (up to ${h.maxRawDeg} deg; it ends at ${h.sfRaw} deg, unwrapped, as gameplay keeps it) and the body shows the right facing on every frame`, JSON.stringify(h));
 }
-const pLF = await stepped('?nodlg=1&nofreeze=1');
+const pLF = await stepped('?nodlg=1&look=r1&nofreeze=1');
 const legacyFacing = await pLF.evaluate(() => { const gs = window.__gs; window.__open(); const e = gs.spawnEnemyAt('shielded', 800, 700, {}); const own = Object.prototype.hasOwnProperty.call(e, '_facingSuffix') || Object.prototype.hasOwnProperty.call(e, 'preUpdate'); gs._destroyEnemyFully(e); return own; });
 await pLF.close();
 check(legacyFacing === false, 'without ?roster=v1 the Bulwark keeps the frozen facing method and preUpdate untouched (legacy presentation is legacy)', String(legacyFacing));
@@ -749,7 +749,7 @@ const author = async (q) => {
   await p.close();
   return r;
 };
-const aL = await author('?nodlg=1&nofreeze=1'), aV = await author('?nodlg=1&nofreeze=1&roster=v1');
+const aL = await author('?nodlg=1&look=r1&nofreeze=1'), aV = await author('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 check(aL.calls.ring === 6 && aL.calls.sparkle === 6, `legacy still draws its clang and sparkle on every block (${aL.calls.ring} / ${aL.calls.sparkle} of 6)`, JSON.stringify(aL));
 check(aV.calls.ring === 0 && aV.calls.sparkle === 0 && aV.blocks === 6, 'v1: the field is the ONE author — no legacy clang, no blue sparkle, six field block events', JSON.stringify(aV));
 check(aL.draws === aV.draws && aV.draws > 0, `v1 makes the legacy sparkle's random draws unseen, so the stream is identical: ${aV.draws} draws in both`, JSON.stringify({ L: aL.draws, V: aV.draws }));
@@ -757,7 +757,7 @@ check(aV.last && aL.last, 'the frozen seam still records the contact on both (on
 
 // ── 7. INVARIANCE: seeded VANGUARD replays ───────────────────────────────
 async function vanguard(q) {
-  const page = await stepped(`?nodlg=1&nofreeze=1&move=v22&encdbg=vanguard&room=hangar&sector=8&wave=2${q}`);
+  const page = await stepped(`?nodlg=1&look=r1&nofreeze=1&move=v22&encdbg=vanguard&room=hangar&sector=8&wave=2${q}`);
   const r = await page.evaluate(() => {
     const gs = window.__gs, ids = new Map(); let nid = 0;
     const id = (e) => { if (!ids.has(e)) ids.set(e, nid++); return ids.get(e); };
@@ -850,7 +850,7 @@ const deaths = async (q) => {
   await p.close();
   return r;
 };
-const dL = await deaths('?nodlg=1&nofreeze=1'), dV = await deaths('?nodlg=1&nofreeze=1&roster=v1');
+const dL = await deaths('?nodlg=1&look=r1&nofreeze=1'), dV = await deaths('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 check(dL.blwR === dV.blwR && dL.blwE === dV.blwE && dV.blwE > dV.blwR,
   `a Bulwark's DEATH makes the same random draws legacy vs v1 — Regular ${dV.blwR}, Elite ${dV.blwE} (the Elite keeps its gameplay scale for the kill juice)`, JSON.stringify({ dL, dV }));
 console.log(`  [info] PRE-EXISTING, frozen roles, not changed here: v1 Elite deaths draw differently from legacy — Gunner E ${dL.gunE} vs ${dV.gunE}, Rifleman E ${dL.rifE} vs ${dV.rifE} (render scale 1.0 feeds the kill juice)`);

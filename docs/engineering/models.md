@@ -1,4 +1,4 @@
-# The models (`&model=s1`) — HUMAN-APPROVED / FROZEN 2026-12-31, opt-in
+# The models (`&model=s1`) — HUMAN-APPROVED / FROZEN 2026-12-31, part of the default
 
 Every fighter repainted so that its shape survives at the size a phone shows it. Same sheets, same frame sizes, same frame
 order as the shipped art, so hitboxes, AI, gait and animation code never notice.

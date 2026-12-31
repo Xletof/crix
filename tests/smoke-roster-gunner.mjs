@@ -103,13 +103,13 @@ const UNIT = () => {
 };
 
 // ── LEGACY and V1, unit by unit ───────────────────────────────────────────
-const pL = await stepped('?nodlg=1&nofreeze=1');
+const pL = await stepped('?nodlg=1&look=r1&nofreeze=1');
 await pL.evaluate(UNIT);
 const L = await pL.evaluate(() => ({
   R: window.__unit('shooter'), E: window.__unit('shooter', { elite: true }),
   shielded: window.__unit('shielded'), sniper: window.__unit('sniper'),
 }));
-const pV = await stepped('?nodlg=1&nofreeze=1&roster=v1');
+const pV = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 await pV.evaluate(UNIT);
 const V = await pV.evaluate(() => ({
   R: window.__unit('shooter'), E: window.__unit('shooter', { elite: true }),
@@ -455,7 +455,7 @@ await pL.close(); await pV.close();
 // player walks a fixed pattern and opens fire halfway, so the window has
 // movement, facing changes, enemy fire, hits and kills in it.
 async function crossfire(q) {
-  const page = await stepped(`?nodlg=1&nofreeze=1&encdbg=crossfire&room=corridor&sector=14&wave=1${q}`);
+  const page = await stepped(`?nodlg=1&look=r1&nofreeze=1&encdbg=crossfire&room=corridor&sector=14&wave=1${q}`);
   const r = await page.evaluate(() => {
     const gs = window.__gs;
     const ids = new Map(); let nid = 0;

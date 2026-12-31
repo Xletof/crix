@@ -32,7 +32,9 @@ export const VIS = 'visualPilot=v2c&polish=p1&fxPilot=p2a3';
 export const B2CLOSE = 'b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE';
 // The PERF-0 ladder, unchanged (diag-perf0.mjs CFG).
 export const CFG = {
-  A: { name: 'R1 default (no flags)', q: '' },
+  // since 2026-12-31 bare R1 has a name (src/systems/look.js); older builds ignore it. PL is what a player gets.
+  A: { name: 'R1 (look=r1)', q: 'look=r1' },
+  PL: { name: 'the plain link: the full look', q: '' },
   B: { name: 'R1 + V2C + P1 + P2-A3', q: VIS },
   C: { name: 'B1-G held trigger', q: `${VIS}&b1=G` },
   D: { name: 'B2-B flagship (original)', q: `${VIS}&b2=B` },
@@ -47,7 +49,7 @@ export const CFG = {
   H6: { name: 'B2-R9 (before b2ud)', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1` },
   // The handset protocol's measured sessions: the reference links with the recorder (perf=2). The candidate link is
   // EP + `eng=efi2,b2td`, judged against EP itself (integrated review finding 2).
-  AP: { name: 'R1 reference + perf=2 (handset)', q: 'perf=2' },
+  AP: { name: 'R1 reference + perf=2 (handset)', q: 'look=r1&perf=2' },
   EP: { name: 'B2-R10 reference + perf=2 (handset)', q: `${VIS}&${B2CLOSE}&b2tb=1&b2ti=1&b2ud=1&perf=2` },
 };
 export const WORK = {

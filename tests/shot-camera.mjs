@@ -25,7 +25,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 // anywhere. Anything that MUTATES config from a rig has to go through the
 // game's own entry point; `?camdbg=1` is BootScene's, and it works. Reading is
 // still safe: both copies carry the same authored values.
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const URL_DBG = `${URL}&camdbg=1`;
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const OUT = 'tests/out/camera-phase1';

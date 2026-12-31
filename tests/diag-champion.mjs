@@ -17,7 +17,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('pageerror', (e) => { console.error('page error:', e); process.exit(1); });
 
-await page.goto('http://localhost:5173/?nodlg=1&champdbg=1&encdbg=mixed&room=hangar&sector=6');
+await page.goto('http://localhost:5173/?nodlg=1&look=r1&champdbg=1&encdbg=mixed&room=hangar&sector=6');
 await page.waitForTimeout(4500);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(800);

@@ -118,7 +118,7 @@ async function quietRoom(page) {
 async function stillPage(extra = '', flags = FLAGS) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`still: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${flags}${extra}&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${flags}${extra}&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   return page;
@@ -128,7 +128,7 @@ const lab = `window.__lab = (x, y, t, o = 0.5) => window.__gs.add.text(x, y, t, 
 // ── 1-2. SHEETS ──────────────────────────────────────────────────────────
 async function sheets() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(BASE + `?nodlg=1&${FLAGS}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&${FLAGS}`);
   await page.waitForFunction(() => window.game?.textures?.exists('ro-blw-E'), null, { timeout: 45000 });
   for (const [key, file, name] of [['ro-blw-R', 'bulwark-v1-sheet-regular.png', 'BULWARK REGULAR'], ['ro-blw-E', 'bulwark-v1-sheet-elite.png', 'BULWARK ELITE']]) {
     const url = await page.evaluate(({ key, name }) => {
@@ -330,7 +330,7 @@ async function colliders() {
 // ── 6. GAIT FRAMES ───────────────────────────────────────────────────────
 async function gaitFrames() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(BASE + `?nodlg=1&${FLAGS}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&${FLAGS}`);
   await page.waitForFunction(() => window.game?.textures?.exists('ro-blw-E'), null, { timeout: 45000 });
   const url = await page.evaluate(() => {
     const Z = 3, fw = 96, fh = 104;
@@ -571,7 +571,7 @@ const VANGUARD_SCRIPT = `
 async function encounterVideo(q, file, FR) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`live: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${q}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${q}`);
   await stepBoot(page);
   await page.evaluate(VANGUARD_SCRIPT);
   const vw = videoWriter(OUT + file);
@@ -586,7 +586,7 @@ async function encounterVideo(q, file, FR) {
 }
 async function ab(q, file, FR) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const base = `?nodlg=1&nofreeze=1&${q}`, qL = '', qR = '&roster=v1&gait=v2';
+  const base = `?nodlg=1&look=r1&nofreeze=1&${q}`, qL = '', qR = '&roster=v1&gait=v2';
   await page.setContent(`<body style="margin:0;background:#000;display:flex;position:relative">
     <iframe src="${BASE}${base}${qL}" width="720" height="1280" style="border:0"></iframe>
     <iframe src="${BASE}${base}${qR}" width="720" height="1280" style="border:0"></iframe>

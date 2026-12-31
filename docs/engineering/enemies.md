@@ -13,7 +13,7 @@
 | Shared stuck-detection correction for other roles | audit done, correction NOT authorized | — |
 
 R1 (2026-11-03) made the HUMAN-approved integrated configuration — all seven
-above — the no-flags default (`systems/debug.js`, THE GAMEPLAY BASELINE).
+above — the gameplay baseline of the default game (`systems/debug.js`, THE GAMEPLAY BASELINE).
 `?baseline=legacy` is the pre-R1 game; `?<flag>=off` turns one switch off. No
 module or parameter changed in the rollout, and none may change without new
 human authorization. The v2.2 planted-shot deadlock (register #6) ships with the

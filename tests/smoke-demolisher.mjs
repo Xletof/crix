@@ -114,10 +114,10 @@ const UNIT = () => {
     return r;
   };
 };
-const pL = await stepped('?nodlg=1&nofreeze=1');
+const pL = await stepped('?nodlg=1&look=r1&nofreeze=1');
 await pL.evaluate(UNIT);
 const L = await pL.evaluate(() => ({ R: window.__unit('bomber'), E: window.__unit('bomber', { elite: true }) }));
-const pV = await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2&move=v22');
+const pV = await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&move=v22');
 await pV.evaluate(UNIT);
 const V = await pV.evaluate(() => ({ R: window.__unit('bomber'), E: window.__unit('bomber', { elite: true }), swarm: window.__unit('swarmling') }));
 for (const [k, tier, sfx] of [['R', 'Regular', 'R'], ['E', 'Elite', 'E']]) {
@@ -350,7 +350,7 @@ if (SR) {
 // profile run frames under flipX, running east the same frames unflipped —
 // and it turns, on the gait v2 clock, without leaving the run
 // (its own page: a run on pV would advance that page's random stream before section 3 compares it with pL)
-const pM = SH ? await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2&move=v22') : null;
+const pM = SH ? await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2&move=v22') : null;
 const MIR = SH ? await pM.evaluate(() => {
   const gs = window.__gs; window.__open();
   if (gs.arenaCfg) gs.arenaCfg = { ...gs.arenaCfg, speedMult: undefined };
@@ -486,7 +486,7 @@ const nemesis = async (page) => page.evaluate(async () => {
   out.vetoSeen = e._stuckFirstSeen ?? null;
   return out;
 });
-const NL = await nemesis(await stepped('?nodlg=1&nofreeze=1')), NV = await nemesis(await stepped('?nodlg=1&nofreeze=1&roster=v1&gait=v2'));
+const NL = await nemesis(await stepped('?nodlg=1&look=r1&nofreeze=1')), NV = await nemesis(await stepped('?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2'));
 check(NV.tex === NL.tex && NV.prefix === NL.prefix && !NV.payload && NV.tex !== 'ro-dem-R' && NV.tex !== 'ro-dem-E',
   `NEMESIS bomber under ?roster=v1 is the legacy nemesis: its own sheet (${NV.tex}), no payload hook`, JSON.stringify([NL.tex, NV.tex, NV.payload]));
 check(NV.alive && NV.bursts >= 2 && NV.minGapMs >= 1700 && NV.tinted && NV.req === null,
@@ -497,7 +497,7 @@ check(NL.vetoSeen === null && NV.vetoSeen === null, "NEMESIS: the Demolisher's f
 
 // ── 6. INVARIANCE: seeded BOMBER RUN replays ─────────────────────────────
 async function bomberRun(q, { noVeto = false } = {}) {
-  const page = await stepped(`?nodlg=1&nofreeze=1&move=v22&encdbg=bomberRun&room=hangar&sector=14&wave=1${q}`);
+  const page = await stepped(`?nodlg=1&look=r1&nofreeze=1&move=v22&encdbg=bomberRun&room=hangar&sector=14&wave=1${q}`);
   const r = await page.evaluate(async (noVeto) => {
     const gs = window.__gs, ids = new Map(); let nid = 0;
     const id = (e) => { if (!ids.has(e)) ids.set(e, nid++); return ids.get(e); };
@@ -653,7 +653,7 @@ if (process.env.DEM_OLD) {
     await page.close();
     return out;
   };
-  for (const [tag, q] of [['legacy', '?nodlg=1&nofreeze=1'], ['v1', '?nodlg=1&nofreeze=1&roster=v1&gait=v2']]) {
+  for (const [tag, q] of [['legacy', '?nodlg=1&look=r1&nofreeze=1'], ['v1', '?nodlg=1&look=r1&nofreeze=1&roster=v1&gait=v2']]) {
     const M = await multi(q);
     check(M.length === 6 && M.every((m) => m.first != null && m.armed === 0) && M.filter((m) => m.elite).length === 2,
       `SIX fresh Demolishers (${tag}; four Regular, two Elite; spawned 150ms apart from six bearings): every one runs its first stuck check (${M.map((m) => m.first).join('/')} ticks after spawning) and NONE arms a sidestep in its first 1.1s`, JSON.stringify(M));

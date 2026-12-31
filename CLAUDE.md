@@ -71,11 +71,15 @@ gates below still apply.
   REJECTED 2026-12-02: individually directed Super pellets. The Super is one aim
   and one symmetrical five-pellet fan: B2-R10 (`&b2ud=1`, as built at
   `feaca08`) is APPROVED / FROZEN 2026-12-04 as the final Super targeting
-  design, and B2 development is closed. None of these is the default: R1 is. Reopen a
+  design, and B2 development is closed. Reopen a
   frozen system's behaviour or tuning only on an explicit human instruction
   naming it. Notes about a frozen system explain it; they don't invite changes
   to it.
-- The production default (R1) is the HUMAN-approved integrated configuration:
+- **The default is the full look** (HUMAN, 2026-12-31): a plain link gets everything above and below over the R1
+  gameplay rules. The rule is `src/systems/look.js`: a link that names any part (`&world=w1`, `&b2=…`, `baseline=…`)
+  is taken literally, over bare R1; `?look=r1` is bare R1, the default until 2026-12-31. "Opt-in" in an older
+  document means that switch, not what players get.
+- R1, the gameplay baseline under it, is the HUMAN-approved integrated configuration:
   roster v1, move v22, gait v2, Bulwark and Marksman stuck-B (`early`),
   Marksman T1, free-Bulwark T2 — no flags needed. `?baseline=legacy` is the
   pre-R1 game; each flag overrides one switch (grammar in `systems/debug.js`,
@@ -85,11 +89,10 @@ gates below still apply.
 - The eight engine fixes (`systems/engFlags.js`: lc31, hudtext, gfx, b2td, tex,
   nofx, floor, clock) are ON by default by HUMAN decision (2026-12-29; `clock`
   2026-12-30), whatever the baseline. `?eng=off` runs without them; `?eng=<tokens>` runs exactly those.
-- APPROVED / FROZEN 2026-12-31, opt-in over the package above, not the default: the W2 arenas (`&world=w2`;
+- APPROVED / FROZEN 2026-12-31, part of the default: the W2 arenas (`&world=w2`;
   `docs/engineering/world.md`; W1 is a comparison flag), the repainted fighters (`&model=s1`; `models.md`), the
   fire in pixel art (`&shots=f1`; `shots.md`), rings and warning zones (`&zones=z1`; `zones.md`), his evenly
-  spaced rounds (`&carry=c1`; `carry.md`), and the title logo (`src/title/`, ships without a flag). M1 motion
-  (`&motion=m1`) is accepted, not frozen.
+  spaced rounds (`&carry=c1`; `carry.md`), M1 motion (`&motion=m1`; `motion.md`) and the title logo (`src/title/`).
 - The interface renovation (HUMAN, 2026-12-31): the new UI ships to everyone, and every menu, card, the HUD and
   the touch controls are open to it as interface. Gameplay in the same files stays frozen. Read
   `docs/engineering/identity.md` (what CRIX is) and `ui.md` first.

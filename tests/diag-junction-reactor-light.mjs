@@ -23,7 +23,7 @@
 // capable of reporting something else. The emergency pass is that control.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 // `prop-core` is 304x344 at (260, 400) with origin (0.5, 1) — world x 108..412,

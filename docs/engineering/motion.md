@@ -1,6 +1,6 @@
 # Motion and impact (M1, `?motion=m1`)
 
-> **Status (2026-12-31):** HUMAN-accepted with "the latest works", not named and not frozen; opt-in over P1. Earlier (2026-12-29): Handset: "almost everything is perfect"; the flying dash and the slide
+> **Status (2026-12-31):** HUMAN-APPROVED / FROZEN ("lock motion"), part of the default. Earlier (2026-12-29): Handset: "almost everything is perfect"; the flying dash and the slide
 > that replaced it both rejected; the step dash and the eight-way run (M1.2) await their verdict. `HANDOVER.md` §0 wins.
 > Evidence and the audit: `docs/evidence/motion-m1/README.md`.
 

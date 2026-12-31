@@ -19,7 +19,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-await page.goto('http://localhost:5173/?nodlg=1&nofreeze=1');
+await page.goto('http://localhost:5173/?nodlg=1&look=r1&nofreeze=1');
 await page.waitForTimeout(4000);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(600);

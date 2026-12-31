@@ -4,7 +4,7 @@
 A renovation is the next focus; its brief, a picture of every screen and what is visibly off: `docs/evidence/ui-baseline/README.md`. The soul it has to carry: `identity.md`. No UI design language is written yet.
 
 **HUMAN decisions, 2026-12-31:** "NEW UI goes live everyone" (no flag, like the logo). "HUD and everything goes in the audit everything is subject" (the frozen interface files and looks below are open for this
-renovation). The arenas it stands next to are W2's.
+renovation). The arenas it stands next to are W2's, and since the same day a plain link shows the whole approved look (`src/systems/look.js`).
 
 ## Where each screen lives
 

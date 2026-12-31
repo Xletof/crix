@@ -70,7 +70,7 @@ function meanLuma(buf, y0, y1) {
 }
 
 const TAG = process.argv[2] || 'shuttle-after';
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const OUT = `docs/evidence/arena-pilot/${TAG}`;
 mkdirSync(OUT, { recursive: true });

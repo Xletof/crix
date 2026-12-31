@@ -155,7 +155,7 @@ async function quietRoom(page) {
 // ── SHEETS: the production textures themselves, 1x, every frame labelled ──
 async function sheets() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(BASE + '?nodlg=1&roster=v1');
+  await page.goto(BASE + '?nodlg=1&look=r1&roster=v1');
   await page.waitForFunction(() => window.game?.textures?.exists('ro-gun-E'), null, { timeout: 45000 });
   for (const [key, file, title] of [
     ['ro-gun-R', 'gunner-v1-sheet-regular.png', 'GUNNER REGULAR — ro-gun-R — 33 frames, 24x26 logical @4 (96x104), 1x'],
@@ -198,7 +198,7 @@ async function sheets() {
 async function facings() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`facings: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   await page.evaluate(FREEZE);
@@ -248,7 +248,7 @@ async function facings() {
 async function weapon() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`weapon: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   await page.evaluate(FREEZE);
@@ -322,7 +322,7 @@ async function weapon() {
 async function colliders() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`colliders: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&colliders=1&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&colliders=1&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   await page.evaluate(FREEZE);
@@ -392,7 +392,7 @@ const PLAYER_SCRIPT = `
 async function live(file = 'gunner-v1-live-1x.webm', FR = 600) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`live: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${ENC}${MOVE_EXTRA}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${ENC}${MOVE_EXTRA}`);
   await stepBoot(page);
   await page.evaluate(PLAYER_SCRIPT);
   const vw = videoWriter(OUT + file);              // FR frames at 30fps, two game ticks each
@@ -408,7 +408,7 @@ async function live(file = 'gunner-v1-live-1x.webm', FR = 600) {
 
 async function ab(qL = '', qR = '&roster=v1', labL = 'LEGACY (default)', labR = '?roster=v1', file = 'gunner-v1-ab.webm', FR = 600) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const q = `?nodlg=1&nofreeze=1&${ENC}`;
+  const q = `?nodlg=1&look=r1&nofreeze=1&${ENC}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex;position:relative">
     <iframe id="L" src="${BASE}${q}${qL}" width="720" height="1280" style="border:0"></iframe>
     <iframe id="V" src="${BASE}${q}${qR}" width="720" height="1280" style="border:0"></iframe>
@@ -442,7 +442,7 @@ async function ab(qL = '', qR = '&roster=v1', labL = 'LEGACY (default)', labR = 
 async function controlled() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`controlled: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   await page.evaluate(() => {
@@ -506,7 +506,7 @@ async function controlled() {
 // in 191747a), the right pair with it on. Nothing else differs, in the same
 // frame. Each turns through E / S / W / N and fires two rounds per aim.
 async function fireStage(page, { zoom = 1, ref = null } = {}) {
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   await page.evaluate(async ({ zoom, ref }) => {
@@ -755,7 +755,7 @@ async function weaponfire5() {
 async function density(qA = '&move=v2', qB = '&move=v21', tA = '?move=v2  (positions rel. to player)', tB = '?move=v21 (personal lanes)', file = 'enemy-move-v21-density.png') {
   const collect = async (extra) => {
     const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-    await page.goto(BASE + `?nodlg=1&nofreeze=1&roster=v1&${ENC}${extra}`);
+    await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&roster=v1&${ENC}${extra}`);
     await stepBoot(page);
     await page.evaluate(PLAYER_SCRIPT);
     const pts = [];

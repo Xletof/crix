@@ -34,7 +34,7 @@ Approvals are in `HANDOVER.md` §0.
   parameters or the default without a human instruction.
 - `firingSpot.js` is shared with T1: prove T1 byte-equivalent after any change.
 - Prove flag-off identity (`baseline=legacy`, flag off) against the previous
-  build with the seeded replays; prove the no-flags default unchanged too.
+  build with the seeded replays; prove `?look=r1` and the plain link unchanged too.
 - Anything that adds or removes a `Math.random` draw (particles, overlays)
   changes the fight — keep emission parity.
 - Read movement intent from the AI's own calls and real displacement, never one

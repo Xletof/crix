@@ -29,7 +29,7 @@ import { mkdirSync } from 'node:fs';
 
 const OUT = process.argv[2] || 'shots';
 mkdirSync(OUT, { recursive: true });
-const URL = 'http://localhost:5173/?nodlg=1&nofreeze=1';
+const URL = 'http://localhost:5173/?nodlg=1&look=r1&nofreeze=1';
 const CHROME = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const browser = await chromium.launch({

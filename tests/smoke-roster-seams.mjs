@@ -122,7 +122,7 @@ const PROBE = () => {
 };
 
 // ── LEGACY ───────────────────────────────────────────────────────────────
-const pL = await boot('?nodlg=1&nofreeze=1');
+const pL = await boot('?nodlg=1&look=r1&nofreeze=1');
 const legacy = await pL.evaluate(PROBE);
 await pL.close();
 
@@ -161,7 +161,7 @@ for (const [k, v] of Object.entries(want)) check(legacy.units[k].play.rusher ===
 // Phase 2B the RIFLEMAN (`grunt`) and MARKSMAN (`sniper`) (`smoke-roster-2b`).
 // Every other role still falls back.
 const V1_ROLES = { shooter: 'ro-gun-R', 'shooter+E': 'ro-gun-E', grunt: 'ro-rif-R', 'grunt+E': 'ro-rif-E', sniper: 'ro-mrk-R', 'sniper+E': 'ro-mrk-E', shielded: 'ro-blw-R', 'shielded+E': 'ro-blw-E', bomber: 'ro-dem-R', 'bomber+E': 'ro-dem-E' };
-const pV = await boot('?nodlg=1&nofreeze=1&roster=v1');
+const pV = await boot('?nodlg=1&look=r1&nofreeze=1&roster=v1');
 const v1 = await pV.evaluate(PROBE);
 const flags = await pV.evaluate(async () => {
   const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /systems\/debug\.js/.test(n));
@@ -229,7 +229,7 @@ check(elitePath.nemesis && elitePath.nemesis.tex.startsWith('nem-') && elitePath
 await pV.close();
 
 // ── BULWARK CONTACT PROJECTION: pure, and blind to the block decision ──────
-const pP = await boot('?nodlg=1&nofreeze=1');
+const pP = await boot('?nodlg=1&look=r1&nofreeze=1');
 const proj = await pP.evaluate(async () => {
   const gs = window.game.scene.getScene('Game');
   const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /systems\/shieldContact\.js/.test(n));
@@ -269,8 +269,8 @@ const colliderGfx = async (q) => {
   const n = await pg.evaluate(() => { const gs = window.game.scene.getScene('Game'); return !!gs._colliderGfx; });
   await pg.close(); return n;
 };
-check(!(await colliderGfx('?nodlg=1')), 'collider view does NOT exist without ?colliders=1', '');
-check(await colliderGfx('?nodlg=1&colliders=1'), 'collider view exists with ?colliders=1', '');
+check(!(await colliderGfx('?nodlg=1&look=r1')), 'collider view does NOT exist without ?colliders=1', '');
+check(await colliderGfx('?nodlg=1&look=r1&colliders=1'), 'collider view exists with ?colliders=1', '');
 
 await browser.close();
 let bad = 0;

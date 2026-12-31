@@ -5,7 +5,7 @@ paths:
 ---
 # M1 motion and impact (`?motion=m1`)
 
-Status: `HANDOVER.md` §0. The quality bar and the trap ledger: `docs/engineering/motion.md`.
+HUMAN-APPROVED / FROZEN 2026-12-31, part of the default. The quality bar and the trap ledger: `docs/engineering/motion.md`.
 
 - Drawing only. No `Math.random`, no timers on game objects; every sprite is
   handed back before the update reads it (`_save` / `_seal` / `restore`).

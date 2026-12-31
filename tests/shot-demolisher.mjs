@@ -138,7 +138,7 @@ async function quietRoom(page) {
 async function stillPage(flags = FLAGS, extra = '', W = 720) {
   const page = await browser.newPage({ viewport: { width: W, height: 1280 } });
   page.on('pageerror', (e) => fail(`still: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${flags}${extra}&${STILL}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${flags}${extra}&${STILL}`);
   await stepBoot(page);
   await quietRoom(page);
   return page;
@@ -147,7 +147,7 @@ async function stillPage(flags = FLAGS, extra = '', W = 720) {
 // ── 1-2. SHEETS ──────────────────────────────────────────────────────────
 async function sheets() {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto(BASE + `?nodlg=1&${FLAGS}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&${FLAGS}`);
   await page.waitForFunction(() => window.game?.textures?.exists('ro-dem-E-heat'), null, { timeout: 45000 });
   for (const [key, file, name] of [['ro-dem-R', 'demolisher-v1-sheet-regular.png', 'DEMOLISHER REGULAR'], ['ro-dem-E', 'demolisher-v1-sheet-elite.png', 'DEMOLISHER ELITE']]) {
     const url = await page.evaluate(({ key, name }) => {
@@ -338,7 +338,7 @@ async function warnStrip() {
 async function livePage(q, W = 720) {
   const page = await browser.newPage({ viewport: { width: W, height: 1280 } });
   page.on('pageerror', (e) => fail(`live: ${e.message}`));
-  await page.goto(BASE + `?nodlg=1&nofreeze=1&${q}`);
+  await page.goto(BASE + `?nodlg=1&look=r1&nofreeze=1&${q}`);
   await stepBoot(page);
   return page;
 }
@@ -442,7 +442,7 @@ async function warnLive() {
 // ── 8. WARNING A/B ───────────────────────────────────────────────────────
 async function warnAB() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1280 } });
-  const q = `?nodlg=1&nofreeze=1&${STILL}`;
+  const q = `?nodlg=1&look=r1&nofreeze=1&${STILL}`;
   await page.setContent(`<body style="margin:0;background:#000;display:flex"><iframe src="${BASE}${q}&move=v22&ab=0" width="720" height="1280" style="border:0"></iframe><iframe src="${BASE}${q}&${FLAGS}&ab=1" width="720" height="1280" style="border:0"></iframe></body>`);
   await page.waitForTimeout(2000);
   const fr = [0, 1].map((i) => page.frames().find((f) => f.url().includes(`&ab=${i}`)));

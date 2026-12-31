@@ -49,7 +49,7 @@ const HIDEOPT = opt('hide', false) ? String(opt('hide')) : '';
 const VIS = 'visualPilot=v2c&polish=p1&fxPilot=p2a3';
 const B2CLOSE = 'b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE';
 export const CFG = {
-  A: { name: 'R1 default (no flags)', q: '' },
+  A: { name: 'R1 (look=r1)', q: 'look=r1' },
   B: { name: 'R1 + V2C + P1 + P2-A3', q: VIS },
   C: { name: 'B1-G held trigger', q: `${VIS}&b1=G` },
   D: { name: 'B2-B flagship (original)', q: `${VIS}&b2=B` },

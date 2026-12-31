@@ -63,7 +63,7 @@ async function boot(flags, { base = NOW, q = 'room=hangar', seed = 4242, god = t
   const p = ctx ? await ctx.newPage() : null;
   const page = p ? await (async () => {
     // a context page (clipboard / downloads): same boot as bootPage
-    await p.goto(`${base}?nodlg=1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
+    await p.goto(`${base}?nodlg=1&look=r1&nofreeze=1${flags ? `&${flags}` : ''}&${q}`);
     await p.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
     await p.evaluate(async (seed) => {
       const g = window.game; g.loop.sleep(); g.loop.delta = 15;
