@@ -22,6 +22,7 @@ touches matching code; otherwise open what the task needs.
 | [`shots.md`](shots.md) | the opt-in fire in pixel art (`?shots=f1`): the language of rounds, flashes and strikes, how the shipped effects run unseen, traps | `src/shots/` |
 | [`zones.md`](zones.md) | the opt-in rings and warning zones in pixel art (`?zones=z1`): what a zone must tell, the painter, how any floor drawing is laid on the grid, traps | `src/zones/` |
 | [`carry.md`](carry.md) | the opt-in carried stream (`?carry=c1`): his rounds stay evenly spaced however he runs, what that changes in a fight, thin walls, the auto-aim lead | `src/systems/carry.js` |
+| [`ui.md`](ui.md) | menus, cards, HUD: which screen lives where, what is frozen, traps, the title logo | `src/scenes/*Scene.js`, `src/title/`, `HUD.js` |
 | [`testing.md`](testing.md) | running and trusting the harness, background processes | `tests/` |
 | [`design-doctrine.md`](design-doctrine.md) | deciding changes: HUMAN requirements vs interpretations, authorizing new mechanics, signature geometry; the outcome-driven method (adopted 2026-12-11) | — |
 

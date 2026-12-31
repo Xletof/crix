@@ -197,6 +197,7 @@ so telegraphs tick on and destroy themselves before the shutter.
 
 | File | What it photographs |
 |---|---|
+| `shot-ui.mjs` | Every menu, card and HUD state, 720x1280, in three arms that can run at once (`<outdir> a\|b\|c`) |
 | `shot-run.mjs` | A frame sequence across a whole attack run → `tests/out/` |
 | `shot-boss-moves.mjs` | Vader's moves, one frame per BEAT |
 | `shot-nemesis-moves.mjs` | Each nemesis move, at wind-up and at impact |
