@@ -3,6 +3,7 @@ import { rankFor } from '../data/ranks.js';
 import { VIEW, FONTS } from '../config.js';
 import { getDuelRequest } from '../systems/debug.js';
 import { SFX } from '../systems/FX.js';
+import { addTitleLogo } from '../title/logo.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -71,52 +72,7 @@ export class TitleScene extends Phaser.Scene {
     g.strokeEllipse(cx + 180, VIEW.height * 0.22, 590, 50);
 
     // ── CRIX Title ─────────────────────────────────────────────────────────
-    // Shadow
-    this.add
-      .text(cx + 6, VIEW.height * 0.52 + 6, 'CRIX', {
-        fontFamily: FONTS.display,
-        fontSize: '160px',
-        fontStyle: 'bold',
-        color: '#000000',
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.5)
-      .setResolution(2); // large display text — keep it crisp under pixelArt rendering
-
-    const title = this.add
-      .text(cx, VIEW.height * 0.52, 'CRIX', {
-        fontFamily: FONTS.display,
-        fontSize: '160px',
-        fontStyle: 'bold',
-        color: '#ff2020',
-        stroke: '#660000',
-        strokeThickness: 10,
-      })
-      .setOrigin(0.5)
-      .setResolution(2);
-
-    // Saber glow tween on title
-    this.tweens.add({
-      targets: title,
-      alpha: 0.85,
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-
-    // Subtitle
-    this.add
-      .text(cx, VIEW.height * 0.575, 'A BOUNTY HUNTER\'S TALE', {
-        fontFamily: FONTS.display,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: '#90d8ff',
-        stroke: '#000000',
-        strokeThickness: 4,
-        letterSpacing: 4,
-      })
-      .setOrigin(0.5);
+    addTitleLogo(this, cx, VIEW.height * 0.4725, VIEW.height * 0.578);
 
     // ── Mandalorian portrait ──────────────────────────────────────────────
     // Use player sprite frame 0 at large scale

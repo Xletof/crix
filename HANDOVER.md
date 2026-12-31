@@ -37,7 +37,7 @@ command, fix the line.*
 - **THREE MORE FILMS (2026-12-31, HUMAN request: "at least three", each horizontal and vertical, "like a devlog", "more humor", less zoom):** PATCH NOTES (devlog, 966 commits in one run to the right),
   COUNT (launch trailer) and COLORS (a first reader), each as a 4K wide and a 1080x1920 tall cut. Editor, shot lists, edits and scores: `tools/cinema/films/`; every claim made on screen, what is staged, builds:
   `docs/evidence/cinema/THREE_FILMS.md`. They show the six candidates that still await a phone verdict and approve none. No game file changed. HUMAN on COUNT and the tall COLORS: "perfect" (PATCH NOTES not yet seen then); the closing CRIX logo was then repainted in the current pixel art
-  (`films/mark.py`; the title screen in the game keeps the old one). HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
+  (`films/mark.py`) and, on HUMAN instruction the same day, put on the game's title screen for everyone, no flag (`src/title/`; how it looks on the phone is not judged yet). HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
 
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 

@@ -71,6 +71,11 @@
       "plus": 20,
       "minus": 0
     },
+    "src/scenes/TitleScene.js": {
+      "sha256": "4642bfa3b292a3278b0d913bcb479796b12092d16a95294ce7dd77579785085c",
+      "plus": 2,
+      "minus": 46
+    },
     "src/shots/big.js": {
       "new": true,
       "sha256": "2b28ac1512f4c68bf283df66faff7a87356e601960e90a95d0261f631a08c056"
@@ -222,6 +227,14 @@
     "src/systems/texRaster.js": {
       "new": true,
       "sha256": "faa3be56280e17b6229758d834e5e1d84eab3bdb86885096b7eca6b695c6dba5"
+    },
+    "src/title/logo.js": {
+      "new": true,
+      "sha256": "c64599b3f3c41fb48b88dfd32e0b3ecd41a84c859d1387cc97cb55a66f3986b9"
+    },
+    "src/title/logoCells.js": {
+      "new": true,
+      "sha256": "3212dfc041d05efa336bae3f87252ff25efb9136446870d5bcb8a289339b5c9a"
     },
     "src/world/arch.js": {
       "new": true,

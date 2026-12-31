@@ -2,7 +2,7 @@
 // usage: node tools/cinema/films/logos.mjs OUTDIR   (env CINEMA_WT)
 import { writeFileSync } from 'node:fs';
 import { studio, server, strike } from '../crew.mjs';
-const out = process.argv[2], NAMES = { yellow: 'e74def1', western: '017cf36', courier: 'c549712', crix: 'HEAD' };
+const out = process.argv[2], NAMES = { yellow: 'e74def1', western: '017cf36', courier: 'c549712', crix: '4333bbe' };
 await Promise.all(Object.entries(NAMES).map(async ([name, ref]) => {
   const s = await server(ref), p = await (await studio()).newPage({ viewport: { width: 720, height: 1280 }, hasTouch: true });
   await p.goto(s.base); await p.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 40000 }); await p.waitForTimeout(800);
