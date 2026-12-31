@@ -8,4 +8,4 @@ const run = (o) => ({ ticks: o.ticks, pre: o.pre || 0, seed: o.seed, through: tr
 export { run };
 for (const s of [3, 7, 11, 19, 23, 31, 42, 58]) takes[`s${s}`] = run({ seed: s, ticks: 3600 });
 takes.ring = run({ seed: 11, pre: 35 * 60, ticks: 25 * 60, box: [280, 490, 1120, 1000], wide: [560, 208, 840, 1200] });
-takes.bay = run({ seed: 11, pre: 14 * 60, ticks: 25 * 60, box: [300, 490, 1300, 1100], wide: [580, 208, 1040, 1400] });
+takes.bay = run({ seed: 11, pre: 14 * 60, ticks: 25 * 60, box: [300, 490, 1300, 1100], wide: [580, 208, 1040, 1138] });

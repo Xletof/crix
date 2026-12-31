@@ -28,6 +28,9 @@ command, fix the line.*
   picture. Nothing under `src/` or `tests/` was touched and nothing here is part of a build.
 - **Plan, shot list, manifest, contact sheet, director's note:** `docs/evidence/cinema/`. The footage itself is not in the repository (size): it was handed over as ZIPs and
   `shoot.mjs` + `export.mjs` make it again from the commits named in the manifest.
+- **Filmed:** 40 shots (56 clips with the matched versions, 75 files, 3 half-speed variants), ten builds from `e74def1` (first day) to `37b0273`. The interface and clean views of both
+  gameplay runs are the same fight tick for tick; a refilmed clip gives the same picture MD5. No suite was run: no game file changed (`scope-ledger`, `enemy-frozen` clean, build OK).
+- **Seen while filming:** the ceiling fans' shadows in Detention move the floor by 4 to 8 steps of brightness out of 255: nobody will see them on a phone. Not changed.
 - **What it is not:** offline frames say nothing about performance; directed clips are not playthroughs; filming a candidate approves nothing. Every open verdict below is still open.
 
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT

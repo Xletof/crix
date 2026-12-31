@@ -1,6 +1,7 @@
 # CRIX cinematic capture: the plan, written before filming (2026-12-30)
 
 Purpose: footage for devlogs, trailers, shorts, portfolio pieces and documentaries, and a rig that can film it again on any commit.
+What came of it: `DIRECTORS_NOTE.md`, `MANIFEST.md`, `contact-sheet.jpg`. This page is kept as it was planned; the reel that was filmed is `tools/cinema/reel.mjs`.
 The game is only filmed. Nothing under `src/` changes, no default changes, and no footage here approves anything.
 
 ## 1. What the game is today (sources: `HANDOVER.md` §0, `docs/engineering/*`, `docs/evidence/*`, git)

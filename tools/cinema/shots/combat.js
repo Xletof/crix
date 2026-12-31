@@ -53,7 +53,7 @@ takes.chain = { ticks: 330, pre: 10, set: stage(330, 700, 0, [['bomber', 930, 69
 // 7. A nemesis raises his hammer on the lip of the bay, the planet below: the zone, the dash out, then the storm.
 takes.nemesis = { ticks: 560, async warm(c) { c.hush(); c.mem.n = await c.nemesis('shooter', ['armored', 'swift'], 640, 1080); }, set(c) { c.bare(); const n = c.mem.n; n.body.reset(620, 1180); c.put(940, 1160, PI); c.P.superCharge = 0; c.steps(30); n.body.reset(620, 1180); c.put(940, 1160, PI); },
   beat(c, k) { const T = c.thumbs, n = c.mem.n; n._moveCd = 1e9; if (k === 50) c.gs._castNemesisMove(n, 'slidesmash'); if (k === 270) c.gs._castNemesisMove(n, 'spiral'); const a = c.to(n); T.aim((k > 8 && k < 66) || (k > 170 && k < 268) || k > 300 ? a : null); T.move(k > 70 && k < 125 ? 0.15 : k > 280 && k < 520 ? (Math.floor(k / 42) % 2 ? 2.7 : 0.1) : null, 0.9); if (k === 92) T.dash(); },
-  cam: { tall: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 7, lag: 0.55, dy: 60 }), wide: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 7, lag: 0.55, dy: 40 }) } };
+  cam: { tall: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 7, lag: 0.55, dy: 60 }), wide: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 8, lag: 0.5, dy: 40, box: [480, 270, 1000, 1500] }) } };
 
 // 8. The blade: they close in, three strokes.
 takes.blade = { ticks: 240, set: stage(700, 780, 0, [['grunt', 1080, 700], ['grunt', 1100, 830], ['grunt', 1150, 760], ['swarmling', 1050, 900], ['swarmling', 1080, 640]], { super: 0 }),
