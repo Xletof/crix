@@ -1237,7 +1237,7 @@ command, fix the line.*
   (its VOLATILE check fails 2 of 4 runs on HEAD and on `dc7d9ea`: inherited,
   intermittent) — `docs/evidence/b0-combat-baseline/suites.txt`.
 - **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31.md`. This block and the register are the orientation.
-  Latest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-10.md` (PERF-0 / TEST-0 closed; B2 closed; the
+  Before it: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-10.md` (PERF-0 / TEST-0 closed; B2 closed; the
   top-of-§0 blocks are newer than this paragraph).
   P2-A3 is APPROVED / FROZEN (opt-in, sharp discharge;
   `docs/evidence/combat-vfx-p2a3/README.md`); no candidate is open. B0
