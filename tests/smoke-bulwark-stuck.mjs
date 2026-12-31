@@ -26,6 +26,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CHROME, bootPage, installAudit, installStaged, encounterRun, firstCheck } from './diag-stuck-audit.mjs';
 import { enemyJsGuard } from './enemy-frozen.mjs';
+import { lettersApart } from './ui.mjs';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
 const BASE = opt('base', 'http://localhost:5173/');
@@ -35,6 +36,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { if (ok) pass++; else fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+lettersApart(browser);
 const page = async (flags = '', base = BASE, q) => {
   const p = await bootPage(browser, { base, flags, ...(q ? { q } : {}) });
   await installAudit(p, 'A');

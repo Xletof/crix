@@ -456,7 +456,8 @@ if (on(3)) {
   }
   for (const [label, q, god] of [['SWARM TIDE', Q_SWARM, true], ['MIXED s6, god mode off', Q_MIXED, false]]) {
     const oo = { ...o, god }; const a2 = await runFight(M.R7C, q, oo), r = await runFight(M.DIAG, q, oo); const d = firstDiff(a2.hashes, r.hashes);
-    check(`the diagnostic link, ${label}: = the R7 link tick for tick`, d < 0 && r.supers === 4, d < 0 ? `${r.shots} rounds, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
+    // Three once he can be hurt: see the same check in smoke-b2r10.mjs.
+    check(`the diagnostic link, ${label}: = the R7 link tick for tick`, d < 0 && r.supers === a2.supers && r.supers >= (god ? 4 : 3), d < 0 ? `${r.shots} rounds, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
   }
   // R7 vs R8 on the kit path: each kit on its own OfflineAudioContext in a fresh page, the same seed and the same cue
   // sequence (shots, impacts, the four charge stages, the ready confirmation, lock ticks, the wind-up, the release,

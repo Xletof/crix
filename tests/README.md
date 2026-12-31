@@ -3115,8 +3115,8 @@ Evidence in `docs/evidence/motion-m1/`. A = the approved flagship link (E) or P1
 - **A seed names a fight only for one count of draws.** Phaser's `Text` takes a random number for its canvas's id, so the old HUD moved the
   fight's stream with every label it made. The new one makes none: a seeded script plays another, equally valid, fight than on builds before
   it. Compare across that line with those draws on a stream of their own (divert `Math.random` when the stack names `UUID`, `systems/HUD.js`
-  or `src/ui/`): then fire, Vader, the Super, a dense wave, a room cycle, a hurt hero under B2 and ten Captain fights are the same tick for
-  tick. A check that counts events of one seed ("four Supers", `smoke-b2r10`) must say what it needs, not what that seed gave.
+  or `src/ui/`; `lettersApart(browser)` in `ui.mjs` does it for a suite): then fire, Vader, the Super, a dense wave, a room cycle, a hurt hero under B2 and ten Captain fights are the same tick for
+  tick. A check that counts events of one seed ("four Supers", `smoke-b2r8` to `b2r10`) must say what it needs, not what that seed gave.
 - **`smoke-captain-step`, "not one step followed a cast", fails by chance.** He steps on his own clock, and the rig is not seeded. In 4 of 10
   seeded fights one of his steps falls within 400 ms of one of the six casts: the same four on `cbd57c0` and on the new interface. A rerun
   settles nothing; the check needs a control without casts.

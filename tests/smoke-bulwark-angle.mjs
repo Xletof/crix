@@ -47,6 +47,7 @@ import { execSync } from 'node:child_process';
 import { CHROME } from './diag-stuck-audit.mjs';
 import { tacPage, runStaged, runEnc, T1_STAGED, T2_STAGED, VARIANTS, Q, analyse } from './diag-tactical-engagement.mjs';
 import { enemyJsGuard } from './enemy-frozen.mjs';
+import { lettersApart } from './ui.mjs';
 import { BULWARK_ANGLE } from '../src/systems/bulwarkAngle.js';
 
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
@@ -56,6 +57,7 @@ const ROOT = new URL('../', import.meta.url).pathname;
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { if (ok) pass++; else fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`); };
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+lettersApart(browser);
 
 // a fresh page per case, with a per-tick capture of each Bulwark and the two
 // frozen laws checked from OUTSIDE everything (installed after the spawn, so it

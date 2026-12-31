@@ -70,7 +70,7 @@ export class TitleScene extends Phaser.Scene {
     keep(box(this, 0, 0, VIEW.width, VIEW.height, C.ink, 1, D)).setInteractive();
     floor(this, 'log', (im) => { if (this.page === page) keep(im.setDepth(D + 1)); else im.destroy(); });
     this.pageObjs = objs; objs.push(...back.objs);
-    if (page === 'records') this._records(D + 3, objs); else { keep(words(this, CX, 250, 'SETTINGS', { cell: 8, depth: D + 3 })); objs.push(...settings(this, 420, { depth: D + 3 }).objs); keep(words(this, CX, 830, 'THUMBS ARE MOVED IN A RUN:\nPAUSE, THEN CONTROLS.', { cell: 2, color: C.steel, depth: D + 3 })); }
+    if (page === 'records') this._records(D + 3, objs); else { keep(words(this, CX, 250, 'SETTINGS', { cell: 8, depth: D + 3 })); objs.push(...settings(this, 420, { depth: D + 3 }).objs); keep(words(this, CX, 830, 'STICKS IN THE WRONG PLACE?\nPAUSE A RUN, MOVE THE CONTROLS.', { cell: 2, color: C.steel, depth: D + 3 })); }
     this.input.keyboard?.once('keydown-ESC', () => this._shut());
   }
   _shut() { if (!this.page) return; this.page = null; for (const o of this.pageObjs) o.destroy(); this.pageObjs = null; }

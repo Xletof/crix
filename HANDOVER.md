@@ -37,7 +37,12 @@ command, fix the line.*
 - **Frozen files edited, each on record in `tests/scope-authorizations.json`:** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js` (the numbers' lettering, two menu sounds) and nothing else: the labels in the world are
   re-lettered from outside (`ui/signs.js`), `src/entities/`, `config.js`, `main.js` and the data are as they were.
 - **Replaced approved parts, on "everything is subject":** P1's banner module (its rules live on in `ui/call.js`) and P2-A2 / P2-A3's second-weapon panel (now icon, count and a lamp a pull). The files are still there.
-- **Tests:** @@TESTS@@
+- **Tests:** new `tests/smoke-ui.mjs` (29 checks; `--selftest` breaks each section and each notices). Full run on the final HUD, two suites at a time: **56 of 63, not green**. `flight`, `pathing`, `boss-moves`, `readability` and `vader` ("the power CUTS")
+  also fail on the previous live build `cbd57c0`, run beside it. `captain-step` ("not one step followed a cast") fails by chance: ten seeded Captain fights are the same on both builds and four of the ten trip it on either. `b2r10` wanted four
+  Supers of a seed that now gives three (corrected there and in `b2r8`, `b2r9`); what is left in `b2r9` and `b2r10` is "every audio module is byte-identical", which names `b2Flagship.js` as before and now `FX.js` for its two menu sounds.
+  Outside the full run, pass: `b0`, `b1`, `b2`, `b2c`, `b2t`, `b2r8`, `fx-p2a`, `fx-p2a2`, `fx-p2a3`, `polish-p1`, `gait-v2`, `motion-m1`, `visual-pilot`, `bulwark`, `bulwark-stuck`, `marksman-stuck`. `bulwark-angle` fails 3 of 75 and
+  `marksman-angle` 1: checks on what one seeded stream makes the approved AI do; `cbd57c0` fails the same four, with the same numbers, once its letters' draws are kept apart (`lettersApart`, `tests/ui.mjs`).
+  Not run: `integration-r0` (needs a `2ab24af` server), `b2r`, `b2r2` to `b2r7`, `demolisher`, `roster-*`, `move-v2`, `stuck-audit`. The production bundle was driven by taps on an emulated phone: no error, no missing file.
 - **Left:** the HUMAN's verdict on a phone; the "!" over a guard's head keeps its web font (`Enemy.js` is not edited).
 
 ### HUMAN VERDICTS, 2026-12-31 — THE NEW LOOK IS APPROVED AND IS THE DEFAULT, THE INTERFACE IS NEXT

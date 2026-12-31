@@ -453,7 +453,8 @@ if (on(2)) {
     const base = await runFight(M.R8, q, { ...o, god });
     for (const k of ['R9', 'DIAG']) {
       const r = await runFight(M[k], q, { ...o, god }); const d = firstDiff(base.hashes, r.hashes);
-      check(`${k}, ${label}, 1500 ticks, four Supers (taps) and a Broken Wings chain: = the R8 link tick for tick`, d < 0 && r.supers === 4 && r.shots > 100, d < 0 ? `${r.shots} rounds, ${r.supers} Supers, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
+      // Three once he can be hurt: see the same check in smoke-b2r10.mjs.
+      check(`${k}, ${label}, 1500 ticks, Supers on taps and a Broken Wings chain: = the R8 link tick for tick`, d < 0 && r.supers === base.supers && r.supers >= (god ? 4 : 3) && r.shots > 100, d < 0 ? `${r.shots} rounds, ${r.supers} Supers, ${r.kills} kills, ${r.draws} draws` : `first divergent tick ${d}`);
     }
   }
 }

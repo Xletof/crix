@@ -23,3 +23,18 @@ export async function press(page, scene, label, wait = 260) {
 
 /** The HUD's pause lid, then the pause card is up. */
 export async function pause(page) { await page.mouse.click(676, 120); await page.waitForFunction(() => window.game.scene.isActive('Pause') && window.game.scene.getScene('Pause').lids?.size, null, { timeout: 15000 }); await page.waitForTimeout(300); }
+
+/** For a seeded comparison with a build before the interface renovation (2026-12-31): every page of this browser gives the random numbers that
+ *  letters take (Phaser's object ids, the HUD, the kit) from a stream of their own, so both builds play the same fight. Call before any page. */
+export function lettersApart(browser) {
+  const open = browser.newPage.bind(browser);
+  browser.newPage = async (...a) => {
+    const p = await open(...a);
+    await p.addInitScript(() => {
+      Error.stackTraceLimit = 30; let f = Math.random, z = 777;
+      const w = () => { if (!/UUID|\/systems\/HUD\.js|\/src\/ui\//.test(new Error().stack)) return f(); z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4294967296; };
+      Object.defineProperty(Math, 'random', { configurable: true, get: () => w, set: (v) => { f = v; } });
+    });
+    return p;
+  };
+}
