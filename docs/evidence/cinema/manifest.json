@@ -31,7 +31,7 @@
    "seed": 4242,
    "take": "world/orbit",
    "errors": [],
-   "bytes": 5045394
+   "bytes": 5174518
   },
   {
    "id": "W02",
@@ -2092,7 +2092,7 @@
    "seed": 4253,
    "take": "gameplay/ring",
    "errors": [],
-   "bytes": 49574808
+   "bytes": 51562141
   },
   {
    "id": "G02",

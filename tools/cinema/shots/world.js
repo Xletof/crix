@@ -5,7 +5,7 @@ const calm = (x, y, f = 0, life = 0) => (c) => { c.hush(); c.bare(); c.put(x, y,
 const pre = 90;
 
 // The planet and the destroyer below the lip of the bay, then up over the edge to the hero beside the shuttle.
-takes.orbit = { ticks: 660, pre, set: calm(700, 720, -1.9), cam: { tall: (c) => c.cam.keys([[110, 820, 1490, 6], [570, 640, 640, 6]]), wide: (c) => c.cam.keys([[110, 960, 1600, 6], [570, 800, 640, 6]]) } };
+takes.orbit = { ticks: 660, pre, set: calm(700, 720, -1.9), cam: { tall: (c) => c.cam.keys([[110, 820, 1385, 6], [570, 640, 640, 6]]), wide: (c) => c.cam.keys([[110, 960, 1600, 6], [570, 800, 640, 6]]) } };
 // A loader droid on its round, the lane lights running past it.
 takes.droid = { ticks: 540, set(c) { c.hush(); c.bare(); c.put(300, 300); c.lifeTo(1200); const l = c.movers(90).sort((a, b) => a.y - b.y); c.mem.d = l[0]; }, cam: (c) => c.cam.follow(() => c.mem.d && { x: c.mem.d.x + 24, y: c.mem.d.y + 20 }, { px: 12, lag: 0.8, lead: 0.1 }) };
 // Watched from the gallery.
