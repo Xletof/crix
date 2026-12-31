@@ -2,6 +2,7 @@
 import math
 import numpy as np
 from edit import *
+import mark
 BEAT, BAR = 24, 96
 #        master: (commit number, date shown)
 BUILD = {'P01': (1, 'MAY 26 21:41'), 'P02': (5, 'MAY 27 00:39'), 'P03': (6, 'MAY 27 01:02'), 'P04': (7, 'MAY 27 09:27'), 'P05': (9, 'MAY 27 10:17'), 'P06': (26, 'MAY 28 03:13'), 'P07': (27, 'MAY 28 03:34'), 'P08': (29, 'MAY 28 14:02'), 'P09': (37, 'MAY 29 11:36'), 'P10': (38, 'MAY 29 12:08'),
@@ -54,17 +55,10 @@ def cut(E):
     # ── THE NAME: four title screens ──
     for i, (t, src, lg, sub, w, ang) in enumerate([('P03', 40, 'yellow-logo1', 'yellow-arena', 0.50, 2), ('P04', 200, 'western-logo1', 'western-wanted', 0.52, 3), ('P08', 40, 'courier-logo1', 'courier-a', 0.50, 0)]):
         a = shot(t, 48, src, name=f'name{i}', build='END'); E.dim(a, 48, 0.45, 1, 1); E.logo(lg, a, 48, E.pick(w, 0.80), y=E.pick(0.42, 0.42), pose=lambda k, g=ang: dict(drop(k), turn=g)); E.logo(sub, a, 48, E.pick(0.34, 0.62), y=E.pick(0.72, 0.555)); E.shake(a, 12, 10)
-    a = shot('P28', 480, 0, name='logo', build='END'); E.dim(a, 192, 0.62, 1, 40); title(E, a, 192)
+    a = shot('P28', 480, 0, name='logo', build='END'); E.dim(a, 192, 0.62, 1, 40); H = [a + 6 * i for i in range(4)]; b = mark.land(E, a, 192, E.pick(0.245, 0.33), H, a + 48, E.pick(0.735, 0.425), out=8, size='small'); E.white(a, 5, (255, 60, 50), 0.35); E.impact(b, 2); E.shake(b, 34, 28); E.punch(b, 0.07, 16)
     say('966 COMMITS LATER,', a + 224, 78, y=E.pick(0.76, 0.66)); say('HIS HITBOX IS STILL A CIRCLE.', a + 312, 140, y=E.pick(0.76, 0.66), out=0); ring(E, a + 312, 140); E.base[-1]['n'] = 452; E.now = a + 452
     E.flat(40, (0, 0, 0), name='black')
     top(E, log, end=a + 192)
-
-def title(E, a, n, w=None, y=None, sub=True):
-    """the name as it is today, one letter a sixteenth, and its line"""
-    w = w or E.pick(0.56, 0.90); y = y or E.pick(0.255, 0.34); C = [(0, 0.302), (0.302, 0.617), (0.617, 0.706), (0.706, 1.0)]
-    for i, c in enumerate(C): E.logo('crix-logo1', a + i * 6, n - i * 6, w, y=y, cut=c, pose=lambda k: dict(dy=-round(26 * (1 - ease['out'](clamp(k / 6)))), white=clamp(1 - (k - 1) / 6), alpha=clamp((n - k - 1) / 8) if n - k < 9 else 1.0))
-    E.shake(a + 18, 16, 14); E.white(a, 5, (255, 60, 50), 0.35)
-    if sub: E.logo('crix-a', a + 48, n - 48, w * 0.78, y=E.pick(0.735, y + 0.085), pose=lambda k: dict(alpha=clamp(k / 10) * (clamp((n - 48 - k - 1) / 8) if n - 48 - k < 9 else 1)))
 
 def measure(E, at, n):
     """how tall he is, how tall he should be"""

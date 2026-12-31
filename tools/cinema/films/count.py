@@ -1,6 +1,6 @@
 """COUNT. A launch trailer that can only count. The numbers stand on the deck; what they count is set over the picture, and is true."""
 from edit import *
-from devlog import title
+import mark
 UP = ['HEAVY ROUNDS', 'RAPID LOADER', 'LIGHT FRAME', 'EXTRA THRUSTER', 'QUICK CHARGE', 'OVERCHARGE', 'ARMOR PLATING', 'FIELD MEDIC', 'GLASS CANNON', 'SIEGE STANCE', 'LIGHTWEIGHT RIG', 'HAIR TRIGGER', 'MOMENTUM', 'LAST RESORT', 'BLOOD PACT']
 def cut(E):
     cy = E.pick(0.845, 0.715); big = E.pick(8, 7); num = E.pick(38, 44); lo = E.pick(0.915, 0.825)
@@ -46,10 +46,9 @@ def cut(E):
     t = f + 120; c = 7
     while t < E.now: d = 12 if t < f + 192 else 6; E.text(str(c) if t < E.now - 30 else '???', t, min(d, E.now - t), y=0.48, cell=num, how='cut', out=0, alpha=0.92); c = min(999, int(c * 1.55) + 1); t += d
     # the name
-    a = E.shot('T95', 384, 0, name='name'); E.white(a, 10, amt=0.9); w = E.pick(0.62, 0.90); y = E.pick(0.40, 0.36)
-    for i, q in enumerate([(0, 0.302), (0.302, 0.617), (0.617, 0.706), (0.706, 1.0)]):
-        k0 = a + 48 + 24 * i; E.logo('crix-logo1', k0, a + 384 - k0, w, y=y, cut=q, pose=lambda k: dict(scale=1 + 0.5 * (1 - ease['out'](clamp(k / 5))) if k < 5 else 1, white=clamp(1 - (k - 1) / 8))); E.shake(k0, 22, 14); E.punch(k0, 0.03, 8)
-    E.logo('crix-a', a + 168, 216, w * 0.78, y=y + E.pick(0.225, 0.085), pose=lambda k: dict(alpha=clamp(k / 10)))
+    a = E.shot('T95', 384, 0, name='name'); E.white(a, 10, amt=0.9);
+    H = [a + 48 + 24 * i for i in range(4)]; [(E.shake(h, 22, 14), E.punch(h, 0.03, 8)) for h in H]
+    b = mark.land(E, a + 48, 336, E.pick(0.375, 0.36), H, a + 168, E.pick(0.65, 0.48)); E.impact(b, 2); E.shake(b, 40, 34); E.punch(b, 0.09, 18)
     # and nought
     E.flat(36, (0, 0, 0), name='hush2')
     a = E.shot('T96', 156, 0, name='zero'); say('0 LIVES', a + 36, 120, how='rise', out=0, y=E.pick(0.90, 0.755))

@@ -163,5 +163,14 @@ def colours(d):
     A = m('next'); ring(A, 'G5', 0.8); b.box(A + 24, 'E5', 0.9); b.box(A + 24, 'C5', 0.9); fx.lay((A + 24) * F, pop(300), 0.35); b.box(m('circle', 12), 'C5', 0.9, 0.012)
     return dict(level=dict(game=3.0, fx=-2.5, drums=-7, bass=-1, lead=-3, brass=-6, box=-2, tuba=0, low=-6, sab=-4), wet=dict(box=(1.6, 0.16), lead=(1.6, 0.12), brass=(2.2, 0.16), fx=(1.8, 0.07), tuba=(0.8, 0.08)), target=-14.5)
 
+def boom(path, f, breath=7):
+    """the name comes down on frame f: a breath, then the finished mix steps back for a deep hit. Nothing else in the file moves"""
+    from scipy.io import wavfile
+    sr, x = wavfile.read(path); q = round(F * sr); a, b = f * q, (f + 90) * q; pre = breath * q; t = np.arange(b - a) / sr; top = np.abs(x).max()
+    g = np.concatenate([np.interp(np.arange(pre), [0, pre * 0.6, pre * 0.93, pre], [1, 0.30, 0.30, 1]), 1 - 0.48 * np.exp(-(t / 0.34) ** 2)])
+    low = I.boom(120, 29, 1.5, 0.075, 0.55, 0.3)[:b - a]; hit = np.zeros(b - a); hit[:len(low)] += low; c = slam()[:b - a]; hit[:len(c)] += 0.45 * c; hit *= np.interp(t, [0, 1.2, 1.5], [1, 1, 0]); hit /= np.abs(hit).max()
+    y = x[a - pre:b].astype(np.float64) * g[:, None]; y[pre:] += 0.60 * top * hit[:, None]; e = np.abs(y).max(1); w = int(0.004 * sr); need = np.minimum(1, top / np.maximum(e, 1e-9))
+    need = np.lib.stride_tricks.sliding_window_view(np.pad(need, (w, w), constant_values=1), 2 * w + 1).min(1); k = np.hanning(2 * w + 1); need = np.convolve(np.pad(need, w, constant_values=1), k / k.sum(), 'valid'); x[a - pre:b] = np.clip(y * need[:, None], -top, top); wavfile.write(path, sr, x)
+
 if __name__ == '__main__':
-    A = [x for x in sys.argv[1:] if not x.startswith('--')]; d = Desk(A[0], A[1], '--tall' in sys.argv); d.mix(A[2], **globals()[A[0]](d))
+    A = [x for x in sys.argv[1:] if not x.startswith('--')]; d = Desk(A[0], A[1], '--tall' in sys.argv); d.mix(A[2], **globals()[A[0]](d)); 'boom' in d.E.marks and boom(A[2], d.E.marks['boom'], d.E.marks['breath'])

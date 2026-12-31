@@ -36,7 +36,8 @@ command, fix the line.*
   `docs/evidence/cinema/ROUNDS.md`. A 0:26 upright cut goes with it. The MP4s were handed over, not committed. The word CRIX on the lane floor and the droid's routes exist only in the film. No game file changed.
 - **THREE MORE FILMS (2026-12-31, HUMAN request: "at least three", each horizontal and vertical, "like a devlog", "more humor", less zoom):** PATCH NOTES (devlog, 966 commits in one run to the right),
   COUNT (launch trailer) and COLORS (a first reader), each as a 4K wide and a 1080x1920 tall cut. Editor, shot lists, edits and scores: `tools/cinema/films/`; every claim made on screen, what is staged, builds:
-  `docs/evidence/cinema/THREE_FILMS.md`. They show the six candidates that still await a phone verdict and approve none. No game file changed. HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
+  `docs/evidence/cinema/THREE_FILMS.md`. They show the six candidates that still await a phone verdict and approve none. No game file changed. HUMAN on COUNT and the tall COLORS: "perfect" (PATCH NOTES not yet seen then); the closing CRIX logo was then repainted in the current pixel art
+  (`films/mark.py`; the title screen in the game keeps the old one). HUMAN on ROUNDS: "perfect", closest shots "too zoomed", characters "more centered".
 
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 

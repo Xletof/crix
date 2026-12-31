@@ -33,6 +33,7 @@ files are served live.
 | `page/clock.js` | One clock, one line of random numbers, sound rendered offline. |
 | `film/` | ROUNDS, the film: its shot list, `timeline.json` (the edit), `cut.py` (picture), `sound.py` + `instruments.py` (score, rooms, foley, mix). |
 | `films/` | The cutting room and three films (below). `*.shots.mjs` what to shoot, `*.py` the edits, `edit.py` the editor, `scores.py` + `band.py` the music and the mix. |
+| `films/mark.py` | The name CRIX as pixel art, and how it lands. `python3 mark.py out.png` paints it in both sizes. |
 | `page/type.js`, `films/font.json` | A pixel alphabet, painted on the deck in the game or set over the picture by the editor. |
 | `serve.mjs`, `crew.mjs` | A dev server per commit (old ones from detached worktrees), the browser, the encoder. |
 

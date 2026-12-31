@@ -1,6 +1,6 @@
 """COLORS. A first reader. It has no idea what it is a first reader to. Each lesson takes every other color out of the picture."""
 from edit import *
-from devlog import title
+import mark
 PAPER = (244, 238, 224); C = dict(WHITE=(250, 250, 250), GREEN=(58, 226, 96), RED=(255, 44, 40), ORANGE=(255, 142, 34), BLUE=(70, 150, 255), PURPLE=(168, 92, 226), GRAY=(112, 120, 136), BLACK=(0, 0, 0))
 def cut(E):
     cy = E.pick(0.845, 0.715); lo = E.pick(0.845, 0.815); big = E.pick(7, 7)
@@ -44,7 +44,7 @@ def cut(E):
     # and a question
     a = E.flat(72, PAPER, name='quiz0'); frame(E, a, 72, INK); E.text('NOW A QUIZ.', a, 72, y=0.5, cell=E.pick(14, 11), color=INK, edge=False, how='cut', out=0)
     a = E.shot('C16', 480, 12, name='quiz'); z = a + 228; say('WHAT COLOR IS THIS?', a + 36, 156, y=E.pick(0.86, 0.70)); E.white(z, 12, amt=1.0); E.shake(z, 40, 30); E.punch(z, 0.12, 20)
-    w = E.pick(0.66, 0.92); y = 0.5; n = 252; E.dim(z, n, 0.35, 1, 1); E.logo('crix-logo1', z, n, w, y=y, pose=lambda k: dict(scale=1 + 0.35 * (1 - ease['out'](clamp(k / 6))), white=clamp(1 - (k - 2) / 10))); E.logo('crix-a', z + 48, n - 48, w * 0.78, y=y + E.pick(0.225, 0.085), pose=lambda k: dict(alpha=clamp(k / 10)))
+    y = 0.5; n = 252; E.dim(z, n, 0.35, 1, 1); mark.land(E, z, n, y, [z] * 4, z + 48, y + E.pick(0.245, 0.10))
     say('CORRECT.', z + 120, 132, how='rise', out=0, y=E.pick(0.90, 0.70), cell=E.pick(5, 5))
     # next week
     a = E.flat(84, PAPER, name='next', wipe='slide', wn=9, dir=up); frame(E, a, 84, INK); E.over(a, 84, Card(E, 'NEXT WEEK:', INK, E.pick(9, 8), y=0.40), 5); E.text('SHAPES', a + 24, 60, y=E.pick(0.57, 0.50), cell=E.pick(20, 16), color=INK, edge=False, how='slam', out=0)

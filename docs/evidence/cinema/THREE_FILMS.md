@@ -18,7 +18,7 @@ editing, and nothing as zoomed-in as the closest shots of ROUNDS. The closest sh
   minions) are stopped until his cue; the five of "TROOPERS ARE WHITE" wait to be shot. In a real fight none of them would.
 - **Gameplay**: the phone in COUNT ("2 THUMBS"): real waves and damage, interface on, played by the test bot. The x3 to x11 is the game's own counter.
 - **Old builds** are the real commits, checked out and run. One exception to the look of the footage: `913d93f^` keeps its damage numbers, since they are the joke.
-- **Drawn over the picture by the editor**: all lettering, the four logos (each lifted from that build's own title screen), the wipes, the freeze and slow motion, the "72%" gauge, the green hitbox
+- **Drawn over the picture by the editor**: all lettering, the three old logos (each lifted from that build's own title screen), the present one (below), the wipes, the freeze and slow motion, the "72%" gauge, the green hitbox
   ring, and in COLORS the removal of the other colors.
 - **Painted on the deck in memory for the film only**: the numerals in COUNT, the red CRIX zone in COLORS. No file under `src/` changed.
 
@@ -53,6 +53,13 @@ even rounds `carry=c1`, over V2C, P1, P2-A3 and the B2 Super. **That is not the 
 
 Shots, blasts, blades and steps are the game's own, from each take's soundtrack, in place. Everything else is computed in `tools/cinema/films/band.py` and `scores.py`: no samples, no library, no
 licensed music. In COLORS each card plays the next note of the scale; BLACK has none, and the last one comes with the logo.
+
+## The name
+
+HUMAN, 2026-12-31, having seen both cuts of COUNT and the tall COLORS: "perfect", and the closing logo is "the old art language": renovate it, "a bit more like boom, strong". `tools/cinema/films/mark.py` paints the title screen's letterforms on the
+game's grid (8 output pixels a cell): five shades of the same red with one job each, a lit top edge, a dark front like the crates', a black outline, its light and shadow on the deck. It comes down white-hot and
+cools along the ramp. Under it `scores.py:boom` ducks the finished mix for a deep hit. Only those seconds were rendered again and spliced in at key frames: every other picture is bit for bit the earlier render's.
+**The new logo exists in these films only. The game's title screen still has the old one**; changing that is its own decision.
 
 ## What the films do not say
 
