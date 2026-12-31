@@ -17,6 +17,8 @@ framework, no sprite image assets.
   via `PixelCanvas` / `SpriteSheet`, palette `PAL`), the AI seams
   (`bulwark*`, `marksman*`, `firingSpot`; on by default since R1), `debug.js`
   (URL flags and the gameplay baseline).
+- `src/ui/` — the interface's kit: one sheet of letters, icons and lids, `voice.js` for every sentence
+  the player reads. Menus and HUD are built from it (`docs/engineering/ui.md`).
 - `src/data/` — registries: `rooms`, `encounters`, `bossMoves`, `upgrades`,
   `consoleKit`, `nemesis*`. `src/config.js` holds every tuning value.
 - `tests/` — standalone Playwright scripts against the dev server.
@@ -93,8 +95,8 @@ gates below still apply.
   `docs/engineering/world.md`; W1 is a comparison flag), the repainted fighters (`&model=s1`; `models.md`), the
   fire in pixel art (`&shots=f1`; `shots.md`), rings and warning zones (`&zones=z1`; `zones.md`), his evenly
   spaced rounds (`&carry=c1`; `carry.md`), M1 motion (`&motion=m1`; `motion.md`) and the title logo (`src/title/`).
-- The interface renovation (HUMAN, 2026-12-31): the new UI ships to everyone, and every menu, card, the HUD and
-  the touch controls are open to it as interface. Gameplay in the same files stays frozen. Read
+- The interface renovation (HUMAN, 2026-12-31): the new UI is live for everyone, no flag, awaiting the phone
+  verdict. Every menu, card, the HUD and the touch controls are open to it as interface. Gameplay in the same files stays frozen. Read
   `docs/engineering/identity.md` (what CRIX is) and `ui.md` first.
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,

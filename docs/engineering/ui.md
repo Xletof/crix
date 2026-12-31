@@ -19,7 +19,7 @@ the dark closes on him when he falls, and what is said is one flat, true sentenc
    speech. The one exception is somebody with a name, who keeps his own tint (duel bar, his lines).
 7. **Whole cells of 4 px.** Letters at cell 2, 3, 4, 6 or 8 px a dot, never between; quarter turns only; no scaling tween on anything lettered or painted. Two exceptions: the player's own size for a control, and the 3 px tagline of the logo.
 8. **The voice**: a capital sentence of two to six words with a full stop. No exclamation mark except MOVE!. No lore, no SYSTEM talk, no praise. The game's data and events keep their strings; `ui/voice.js` says what the player reads.
-9. **A lid's touch area is at least 88 px** of the picture (44 to 48 CSS px). Smallest letters are cell 2.
+9. **A lid's touch area is at least 88 px** of the picture (44 to 48 CSS px); the HUD's pause lid alone keeps the 60 px it shipped with, because a larger one would take room from the aim stick. Smallest letters are cell 2.
 10. **It costs nothing while nothing changes.** One 512x512 sheet for letters, icons, controls and readouts; a changed number moves quads and uploads nothing. No `add.text`, no `Graphics` redrawn per frame, no new full-screen layer over the fight.
 
 ## The kit (`src/ui/`)
@@ -42,7 +42,7 @@ Look at it without the game: `node tools/ui/sheet.mjs`, `node tools/ui/deck.mjs`
 
 | screen | code | how it opens and closes |
 |---|---|---|
-| loading line | `index.html` `#loading` | up from the first byte; the title takes it down |
+| loading line | `index.html` `#moment` | up from the first byte; the title takes it down (`main.js` still clears an older `#loading` that is no longer there) |
 | title, records, settings | `scenes/TitleScene.js`, `title/logo.js` | records and settings are pages of the same scene (`_open` / `_shut`) |
 | campaign briefing | `scenes/IntroScene.js` | title, briefing, Game; a tap shows all cards, the next one starts |
 | pause | `scenes/PauseScene.js` | launched over paused Game + HUD; RESTART and QUIT ask once |
@@ -62,14 +62,14 @@ Look at it without the game: `node tools/ui/sheet.mjs`, `node tools/ui/deck.mjs`
 - **Under it, left:** what is odd about this room, and the hit streak (CHARGE). They step aside while a line is said and go below a nemesis' bar, which stops short of the pause lid.
 - **The edge:** teeth where a hit came from (white, red, dark, gone in 0.72 s), teeth all round below 30% health beating faster as he goes, eight-way arrowheads for up to six enemies off the screen (bright when near), four fast shots coming at him
   (green), Vader (with his face), and one big green arrow for the way out, which stands over the door when it is in view.
-- **What is said:** `Calls.say` / `award` / `count`. A line is measured in cells and fits 556 px, clear of the pause lid; lanes give way in the order nemesis bar, GO sign, banner, count, medal.
+- **What is said:** `Calls.say` / `award` / `count`. A line is measured in cells and fits 556 px, clear of the pause lid; lanes give way in the order nemesis bar, GO sign, banner, count, medal (`place()`); who is already there is pushed down, never up.
 - **By the thumbs:** the second weapon with one lamp a pull, EMPTY. when it is; the knife or the slice, only while there is something to do.
 - **Room change and death:** the HUD listens to the game camera's fade events, moves a door or the iris for exactly that long, and keeps the fade itself from being drawn. No timing in GameScene changed.
 
 ## Traps
 
-- **Frozen files.** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js`, `config.js`, `main.js`, `src/entities/` are in `tests/scope-ledger.mjs`: an edit needs its record, `--authorize=<file> --by="<the HUMAN's words>" --candidates=<…>` (`--never-pin` for
-  the entities, config, main, data). The interface part of them is open; fights, camera, damage, input response and tuning are not.
+- **Frozen files.** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js` and `src/entities/` are in `tests/scope-ledger.mjs`: an edit needs its record, `--authorize=<file> --by="<the HUMAN's words>" --candidates=<…>` (`--never-pin` for
+  the entities, `config.js`, `main.js`, data). The interface part of them is open; fights, camera, damage, input response and tuning are not.
 - **Others read the HUD's fields.** `b1Combat` wraps `_layoutChrome`, `b2Feel` hides `ammoPips` and replaces `refreshAmmo`, `p2a2Loadout` / `p2a3Override` wrap `refreshSecondary` and stand aside because `secIcon` / `secText` are gone, `b2Super` reads `superButton.pointerId`.
   An ammo pip is a container at scale 1, because they set its scale.
 - **The player's size is his.** A control is drawn at `4 * scale` a cell; never write a bare scale to it. (The shipped pulse on the super button reset it to 100%.)
@@ -77,7 +77,7 @@ Look at it without the game: `node tools/ui/sheet.mjs`, `node tools/ui/deck.mjs`
 - **Scenes are reused.** Phaser keeps one instance: rebuild in `create`, null at shutdown, `once('shutdown')`. The kit's `lids` and `Row` clean up after themselves. Closing a card must resume both Game and HUD.
 - **`words()` line spacing is in cells**, not px. The alphabet has capitals, digits and `.,'!?:-+/%#()&"=<>_`; `say()` swaps what it can.
 - **`p1Banner.js` is no longer installed.** Its rules (measured, contained, clear of the pause button, lanes that give way) are `call.js`'s. The file and `?polish=p1`'s other parts are untouched. `?eng=hudtext` has nothing left to save.
-- **The "!" over a guard's head** is still a web font: it lives in `Enemy.js`, which nobody edits. It is why one font face is left.
+- **The "!" over a guard's head** is still a web font: it lives in `Enemy.js`, which nobody edits. It is why one font face is left, and why `main.js` still waits for the fonts (at most 1.5 s).
 - The canvas is 720x1280, `Scale.FIT`. Nothing reads the safe area.
 
 ## The logo (`src/title/`)

@@ -12,7 +12,7 @@ export const CARDS = {
 /** The job, before a campaign: [icon, sentence]. */
 export const BRIEF = [
   ['lock', 'SOMEONE IS HELD HERE. BRING THEM OUT.'],
-  ['trooper', 'THEY COME IN WAVES. THE DOOR COMES AFTER.'],
+  ['trooper', 'THEY COME IN WAVES. THEN THE DOOR OPENS.'],
   ['terminal', 'NO TERMINAL, NO DOOR. SLICE THEM ALL.'],
   ['vader', 'VADER IS BEHIND THE LAST DOOR.'],
 ];

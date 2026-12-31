@@ -5,10 +5,13 @@ export const VIEW = {
   height: 1280,
 };
 
-// What canvas Text is left: the "!" over a guard's head (Enemy.js) and debug
-// overlays. Everything the player reads is lettered from the interface's own
-// sheet (src/ui/kit.js, docs/engineering/ui.md); don't add a Text for it.
+// Self-hosted sci-fi type pair (see public/fonts/, @font-face in index.html).
+// `display` = titles/headers/banners (Orbitron: wide, geometric, iconic sci-fi
+// display face). `body` = HUD numbers, labels, body copy (Rajdhani: condensed,
+// techy, reads well small). Both fall back to the old Courier New mono if a
+// font somehow fails to load.
 export const FONTS = {
+  display: "'Orbitron', 'Courier New', monospace",
   body:    "'Rajdhani', 'Courier New', monospace",
 };
 

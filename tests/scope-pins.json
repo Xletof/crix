@@ -3,6 +3,16 @@
   "version": 2,
   "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
+    "src/entities/Terminal.js": {
+      "sha256": "3f5a54287e9f00267f02e81e87e0c4945810f039501166d01693ef36f427ea32",
+      "plus": 3,
+      "minus": 11
+    },
+    "src/entities/WeaponPickup.js": {
+      "sha256": "a90830ea87c346d5605dec6c50865f46f118525789414beaf5adfb57633721f1",
+      "plus": 4,
+      "minus": 11
+    },
     "src/main.js": {
       "sha256": "20725567bb354ada6e959ad785a3a2d6bf31c969f744891873a97797357532a8",
       "plus": 7,
@@ -57,14 +67,44 @@
       "sha256": "297b24a677ff08c02744559c4de3519d56560aa3b2eb994d301bec6057de2981"
     },
     "src/scenes/BootScene.js": {
-      "sha256": "4ee873648693dd9d851ad0b4ff9759d66aca743a9f8b41b3fa7940c87b0849e3",
-      "plus": 31,
+      "sha256": "441cd13455c1440c8668fed1a317c8086124c939bb14570276901ba9171bba57",
+      "plus": 36,
       "minus": 4
+    },
+    "src/scenes/ControlsScene.js": {
+      "sha256": "677104239f871f1b1cbcc2dd9fb3303ee9c5ef2799911a40acf56ef403ed694a",
+      "plus": 40,
+      "minus": 186
+    },
+    "src/scenes/DebugScene.js": {
+      "sha256": "8c565631dd0c839c5c8b500ac469719f9374e2cbeb82899d348578b069802f40",
+      "plus": 14,
+      "minus": 91
+    },
+    "src/scenes/DialogueScene.js": {
+      "sha256": "d16cc2184db35bd4dc20816078d739f511caa7c5551fe63616dcadafa3554eea",
+      "plus": 50,
+      "minus": 214
+    },
+    "src/scenes/GameOverScene.js": {
+      "sha256": "c359dba5cb149d2a92ef518e1e3a4ada5d27ba3fd71613bb0debcae7f0d54005",
+      "plus": 36,
+      "minus": 466
     },
     "src/scenes/GameScene.js": {
       "sha256": "a268d088647da149157a57e044784a88152a325ffbaaec86b1c5c4b9932b4663",
       "plus": 6,
       "minus": 0
+    },
+    "src/scenes/IntroScene.js": {
+      "sha256": "0526d04bcf1cc7cf0936a713af2403cd119b5b3e7086ffcbff65ae6308a07666",
+      "plus": 26,
+      "minus": 140
+    },
+    "src/scenes/PauseScene.js": {
+      "sha256": "208e71f005979fded9bb023f25182af4278846483f4c9d025a6ab529d775716f",
+      "plus": 37,
+      "minus": 204
     },
     "src/scenes/PreloadScene.js": {
       "sha256": "668ed860b535c5f8cc75c9c9bfb52ba46e20ef3c0795c60bed864ec68622ee02",
@@ -72,9 +112,14 @@
       "minus": 0
     },
     "src/scenes/TitleScene.js": {
-      "sha256": "59d7c32ee29ff289ddfb101de0a539e9ae00bcc3661a4efad9a6274730a17a55",
-      "plus": 6,
-      "minus": 48
+      "sha256": "6965b3dec896cdaec13bef0f871bc739afef1189d6f6126af0cf0c7d07d7e3b5",
+      "plus": 63,
+      "minus": 474
+    },
+    "src/scenes/UpgradeScene.js": {
+      "sha256": "edd80dfb33bf05459b7f546d99b1ce8f53ca53168abc2e78c249ae7bc56983bb",
+      "plus": 29,
+      "minus": 87
     },
     "src/shots/big.js": {
       "new": true,
@@ -120,10 +165,40 @@
       "new": true,
       "sha256": "76857d0f4377684fbf4d5a0437470d8da340f2d7ed5a89e541445130347fc6c2"
     },
+    "src/systems/DashButton.js": {
+      "sha256": "81ca966fbe44802b1d23da9b7c05a148d4b21aa4809151b50dc9281b92a10e19",
+      "plus": 23,
+      "minus": 39
+    },
+    "src/systems/FX.js": {
+      "sha256": "8c0c81f530e8d38d5107c70873f701b186b34122761544e3105f4fa7a6d787c3",
+      "plus": 30,
+      "minus": 36
+    },
     "src/systems/HUD.js": {
-      "sha256": "3e5f477339ff55291d960a42add4edce891439091c0e2c1da9196f29b0187b64",
-      "plus": 54,
-      "minus": 6
+      "sha256": "6e71cff5d35af8ea7499a23b29c11268a80e5de91c82e01b2c04bdbefe9403bb",
+      "plus": 183,
+      "minus": 1268
+    },
+    "src/systems/HackMinigame.js": {
+      "sha256": "5cfffde001acfa6ba492f10cd8f485c1fa934e98a0fcf49f29242deaf5e04001",
+      "plus": 25,
+      "minus": 107
+    },
+    "src/systems/Joystick.js": {
+      "sha256": "4c91dc46fc4ff05019dc2f5fb42173d5051d567c13a6acfb8ea364e888e725a5",
+      "plus": 22,
+      "minus": 12
+    },
+    "src/systems/MeleeButton.js": {
+      "sha256": "51376149a5693e62a535113c4aa5c7b78ebd6ceeb53da4aab27aefa54c4bb887",
+      "plus": 37,
+      "minus": 90
+    },
+    "src/systems/SuperButton.js": {
+      "sha256": "155936da137b981771ee2605b3cf4307c9b862be4be9c14120ebb710f2d64a6e",
+      "plus": 47,
+      "minus": 118
     },
     "src/systems/b2Flagship.js": {
       "sha256": "b072df5fda14b9a69d05c8116ec9657d84c18163c15ea88490cec2a9a902d72c",
@@ -165,7 +240,7 @@
     },
     "src/systems/gpuRecovery.js": {
       "new": true,
-      "sha256": "b8ed871b0827c67ab49bc46edb28ea3bca49519d5b0e38f7721cced8f1f29d20"
+      "sha256": "77c3f5d1cc24451b01458520c49cc80965dfc705f329f3ca5f461a0eac973c4b"
     },
     "src/systems/juice.js": {
       "sha256": "1cebbef2b69a95f0c458bec0bb517eedeb3145220593024cc96dbd638b30bf58",
@@ -239,6 +314,70 @@
     "src/title/logoCells.js": {
       "new": true,
       "sha256": "3212dfc041d05efa336bae3f87252ff25efb9136446870d5bcb8a289339b5c9a"
+    },
+    "src/ui/bar.js": {
+      "new": true,
+      "sha256": "c3627190d9928731b6e5216ae10e57fdceed71054beab21eb1fcd408d6f203ce"
+    },
+    "src/ui/call.js": {
+      "new": true,
+      "sha256": "22c27f525340d6fbf15aedfee886ef303a4218eab15ebc9fa06e5026c7d2f597"
+    },
+    "src/ui/controlsArt.js": {
+      "new": true,
+      "sha256": "9628dc7dcd0a176a1a72913f7ecfa0d646e3fef2dd792df496dacfe66ece0993"
+    },
+    "src/ui/deck.js": {
+      "new": true,
+      "sha256": "86d68ba0c615a572cfbef344978642139ab5c1655f6614994b7e932e32e4a245"
+    },
+    "src/ui/deckWorker.js": {
+      "new": true,
+      "sha256": "371592c228733d690093aeb85dda56c018b3e2f9a32d486fb183448f3893feca"
+    },
+    "src/ui/doors.js": {
+      "new": true,
+      "sha256": "1b819de958ab99558d34ad9aa6ed8c82dcb61a01c398b06af6284ca6b40bd164"
+    },
+    "src/ui/edge.js": {
+      "new": true,
+      "sha256": "1e8863e70aa9dfb0d69078b2ce257bc6aadaab3457bd185ffe3ac2026306e0b9"
+    },
+    "src/ui/floors.js": {
+      "new": true,
+      "sha256": "dd7c4cc8f4a69b76d0da901bbfddfe2e0fd7a1048a60d097a3baaeedba0582b6"
+    },
+    "src/ui/glyphs.js": {
+      "new": true,
+      "sha256": "12c0e5bd15985757f73bfbef9c6560d5756b6cb60e9c8d30783948768170e56f"
+    },
+    "src/ui/hands.js": {
+      "new": true,
+      "sha256": "0a713e429cfd884595e1cdb2f3e240c76c8111a9b9afad48dc5bb24f74b20906"
+    },
+    "src/ui/icons.js": {
+      "new": true,
+      "sha256": "f30ea6d14b24abba7c18d9c14c18e15e1e91bb4cd942d0d0fdc51d3846b07357"
+    },
+    "src/ui/kit.js": {
+      "new": true,
+      "sha256": "c61b546c9dea62437f463012b150e0cf7513351edb3d338304a17bd2597b91ad"
+    },
+    "src/ui/parts.js": {
+      "new": true,
+      "sha256": "880f9d494cfcf0d9d86a7fb202e4d7b10b598a63f6b736b40ae97b04331da69b"
+    },
+    "src/ui/pix.js": {
+      "new": true,
+      "sha256": "33498ffe89570270d9e912eefea1788dfb6694dc6b28665e4f00b6231b31bd1f"
+    },
+    "src/ui/sheet.js": {
+      "new": true,
+      "sha256": "1e945272b0af7c3258b0c56c8479be110cf181c9d2170bea24809cf20d071942"
+    },
+    "src/ui/voice.js": {
+      "new": true,
+      "sha256": "d2cdd928dfe4c11c85a10e0b58d0522f4f7b0ff419c1216fecd057ba0601539e"
     },
     "src/world/arch.js": {
       "new": true,

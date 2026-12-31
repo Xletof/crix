@@ -45,9 +45,20 @@ const config = {
 };
 
 window.addEventListener('load', () => {
-  // The interface letters itself from its own sheet (src/ui/), so nothing on the first screen waits for a webfont. One face is left, for
-  // the "!" over a guard's head (Enemy.js): asked for here because canvas text does not ask, and there long before the first guard. "ONE MOMENT." (index.html) stays until the title takes it down.
-  document.fonts?.load('700 16px Rajdhani').catch(() => {});
-  const game = new Phaser.Game(config);
-  if (import.meta.env.DEV) window.game = game;
+  // Canvas text (unlike DOM text) doesn't block on webfont load automatically —
+  // if we start the game before Orbitron/Rajdhani are ready, the very first
+  // frame bakes in the fallback font and never re-renders. So ask for the three
+  // faces (index.html) and wait for them. document.fonts.ready is no substitute:
+  // a @font-face loads only once something uses it, so with nothing asked for it
+  // is ready at once. Not earlier than `load` either: a font requested before it
+  // holds that event back, past the cap (a stalled font must not hang the boot).
+  const faces = ['700 16px Orbitron', '500 16px Rajdhani', '700 16px Rajdhani'];
+  const ready = Promise.allSettled(document.fonts ? faces.map((f) => document.fonts.load(f)) : []);
+  const timeout = new Promise((r) => setTimeout(r, 1500));
+  Promise.race([ready, timeout]).then(() => {
+    const loading = document.getElementById('loading');
+    if (loading) loading.remove();
+    const game = new Phaser.Game(config);
+    if (import.meta.env.DEV) window.game = game;
+  });
 });

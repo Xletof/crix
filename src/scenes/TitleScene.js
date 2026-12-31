@@ -19,7 +19,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
-    document.getElementById('loading')?.remove();   // index.html's own line, up until there is something to see
+    document.getElementById('moment')?.remove();   // index.html's own line, up until there is something to see
     // `?duel=` skips the title entirely. The point of that flag is to remove
     // every step between opening a link and looking at the fight, and a menu
     // you have to tap through is one of the steps.

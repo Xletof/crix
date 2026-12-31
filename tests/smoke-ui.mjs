@@ -23,7 +23,7 @@ const code = src('src/scenes') + src('src/entities') + src('src/systems'), data 
 const lines = new Set(); for (const re of [/'show-banner',\s*(?:[^'`;]*\?\s*)?['`]([^'`]+)['`]/g, /'score-medal',\s*['`]([^'`]+)['`]/g, /['`]([A-Z][A-Z0-9 &'·—⚠:!-]{4,})['`]/g]) for (const m of code.matchAll(re)) if (!/(.)\1{3}/.test(m[1])) lines.add(m[1].replace(/\$\{[^}]*\}/g, '9'));   // four of a kind is a row of pixel art
 for (const m of data.matchAll(/name:\s*['"`]([^'"`$]+)['"`]/g)) { lines.add(m[1]); lines.add(`${m[1].toUpperCase()}: TAKE ONE`); }
 
-await page.goto('http://localhost:5173/?nodlg=1'); await page.waitForFunction(() => window.game?.scene.isActive('Title'), null, { timeout: 30000 });
+await page.goto('http://localhost:5173/?nodlg=1'); await page.waitForFunction(() => window.game?.scene?.isActive?.('Title'), null, { timeout: 30000 });
 await page.evaluate(() => { game.scene.stop('Title'); game.scene.start('Game', { mode: 'endless' }); });
 await page.waitForFunction(() => window.game.scene.getScene('HUD')?.calls && window.game.scene.getScene('Game')?.player, null, { timeout: 30000 }); await page.waitForTimeout(1500);
 await page.evaluate(() => {   // stand the fight still: what is measured is the interface

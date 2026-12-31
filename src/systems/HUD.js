@@ -645,6 +645,9 @@ export class HUDScene extends Phaser.Scene {
     this.second?.set(id, p?.secondaryAmmo ?? 0, this._secX, this._secY);
   }
 
+  // A line said over the fight lasts a second; what lies under the beam gives it the room, from the frame it lands.
+  _giveRoom() { const quiet = this.time.now >= this.calls.until; if (this.modifierText.visible !== quiet) { this.modifierText.setVisible(quiet); this.multText.setVisible(quiet); } }
+
   // A burst spends its rounds one at a time and says nothing about it (register #28): after the game's own update, so the readout is never a
   // frame behind the gun.
   followRounds() { const p = this.gameScene?.player; if (p?.secondary && p.secondaryAmmo !== this.second?.ammo) this.refreshSecondary(); }
@@ -693,9 +696,7 @@ export class HUDScene extends Phaser.Scene {
     }
     this._drawDuelBar();
     this._drawExitWaypoint(time);
-    // A line said over the fight lasts a second; what lies under the beam gives it the room.
-    const quiet = this.time.now >= this.calls.until;
-    if (this.modifierText.visible !== quiet) { this.modifierText.setVisible(quiet); this.multText.setVisible(quiet); }
+    this._giveRoom();
     this.bar.rage(this._bossPhase > 1); this.bar.tick(delta);
     this.edge.tick(delta, time, gs); this.calls.tick(delta); this.second.tick(delta);
     this._knife.tick(time); this._slice.tick(time);
@@ -910,5 +911,5 @@ export class HUDScene extends Phaser.Scene {
     this.calls.duelHp(Phaser.Math.Clamp(foe.hp / (foe.hpMax || 1), 0, 1));
   }
 
-  showBanner(text, color) { this.calls.say(text, color); }
+  showBanner(text, color) { this.calls.say(text, color); this._giveRoom(); }
 }
