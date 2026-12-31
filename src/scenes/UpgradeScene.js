@@ -1,13 +1,17 @@
 import Phaser from 'phaser';
-import { VIEW, FONTS } from '../config.js';
+import { VIEW } from '../config.js';
 import { SFX } from '../systems/FX.js';
 import { pickThree, stackScale } from '../data/upgrades.js';
+import { ensure, dim, words, balance, Lid, C } from '../ui/kit.js';
+import { CARDS } from '../ui/voice.js';
 
 // Overlay scene launched on top of a paused Game + HUD after a room clear.
-// Mirrors PauseScene's launch/pause pattern exactly (its own live input,
-// scenes beneath frozen). Picking a card applies the upgrade to the
-// (persistent) Player instance, resumes play, and opens the room's door —
-// the door was deliberately left shut by GameScene until a pick is made.
+// Picking a card applies the upgrade to the (persistent) Player instance,
+// resumes play, and opens the room's door — the door was deliberately left
+// shut by GameScene until a pick is made.
+//
+// Three lids on the deck. Each says what it is with a picture, what it gives in pale letters and what it takes in red ones.
+const W = 640, H = 208, PITCH = 256;
 export class UpgradeScene extends Phaser.Scene {
   constructor() {
     super('Upgrade');
@@ -15,94 +19,32 @@ export class UpgradeScene extends Phaser.Scene {
 
   create(data) {
     this.gs = data?.game || null;
-    const cx = VIEW.width / 2;
     this._closing = false;
-
-    // Dim backdrop
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.7);
-    g.fillRect(0, 0, VIEW.width, VIEW.height);
-    for (let y = 0; y < VIEW.height; y += 6) {
-      g.fillStyle(0x0040aa, 0.03);
-      g.fillRect(0, y, VIEW.width, 2);
-    }
-
-    // Header
-    this.add.text(cx, VIEW.height * 0.12, 'UPGRADE ACQUIRED', {
-      fontFamily: FONTS.display,
-      fontSize: '42px', fontStyle: 'bold',
-      color: '#40ff90', stroke: '#000000', strokeThickness: 8, letterSpacing: 4,
-    }).setOrigin(0.5);
-    this.add.text(cx, VIEW.height * 0.12 + 48, 'CHOOSE ONE', {
-      fontFamily: FONTS.body,
-      fontSize: '20px', fontStyle: 'bold',
-      color: '#90d8ff', stroke: '#000000', strokeThickness: 3, letterSpacing: 3,
-    }).setOrigin(0.5);
-
-    // Three cards, stacked
+    ensure(this); dim(this, 0.8);
+    const cx = VIEW.width / 2, has = this.gs?.player?._upgrades || [];
+    words(this, cx, 196, 'TAKE ONE.', { cell: 8, depth: 3 });
+    words(this, cx, 268, 'THE DOOR OPENS WHEN YOU DO.', { cell: 2, color: C.steel, depth: 3 });
     // Pass what the run has already taken so a card is never offered twice.
-    const cards = pickThree(this.gs?.player?._upgrades || []);
-    const cardW = 600, cardH = 190, gap = 26;
-    const totalH = cardH * cards.length + gap * (cards.length - 1);
-    const startY = VIEW.height * 0.24 + (VIEW.height * 0.62 - totalH) / 2;
-
-    cards.forEach((up, i) => {
-      const cy = startY + i * (cardH + gap) + cardH / 2;
-      this._card(cx, cy, cardW, cardH, up);
-    });
-
-    this.cameras.main.fadeIn(150, 0, 0, 0);
+    const cards = pickThree(has);
+    this.cards = cards.map((up, i) => this._card(cx, 442 + i * PITCH, up, has.filter((x) => x === up.id).length));
   }
 
-  // A tappable upgrade card: colored glass border, name + description, pop on
-  // pick. Returns nothing — self-contained interactive element.
-  _card(cx, cy, w, h, up) {
-    const colorNum = Phaser.Display.Color.HexStringToColor(up.color).color;
-    const bg = this.add.graphics();
-
-    const draw = (hover) => {
-      bg.clear();
-      bg.fillStyle(0x000000, 0.5);
-      bg.fillRoundedRect(cx - w / 2 + 4, cy - h / 2 + 5, w, h, 10);
-      bg.fillStyle(hover ? 0x1c2230 : 0x0c101d, 0.92);
-      bg.fillRoundedRect(cx - w / 2, cy - h / 2, w, h, 10);
-      bg.lineStyle(hover ? 4 : 3, colorNum, hover ? 1 : 0.65);
-      bg.strokeRoundedRect(cx - w / 2, cy - h / 2, w, h, 10);
-      bg.fillStyle(colorNum, hover ? 0.16 : 0.08);
-      bg.fillRoundedRect(cx - w / 2 + 8, cy - h / 2 + 8, w - 16, 12, 5);
-    };
-    draw(false);
-
-    const name = this.add.text(cx, cy - 26, up.name, {
-      fontFamily: FONTS.display,
-      fontSize: '30px', fontStyle: 'bold',
-      color: up.color, stroke: '#000000', strokeThickness: 5, letterSpacing: 2,
-    }).setOrigin(0.5);
-
+  _card(x, y, up, held) {
+    const lid = new Lid(this, { x, y, w: W, h: H, seed: up.id.length + 3, stay: true, icon: `i-${up.id}`, is: 9, ix: x - W / 2 + 104, onPress: () => this._pick(up, lid) });
+    const left = x - W / 2 + 200, wide = W - 232, put = (Y, t, o) => lid.on(words(this, left, Y, t, { ox: 0, ...o }));
     // A repeat is worth a decayed share, and a card that still reads "+25%
     // weapon damage" while delivering 7% is the dishonest half of the fix.
-    const held = (this.gs?.player?._upgrades || []).filter((x) => x === up.id).length;
-    const descText = held > 0
-      ? `${up.desc}   (HELD x${held} — REDUCED)`
-      : up.desc;
-
-    const desc = this.add.text(cx, cy + 26, descText, {
-      fontFamily: FONTS.body,
-      fontSize: held > 0 ? '18px' : '20px',
-      color: held > 0 ? '#8fa8c0' : '#c0d8f0', stroke: '#000000', strokeThickness: 3,
-    }).setOrigin(0.5);
-
-    const zone = this.add.zone(cx, cy, w, h).setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-    zone.on('pointerover', () => draw(true));
-    zone.on('pointerout', () => draw(false));
-    zone.on('pointerdown', () => draw(true));
-    zone.on('pointerup', () => this._pick(up, [bg, name, desc, zone]));
-
-    return { bg, name, desc, zone };
+    const [gain, price, note] = CARDS[up.id] || [up.desc], long = gain.length > 40 ? 2 : 3, lines = balance(gain, wide, long).map((l) => [l, C.pale, long]);
+    if (price) lines.push([price, C.red, 3]);
+    if (note) lines.push(...balance(note, wide, 2).map((l) => [l, C.steel, 2]));
+    if (held) lines.push([`YOU HOLD ${held}. IT GIVES LESS NOW.`, C.gold, 2]);
+    const tall = 56 + lines.reduce((s, l) => s + (l[2] === 3 ? 44 : 32), 0); let Y = y - tall / 2 + 22;
+    put(Y, up.name, { color: C.sky }).fit(wide, 4); Y += 54;
+    for (const [t, color, cell] of lines) { put(Y, t, { color, cell }).fit(wide, cell); Y += cell === 3 ? 44 : 32; }
+    lid.up = up; return lid;
   }
 
-  _pick(up, nodes) {
+  _pick(up, lid) {
     if (this._closing || !this.gs) return;
     this._closing = true;
     SFX.superReady();
@@ -114,8 +56,8 @@ export class UpgradeScene extends Phaser.Scene {
     up.apply(this.gs.player, stackScale(taken, up.id));
     taken.push(up.id);
 
-    this.cameras.main.fadeOut(150, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
+    for (const c of this.cards) if (c !== lid) c.setVisible(false);     // the one that was taken stays down for a moment, alone
+    this.time.delayedCall(150, () => {
       this.scene.resume('Game');
       this.scene.resume('HUD');
       this.gs._openDoor();

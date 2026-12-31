@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { VIEW, FONTS, PLAYER, WEAPONS, ENDLESS, CAMERA } from '../config.js';
+import { VIEW, PLAYER, WEAPONS, ENDLESS, CAMERA } from '../config.js';
 import { SFX } from '../systems/FX.js';
 import { isGodMode, setGodMode } from '../systems/debug.js';
 import { ROOMS } from '../data/rooms.js';
 import { rollNemesis } from '../data/nemesis.js';
 import { makeRng } from '../systems/rng.js';
+import { ensure, dim, words, Lid, C } from '../ui/kit.js';
 
 // Nemesis loadouts worth reaching for by hand. RANDOM rolls the live stream;
 // the rest force a trait pair so a specific fight can be looked at repeatedly —
@@ -49,50 +50,16 @@ export class DebugScene extends Phaser.Scene {
     this._closing = false;
     const cx = VIEW.width / 2;
 
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.72);
-    g.fillRect(0, 0, VIEW.width, VIEW.height);
-
-    // Sized to the content: five groups + CLOSE. Grew from 740 when the BOSSES
-    // group landed — the alternative was a second page, and a page you have to
-    // navigate to is one more step between changing a boss and seeing it, which
-    // is the exact friction this group exists to remove. Grew by one `row` (62)
-    // again for LOAD VADER CHAMBER; CLOSE was already sitting within a few px
-    // of the old bottom edge, so a new row without this would push it outside
-    // the card's own border. And once more for LOAD REACTOR JUNCTION, and
-    // once more again for LOAD DETENTION BLOCK.
-    // 1210, NOT 1168. The card ends at `cardY + cardH` and CLOSE now sits at
-    // 1212; at 1168 the exit button hung half over its own border. The ceiling
-    // is the 1280-tall viewport, and at cardY 38 this leaves a 32px margin.
-    const cardW = 620, cardH = 1210;
-    const cardX = cx - cardW / 2, cardY = VIEW.height * 0.03;
-    g.fillStyle(0x0c101d, 0.9);
-    g.fillRoundedRect(cardX, cardY, cardW, cardH, 16);
-    g.lineStyle(3.5, 0xff9020, 0.5);   // amber, so it never reads as a real menu
-    g.strokeRoundedRect(cardX, cardY, cardW, cardH, 16);
-
-    this.add.text(cx, cardY + 44, 'DEBUG', {
-      fontFamily: FONTS.display,
-      fontSize: '44px', fontStyle: 'bold',
-      color: '#ffb040', stroke: '#000000', strokeThickness: 7, letterSpacing: 6,
-    }).setOrigin(0.5);
-
-    let y = cardY + 96;
-    // 56, NOT 62. MEASURED, NOT PICKED: the card is 1168 tall from y 38, so it
-    // ends at 1206, and at a 62px pitch the panel had grown to put FORCE MOVE,
-    // ARENA and CLOSE at 1296-1370 — outside the card AND off a 1280-tall
-    // screen. `smoke-debug` walks this panel BY COORDINATE and mirrors this
-    // number; changing one without the other taps empty card and reads as
-    // "the feature is broken".
-    const row = 56;        // tighter than the pause menu's 92 — more controls to fit
+    ensure(this); dim(this, 0.9);
+    words(this, cx, 60, 'DEBUG', { cell: 5, color: C.gold, depth: 3 });
+    let y = 128;
+    // `smoke-debug` finds these lids by their label (`scene.lids`), so a row can move without telling it.
+    const row = 62;
     const half = 152;      // x offset for the two-column rows
 
     const heading = (text) => {
-      this.add.text(cardX + 26, y, text, {
-        fontFamily: FONTS.body, fontSize: '20px', fontStyle: 'bold',
-        color: '#ff9020', letterSpacing: 3,
-      }).setOrigin(0, 0.5);
-      y += 34;
+      words(this, cx - half - 140, y - 4, text, { cell: 2, ox: 0, color: C.steel, depth: 3 });
+      y += 36;
     };
 
     // ── Survival ───────────────────────────────────────────────────────────
@@ -176,23 +143,10 @@ export class DebugScene extends Phaser.Scene {
     // hangar, because a fresh endless run starts there and the chamber is not
     // reached until sector 5. This is the way in. It loads the room and stops:
     // pairing them would take the other button's contract away.
-    this._button(cx, y, 'LOAD VADER CHAMBER', () => this._loadBossRoom(), 420);
-    y += row;
-
-    // THE SAME PROBLEM, ONE ROOM ALONG. The reactor junction is the SECOND
-    // room of an endless run (`_arenaCycle` starts at 1, so the rotation goes
-    // hangar -> junction -> detention), which sounds cheap until you are
-    // reviewing it: reaching it costs a full hangar clear, and re-entering it
-    // after you leave costs three more rooms. Every other styled arena has a
-    // way in from here; this is the junction's.
-    this._button(cx, y, 'LOAD REACTOR JUNCTION', () => this._loadJunction(), 420);
-    y += row;
-
-    // AND THE THIRD, WHICH IS THE WORST OF THEM. The detention block is the
-    // LAST room of the rotation, so reaching it costs a hangar clear and a
-    // junction clear, and re-entering it after you leave costs three more. One
-    // predicate, same loader, same contract as the other two.
-    this._button(cx, y, 'LOAD DETENTION BLOCK', () => this._loadDetention(), 420);
+    // Each arena on its own, without a fight in it.
+    this._button(cx - 198, y, 'CHAMBER', () => this._loadBossRoom(), 188);
+    this._button(cx, y, 'JUNCTION', () => this._loadJunction(), 188);
+    this._button(cx + 198, y, 'DETENTION', () => this._loadDetention(), 188);
     y += row;
 
     // ── CHAMPION STATE TRIGGERS — debug-only, and they MANUFACTURE NOTHING ──
@@ -597,38 +551,7 @@ export class DebugScene extends Phaser.Scene {
     this.gs._startWave((this.gs._waveIdx ?? 0) + 1);
   }
 
-  // Imperial-console button, from PauseScene. Copied rather than shared: it is
-  // 30 lines with no dependencies, and PauseScene is a hot path for the real
-  // menu that a debug screen should not be able to break.
   _button(cx, cy, text, onClick, btnW = 420) {
-    const btnH = 52;
-    const bg = this.add.graphics();
-    const draw = (hover) => {
-      bg.clear();
-      bg.fillStyle(0x000000, 0.55);
-      bg.fillRoundedRect(cx - btnW / 2 + 4, cy - btnH / 2 + 5, btnW, btnH, 6);
-      bg.fillStyle(hover ? 0x2e3038 : 0x14161c, 1);
-      bg.fillRoundedRect(cx - btnW / 2, cy - btnH / 2, btnW, btnH, 6);
-      bg.lineStyle(3, hover ? 0xffb040 : 0xa05000, 1);
-      bg.strokeRoundedRect(cx - btnW / 2, cy - btnH / 2, btnW, btnH, 6);
-      bg.fillStyle(hover ? 0xffb040 : 0xa05000, 0.22);
-      bg.fillRoundedRect(cx - btnW / 2 + 6, cy - btnH / 2 + 6, btnW - 12, 8, 4);
-    };
-    draw(false);
-
-    const label = this.add.text(cx, cy, text, {
-      fontFamily: FONTS.display,
-      fontSize: '20px', fontStyle: 'bold',
-      color: '#ffd0a0', stroke: '#000000', strokeThickness: 4, letterSpacing: 2,
-    }).setOrigin(0.5);
-
-    const zone = this.add.zone(cx, cy, btnW, btnH).setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-    zone.on('pointerover', () => draw(true));
-    zone.on('pointerout', () => draw(false));
-    zone.on('pointerdown', () => draw(true));
-    zone.on('pointerup', onClick);
-
-    return { bg, label, zone };
+    return new Lid(this, { x: cx, y: cy, w: btnW, h: 44, deep: 3, reach: 0, tone: text === 'CLOSE' ? 'pale' : 'dark', label: text, cell: 2, seed: 4, onPress: onClick });
   }
 }

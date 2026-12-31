@@ -700,8 +700,17 @@ export const SFX = {
     tone({ freq: 1320, type: 'triangle', dur: 0.12, gain: 0.11, delay: 0.14 });
   },
   // Imperial UI click
+  // The interface's lids (src/ui): a dry knock, metal on metal. Tones only: these can sound in a fight, and `noise` and `vary`
+  // draw the fight's random numbers.
   uiClick() {
-    tone({ freq: 800, type: 'square', dur: 0.04, gain: 0.12 });
+    tone({ freq: 190, type: 'sine', dur: 0.07, gain: 0.30, slide: -90 });
+    tone({ freq: 1150, type: 'triangle', dur: 0.018, gain: 0.10, slide: -500 });
+  },
+  // A blast door meeting itself: one thud, a short ring, nothing after it.
+  doorShut() {
+    tone({ freq: 74, type: 'sine', dur: 0.26, gain: 0.42, slide: -34 });
+    tone({ freq: 150, type: 'triangle', dur: 0.09, gain: 0.22, slide: -80 });
+    tone({ freq: 620, type: 'triangle', dur: 0.05, gain: 0.06, slide: -260 });
   },
   // Victory fanfare — 4-note ascending
   victory() {

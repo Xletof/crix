@@ -17,6 +17,9 @@ import '../systems/leanBoot.js';   // `nofx` acts before the game is constructed
 import { installFloorAhead } from '../systems/floorAhead.js';
 import { installFrameClock } from '../systems/frameClock.js';
 import { installPerfRecorder } from '../systems/perfRecorder.js';
+import { ensure } from '../ui/kit.js';
+import { prepare } from '../ui/floors.js';
+import { installDoors } from '../ui/doors.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -117,6 +120,8 @@ export class BootScene extends Phaser.Scene {
     // exists without the flag (systems/perfRecorder.js).
     if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: `${globalThis.location?.search || ''}${lookOf(link) === 'full' ? ' [full look]' : ''}` });
 
+    // The interface: its sheet, the title's deck (painted off the page from here on) and the doors between screens (src/ui/).
+    ensure(this); prepare('title'); installDoors(this);
     this.scene.start('Preload');
   }
 }
