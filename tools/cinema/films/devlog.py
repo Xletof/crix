@@ -24,7 +24,7 @@ def cut(E):
     a = shot('P03', 72, 14, **bolt, px=10); say('HE IS VERY SHINY.', a + 4, 66, out=0)
     a = shot('P04', 296, 0, wipe='fall', wn=16, px=10, name='west'); say('HE IS A COWBOY.', a + 40, 120)
     drop = lambda k: dict(scale=1 + 0.5 * (1 - ease['out'](clamp(k / 7))), white=clamp(1 - k / 5))
-    E.logo('western-logo1', a + 192, 104, E.pick(0.46, 0.84), y=E.pick(0.30, 0.27), pose=lambda k: dict(drop(k), turn=3)); E.logo('western-wanted', a + 216, 80, E.pick(0.36, 0.70), y=E.pick(0.70, 0.375)); E.shake(a + 192, 14)
+    E.logo('western-logo1', a + 192, 104, E.pick(0.46, 0.80), y=E.pick(0.30, 0.27), pose=lambda k: dict(drop(k), turn=3)); E.logo('western-wanted', a + 216, 80, E.pick(0.36, 0.70), y=E.pick(0.70, 0.375)); E.shake(a + 192, 14)
     a = shot('P05', 192, 0, name='space'); E.marks['space'] = a; say('HE IS NOT A COWBOY.', a + 18, 78); say('THE WESTERN LASTED 50 MINUTES.', a + 102, 90, cell=mid, out=0)
     # five heroes in two days, in the words of the log
     L = [('P06', 'OVERHAUL ALL SPRITES'), ('P07', 'REDESIGN ALL CHARACTER SPRITES AS TOP-DOWN'), ('P08', 'REDESIGN ALL CHARACTER SPRITES AS TRUE TOP-DOWN'), ('P09', 'SPRITE REDESIGN: TOP-DOWN 3/4'), ('P10', 'REAL 2D-GAME MODEL')]; end = E.now + 48 * 4 + 72
@@ -53,7 +53,7 @@ def cut(E):
     for i, (t, src, n) in enumerate([('T91', 60, 48), ('T94', 40, 48), ('T93', 34, 48), ('T82', 40, 48), ('T92', 30, 48), ('T84', 50, 48)]): a = shot(t, n, src, name=f'now{i}', build='END' if not i else None, **(bolt if i else {}), px=8); E.punch(a, 0.04, 8)
     # ── THE NAME: four title screens ──
     for i, (t, src, lg, sub, w, ang) in enumerate([('P03', 40, 'yellow-logo1', 'yellow-arena', 0.50, 2), ('P04', 200, 'western-logo1', 'western-wanted', 0.52, 3), ('P08', 40, 'courier-logo1', 'courier-a', 0.50, 0)]):
-        a = shot(t, 48, src, name=f'name{i}', build='END'); E.dim(a, 48, 0.45, 1, 1); E.logo(lg, a, 48, E.pick(w, 0.86), y=E.pick(0.42, 0.42), pose=lambda k, g=ang: dict(drop(k), turn=g)); E.logo(sub, a, 48, E.pick(0.34, 0.62), y=E.pick(0.72, 0.555)); E.shake(a, 12, 10)
+        a = shot(t, 48, src, name=f'name{i}', build='END'); E.dim(a, 48, 0.45, 1, 1); E.logo(lg, a, 48, E.pick(w, 0.80), y=E.pick(0.42, 0.42), pose=lambda k, g=ang: dict(drop(k), turn=g)); E.logo(sub, a, 48, E.pick(0.34, 0.62), y=E.pick(0.72, 0.555)); E.shake(a, 12, 10)
     a = shot('P28', 480, 0, name='logo', build='END'); E.dim(a, 192, 0.62, 1, 40); title(E, a, 192)
     say('966 COMMITS LATER,', a + 224, 78, y=E.pick(0.76, 0.66)); say('HIS HITBOX IS STILL A CIRCLE.', a + 312, 140, y=E.pick(0.76, 0.66), out=0); ring(E, a + 312, 140); E.base[-1]['n'] = 452; E.now = a + 452
     E.flat(40, (0, 0, 0), name='black')

@@ -6,14 +6,16 @@ editing, and nothing as zoomed-in as the closest shots of ROUNDS. The closest sh
 
 | Film | Length | What it is |
 | --- | --- | --- |
-| **PATCH NOTES** | @P@ | A devlog. He runs to the right without stopping and the build changes under him, from commit 1 to commit 966. |
-| **COUNT** | @T@ | A launch trailer that can only count: 1 bounty hunter, 2 thumbs, 3 lives, 4 arenas, 5 pellets, 6 kinds of trooper, 1 Vader. |
-| **COLORS** | @C@ | A first reader. Each lesson takes every other color out of the picture. |
+| **PATCH NOTES** | 1:14 | A devlog. He runs to the right without stopping and the build changes under him, from commit 1 to commit 966. |
+| **COUNT** | 0:58 | A launch trailer that can only count: 1 bounty hunter, 2 thumbs, 3 lives, 4 arenas, 5 pellets, 6 kinds of trooper, 1 Vader. |
+| **COLORS** | 1:02 | A first reader. Each lesson takes every other color out of the picture. |
 
 ## What is real and what is staged
 
 - **Every picture is the game's own**, drawn by the capture rig (`tools/cinema/`) one simulation tick a frame. No stock, no generated images.
 - **Directed** (positions, inputs and camera are ours, he cannot die, the interface is hidden): everything except the next line.
+- **Rigged for the joke**: the five troopers of "5 PELLETS" have 1 health and hold their fire until the shot; the six kinds stand still and each falls on its beat; Vader's own clocks (moves, Sunder,
+  minions) are stopped until his cue; the five of "TROOPERS ARE WHITE" wait to be shot. In a real fight none of them would.
 - **Gameplay**: the phone in COUNT ("2 THUMBS"): real waves and damage, interface on, played by the test bot. The x3 to x11 is the game's own counter.
 - **Old builds** are the real commits, checked out and run. One exception to the look of the footage: `913d93f^` keeps its damage numbers, since they are the joke.
 - **Drawn over the picture by the editor**: all lettering, the four logos (each lifted from that build's own title screen), the wipes, the freeze and slow motion, the "72%" gauge, the green hitbox
