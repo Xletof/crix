@@ -35,6 +35,10 @@ command, fix the line.*
   The 22 were written for the old look (old rooms' furniture, the shipped Super, hidden shipped drawings, "no flags" meaning R1) and now ask for `look=r1` (21; the 22nd was too short a wait in the new suite); rerun, 18
   of the 22 pass. The other four on `look=r1`: `vader` failed under load and passes alone (116/116); `pathing`, `deflect` and `boss-moves` also fail on the previous live build `04c85ec`, run beside it. **Not green.** Looked at one
   by one for the plain game: the rifle pickup is B2's approved OVERCHARGE, the "leaked" pod lines are permanent layers of the look, a nemesis dash is cut short by W2's new cover (full length on W1's plan).
+- **It costs more than bare R1.** Production build, this container, software rendering, MIXED at sector 6, two runs each: script 5.4 to 5.7 ms a frame against 3.8 to 3.9, 100 and 106 frames in 6 s against 128 and 125,
+  start-up script 1.3 s against 0.8, heap about 46 MB against 20. Says which way, not how much, on a phone.
+- **Older suites after their links were changed:** `motion-m1`, `visual-pilot`, `polish-p1` pass; `b2r10` fails only on its known authorized `b2td` diff; `integration-r0` only for want of a `2ab24af` server. Stopped before they finished
+  or never started: `fx-p2a3`, `b2r9`, `b2c`, `gait-v2`, `roster-2b`, `marksman-angle`, `bulwark-angle`, `b1`, `b0`.
 - **Not measured: what the full look costs on a phone** (A08, iPhone 12). `?perf=1` on the plain link measures it; `?look=r1&perf=1` is the comparison.
 
 Earlier the same day:
