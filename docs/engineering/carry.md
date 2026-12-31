@@ -1,6 +1,6 @@
 # The stream rides with him (`&carry=c1`)
 
-Opt-in, not approved. `src/systems/carry.js`, installed from `PreloadScene`. HUMAN, 2026-12-30: "when you're running right and
+**APPROVED on the phone and frozen, 2026-12-31** ("Perfect"); still opt-in, not the default. `src/systems/carry.js`, installed from `PreloadScene`. HUMAN, 2026-12-30: "when you're running right and
 shooting right, the bullets seem to be closer apart. And when you're running further from the bullets, they seem to be spacing
 out. I want to fix this physics."
 
@@ -25,6 +25,19 @@ Every ordinary round of his in the air flies at **its own speed plus his speed a
 Rounds reach a target sooner when he runs at it (1380 px/s) and later when he backs away (620). Auto-aim leads with the new
 speed. Against a man crossing steadily the hit rate is the same in all three cases; against one who keeps turning back it is
 40 of 60 instead of 39 running in, and 48 of 60 instead of 51 backing away: a slower round is easier to walk out of.
+
+## Where a round ends
+
+HUMAN, 2026-12-31: rounds "don't feel slow but naturally there's an illusion of projectile going further while backing away since it takes time for projectile to go and we get
+further away". He is right, and it is not only an illusion. Reach is 450 px of deck from where the round was fired, and he moves on meanwhile. By arithmetic, the far end is this far from him:
+
+| | before | `&carry=c1` |
+|---|---|---|
+| standing | 450 | 450 |
+| backing away | 621 | 726 |
+| running in | 279 | 326 |
+
+He called it natural and asked for no change. If it ever has to be even, the reach would have to be counted from him, which shortens his real range as he backs away: a balance change, his to decide.
 
 ## Traps
 

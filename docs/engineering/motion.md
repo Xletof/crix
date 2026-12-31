@@ -50,6 +50,8 @@ P2-A / B2 layers are frozen. It listens to the Game scene's START / CREATE / SHU
 
 ## The gun has weight
 
+> **Status (2026-12-31):** approved on the phone ("Perfect") and frozen: `gunRide`, `gunTip`, `M1.carry`. The rest of M1 is as `HANDOVER.md` §0 says.
+
 HUMAN, 2026-12-30: "look at the gun while we're running. It stays too stable. There's no bob. I want it to be like a real when
 you're running and carrying a gun, and it has to move with you." His body rose and fell by two cells and the gun hung in the air.
 

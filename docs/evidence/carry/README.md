@@ -2,7 +2,7 @@
 
 HUMAN: "when you're running right and shooting right, the bullets seem to be closer apart. And when you're running further from the bullets, they seem to be
 spacing out. I want to fix this physics and also how it's presented. Also, please look at the gun while we're running. It stays too stable. There's no bob. I want
-it to be like a real when you're running and carrying a gun, and it has to move with you." Opt-in candidates, awaiting the phone verdict.
+it to be like a real when you're running and carrying a gun, and it has to move with you." Opt-in. **Phone verdict 2026-12-31: spacing "Perfect", gun "Perfect"; backing away "they don't feel slow".**
 
 Pictures, before above and now below: `stream.jpg` (running at them, backing away, a dash, backing away again), `gun.jpg` (one stride: carrying to the right,
 down and up-right, then shooting right while running left), `film.mp4` (the same thumbs on both: carrying in four directions, then shooting both ways, a dash, a diagonal).
@@ -42,7 +42,7 @@ Before, his body rose and fell by two cells and the gun stayed at one spot and o
 body, its muzzle last; not shooting he lets it down, and it is back on the aim within a tick or two of the first shot. While he shoots its muzzle stays within 6 degrees of the
 aim and every round leaves from the barrel as drawn. Drawing only: without `&carry=c1` a seeded fight of 1040 ticks is the previous build's, tick for tick.
 
-## For the phone
+## Asked on the phone (answered 2026-12-31)
 
 1. Run at someone and shoot, then back away and shoot: are the rounds evenly spaced to the eye?
 2. Backing away, do the rounds feel too slow?

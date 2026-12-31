@@ -71,7 +71,9 @@ gates below still apply.
   REJECTED 2026-12-02: individually directed Super pellets. The Super is one aim
   and one symmetrical five-pellet fan: B2-R10 (`&b2ud=1`, as built at
   `feaca08`) is APPROVED / FROZEN 2026-12-04 as the final Super targeting
-  design, and B2 development is closed. None of these is the default: R1 is. Reopen a
+  design, and B2 development is closed. Also APPROVED / FROZEN 2026-12-31: his rounds
+  evenly spaced however he runs (`&carry=c1`) and the gun that rides his stride (inside
+  `&motion=m1`; the rest of M1 is still a candidate). None of these is the default: R1 is. Reopen a
   frozen system's behaviour or tuning only on an explicit human instruction
   naming it. Notes about a frozen system explain it; they don't invite changes
   to it.
@@ -88,9 +90,9 @@ gates below still apply.
 - Candidates awaiting a phone verdict, opt-in, not approved: M1 motion (`&motion=m1`),
   the living arenas (`&world=w1` look, `&world=w2` look and new floor plans;
   `docs/engineering/world.md`), the repainted fighters (`&model=s1`; `docs/engineering/models.md`),
-  the fire in pixel art (`&shots=f1`; `docs/engineering/shots.md`), the rings and warning
-  zones in pixel art (`&zones=z1`; `docs/engineering/zones.md`), his rounds evenly spaced
-  however he runs (`&carry=c1`; `docs/engineering/carry.md`).
+  the fire in pixel art (`&shots=f1`; `docs/engineering/shots.md`) and the rings and warning
+  zones in pixel art (`&zones=z1`; `docs/engineering/zones.md`). How all of it was made:
+  `docs/engineering/craft.md`; read it before new visual work.
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven
