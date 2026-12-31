@@ -28,7 +28,7 @@ const browser = await chromium.launch({
 async function run(query, fn, seed = 4242) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`page error (${query}): ${e}`));
-  await page.goto(BASE + query);
+  await page.goto(`${BASE}${query}${query.includes('?') ? '&' : '?'}look=r1`);
   await page.waitForTimeout(4500);
   await page.mouse.click(360, 640);
   await page.waitForTimeout(800);

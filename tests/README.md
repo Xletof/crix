@@ -172,6 +172,7 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 | `smoke-restart.mjs` | Restarts leave no duplicate handlers and no stale arena |
 | `smoke-rng.mjs` | Runs are reproducible from a seed, and the named streams do not couple |
 | `smoke-score.mjs` | Kills, chain multiplier and wave bonuses all score |
+| `smoke-default.mjs` | What a plain link gets since 2026-12-31 (`src/systems/look.js`), in four parts (`--part=pure\|live\|same\|rooms`): how a link is read, every part live, the plain link is the long link tick for tick, four rooms load and restart |
 | `smoke-title.mjs` | Endless leads, and its record is the first thing you read |
 | `smoke-vader.mjs` | **The ladder is mechanics, not multipliers** — each Vader encounter adds a trick rather than a bigger number. Also: a DEFLECTION returns *the shot* (player texture, its own speed and reach, in `deflectedBullets`) and Vader's blade leaves its guard to meet it |
 | `smoke-boss-moves.mjs` | Vader performs his own moves, a cancelled move takes its zone with it, and his afterimages are a real threat |

@@ -21,7 +21,7 @@ const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
-await page.goto('http://localhost:5173/');
+await page.goto('http://localhost:5173/?look=r1');
 await page.waitForTimeout(4000);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(600);

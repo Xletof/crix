@@ -31,7 +31,10 @@ command, fix the line.*
 - **Old links keep their meaning:** a link that names any part, or a baseline, is taken literally over bare R1. `?look=r1` is bare R1, the default from 2026-11-03 to 2026-12-31. "Opt-in" and "not the default" in the
   blocks below are history.
 - **The hero on the title** is the new one with it; he is drawn smaller there so that he clears the tagline and the score.
-- **Tests:** full suite against the new default still running at this commit (`tests/smoke-default.mjs` covers the rule itself).
+- **Tests:** `tests/smoke-default.mjs` 40/40: the link rule, every part live, the plain link equals the long link over 900 ticks, four rooms load, run and restart. Full suite (59) on the plain link: **37 pass, 22 fail**.
+  The 22 were written for the old look (old rooms' furniture, the shipped Super, hidden shipped drawings, "no flags" meaning R1) and now ask for `look=r1` (21; the 22nd was too short a wait in the new suite); rerun, 18
+  of the 22 pass. The other four on `look=r1`: `vader` failed under load and passes alone (116/116); `pathing`, `deflect` and `boss-moves` also fail on the previous live build `04c85ec`, run beside it. **Not green.** Looked at one
+  by one for the plain game: the rifle pickup is B2's approved OVERCHARGE, the "leaked" pod lines are permanent layers of the look, a nemesis dash is cut short by W2's new cover (full length on W1's plan).
 - **Not measured: what the full look costs on a phone** (A08, iPhone 12). `?perf=1` on the plain link measures it; `?look=r1&perf=1` is the comparison.
 
 Earlier the same day:
@@ -1262,7 +1265,7 @@ The third and fourth sentences answer two questions: which arenas, W1 or W2; and
   captain-closeout (fails identically on `dc7d9ea`: inherited) and nemesis
   (its VOLATILE check fails 2 of 4 runs on HEAD and on `dc7d9ea`: inherited,
   intermittent) — `docs/evidence/b0-combat-baseline/suites.txt`.
-- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31-2.md`. This block and the register are the orientation.
+- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31-2.md` (written before the default changed and M1 was frozen: the top of §0 wins). This block and the register are the orientation.
   Before it: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-10.md` (PERF-0 / TEST-0 closed; B2 closed; the
   top-of-§0 blocks are newer than this paragraph).
   P2-A3 is APPROVED / FROZEN (opt-in, sharp discharge;

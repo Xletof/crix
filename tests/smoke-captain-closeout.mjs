@@ -126,7 +126,7 @@ const browser = await chromium.launch({
 async function run(query, fn) {
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
   page.on('pageerror', (e) => fail(`page error (${query}): ${e}`));
-  await page.goto(BASE + query);
+  await page.goto(`${BASE}${query}${query.includes('?') ? '&' : '?'}look=r1`);
   // ONE HARNESS FRAME = ONE 60 HZ TICK. His beats last 40 to 170 ms and this harness draws about 16 frames a second, so at real speed a
   // beat is one to three samples and four of these checks fail at random. They used to pass because Phaser's start-up cap ran
   // the first seconds of every page in slow motion; the engine fix `clock` (register #38) ended that, so the rig asks for it.

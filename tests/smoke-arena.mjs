@@ -59,7 +59,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 
 // `?nodlg=1` — the dialogue card PAUSES Game and HUD, and every probe below
 // runs against a live scene.
-await page.goto('http://localhost:5173/?nodlg=1');
+await page.goto('http://localhost:5173/?look=r1&nodlg=1');
 await page.waitForTimeout(4000);
 await page.mouse.click(360, 640);
 await page.waitForTimeout(600);
