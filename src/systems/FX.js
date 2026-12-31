@@ -4,6 +4,8 @@
 import Phaser from 'phaser';
 import { attachJuice } from './juice.js';
 import { DEPTH, MUSIC } from '../config.js';
+import { words } from '../ui/kit.js';
+import { ROWS } from '../ui/glyphs.js';
 
 let audioCtx = null;
 let masterGain = null;
@@ -1825,9 +1827,12 @@ export function duckSfx(amount = 0.5, restoreInMs = 600) {
 // future readability pass will want to reach for first, so they should not be
 // buried mid-file. See `damageNumber` for what was measured to pick them.
 const DMG_POOL = 26;
+// Drawn in the interface's own alphabet (src/ui/kit.js), whole cells: a size up for `popMs`, then its own size, then cut at `DMG_CUT` of
+// its travel. A new number moves letters on the sheet and uploads nothing.
+const DMG_CUT = 0.62;
 const DMG_TIER = {
-  minor: { size: 21, stroke: 4, pop: 1.0,  popMs: 110, lifeMs: 420, rise: 46 },
-  major: { size: 34, stroke: 6, pop: 1.45, popMs: 130, lifeMs: 780, rise: 62 },
+  minor: { cell: 2, popMs: 50, lifeMs: 420, rise: 46 },
+  major: { cell: 4, popMs: 60, lifeMs: 780, rise: 62 },
 };
 
 export function attachFX(scene) {
@@ -3792,10 +3797,7 @@ export function attachFX(scene) {
     _dmgAcquire() {
       const pool = this._dmgPool || (this._dmgPool = []);
       if (pool.length < DMG_POOL) {
-        const t = scene.add.text(0, 0, '', {
-          fontFamily: 'system-ui, sans-serif',
-          fontStyle: 'bold',
-        }).setOrigin(0.5).setDepth(30);
+        const t = words(scene, 0, 0, '', { depth: 30 });
         pool.push(t);
         return t;
       }
@@ -3821,15 +3823,7 @@ export function attachFX(scene) {
       // number would be worse than the stacking it is there to prevent.
       t._dmgTag = this._dmgTagSeq = (this._dmgTagSeq || 0) + 1;
       t.setText(String(amount));
-      t.setStyle({
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: `${cfg.size}px`,
-        fontStyle: 'bold',
-        color,
-        stroke: '#000000',
-        strokeThickness: cfg.stroke,
-      });
-      t.setActive(true).setVisible(true).setAlpha(1).setScale(0.2);
+      t.setColor(color).setFontSize((cfg.cell + 1) * ROWS).setActive(true).setVisible(true);
 
       // Drift OUTWARD, away from the player, instead of orbiting the thing that
       // was hit. A label that leaves the contact point uncovers the animation
@@ -3865,25 +3859,15 @@ export function attachFX(scene) {
       t.setPosition(x + ox, y + oy);
       const [dx, dy] = driftOf(ox, oy);
 
-      // Punch in, settle, then drift and fade. The punch is the satisfying part
-      // and it is untouched at both tiers; what shortened is the TAIL, which is
-      // the part that was still sitting on the fight 700ms after the hit.
+      // Big for a beat, then itself, then it leaves the contact point and is gone. The path and its length are the shipped ones; what
+      // went is the fade, so the number is solid for as long as it is there.
       scene.tweens.add({
-        targets: t, scale: cfg.pop, duration: cfg.popMs, ease: 'Back.easeOut',
-        onComplete: () => {
-          if (t.active) scene.tweens.add({ targets: t, scale: cfg.pop * 0.86, duration: 90, ease: 'Quad.easeIn' });
+        targets: t, x: x + ox + dx, y: y + oy + dy, duration: cfg.lifeMs, ease: 'Cubic.easeOut',
+        onUpdate: (tw) => {
+          const at = tw.progress * cfg.lifeMs;
+          if (at > cfg.popMs) t.setFontSize(cfg.cell * ROWS);
+          if (tw.progress > DMG_CUT) t.setVisible(false);
         },
-      });
-      scene.tweens.add({
-        targets: t,
-        x: x + ox + dx,
-        y: y + oy + dy,
-        alpha: { start: 1, end: 0 },
-        duration: cfg.lifeMs,
-        // Held at full opacity for the first third, then dropped. A linear fade
-        // over 420ms is legible for about half of it; this way the number is
-        // solid while it is being read and gone quickly afterwards.
-        ease: 'Cubic.easeOut',
         onComplete: () => { t.setVisible(false).setActive(false); },
       });
       return t;
@@ -3901,10 +3885,11 @@ export function attachFX(scene) {
       if (!t?.active || !t.visible) return false;
       if (tag != null && t._dmgTag !== tag) return false;
       scene.tweens.killTweensOf(t);
-      t.setAlpha(1).setScale(DMG_TIER.major.pop * 1.25);
-      scene.tweens.add({ targets: t, scale: DMG_TIER.major.pop, duration: 120, ease: 'Back.easeOut' });
+      const cfg = DMG_TIER.major;
+      t.setFontSize((cfg.cell + 1) * ROWS);
       scene.tweens.add({
-        targets: t, alpha: 0, y: t.y - 34, delay: 220, duration: 560, ease: 'Cubic.easeOut',
+        targets: t, y: t.y - 34, delay: 120, duration: 520, ease: 'Cubic.easeOut',
+        onStart: () => t.setFontSize(cfg.cell * ROWS),
         onComplete: () => { t.setVisible(false).setActive(false); },
       });
       return true;

@@ -1,4 +1,6 @@
-import Phaser from 'phaser';
+import { SHEET, CELL } from '../ui/kit.js';
+
+// A lid that stands up while there is a dash in it, in a ring with one lamp per dash; the next lamp fills while it recharges.
 
 export class DashButton {
   constructor(scene, opts) {
@@ -11,8 +13,9 @@ export class DashButton {
     this.onPress = opts.onPress || (() => {});
     this.isReady = opts.isReady || (() => true);
 
-    this.image = scene.add.image(this.x, this.y, 'dash-btn').setDepth(40).setScale(this.scale);
-    this.gauge = scene.add.graphics().setDepth(41);
+    this.gauge = scene.add.image(this.x, this.y, SHEET, 'ring-dash2-0').setDepth(40).setScale(CELL * this.scale);
+    this.image = scene.add.image(this.x, this.y, SHEET, 'dash-on').setDepth(41).setScale(CELL * this.scale);
+    this._charges = 1;
 
     this.pointerId = null;
 
@@ -29,58 +32,39 @@ export class DashButton {
     if (!this.containsPoint(pointer.x, pointer.y)) return;
     if (!this.isReady()) return;
     this.pointerId = pointer.id;
-    this.image.setScale(this.scale * 1.1);
+    this._face();
     this.onPress();
   }
 
   handleUp(pointer) {
     if (this.pointerId !== pointer.id) return;
     this.pointerId = null;
-    this.image.setScale(this.scale);
+    this._face();
   }
 
-  // Apply a layout from controlLayout.js. The gauge is redrawn from x/y/radius
-  // every frame by HUD.update(), so it needs no explicit repaint here.
+  // Apply a layout from controlLayout.js. HUD.update() sets the gauge
+  // every frame, so it needs no repaint here.
   setLayout({ x, y, scale }) {
     this.x = x ?? this.x;
     this.y = y ?? this.y;
     this.scale = scale ?? this.scale;
     this.radius = this.baseRadius * this.scale;
-    this.image.setPosition(this.x, this.y).setScale(this.scale);
-    this.gauge.clear();
+    for (const o of [this.image, this.gauge]) o.setPosition(this.x, this.y).setScale(CELL * this.scale);
+  }
+
+  _face() {
+    const f = this.pointerId !== null ? 'dash-down' : this._charges > 0 ? 'dash-on' : 'dash-off';
+    if (this.image.frame.name !== f) this.image.setFrame(f);
   }
 
   drawGauge(charges, maxCharges, rechargeRatio) {
-    this.gauge.clear();
-    this.image.setTexture(charges > 0 ? 'dash-btn' : 'dash-btn-off');
-    
-    // Draw charge segments around the rim
-    const gap = 0.15;
-    const segmentAngle = (Math.PI * 2) / maxCharges - gap;
-    
-    for (let i = 0; i < maxCharges; i++) {
-      const startAngle = -Math.PI / 2 + i * ((Math.PI * 2) / maxCharges);
-      const endAngle = startAngle + segmentAngle;
-      
-      const isCharged = i < charges;
-      const color = isCharged ? 0x40ffc8 : 0x304555;
-      
-      this.gauge.lineStyle(5, color, 1);
-      this.gauge.beginPath();
-      this.gauge.arc(this.x, this.y, this.radius - 3, startAngle, endAngle, false);
-      this.gauge.strokePath();
-    }
-
-    // Draw loading gauge on the active recharging segment
-    if (charges < maxCharges) {
-      const startAngle = -Math.PI / 2 + charges * ((Math.PI * 2) / maxCharges);
-      const progressAngle = startAngle + segmentAngle * rechargeRatio;
-      
-      this.gauge.lineStyle(5, 0xffffff, 0.85);
-      this.gauge.beginPath();
-      this.gauge.arc(this.x, this.y, this.radius - 3, startAngle, progressAngle, false);
-      this.gauge.strokePath();
-    }
+    this._charges = charges;
+    this._face();
+    // The ring is painted for two to five dashes; past that it counts in shares of five.
+    const n = Math.max(2, Math.min(5, maxCharges)), lit = maxCharges > 5 ? (charges * 5) / maxCharges : charges;
+    const at = charges >= maxCharges ? n * 5 : Math.min(n * 5 - 1, Math.floor(lit) * 5 + Math.min(4, Math.floor(Math.max(0, rechargeRatio) * 5)));
+    const f = `ring-dash${n}-${at}`;
+    if (this.gauge.frame.name !== f) this.gauge.setFrame(f);
   }
 
   shutdown() {

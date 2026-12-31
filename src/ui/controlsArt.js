@@ -51,6 +51,9 @@ export function controls() {
   for (let i = 0; i <= 4; i++) for (let f = 0; f < (i < 4 ? 4 : 1); f++) o[`ring-super-${i * 4 + f}`] = lampRing(33, 14.5, 4, i, f / 4);
   for (let i = 0; i <= 3; i++) for (let f = 0; f < (i < 3 ? 4 : 1); f++) o[`ring-melee-${i * 4 + f}`] = lampRing(27, 11.6, 3, i, f / 4, C.pale, C.steel);
   for (let n = 2; n <= 5; n++) for (let i = 0; i <= n; i++) for (let f = 0; f < (i < n ? 5 : 1); f++) o[`ring-dash${n}-${i * 5 + f}`] = lampRing(31, 13.6, n, i, f / 5);
+  // pushed: the same lid level with the picture. Hot: every lamp of a ring at once, for the blink that says "now"
+  o['super-down'] = lid(33, 12, 0, HOT, 'super', { l: '#c9ecff', g: '#90d8ff' }); o['melee-down'] = lid(27, 9.2, 0, STEEL, 'blade'); o['dash-down'] = lid(31, 11.2, 0, LIVE, 'dash');
+  o['ring-super-hot'] = lampRing(33, 14.5, 4, 4, 0, '#ffffff'); o['ring-melee-hot'] = lampRing(27, 11.6, 3, 3, 0, C.sky);
   o['btn-pause'] = lid(17, 7, 2, STEEL, 'pause'); o['btn-knife'] = lid(29, 12, 2, STEEL, 'knife'); o['btn-slice'] = lid(29, 12, 2, STEEL, 'slice');
   return o;
 }

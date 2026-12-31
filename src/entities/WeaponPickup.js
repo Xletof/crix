@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
-import { PLAYER, WEAPONS, FONTS } from '../config.js';
-
-const hexColor = (n) => '#' + (n & 0xffffff).toString(16).padStart(6, '0');
+import { PLAYER, WEAPONS } from '../config.js';
+import { words } from '../ui/kit.js';
 
 // Sits in the world. When the player overlaps it, they pick it up. Destroyed
 // after pickup. No crate — the weapon icon itself hovers over a soft colored
@@ -47,13 +46,7 @@ export class WeaponPickup {
     });
 
     const name = wep.name ?? weaponId;
-    this.label = scene.add.text(x, y + 30, name, {
-      fontFamily: FONTS.body,
-      fontSize: '14px',
-      color: hexColor(color),
-      stroke: '#000000',
-      strokeThickness: 3,
-    }).setOrigin(0.5).setDepth(20);
+    this.label = words(scene, x, y + 34, name, { cell: 2, color, depth: 20 });
 
     // Idle hover bob — affects only the icon so the magnet can still move the
     // whole pickup without fighting the tween.
@@ -88,7 +81,7 @@ export class WeaponPickup {
     this.glowGfx.setPosition(this.x, iconY);
     this.sprite.setPosition(this.x, iconY);
     this.sprite.setAngle((this._rock - 0.5) * 18); // gentle ±9° display rock
-    this.label.setPosition(this.x, this.y + 30);
+    this.label.setPosition(this.x, this.y + 34);
     if (dist < PLAYER.radius + 36) {
       this._collect(player);
       return true;

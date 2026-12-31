@@ -44,6 +44,8 @@ export class Words extends Phaser.GameObjects.BitmapText {
   get cell() { return this.fontSize / ROWS; }
   setText(v) { const t = Array.isArray(v) ? v.map(say).join('\n') : say(v); return t === this.text ? this : super.setText(t); }
   setColor(c) { const v = hex(c || C.pale); if (v !== this.hue) { this.hue = v; this.setTint(v); } return this; }
+  /** As a Text would: some of those who relabel a thing in the world still call it. */
+  setAlign(a) { return super.setAlign?.(a) ?? ((this._align = a === 'center' ? 1 : a === 'right' ? 2 : 0), this); }
   /** Largest whole cell (max..min) at which every line fits `w` px. */
   fit(w, max = 4, min = 2) { const m = Math.max(...this.text.split('\n').map((l) => width(l))); let k = max; while (k > min && m * k > w) k--; return this.fontSize === k * ROWS ? this : this.setFontSize(k * ROWS); }
 }

@@ -1,8 +1,8 @@
-import Phaser from 'phaser';
+import { SHEET, CELL, hex, C } from '../ui/kit.js';
 
 // Melee "Broken Wings" button. A drag-aim widget: tap-release lunges along the
 // auto-aim direction, press-and-drag points the cast anywhere and shows the
-// telegraph while held. Plus a 0..1 charge gauge and combo pips showing how far
+// telegraph while held. Plus a ring of charge lamps and combo lamps showing how far
 // through the 3-cast chain you are.
 //
 // The gesture rig below is a port of SuperButton's, with one deliberate
@@ -35,21 +35,16 @@ export class MeleeButton {
     this.onRelease = opts.onRelease || (() => {});
     this.isReady = opts.isReady || (() => true);
 
-    this.image = scene.add.image(this.x, this.y, 'melee-btn-off').setDepth(40).setScale(this.scale);
-    this.gauge = scene.add.graphics().setDepth(41);
-
-    // Ready halo — built once and driven by a looping tween, never redrawn per
-    // frame (the HUD refresh that feeds this is event-driven).
-    this.readyGlow = scene.add.graphics().setDepth(39);
-    this.readyGlow.setBlendMode(Phaser.BlendModes.ADD);
-    this._drawGlow();
-    this.readyGlow.setPosition(this.x, this.y).setVisible(false).setAlpha(0);
-    this._glowTween = null;
-    this._wasReady = false;
-
+    this._ready = false; this._wasReady = false; this._blink = null; const k = CELL * this.scale;
+    this.gauge = scene.add.image(this.x, this.y, SHEET, 'ring-melee-0').setDepth(40).setScale(k);
+    this.readyGlow = scene.add.image(this.x, this.y, SHEET, 'ring-melee-hot').setDepth(40.5).setScale(k).setVisible(false);
+    this.image = scene.add.image(this.x, this.y, SHEET, 'melee-off').setDepth(41).setScale(k);
+    this.lock = scene.add.image(this.x, this.y, SHEET, 'i-lock').setDepth(42).setScale(k).setVisible(false);
+    // Which cast of the 3-hit chain comes next: three lamps above the button (below would butt against the dash button).
+    this.pips = [0, 1, 2].map(() => scene.add.image(0, 0, SHEET, 'lamp-off').setDepth(42).setScale(CELL).setVisible(false));
     // Drag knob — only visible once the gesture becomes a real aim-drag.
-    this.knob = scene.add.image(this.x, this.y, 'joystick-knob')
-      .setDepth(42).setAlpha(0).setScale(0.6 * this.scale);
+    this.knob = scene.add.image(this.x, this.y, SHEET, 'knob').setDepth(42).setAlpha(0).setScale(3 * this.scale);
+    this._placePips();
 
     this.pointerId = null;
     this.vec = { x: 0, y: 0, force: 0, angle: 0 };
@@ -67,14 +62,11 @@ export class MeleeButton {
     return Math.hypot(x - this.x, y - this.y) <= this.radius;
   }
 
-  // The halo is baked at the current radius, so resizing has to repaint it.
-  _drawGlow() {
-    const g = this.readyGlow;
-    g.clear();
-    g.fillStyle(0x90d8ff, 0.14);
-    g.fillCircle(0, 0, this.radius + 18);
-    g.lineStyle(3, 0x90d8ff, 0.5);
-    g.strokeCircle(0, 0, this.radius + 5);
+  _placePips() { this.pips.forEach((o, i) => o.setPosition(this.x + (i - 1) * 24, this.y - this.radius - 18)); }
+
+  _face() {
+    const f = this.pointerId !== null ? 'melee-down' : this._ready ? 'melee-on' : 'melee-off';
+    if (this.image.frame.name !== f) this.image.setFrame(f);
   }
 
   // Apply a layout from controlLayout.js — see SuperButton.setLayout().
@@ -85,11 +77,9 @@ export class MeleeButton {
     this.radius = this.baseRadius * this.scale;
     this.dragRadius = this.baseDragRadius * this.scale;
     this.tapMax = this.tapFrac * this.dragRadius;
-    this.image.setPosition(this.x, this.y).setScale(this.scale);
-    this.knob.setPosition(this.x, this.y).setScale(0.6 * this.scale);
-    this.readyGlow.setPosition(this.x, this.y);
-    this._drawGlow();
-    this.gauge.clear();   // repainted by HUD.refreshMelee()
+    for (const o of [this.image, this.gauge, this.readyGlow, this.lock]) o.setPosition(this.x, this.y).setScale(CELL * this.scale);
+    this.knob.setPosition(this.x, this.y).setScale(3 * this.scale);
+    this._placePips();
   }
 
   handleDown(pointer) {
@@ -100,7 +90,7 @@ export class MeleeButton {
     this._downX = pointer.x;
     this._downY = pointer.y;
     this._peakDist = 0;
-    this.image.setScale(this.scale * 1.12);
+    this._face();
     this.updateVec(pointer.x, pointer.y);
     // Note: no onAim() here, unlike SuperButton. Firing it now would flash the
     // telegraph on every tap, which is exactly what this must not do.
@@ -124,7 +114,7 @@ export class MeleeButton {
     this.vec.y = 0;
     this.vec.force = 0;
     this.knob.setPosition(this.x, this.y).setAlpha(0);
-    this.image.setScale(this.scale);
+    this._face();
     this.onRelease(final);
   }
 
@@ -163,59 +153,19 @@ export class MeleeButton {
     this.vec = { x: 0, y: 0, force: 0, angle: 0 };
     this._peakDist = 0;
     this.knob.setPosition(this.x, this.y).setAlpha(0);
-    this.image.setScale(this.scale);
+    this._face();
   }
 
   setReady(ready) {
-    this.image.setTexture(ready ? 'melee-btn' : 'melee-btn-off');
+    this._ready = !!ready;
+    this._face();
   }
 
   // charge 0..max; stage 0..2 = how many casts of the chain are already spent.
   drawGauge(charge, max, stage = 0) {
-    const g = this.gauge;
-    g.clear();
-    const R = this.radius - 4;
-    const TOP = -Math.PI / 2;
-    const ready = charge >= max;
-    const COL = 0x50b0e0, HOT = 0x90d8ff;
-
-    if (!ready) {
-      g.lineStyle(5, COL, 0.20);
-      g.strokeCircle(this.x, this.y, R);
-      const GAP = 0.10;
-      const step = (Math.PI * 2) / max;
-      for (let i = 0; i < Math.floor(charge); i++) {
-        const a0 = TOP + i * step;
-        g.lineStyle(5, COL, 0.95);
-        g.beginPath();
-        g.arc(this.x, this.y, R, a0 + GAP / 2, a0 + step - GAP / 2, false);
-        g.strokePath();
-      }
-      const frac = charge - Math.floor(charge);
-      if (frac > 0.01) {
-        const a0 = TOP + Math.floor(charge) * step;
-        g.lineStyle(5, COL, 0.7);
-        g.beginPath();
-        g.arc(this.x, this.y, R, a0 + GAP / 2, a0 + (step - GAP) * frac, false);
-        g.strokePath();
-      }
-    } else {
-      g.lineStyle(4, HOT, 1);
-      g.strokeCircle(this.x, this.y, this.radius - 2);
-    }
-
-    // Combo pips — which cast of the 3-hit chain comes next. Placed ABOVE the
-    // button: below would butt against the dash button's top edge (its circle
-    // starts ~4px under where these would sit).
-    if (stage > 0) {
-      const pipY = this.y - this.radius - 12;
-      for (let i = 0; i < 3; i++) {
-        const px = this.x - 14 + i * 14;
-        g.fillStyle(i < stage ? HOT : 0x2a3a48, i < stage ? 1 : 0.8);
-        g.fillCircle(px, pipY, 4);
-      }
-    }
-
+    const ready = charge >= max, at = ready ? 12 : Math.min(11, Math.floor((Math.max(0, charge) / max) * 12 + 1e-6)), f = `ring-melee-${at}`;
+    if (this.gauge.frame.name !== f) this.gauge.setFrame(f);
+    this.pips.forEach((o, i) => o.setVisible(stage > 0).setFrame(i < stage ? 'lamp-on' : 'lamp-off').setTint(i < stage ? hex(C.sky) : 0xffffff));
     if (ready && !this._wasReady) this.setReadyGlow(true);
     else if (!ready && this._wasReady) this.setReadyGlow(false);
     this._wasReady = ready;
@@ -223,18 +173,13 @@ export class MeleeButton {
 
   setReadyGlow(on) {
     if (on) {
-      if (this._glowTween) return;
-      this.readyGlow.setVisible(true).setAlpha(0.3).setScale(1);
-      this._glowTween = this.scene.tweens.add({
-        targets: this.readyGlow,
-        alpha: { from: 0.28, to: 0.75 },
-        scale: { from: 0.97, to: 1.08 },
-        duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-      });
+      if (this._blink) return;
+      this.readyGlow.setVisible(true);
+      this._blink = this.scene.time.addEvent({ delay: 480, loop: true, callback: () => this.readyGlow.setVisible(!this.readyGlow.visible) });
     } else {
-      this._glowTween?.remove();
-      this._glowTween = null;
-      this.readyGlow.setVisible(false).setAlpha(0);
+      this._blink?.remove();
+      this._blink = null;
+      this.readyGlow.setVisible(false);
     }
   }
 
@@ -244,10 +189,12 @@ export class MeleeButton {
     scene.input.off('pointermove', this.handleMove, this);
     scene.input.off('pointerup', this.handleUp, this);
     scene.input.off('pointerupoutside', this.handleUp, this);
-    this._glowTween?.remove();
-    this._glowTween = null;
+    this._blink?.remove();
+    this._blink = null;
     this.image.destroy();
     this.gauge.destroy();
+    this.lock.destroy();
+    for (const o of this.pips) o.destroy();
     this.readyGlow.destroy();
     this.knob.destroy();
   }

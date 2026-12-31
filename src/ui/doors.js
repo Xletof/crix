@@ -21,13 +21,13 @@ function leaf(upper) {
   return p;
 }
 export class Doors {
-  constructor(scene, { top = 0, depth = 90 } = {}) { this.scene = scene; this.top = top; this.depth = depth; this.mid = Math.round((top + VIEW.height) / 2 / CELL) * CELL; this.objs = null; this.t = null; this.shut = 0; }
+  constructor(scene, { top = 0, depth = 90, up = false } = {}) { this.scene = scene; this.up = up; this.top = top; this.depth = depth; this.mid = Math.round((top + VIEW.height) / 2 / CELL) * CELL; this.objs = null; this.t = null; this.shut = 0; }
   make(mark) {
     const s = this.scene; ensure(s); if (!this.objs) { const a = s.add.image(0, 0, texture(s, 'door-a', leaf(true))).setOrigin(0, 1), b = s.add.image(0, 0, texture(s, 'door-b', leaf(false))).setOrigin(0, 0); this.objs = [a, b]; for (const o of this.objs) o.setScale(CELL).setDepth(this.depth); }
     this.num?.destroy(); this.num = null; if (mark !== undefined && mark !== null && mark !== '') { this.num = number(s, VIEW.width / 2, 0, String(mark), String(mark).length > 2 ? 8 : 12, { depth: this.depth + 0.1 }); }
     this.at(0);
   }
-  at(k) { this.shut = k; const span = VIEW.height - this.mid + 8, d = Math.round((1 - k) * span / CELL) * CELL; this.objs[0].setPosition(0, this.mid - d).setVisible(k > 0); this.objs[1].setPosition(0, this.mid + d).setVisible(k > 0); this.num?.setPosition(VIEW.width / 2, this.mid + d + 320).setVisible(k > 0); }
+  at(k) { this.shut = k; const span = VIEW.height - this.mid + 8, d = Math.round((1 - k) * span / CELL) * CELL; this.objs[0].setPosition(0, this.mid - d).setVisible(k > 0); this.objs[1].setPosition(0, this.mid + d).setVisible(k > 0); this.num?.setPosition(VIEW.width / 2, this.up ? this.mid - d - 300 : this.mid + d + 320).setVisible(k > 0); }
   run(from, to, ms, ease, done) { this.t?.remove(); this.t = this.scene.tweens.addCounter({ from, to, duration: ms, ease, onUpdate: (t) => this.at(t.getValue()), onComplete: () => { this.t = null; this.at(to); done?.(); } }); }
   close(ms = 150, mark, done) { this.make(mark); this.run(0, 1, ms, 'Quad.easeIn', () => { SFX.doorShut?.(); done?.(); }); }
   open(ms = 200, done) { if (!this.objs) { done?.(); return; } this.run(1, 0, ms, 'Quad.easeIn', () => { this.clear(); done?.(); }); }

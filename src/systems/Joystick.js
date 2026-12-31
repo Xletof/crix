@@ -4,6 +4,10 @@
 
 import Phaser from 'phaser';
 import { HUDCFG, VIEW } from '../config.js';
+import { SHEET, CELL } from '../ui/kit.js';
+
+// Drawn at the player's 100% the socket and the knob are whole cells of the picture; the touch radii are the config's, as ever.
+const REST = 0.85;
 
 export class Joystick {
   constructor(scene, side, opts = {}) {
@@ -30,16 +34,26 @@ export class Joystick {
       : VIEW.width - margin - this.radius);
     this.homeY = opts.y ?? VIEW.height - bottom - this.radius;
 
-    this.base = scene.add.image(this.homeX, this.homeY, 'joystick-base').setDepth(50).setAlpha(0.6);
-    this.knob = scene.add.image(this.homeX, this.homeY, 'joystick-knob').setDepth(51).setAlpha(0.85);
-    this.base.setScale(this.radius / 110);
-    this.knob.setScale(this.knobRadius / 50);
+    this.base = scene.add.image(this.homeX, this.homeY, SHEET, 'stick').setDepth(50).setAlpha(REST);
+    this.knob = scene.add.image(this.homeX, this.homeY, SHEET, side === 'left' ? 'knob-move' : 'knob-aim').setDepth(51).setAlpha(REST);
+    this._size();
 
     this.pointerId = null;
     this.vec = { x: 0, y: 0, force: 0, angle: 0 };
     this.active = false;
 
     this.bindInput();
+  }
+
+  _size() {
+    this.base.setScale(CELL * this.radius / HUDCFG.joystickRadius);
+    this.knob.setScale(CELL * this.knobRadius / HUDCFG.joystickKnobRadius);
+  }
+
+  // Held or resting: the ring's lamp and how solid it is. Nothing the thumb can feel.
+  _look(on) {
+    this.base.setFrame(on ? 'stick-live' : 'stick').setAlpha(on ? 1 : REST);
+    this.knob.setAlpha(on ? 1 : REST);
   }
 
   bindInput() {
@@ -75,8 +89,7 @@ export class Joystick {
     this.active = true;
     this.base.setPosition(pointer.x, pointer.y);
     this.knob.setPosition(pointer.x, pointer.y);
-    this.base.setAlpha(0.85);
-    this.knob.setAlpha(1);
+    this._look(true);
     this.onStart();
     this.updateVec(pointer.x, pointer.y);
     if (this.holdAutoFire) this.onMove(this.vec);
@@ -98,8 +111,7 @@ export class Joystick {
     this.vec.force = 0;
     this.base.setPosition(this.homeX, this.homeY);
     this.knob.setPosition(this.homeX, this.homeY);
-    this.base.setAlpha(0.6);
-    this.knob.setAlpha(0.85);
+    this._look(false);
     this.onEnd(final);
   }
 
@@ -114,8 +126,7 @@ export class Joystick {
     this.vec.force = 0;
     this.base.setPosition(this.homeX, this.homeY);
     this.knob.setPosition(this.homeX, this.homeY);
-    this.base.setAlpha(0.6);
-    this.knob.setAlpha(0.85);
+    this._look(false);
   }
 
   // Apply a layout from controlLayout.js. Scale changes the throw distance as
@@ -128,8 +139,7 @@ export class Joystick {
     this.homeY = y ?? this.homeY;
     this.radius = this.baseRadius * this.scale;
     this.knobRadius = this.baseKnobRadius * this.scale;
-    this.base.setScale(this.radius / 110);
-    this.knob.setScale(this.knobRadius / 50);
+    this._size();
     this.forceRelease();
   }
 

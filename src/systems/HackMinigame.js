@@ -1,5 +1,6 @@
-import { VIEW, FONTS } from '../config.js';
+import { VIEW } from '../config.js';
 import { SFX } from './FX.js';
+import { C, CELL, hex, words, box, pic, plate } from '../ui/kit.js';
 
 // Three-round Imperial-cipher timing puzzle. The cursor sweeps a horizontal
 // bar; the player must tap when the cursor is inside the highlighted safe
@@ -39,40 +40,19 @@ export class HackMinigame {
     this.zoneStart = 0;
     this.zoneEnd = 0;
     this.stateTimer = 0;
-    this.flashAlpha = 0;
 
-    // ── Visuals (start hidden) ──────────────────────────────────────────
+    // ── What it looks like (starts hidden): a lock set into the picture. One groove, a green stretch of it, a white pin that runs, a lamp
+    // per round. Built once; `_draw` moves four quads.
+    const x0 = -BAR_W / 2, y0 = -BAR_H / 2, on = (o) => { this.container.add(o); return o; };
     this.container = hudScene.add.container(VIEW.width / 2, BAR_Y).setDepth(40);
-    this.bgGfx     = hudScene.add.graphics();
-    this.barGfx    = hudScene.add.graphics();
-    this.cursorGfx = hudScene.add.graphics();
-    this.flashGfx  = hudScene.add.graphics();
-    this.headerText = hudScene.add.text(0, -84, '', {
-      fontFamily: FONTS.display,
-      fontSize: '24px',
-      fontStyle: 'bold',
-      color: '#ffd040',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5);
-    this.subText = hudScene.add.text(0, -52, '', {
-      fontFamily: FONTS.body,
-      fontSize: '14px',
-      color: '#aaaa88',
-      stroke: '#000000',
-      strokeThickness: 3,
-    }).setOrigin(0.5);
-    this.hintText = hudScene.add.text(0, 56, 'TAP TO LOCK', {
-      fontFamily: FONTS.body,
-      fontSize: '20px',
-      fontStyle: 'bold',
-      color: '#ffd040',
-      stroke: '#000000',
-      strokeThickness: 4,
-    }).setOrigin(0.5);
-    this.container.add([this.bgGfx, this.barGfx, this.cursorGfx, this.flashGfx,
-                        this.headerText, this.subText, this.hintText]);
-    this.container.setAlpha(0).setActive(false).setVisible(false);
+    on(plate(hudScene, x0 - 24, -116, BAR_W + 48, 220));
+    on(plate(hudScene, x0 - CELL, y0 - CELL, BAR_W + 2 * CELL, BAR_H + 2 * CELL, { base: '#1a1f2d' }));
+    this.zoneBox = on(box(hudScene, 0, y0, CELL, BAR_H, C.green)); this.zoneLip = on(box(hudScene, 0, y0, CELL, CELL, '#ffffff', 0.6));
+    this.pinBack = on(box(hudScene, 0, y0 - 3 * CELL, 3 * CELL, BAR_H + 6 * CELL, C.ink)); this.pin = on(box(hudScene, 0, y0 - 2 * CELL, CELL, BAR_H + 4 * CELL, '#ffffff'));
+    this.lamps = [0, 1, 2].map((i) => on(pic(hudScene, -x0 - 72 + i * 28, -78, 'lamp-off')));
+    this.headerText = on(words(hudScene, x0, -78, '', { ox: 0, cell: 3 }));
+    this.hintText = on(words(hudScene, 0, 66, '', { cell: 2 }));
+    this.container.setActive(false).setVisible(false);
 
     // ── Tap-to-lock input ────────────────────────────────────────────────
     // While a hack is active, a tap ANYWHERE on the right half of the screen
@@ -97,7 +77,7 @@ export class HackMinigame {
     this.terminal = terminal;
     this.round = 1;
     this._setupRound();
-    this.container.setAlpha(1).setActive(true).setVisible(true);
+    this.container.setActive(true).setVisible(true);
   }
 
   // GameScene calls this when the player walks out of range (or terminal dies).
@@ -118,9 +98,8 @@ export class HackMinigame {
     this.zoneEnd   = this.zoneStart + cfg.zone;
     this.state = 'active';
     this.stateTimer = 0;
-    this.headerText.setText(`SLICE  ${this.round}/3`);
-    this.subText.setText(['ICE: STANDARD', 'ICE: HARDENED', 'ICE: BLACK'][this.round - 1]);
-    this.headerText.setColor('#ffd040');
+    this.headerText.setText(['LOCK 1.', 'LOCK 2. FASTER.', 'LOCK 3. THE LAST.'][this.round - 1]).setColor(C.pale);
+    this.hintText.setText('TAP WHEN THE PIN IS IN THE GREEN.');
   }
 
   handleTap() {
@@ -130,16 +109,12 @@ export class HackMinigame {
       SFX.hackTick();
       this.state = 'success';
       this.stateTimer = 220;
-      this.flashAlpha = 0.6;
-      this.flashColor = 0x40ff80;
     } else {
       SFX.alarm();
       this.state = 'fail';
       this.stateTimer = 700;
-      this.flashAlpha = 0.7;
-      this.flashColor = 0xff2828;
-      this.headerText.setText(`TRACE — ROUND 1/3`);
-      this.headerText.setColor('#ff4040');
+      this.headerText.setText('THEY HEARD THAT.').setColor(C.red);
+      this.hintText.setText('AGAIN, FROM THE FIRST.');
       // Tell the world we got pinged.
       this.hud.gameScene?.events.emit('hack-fail', this.terminal);
     }
@@ -154,7 +129,6 @@ export class HackMinigame {
       if (this.cursor > 1) { this.cursor = 1; this.cursorSpeed = -this.cursorSpeed; }
     } else if (this.state === 'success') {
       this.stateTimer -= delta;
-      this.flashAlpha = Math.max(0, this.flashAlpha - delta * 0.003);
       if (this.stateTimer <= 0) {
         if (this.round >= 3) {
           this._complete();
@@ -165,7 +139,6 @@ export class HackMinigame {
       }
     } else if (this.state === 'fail') {
       this.stateTimer -= delta;
-      this.flashAlpha = Math.max(0, this.flashAlpha - delta * 0.0015);
       if (this.stateTimer <= 0) {
         this.round = 1;
         this._setupRound();
@@ -176,67 +149,12 @@ export class HackMinigame {
   }
 
   _draw() {
-    // ── Backdrop card behind the bar ────────────────────────────────────
-    const bg = this.bgGfx;
-    bg.clear();
-    bg.fillStyle(0x06060c, 0.78);
-    bg.fillRoundedRect(-BAR_W / 2 - 24, -110, BAR_W + 48, 200, 8);
-    bg.lineStyle(2, 0x0080ff, 0.7);
-    bg.strokeRoundedRect(-BAR_W / 2 - 24, -110, BAR_W + 48, 200, 8);
-
-    // ── Bar ──────────────────────────────────────────────────────────────
-    const b = this.barGfx;
-    b.clear();
-    // Track
-    b.fillStyle(0x0a0e18, 1);
-    b.fillRoundedRect(-BAR_W / 2, -BAR_H / 2, BAR_W, BAR_H, 4);
-    b.lineStyle(2, 0x1a2a44, 1);
-    b.strokeRoundedRect(-BAR_W / 2, -BAR_H / 2, BAR_W, BAR_H, 4);
-    // Safe zone
-    const zx = -BAR_W / 2 + this.zoneStart * BAR_W;
-    const zw = (this.zoneEnd - this.zoneStart) * BAR_W;
-    const zoneColor = this.state === 'fail' ? 0x802020 : 0x20a040;
-    b.fillStyle(zoneColor, 0.85);
-    b.fillRoundedRect(zx, -BAR_H / 2 + 3, zw, BAR_H - 6, 3);
-    b.fillStyle(0x80ffaa, this.state === 'fail' ? 0.15 : 0.4);
-    b.fillRect(zx, -BAR_H / 2 + 3, zw, 3); // top sheen
-    // Tick marks
-    b.lineStyle(1, 0x244, 0.6);
-    for (let i = 1; i < 10; i++) {
-      b.beginPath();
-      b.moveTo(-BAR_W / 2 + (BAR_W / 10) * i, -BAR_H / 2 + 4);
-      b.lineTo(-BAR_W / 2 + (BAR_W / 10) * i, BAR_H / 2 - 4);
-      b.strokePath();
-    }
-
-    // ── Cursor ──────────────────────────────────────────────────────────
-    const c = this.cursorGfx;
-    c.clear();
-    const cx = -BAR_W / 2 + this.cursor * BAR_W;
-    const cursorCol = this.state === 'fail' ? 0xff4040 : 0xffffff;
-    c.fillStyle(cursorCol, 0.5);
-    c.fillRect(cx - 4, -BAR_H / 2 - 4, 8, BAR_H + 8); // glow
-    c.fillStyle(cursorCol, 1);
-    c.fillRect(cx - 1, -BAR_H / 2 - 6, 2, BAR_H + 12); // core line
-
-    // ── Flash overlay (round-result feedback) ──────────────────────────
-    const fl = this.flashGfx;
-    fl.clear();
-    if (this.flashAlpha > 0) {
-      fl.fillStyle(this.flashColor, this.flashAlpha);
-      fl.fillRoundedRect(-BAR_W / 2 - 24, -110, BAR_W + 48, 200, 8);
-    }
-
-    // Pip dots for round progress (above bar)
-    const pipY = -34;
-    for (let i = 0; i < 3; i++) {
-      const px = -36 + i * 36;
-      const lit = i + 1 < this.round || (i + 1 === this.round && this.state === 'success');
-      b.fillStyle(lit ? 0x40ff80 : 0x2a2a3a, 1);
-      b.fillCircle(px, pipY, 6);
-      b.lineStyle(2, lit ? 0x80ffaa : 0x444, 0.9);
-      b.strokeCircle(px, pipY, 6);
-    }
+    // What is green is truly inside: the stretch is rounded inward to whole cells, and the pin turns green exactly while a tap would hold.
+    const at = (u) => -BAR_W / 2 + u * BAR_W, a = Math.ceil(at(this.zoneStart) / CELL) * CELL, b = Math.floor(at(this.zoneEnd) / CELL) * CELL, x = Math.round(at(this.cursor) / CELL) * CELL - CELL / 2;
+    const bad = this.state === 'fail', hit = this.state === 'success' || (this.state === 'active' && this.cursor >= this.zoneStart && this.cursor <= this.zoneEnd);
+    this.zoneBox.setX(a).setDisplaySize(b - a, BAR_H).setTint(hex(bad ? C.blood : this.state === 'success' ? '#ffffff' : hit ? C.green : C.moss)); this.zoneLip.setX(a).setDisplaySize(b - a, CELL).setVisible(!bad);
+    this.pin.setX(x).setTint(hex(bad ? C.red : '#ffffff')); this.pinBack.setX(x - CELL);
+    this.lamps.forEach((o, i) => { const lit = i + 1 < this.round || (i + 1 === this.round && this.state === 'success'); o.setFrame(lit ? 'lamp-on' : 'lamp-off').setTint(hex(bad ? C.red : lit ? C.green : '#ffffff')); });
   }
 
   _complete() {
@@ -248,7 +166,7 @@ export class HackMinigame {
   _close() {
     this.state = 'idle';
     this.terminal = null;
-    this.container.setAlpha(0).setActive(false).setVisible(false);
+    this.container.setActive(false).setVisible(false);
   }
 
   shutdown() {
