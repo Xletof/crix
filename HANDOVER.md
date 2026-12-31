@@ -28,11 +28,12 @@ command, fix the line.*
 
 - **Audit and research:** `docs/evidence/ui-audit/README.md` (the research rests on search summaries: the network blocked the pages). **Design, rules, kit, traps:** `docs/engineering/ui.md`.
 - **Built:** one kit (`src/ui/`): the films' alphabet as a bitmap font, icons, lids, lamps, doors, one 512x512 sheet. Every menu, card, the HUD, the banners, the gauges and the touch controls are made from it. No flag.
-- **Unchanged:** how a fight plays and how an input answers. The seeded fight, Vader's fight and a cycle of pause, slicing, room change and restart are the previous build's tick for tick (@@PARITY@@), with the random draws of Phaser's
+- **Unchanged:** how a fight plays and how an input answers. The seeded fight, Vader's fight and a cycle of pause, slicing, room change and restart are the previous build's tick for tick (600, 500, 420, 420 and 620 ticks: fire, Vader, the Super, a dense wave, the cycle), with the random draws of Phaser's
   object ids kept apart: the old HUD drew one for every canvas text it made. **One touch area moved:** the button for the knife and the slice went from (360, 960) to (276, 950), because it lay on the blade's button.
 - **Behaviour that did change, on purpose:** RESTART and QUIT ask once; the red wash over the whole picture (low health, Vader enraged) is gone for teeth at the edge and a red lip on the beam; between rooms a blast door shuts in the time
   of the white fade and the dark closes on him in the time of the black one; ONE MOMENT. stands until the title is there; the briefing is four cards.
-- **Cost:** @@COST@@
+- **Cost:** production bundles, this container, software rendering, plain link, one run each beside other jobs: draws a frame 19.6 to 18.5, buffer uploads 482 to 76 KB a frame, texture uploads 19.9 to 11.9 KB, script in update 1.5 to 1.0 ms,
+  in render 2.5 to 1.4 ms (medians). It says which way, not how much, on a phone: **no phone has been measured**.
 - **Frozen files edited, each on record in `tests/scope-authorizations.json`:** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js` (the numbers' lettering, two menu sounds) and nothing else: the labels in the world are
   re-lettered from outside (`ui/signs.js`), `src/entities/`, `config.js`, `main.js` and the data are as they were.
 - **Replaced approved parts, on "everything is subject":** P1's banner module (its rules live on in `ui/call.js`) and P2-A2 / P2-A3's second-weapon panel (now icon, count and a lamp a pull). The files are still there.

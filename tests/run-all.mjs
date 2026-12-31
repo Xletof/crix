@@ -90,6 +90,7 @@ const TESTS = [
   'smoke-restart',
   'smoke-score',
   'smoke-title',
+  'smoke-ui',
   'smoke-vader',
 ];
 
