@@ -18,6 +18,7 @@ import { ensure, pic, words, box, wrap, Lid, comma, C, hex } from '../ui/kit.js'
 import { Bar } from '../ui/bar.js';
 import { Edge } from '../ui/edge.js';
 import { Calls } from '../ui/call.js';
+import { letterWorld } from '../ui/signs.js';
 import { Second, Offer, cell } from '../ui/hands.js';
 import { Doors, Iris } from '../ui/doors.js';
 import { ODD } from '../ui/voice.js';
@@ -253,7 +254,7 @@ export class HUDScene extends Phaser.Scene {
     gbind('lives-changed',        (n)              => this.drawLives(n));
     gbind('secondary-equipped',     (id)           => this.refreshSecondary(id));
     gbind('secondary-ammo-changed', ()             => this.refreshSecondary());
-    gbind('postupdate',             ()             => this.followRounds());
+    gbind('postupdate',             ()             => this._afterGame());
     gbind('takedown-available',     (avail)        => this.setTakedownVisible(avail));
     gbind('objective-update',       (done, total)  => this.refreshObjective(done, total));
     gbind('wave-update',            (n, total)     => this.refreshWave(n, total));
@@ -420,6 +421,8 @@ export class HUDScene extends Phaser.Scene {
       }
     };
     this.events.on('resume', this._onPauseResume);
+    // What was being said is not left standing behind a menu or a card; it is there again when the fight is.
+    this.events.off('pause', this._quiet, this).on('pause', this._quiet, this); this.events.off('resume', this._speak, this).on('resume', this._speak, this);
   }
 
   // ── PHASE A ENCOUNTER TEST HARNESS (debug only) ──────────────────────────
@@ -650,6 +653,7 @@ export class HUDScene extends Phaser.Scene {
 
   // A burst spends its rounds one at a time and says nothing about it (register #28): after the game's own update, so the readout is never a
   // frame behind the gun.
+  _afterGame() { this.followRounds(); letterWorld(this.gameScene); }
   followRounds() { const p = this.gameScene?.player; if (p?.secondary && p.secondaryAmmo !== this.second?.ammo) this.refreshSecondary(); }
 
   // What is under the beam at the left, one line each; a nemesis' bar pushes them down.
@@ -911,5 +915,7 @@ export class HUDScene extends Phaser.Scene {
     this.calls.duelHp(Phaser.Math.Clamp(foe.hp / (foe.hpMax || 1), 0, 1));
   }
 
+  _quiet() { this.calls?.show(false); }
+  _speak() { this.calls?.show(true); }
   showBanner(text, color) { this.calls.say(text, color); this._giveRoom(); }
 }

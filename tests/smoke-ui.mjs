@@ -21,6 +21,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 const src = (d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => readFileSync(`${d}/${f}`, 'utf8')).join('\n');
 const code = src('src/scenes') + src('src/entities') + src('src/systems'), data = src('src/data');
 const lines = new Set(); for (const re of [/'show-banner',\s*(?:[^'`;]*\?\s*)?['`]([^'`]+)['`]/g, /'score-medal',\s*['`]([^'`]+)['`]/g, /['`]([A-Z][A-Z0-9 &'·—⚠:!-]{4,})['`]/g]) for (const m of code.matchAll(re)) if (!/(.)\1{3}/.test(m[1])) lines.add(m[1].replace(/\$\{[^}]*\}/g, '9'));   // four of a kind is a row of pixel art
+for (const t of ['SECTOR 100', 'SECTOR 100 — DARK LORD', 'WAVE 12', 'VADER — WOUND 3', 'ENRAGED!', 'NO MOVE "SWEEPINGBARRAGE"', 'CARRION SCOURGE OF THE DECK', 'IRONJAW, HEIR OF CARRION']) lines.add(t);   // built while playing
 for (const m of data.matchAll(/name:\s*['"`]([^'"`$]+)['"`]/g)) { lines.add(m[1]); lines.add(`${m[1].toUpperCase()}: TAKE ONE`); }
 
 await page.goto('http://localhost:5173/?nodlg=1'); await page.waitForFunction(() => window.game?.scene?.isActive?.('Title'), null, { timeout: 30000 });
@@ -124,7 +125,7 @@ const CELLS = [2, 3, 4, 5, 6, 8, 10], screens = async (name, keys) => {
     check(7, `${name}: letters of the kit's sizes, inside the picture, no two lids on each other (${r.lids} lids)`, !r.bad.length, r.bad.slice(0, 5).join(' | '));
   }
 };
-await screens('HUD', ['HUD']); await pause(page); await screens('pause', ['Pause']); await press(page, 'Pause', 'MOVE THE CONTROLS', 700); await screens('controls', ['Controls']); await press(page, 'Controls', 'DONE', 500);
+await screens('HUD', ['HUD']); await page.evaluate(() => { hud.showBanner('WAVE CLEAR!', '#fff'); hud.showMedal('FLAWLESS', 500, '#fff'); }); await pause(page); await screens('pause', ['Pause']); const still = await page.evaluate(() => [hud.calls.banner, hud.calls.medal, hud.calls.combo, hud.calls.sign].filter((o) => o?.visible && o.alpha > 0).length); check(7, 'nothing that was being said stands behind the pause card', SELF ? false : still === 0, `${still}`); await press(page, 'Pause', 'MOVE THE CONTROLS', 700); await screens('controls', ['Controls']); await press(page, 'Controls', 'DONE', 500);
 await pause(page); await press(page, 'Pause', 'DEBUG', 700); await screens('debug', ['Debug']); await press(page, 'Debug', 'CLOSE', 500);
 await page.evaluate(() => { gs.scene.launch('Upgrade', { game: gs }); gs.scene.pause(); hud.scene.pause(); }); await page.waitForTimeout(900); await screens('the draft', ['Upgrade']);
 await page.evaluate(() => { game.scene.stop('Upgrade'); game.scene.stop('HUD'); game.scene.stop('Game'); game.scene.start('GameOver', { win: false, mode: 'endless', stats: { clearTime: 742000, kills: 486, damageTaken: 5210, maxCombo: 2, score: 9876543, sector: 88, seed: 12345 } }); }); await page.waitForTimeout(1500); await screens('results', ['GameOver']);

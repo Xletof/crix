@@ -3,16 +3,6 @@
   "version": 2,
   "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
-    "src/entities/Terminal.js": {
-      "sha256": "3f5a54287e9f00267f02e81e87e0c4945810f039501166d01693ef36f427ea32",
-      "plus": 3,
-      "minus": 11
-    },
-    "src/entities/WeaponPickup.js": {
-      "sha256": "a90830ea87c346d5605dec6c50865f46f118525789414beaf5adfb57633721f1",
-      "plus": 4,
-      "minus": 11
-    },
     "src/main.js": {
       "sha256": "20725567bb354ada6e959ad785a3a2d6bf31c969f744891873a97797357532a8",
       "plus": 7,
@@ -176,8 +166,8 @@
       "minus": 36
     },
     "src/systems/HUD.js": {
-      "sha256": "6e71cff5d35af8ea7499a23b29c11268a80e5de91c82e01b2c04bdbefe9403bb",
-      "plus": 183,
+      "sha256": "62155c12f1db11cc1f6bc021ad471bbef9fbedadab28c6faab2fc735cefce85d",
+      "plus": 189,
       "minus": 1268
     },
     "src/systems/HackMinigame.js": {
@@ -321,7 +311,7 @@
     },
     "src/ui/call.js": {
       "new": true,
-      "sha256": "22c27f525340d6fbf15aedfee886ef303a4218eab15ebc9fa06e5026c7d2f597"
+      "sha256": "ff4ff35c9cafce81e9d7f422bab83bb4e5b11c77f4d18f091d1541396800a943"
     },
     "src/ui/controlsArt.js": {
       "new": true,
@@ -374,6 +364,10 @@
     "src/ui/sheet.js": {
       "new": true,
       "sha256": "1e945272b0af7c3258b0c56c8479be110cf181c9d2170bea24809cf20d071942"
+    },
+    "src/ui/signs.js": {
+      "new": true,
+      "sha256": "7574d5fa46c258afdf176f01fc0d2b30f8d2431b1c5332ddc04664e640679b12"
     },
     "src/ui/voice.js": {
       "new": true,

@@ -33,8 +33,8 @@ command, fix the line.*
 - **Behaviour that did change, on purpose:** RESTART and QUIT ask once; the red wash over the whole picture (low health, Vader enraged) is gone for teeth at the edge and a red lip on the beam; between rooms a blast door shuts in the time
   of the white fade and the dark closes on him in the time of the black one; ONE MOMENT. stands until the title is there; the briefing is four cards.
 - **Cost:** @@COST@@
-- **Frozen files edited, each on record in `tests/scope-authorizations.json`:** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js` (the numbers' lettering, two menu sounds), and by exception
-  `entities/Terminal.js` and `WeaponPickup.js` (the label they stand under, nothing else).
+- **Frozen files edited, each on record in `tests/scope-authorizations.json`:** `HUD.js`, `SuperButton.js`, `Joystick.js`, `FX.js` (the numbers' lettering, two menu sounds) and nothing else: the labels in the world are
+  re-lettered from outside (`ui/signs.js`), `src/entities/`, `config.js`, `main.js` and the data are as they were.
 - **Replaced approved parts, on "everything is subject":** P1's banner module (its rules live on in `ui/call.js`) and P2-A2 / P2-A3's second-weapon panel (now icon, count and a lamp a pull). The files are still there.
 - **Tests:** @@TESTS@@
 - **Left:** the HUMAN's verdict on a phone; the "!" over a guard's head keeps its web font (`Enemy.js` is not edited).

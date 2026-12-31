@@ -67,6 +67,8 @@ export class Calls {
     const t = down > 0 ? `SECTOR ${sector} IS EMPTY. ${down} DOWN.` : `SECTOR ${sector} IS EMPTY.`; if (t !== this.signText) { this.signText = t; this.signSub.setText(t); }
     if (this.signOn) return false; this.signOn = true; this.sign.setVisible(true).setAlpha(1); this.place(); return true;
   }
+  /** All of it out of sight, or back: for a menu lying over a paused fight. */
+  show(v) { for (const o of [this.banner, this.combo, this.medal]) o?.setVisible(v); this.sign.setVisible(v && this.signOn); }
   shut() { if (!this.signOn) return; this.signOn = false; this.sign.setVisible(false).setAlpha(0); }
   duel(name, tint) { this.duelAt = -1; this.duelFill.setTint(tint); this.duelName.setText(name).setTint(tint); this.duelName.hue = tint; this.duelName.fit(this.duelW, 3, 2); this.duelBar.setVisible(true); this.duelName.setVisible(true); this.place(); }
   duelHp(f) { const at = f > 0 ? Math.max(1, Math.round((f * this.duelW) / CELL)) : 0; if (at === this.duelAt) return; this.duelAt = at; for (const [o, h] of [[this.duelFill, 5 * CELL], [this.duelShine, CELL]]) o.setVisible(at > 0).setDisplaySize(Math.max(1, at) * CELL, h); }

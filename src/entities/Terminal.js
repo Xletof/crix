@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
+import { FONTS } from '../config.js';
 import { SFX } from '../systems/FX.js';
-import { words, C } from '../ui/kit.js';
 
 // A hackable objective terminal. The actual slicing happens through a HUD
 // timing mini-game (HackMinigame) — this class just tracks state and visual
@@ -30,7 +30,14 @@ export class Terminal {
     scene.roomLayer.add(this.sprite);
 
     this.gfx = scene.add.graphics().setDepth(20);
-    this.label = words(scene, x, y - 38, 'SLICE', { cell: 2, color: C.gold, depth: 21 });
+    this.label = scene.add.text(x, y - 34, 'SLICE', {
+      fontFamily: FONTS.body,
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color: '#ffaa30',
+      stroke: '#000000',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(21);
 
     this._pulse = Math.random() * Math.PI * 2;
 
@@ -72,7 +79,7 @@ export class Terminal {
     this.hacked = true;
     this.isHacking = false;
     this.sprite.setTint(0x40ff80);
-    this.label.setText('DONE.').setColor(C.green);
+    this.label.setText('SLICED').setColor('#40ff80');
     SFX.hackComplete();
     this.scene.events.emit('terminal-hacked', this);
   }
@@ -124,6 +131,7 @@ export class Terminal {
     const color = inRange ? 0xffd040 : 0xffaa30;
     g.lineStyle(inRange ? 3 : 2, color, inRange ? 0.6 + pulse * 0.4 : pulse);
     g.strokeCircle(this.x, this.y, r + 6);
+    this.label.setAlpha(0.6 + pulse * 0.4);
   }
 
   _drawHacked() {

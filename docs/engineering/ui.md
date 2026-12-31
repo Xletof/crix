@@ -52,7 +52,7 @@ Look at it without the game: `node tools/ui/sheet.mjs`, `node tools/ui/deck.mjs`
 | results | `scenes/GameOverScene.js` | GameScene `victory()` / `defeat()`; **`create` writes the save** (runs, records) |
 | HUD | `systems/HUD.js` (state, events, touch) over `ui/{bar,edge,call,hands,doors}.js` (looks) | its own scene, launched by Game |
 | touch controls | `controlLayout.js`, `Joystick.js`, `SuperButton.js`, `MeleeButton.js`, `DashButton.js`, `HackMinigame.js` | positions and sizes belong to the player |
-| labels in the world | `FX.damageNumber`, `WeaponPickup`, `Terminal` | lettered with the kit |
+| labels in the world | `FX.damageNumber`; `ui/signs.js` | the entities of a pickup and a terminal are frozen and make a canvas text: `signs.js` swaps it before it is first drawn |
 | lost picture | `systems/gpuRecovery.js` | HTML over a dead canvas |
 
 ## The HUD, piece by piece
@@ -62,7 +62,7 @@ Look at it without the game: `node tools/ui/sheet.mjs`, `node tools/ui/deck.mjs`
 - **Under it, left:** what is odd about this room, and the hit streak (CHARGE). They step aside while a line is said and go below a nemesis' bar, which stops short of the pause lid.
 - **The edge:** teeth where a hit came from (white, red, dark, gone in 0.72 s), teeth all round below 30% health beating faster as he goes, eight-way arrowheads for up to six enemies off the screen (bright when near), four fast shots coming at him
   (green), Vader (with his face), and one big green arrow for the way out, which stands over the door when it is in view.
-- **What is said:** `Calls.say` / `award` / `count`. A line is measured in cells and fits 556 px, clear of the pause lid; lanes give way in the order nemesis bar, GO sign, banner, count, medal (`place()`); who is already there is pushed down, never up.
+- **What is said:** `Calls.say` / `award` / `count`; out of sight while a card or a menu lies over the fight. A line is measured in cells and fits 556 px, clear of the pause lid; lanes give way in the order nemesis bar, GO sign, banner, count, medal (`place()`); who is already there is pushed down, never up.
 - **By the thumbs:** the second weapon with one lamp a pull, EMPTY. when it is; the knife or the slice, only while there is something to do.
 - **Room change and death:** the HUD listens to the game camera's fade events, moves a door or the iris for exactly that long, and keeps the fade itself from being drawn. No timing in GameScene changed.
 

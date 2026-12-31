@@ -87,7 +87,6 @@ async function instrument(p, flags) {
       const c = gs._p1Player; const u = c.update.bind(c); c.update = (t, d) => { Math.random(); u(t, d); };
       const fp = gs.firePlayerPrimary.bind(gs);
       gs.firePlayerPrimary = (a) => { const x = gs.player.x; gs.player.x += 1; fp(a); gs.player.x = x; };
-      delete window.__hud.showBanner;
     }
     window.__texHash = (key) => {
       const src = window.game.textures.get(key).getSourceImage();
@@ -176,7 +175,7 @@ console.log('\n== 0. the flag');
       return { p1: d.isPolishP1(), vp: d.getVisualPilot(), base: d.getGameplayBaseline(), inst: !!gs._p1Player, hud: Object.prototype.hasOwnProperty.call(window.__hud, 'showBanner'),
         sw: [d.isRosterV1(), d.isMoveV22(), d.isGaitV2(), d.getBulwarkStuck(), d.getMarksmanStuck(), d.isMarksmanAngle(), d.isBulwarkAngle()].join(',') };
     });
-    check(`?${flags || '(no flags)'} -> P1 ${want ? 'ON' : 'off'}, pilot ${vp}`, r.p1 === want && r.vp === vp && r.inst === want && r.hud === want, JSON.stringify({ p1: r.p1, vp: r.vp, installed: r.inst, hud: r.hud }));
+    check(`?${flags || '(no flags)'} -> P1 ${want ? 'ON' : 'off'}, pilot ${vp}`, r.p1 === want && r.vp === vp && r.inst === want && !r.hud, JSON.stringify({ p1: r.p1, vp: r.vp, installed: r.inst, hud: r.hud }));
     (sw[r.base] ||= new Set()).add(r.sw);
     await p.close();
   }
@@ -214,7 +213,7 @@ if (on(2)) {
   console.log('\n== 2. install');
   const pA = await boot(A), pB = await boot(B);
   const lA = await listeners(pA), lB = await listeners(pB);
-  check('B replaces exactly the four HUD layout methods on the instance; A none', JSON.stringify(lB.own) === JSON.stringify(['showBanner', '_renderMedal', 'showCombo', 'showSectorSign']) && lA.own.length === 0, `${lA.own} / ${lB.own}`);
+  check('neither replaces a HUD layout method (the banners are the interface\'s in every mode)', lB.own.length === 0 && lA.own.length === 0, `${lA.own} / ${lB.own}`);
   const ev = [...new Set([...Object.keys(lA.game), ...Object.keys(lB.game)])];
   const diff = ev.filter((k) => (lA.game[k] || 0) !== (lB.game[k] || 0)).map((k) => `${k}:${lA.game[k] || 0}->${lB.game[k] || 0}`);
   const want = ['postupdate', 'player-fire-super', 'shutdown'];
@@ -224,181 +223,8 @@ if (on(2)) {
   await pA.close(); await pB.close();
 }
 
-// ── 3. BANNERS ────────────────────────────────────────────────────────────
-// Every literal `show-banner` string in the source, and the dynamic ones at
-// their widest realistic values.
-// every quoted string inside each `'show-banner', ...)` call — ternaries and
-// continuation lines included — minus colours
-const literal = (() => {
-  const files = execSync('grep -rl "show-banner" src', { encoding: 'utf8' }).trim().split('\n');
-  const out = new Set();
-  for (const f of files) {
-    const src = readFileSync(f, 'utf8');
-    const re = /'show-banner',([\s\S]*?)\)\s*[;,)]/g;
-    let m;
-    while ((m = re.exec(src))) for (const q of m[1].matchAll(/'([^'\n]+)'/g)) if (!q[1].startsWith('#')) out.add(q[1]);
-  }
-  return [...out].sort();
-})();
-const STRINGS = [...new Set([...literal, 'SECTOR 1', 'SECTOR 88', 'SECTOR 10 — DARK LORD', 'SECTOR 100 — DARK LORD', 'WAVE 1', 'WAVE 12', 'VADER — WOUND 3',
-  'VADER APPROACHES', 'ENRAGED!', 'FRENZY', 'ELITE GUARD', 'DARKNESS', 'CLUSTER: TAKE ONE', 'RIFLE: TAKE ONE', 'NO MOVE "SWEEPINGBARRAGE"',
-  'VOSK THE UNBROKEN', 'KRAYT-HOUND OF THE SEVENTH VEIL', 'SWEEPING BARRAGE', 'SUPPRESSING WALL', 'CHAIN DETONATION', 'SLIDE & SMASH', 'PLANT & SNIPE'])];
-const SAFE = { margin: 24, w: 720 };
-async function bannerSweep(p, { duel = false } = {}) {
-  return p.evaluate(({ strings, duel }) => {
-    const gs = window.__gs, hud = window.__hud;
-    window.__clearArena();
-    window.__headless = true;           // tweens and bounds need no renderer
-    // the room's own scheduled banners (WAVE, the modifier at 1.55s, the
-    // terminal hint at up to 3.1s) must have fired AND finished their exit
-    // (3.1s + 1.57s): a hint still fading when the sweep starts is exactly the
-    // shipped stale-tween behaviour P1 changes, and A and B would differ by design
-    window.__adv(360);
-    let foe = null;
-    if (duel) { foe = gs.spawnEnemyAt('shooter', 980, 900, {}); foe._miniBoss = true; foe._nemesis = { name: 'Vosk', tint: '#ffb020' }; hud.startDuel(foe); window.__adv(2); }
-    const pb = hud._pauseBtn;
-    const out = [];
-    for (const s of strings) {
-      hud.showBanner(s, '#ffffff');
-      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, hitPause = false;
-      const alphas = [];
-      for (let i = 0; i < 100; i++) {
-        window.__adv(1);
-        const b = hud.banner; alphas.push(Math.round(b.alpha * 100));
-        if (b.alpha <= 0.001) continue;
-        const r = b.getBounds();
-        minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.right); minY = Math.min(minY, r.y); maxY = Math.max(maxY, r.bottom);
-        // the pause disc against the box (closest point)
-        const cx = Math.max(r.x, Math.min(pb.x, r.right)), cy = Math.max(r.y, Math.min(pb.y, r.bottom));
-        if (Math.hypot(cx - pb.x, cy - pb.y) < pb.r) hitPause = true;
-      }
-      out.push({ s, text: hud.banner.text, minX, maxX, minY, maxY, hitPause, lines: hud.banner.text.split('\n').length, alphas: alphas.join(',') });
-      window.__adv(5);
-    }
-    if (foe) { hud.endDuel(); gs._destroyEnemyFully(foe); }
-    window.__headless = false;
-    return out;
-  }, { strings: STRINGS, duel });
-}
-if (on(3)) {
-  console.log('\n== 3. banners');
-  const pA = await boot(A), pB = await boot(B);
-  const rA = await bannerSweep(pA), rB = await bannerSweep(pB);
-  const bad = rB.filter((r) => r.minX < SAFE.margin || r.maxX > SAFE.w - SAFE.margin);
-  check(`B: every one of ${STRINGS.length} banner strings stays >= ${SAFE.margin}px inside the canvas at its widest animated box (real tweens, scale + stroke)`,
-    bad.length === 0 && rB.length === STRINGS.length, bad.slice(0, 4).map((r) => `${r.s} ${Math.round(r.minX)}..${Math.round(r.maxX)}`).join('; '));
-  const pz = rB.filter((r) => r.hitPause);
-  check('B: no banner box ever crosses the pause button', pz.length === 0, pz.map((r) => r.s).join('; '));
-  const badA = rA.filter((r) => r.minX < SAFE.margin || r.maxX > SAFE.w - SAFE.margin || r.hitPause);
-  const clippedA = rA.filter((r) => r.minX < 0 || r.maxX > SAFE.w);
-  check(`CONTROL: the same check FAILS on A (the shipped banner): ${clippedA.length} strings drawn past the canvas, ${badA.length} past the margin or under the pause button`,
-    clippedA.length >= 3, clippedA.slice(0, 5).map((r) => r.s).join('; '));
-  const word = rB.filter((r) => r.text.replace(/\n/g, ' ') !== r.s);
-  check('B: every banner says exactly what was emitted (a line break is the only change)', word.length === 0, word.map((r) => `${r.s} -> ${r.text}`).join('; '));
-  const tl = rB.filter((r, i) => r.alphas !== rA[i].alphas);
-  check('B: every banner\'s alpha timeline (fade in 220ms, hold 700ms, fade 650ms) is A\'s, tick for tick', tl.length === 0, tl.map((r) => r.s).slice(0, 3).join('; '));
-  const top = rB.filter((r) => r.minY < 84 + 18 - 0.5);
-  check('B: no banner (one or two lines) rises above the shipped one-line top edge (bar + 18)', top.length === 0, top.map((r) => `${r.s} ${Math.round(r.minY)}`).join('; '));
-  check(`B: long strings are composed on two lines (${rB.filter((r) => r.lines === 2).length}), short ones stay on one`, rB.filter((r) => r.s.length <= 10).every((r) => r.lines === 1) && rB.some((r) => r.lines === 2));
-  const dB = await bannerSweep(pB, { duel: true });
-  const duelBad = dB.filter((r) => r.minY < 84 + 55 + 6 - 0.5 || r.minX < SAFE.margin || r.maxX > SAFE.w - SAFE.margin);
-  check('B under a duel: every banner clears the duel block (bar + 61) and the canvas margin', duelBad.length === 0, duelBad.slice(0, 3).map((r) => `${r.s} y${Math.round(r.minY)}`).join('; '));
-
-  // lanes: same-frame banner + combo / medal; the sign
-  const lanes = async (p) => p.evaluate(() => {
-    const gs = window.__gs, hud = window.__hud;
-    const box = (o, s) => { const r = o.getBounds(); return [r.x, r.y, r.right, r.bottom]; };
-    const ov = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-    const res = {};
-    const pair = (name, fire, other) => {
-      fire();
-      let worst = false;
-      for (let i = 0; i < 70; i++) {
-        window.__adv(1);
-        const b = hud.banner, o = other();
-        if (b.alpha > 0.05 && o?.alpha > 0.05 && ov(box(b), box(o))) worst = true;
-      }
-      res[name] = worst;
-      window.__adv(60);
-    };
-    window.__clearArena();
-    window.__headless = true;
-    window.__adv(360);
-    pair('MULTIKILL + x12', () => { hud.showBanner('MULTIKILL', '#ff8020'); hud.showCombo(12); }, () => hud.comboText);
-    pair('SLICE TERMINALS FOR SUPPORT + x7', () => { hud.showBanner('SLICE TERMINALS FOR SUPPORT', '#ffd040'); hud.showCombo(7); }, () => hud.comboText);
-    pair('ARENA SURVIVED — FINISH THEM! + medal', () => { hud.showBanner('ARENA SURVIVED — FINISH THEM!', '#20ff60'); hud.showMedal('ARENA CLEAR', 2500, '#20ff60'); }, () => hud._medalText);
-    // the sign: a real open door; its slam box and its directive
-    gs.sector = 7; gs.runKills = 143; gs._roomKillsAtStart = 0; gs._openDoor();
-    let slam = [1e9, -1e9];
-    for (let i = 0; i < 30; i++) { window.__adv(1); if (hud.sectorSign.visible && hud.sectorSign.alpha > 0) { const r = hud.sectorSign.getBounds(); slam = [Math.min(slam[0], r.x), Math.max(slam[1], r.right)]; } }
-    res.signShown = hud._signShown;
-    res.slam = slam;
-    res.directive = hud.signMain.width; res.plate = 720 - 56 - 40;
-    pair('sign + MULTIKILL + x5', () => { hud.showBanner('MULTIKILL', '#ff8020'); hud.showCombo(5); }, () => hud.comboText);
-    hud.showBanner('MULTIKILL', '#ff8020'); window.__adv(16);
-    const sb = hud.sectorSign.getBounds(), bb = hud.banner.getBounds();
-    res.bannerBelowSign = bb.y >= sb.bottom - 0.5;
-    gs.doorZone?.destroy(); gs.doorZone = null; window.__adv(2);
-    window.__headless = false;
-    return res;
-  });
-  const LA = await lanes(pA), LB = await lanes(pB);
-  for (const k of ['MULTIKILL + x12', 'SLICE TERMINALS FOR SUPPORT + x7', 'ARENA SURVIVED — FINISH THEM! + medal', 'sign + MULTIKILL + x5']) {
-    check(`B: ${k} fired in the same frame never overlap (A: ${LA[k] ? 'overlaps' : 'clear'})`, LB[k] === false);
-  }
-  check(`B: the sector sign's arrival slam stays on the canvas (${Math.round(LB.slam[0])}..${Math.round(LB.slam[1])}; A ${Math.round(LA.slam[0])}..${Math.round(LA.slam[1])})`, LB.signShown && LB.slam[0] >= 0 && LB.slam[1] <= 720 && (LA.slam[0] < 0 || LA.slam[1] > 720));
-  check(`B: the sign's directive fits inside its plate (${Math.round(LB.directive)} <= ${LB.plate}; A ${Math.round(LA.directive)})`, LB.directive <= LB.plate && LA.directive > LB.plate);
-  check('B: a banner raised while the sign is up sits below it (A: drawn behind the plate)', LB.bannerBelowSign && !LA.bannerBelowSign);
-
-  // RENDERED INK, at the forced peak (scale 1.16, full alpha), banner on vs off
-  const inkStrings = ['SUPPORT: SHIELD CHARGED & BACTA VIAL', 'ARENA SURVIVED — FINISH THEM!', 'SLICE TERMINALS FOR SUPPORT', 'CHAMBER CLEAR', 'SURGE INCOMING', '⚠ DETECTED', 'KRAYT-HOUND OF THE SEVENTH VEIL'];
-  const ink = async (p, tag, vp) => {
-    const out = [];
-    await p.evaluate(() => { window.__clearArena(); window.__headless = true; window.__adv(360); window.__headless = false; });
-    for (const s of inkStrings) {
-      const rect = await p.evaluate((s) => {
-        const gs = window.__gs, hud = window.__hud;
-        window.__clearArena(); hud.showBanner(s, '#ffffff'); window.__adv(16);
-        hud.tweens.killTweensOf(hud.banner);
-        gs.scene.pause(); hud.scene.pause();
-        hud.banner.setScale(1.16).setAlpha(1); window.__adv(1);
-        const c = window.game.canvas.getBoundingClientRect();
-        return { x: c.x, y: c.y, w: c.width, h: c.height };
-      }, s);
-      const k = rect.w / 720;
-      const clip = { x: Math.max(0, rect.x - 8), y: rect.y + 84 * k, width: Math.min(vp.width, rect.w + 16), height: 220 * k };
-      const f1 = `${TMP}/${tag}-on.png`, f0 = `${TMP}/${tag}-off.png`;
-      await p.screenshot({ path: f1, clip });
-      await p.evaluate(() => { window.__hud.banner.setAlpha(0); window.__adv(1); });
-      await p.screenshot({ path: f0, clip });
-      await p.evaluate(() => { const gs = window.__gs, hud = window.__hud; gs.scene.resume(); hud.scene.resume(); window.__adv(2); });
-      const r = execSync(`python3 -I -c "
-from PIL import Image, ImageChops
-a=Image.open('${f1}').convert('RGB'); b=Image.open('${f0}').convert('RGB')
-d=ImageChops.difference(a,b).convert('L').point(lambda v: 255 if v>24 else 0)
-bb=d.getbbox(); print(bb if bb else '')"`, { encoding: 'utf8' }).trim();
-      const m = r.match(/\((\d+), (\d+), (\d+), (\d+)\)/);
-      // ink columns in canvas px
-      const x0 = m ? (+m[1] + clip.x - rect.x) / k : NaN, x1 = m ? (+m[3] + clip.x - rect.x) / k : NaN;
-      out.push({ s, x0, x1 });
-    }
-    return out;
-  };
-  for (const [tag, vp] of [['720x1280', { width: 720, height: 1280 }], ['360x780', { width: 360, height: 780 }]]) {
-    const p = vp.width === 720 ? pB : await boot(B, { viewport: vp });
-    const r = await ink(p, `b${tag}`, vp);
-    const off = r.filter((x) => !(x.x0 >= 16 && x.x1 <= 704));
-    check(`B ${tag}: the RENDERED ink of the ${r.length} widest strings at the forced peak stays >= 16px inside the canvas`, off.length === 0 && r.every((x) => !Number.isNaN(x.x0)),
-      r.map((x) => `${x.s.slice(0, 12)} ${Math.round(x.x0)}..${Math.round(x.x1)}`).join('; '));
-    if (vp.width !== 720) await p.close();
-  }
-  {
-    const r = await ink(pA, 'a720', { width: 720, height: 1280 });
-    const cut = r.filter((x) => x.x0 < 4 || x.x1 > 716);
-    check(`CONTROL: the ink check FAILS on A (${cut.length} of ${r.length} strings inked to the canvas edge)`, cut.length >= 3, cut.map((x) => x.s.slice(0, 14)).join('; '));
-  }
-  await pA.close(); await pB.close();
-}
+// ── 3. BANNERS ── moved: since the interface renovation (2026-12-31) `p1Banner.js` is not installed in any mode. Its rules (every line
+// contained, clear of the pause button, one lane each) are the HUD's own and `tests/smoke-ui.mjs` sections 1 and 2 hold them.
 
 // ── 4. THE SUPER-READY INDICATOR ──────────────────────────────────────────
 if (on(4)) {
@@ -631,7 +457,7 @@ if (!SELF && on(9)) {
       window.__adv(20);
       return { p1: window.__dbg.isPolishP1(), inst: !!gs._p1Player, hud: Object.prototype.hasOwnProperty.call(g.scene.getScene('HUD'), 'showBanner'), ws: gs.player.weaponSprite.visible };
     });
-    check(`${M}: a scene restart keeps the mode (P1 ${on ? 'installed' : 'absent'})`, after.p1 === on && after.inst === on && after.hud === on && after.ws === !on, JSON.stringify(after));
+    check(`${M}: a scene restart keeps the mode (P1 ${on ? 'installed' : 'absent'})`, after.p1 === on && after.inst === on && !after.hud && after.ws === !on, JSON.stringify(after));
     await p.reload();
     await p.waitForFunction(() => window.game?.scene?.getScene('Title')?.sys?.isActive(), null, { timeout: 60000 });
     const rl = await p.evaluate(async () => {
@@ -646,9 +472,9 @@ if (!SELF && on(9)) {
 
 await browser.close();
 const fails = results.filter((r) => !r.ok);
-console.log(`\n${results.length - fails.length}/${results.length} passed${SELF ? '  (SELFTEST: sections 3, 5 and 6 are expected to FAIL)' : ''}`);
+console.log(`\n${results.length - fails.length}/${results.length} passed${SELF ? '  (SELFTEST: sections 5 and 6 are expected to FAIL)' : ''}`);
 if (SELF) {
-  const must = ['stays >= 24px inside', 'spawns at A\'s position', 'headless ticks, B identical', 'RENDERED ticks, B identical'];
+  const must = ['spawns at A\'s position', 'headless ticks, B identical', 'RENDERED ticks, B identical'];
   const ok = must.every((m) => fails.some((f) => f.name.includes(m)));
   console.log(ok ? 'SELFTEST OK: the checks caught the injected changes' : 'SELFTEST FAILED: a check did not catch an injected change');
   process.exit(ok ? 0 : 1);
