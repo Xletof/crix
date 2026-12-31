@@ -32,6 +32,8 @@ command, fix the line.*
   gameplay runs are the same fight tick for tick; a refilmed clip gives the same picture MD5. No suite was run: no game file changed (`scope-ledger`, `enemy-frozen` clean, build OK).
 - **Seen while filming:** the ceiling fans' shadows in Detention move the floor by 4 to 8 steps of brightness out of 255: nobody will see them on a phone. Not changed.
 - **What it is not:** offline frames say nothing about performance; directed clips are not playthroughs; filming a candidate approves nothing. Every open verdict below is still open.
+- **ROUNDS, the film (2026-12-31, HUMAN request: "your film"):** 1:49, native 4K, edited, scored and mixed from code in `tools/cinema/film/`; sources, builds and what is directed:
+  `docs/evidence/cinema/ROUNDS.md`. The MP4 was handed over, not committed. The word CRIX on the lane floor and the droid's routes exist only in the film. No game file changed.
 
 ### C1 — EVENLY SPACED ROUNDS, AND THE GUN MOVES WITH HIM (2026-12-30) — OPT-IN, AWAITING THE PHONE VERDICT
 

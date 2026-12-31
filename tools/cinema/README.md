@@ -16,7 +16,8 @@ node tools/cinema/export.mjs --to=/tmp/cut                          # MP4s, sile
 ```
 
 `--ref=<commit>` and `--look=<name or flags>` film any clip on another build or with other candidates, everything else unchanged. Run two or
-three `shoot.mjs` side by side on four cores (about 0.2 s a frame each at 1080x1920; `ss: 2` costs double). Do not edit `page/` or `shots/` while filming: the
+three `shoot.mjs` side by side on four cores (about 0.2 s a frame each at 1080x1920; `ss: 2` costs double). `--reel=film/shots.mjs` films another shot list, `--4k` draws
+3840x2160 (about 0.6 s a frame each), `--range=from-to` keeps only those ticks of a take, `--log` prints what the take noted. Do not edit `page/` or `shots/` while filming: the
 files are served live.
 
 ## Where things are
@@ -30,6 +31,7 @@ files are served live.
 | `page/rig.js` | Boots a build, steps it, films it. `page/camera.js`: still, keys, follow, between, blend. |
 | `page/actors.js`, `page/thumbs.js`, `page/bot.js` | Place enemies and bosses; press the phone's own controls; play by itself. |
 | `page/clock.js` | One clock, one line of random numbers, sound rendered offline. |
+| `film/` | ROUNDS, the film: its shot list, `timeline.json` (the edit), `cut.py` (picture), `sound.py` + `instruments.py` (score, rooms, foley, mix). |
 | `serve.mjs`, `crew.mjs` | A dev server per commit (old ones from detached worktrees), the browser, the encoder. |
 
 ## A take
