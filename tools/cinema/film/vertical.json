@@ -15,7 +15,7 @@
     {"take": "R19", "in": 10, "out": 116},
     {"tone": "white", "n": 6},
     {"tone": "black", "n": 60},
-    {"take": "R21", "in": 528, "out": 828},
+    {"take": "R23", "sound": "R21", "in": 528, "out": 828},
     {"tone": "black", "n": 48}
   ]
 }

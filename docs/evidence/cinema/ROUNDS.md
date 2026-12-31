@@ -63,7 +63,7 @@ It was drawn offline, frame by frame: it says nothing about how the game runs on
 
 ```sh
 export CINEMA_OUT=/tmp/film CINEMA_WT=/tmp/crix-worktrees PYTHONDONTWRITEBYTECODE=1
-node tools/cinema/shoot.mjs --reel=film/shots.mjs            # masters, 1080p (the sound is made from these); --4k [--range=from-to] for the picture
+node tools/cinema/shoot.mjs --reel=film/shots.mjs --format=wide   # masters, 1080p (the sound is made from these); --4k [--range=from-to] for the picture
 cd tools/cinema/film
 python3 sound.py /tmp/film /tmp/rounds.wav                   # needs numpy and scipy
 python3 cut.py /tmp/film-4k /tmp/picture.mp4 --size=3840x2160
@@ -71,3 +71,13 @@ ffmpeg -i /tmp/picture.mp4 -i /tmp/rounds.wav -c:v copy -c:a aac -b:a 320k -movf
 ```
 
 The edit is `timeline.json`: takes, in and out points, in frames.
+
+## The upright cut
+
+0:26, 1080x1920. Ten of the same takes, tick for tick, with a second camera framed for a phone held upright (`upright(...)` in `shots/rounds.js`), cut by `vertical.json` and laid on the
+film's own mix by `vertical_sound.py`. All of it is directed; there is no gameplay stretch in it. In the title shot the man who fires stands further down the room, out of the taller frame.
+
+```sh
+node tools/cinema/shoot.mjs --reel=film/shots.mjs --format=tall
+python3 cut.py /tmp/film /tmp/upright.mp4 --timeline=vertical.json && python3 vertical_sound.py /tmp/rounds.wav /tmp/upright.wav
+```

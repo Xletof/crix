@@ -1,6 +1,5 @@
-// ROUNDS, the film (tools/cinema/film). Landscape only. The errand droid is the game's own; here its route is given to it, and the
+// ROUNDS, the film (tools/cinema/film). The errand droid is the game's own; here its route is given to it, and the
 // title is painted into the lane's floor with the deck's own stencil, wear and light. Both live in the page's memory while a take is filmed.
-import { makeBot } from '../page/bot.js';
 export const takes = {};
 const PI = Math.PI, W = () => window.__crixWorld;
 const stage = (x, y, f = 0, o = {}) => (c) => { c.hush(); if (!o.keep) c.bare(); c.put(x, y, f); c.P.superCharge = o.super ?? 0; if (o.life) c.lifeTo(o.life); };
@@ -34,23 +33,16 @@ const waves = (list) => (c, k) => { for (const [t, type, x, y] of list) if (t ==
 /** Send a parked droid on its way: [first, then, ...] in texels. */
 const go = (c, ...p) => { const r = c.mem.route[0], [x, y] = r[0]; r.splice(0, 99, [x, y], p[0], p[0], ...p.slice(1)); };
 const parked = (x, y) => [[x, y], [x + 1, y]];
-const near2 = (P, p) => Math.hypot(P.x - p.x, P.y - p.y);
 
 // ── I. THE STATION, BEFORE HIM
 takes.open = { ticks: 1140, warm: routes('hangar', parked(176, 345), []), set: (c) => { stage(800, 690, PI / 2, { life: 13100 })(c); c.mem.d = droidIn(c); }, beat(c, k) { if (k === 430) go(c, [234, 345], [234, 183], [217, 183], [218, 183], [217, 183], [218, 183]); log(c, k); },
   cam: (c) => c.cam.blend(c.cam.keys([[240, 930, 1690, 8], [640, 930, 1230, 8]]), c.cam.blend(c.cam.follow(ofDroid(c), { px: 16, lag: 0.6, lead: 0.1 }), c.cam.still(836, 662, 16), 850, 1010), 470, 760) };
-takes.glass = { ticks: 300, warm: away, set: stage(300, 1200, 0, { life: 9000 }), cam: (c) => c.cam.still(1300, 36, 12) };
 takes.gate = { ticks: 300, warm: away, set: stage(800, 690, 0), beat(c, k) { if (k === 30) gate('g2', 3400); [['shielded', 800], ['shooter', 740], ['shooter', 860], ['grunt', 800], ['grunt', 760]].forEach(([t, x], i) => { if (k === 48 + i * 24) c.spawn(t, x, 34); }); }, cam: (c) => c.cam.still(800, 104, 12) };
 takes.first = { ticks: 260, warm: routes('hangar', parked(217, 183), []), set: (c) => { stage(800, 690, PI / 2)(c); c.mem.d = droidIn(c); c.steps(40); }, beat(c, k) { const T = c.thumbs; if (k === 20) c.mem.e = c.spawn('shooter', 1230, 640); if (k > 82) T.aim(c.mem.e?.alive ? c.to(c.mem.e) : k < 190 ? c.P.aim : null); if (k === 97) go(c, [20, 183], [20, 184]); log(c, k); }, cam: (c) => c.cam.still(836, 662, 16) };
 
 // ── II. HIS ROUNDS
-takes.lane = { ticks: 720, warm: away, set: (c) => { stage(700, 690, 0, { super: 0 })(c); [['shooter', 1130, 610], ['grunt', 1200, 760], ['shielded', 1300, 690], ['shooter', 1400, 740]].forEach((e) => c.spawn(...e)); c.mem.bot = makeBot(c, { seed: 5, stay: [760, 690, 200], range: 330, crowd: 9 }); },
-  beat(c, k) { waves([[90, 'grunt', 1540, 700], [150, 'bomber', 1540, 660], [230, 'shooter', 1540, 720], [300, 'grunt', 1540, 690], [380, 'shielded', 1540, 690], [450, 'shooter', 1540, 660], [520, 'grunt', 1540, 720]])(c, k); c.mem.bot.tick(k); },
-  cam: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1.4], [(q) => q.mem.bot.target?.active ? q.mem.bot.target : q.P, 1]), { px: 8, lag: 0.6, box: [480, 560, 1120, 820] }) };
 const frail = (e, n = 2) => { if (e) { e.hp = Math.min(e.hp, n * 26); } return e; };
 takes.run = { ticks: 300, warm: away, set: (c) => { stage(330, 716, 0)(c); for (const e of [['grunt', 860, 700], ['shooter', 1010, 660], ['grunt', 1060, 770], ['shooter', 1230, 720], ['grunt', 1310, 670], ['grunt', 1400, 750]]) frail(c.spawn(...e)); }, beat(c, k) { const T = c.thumbs, e = c.near(); T.move(k > 6 && c.P.x < 1200 ? 0.06 * Math.sin(k / 14) : null, 0.66); T.aim(e && k > 14 ? c.to(e) : null); }, cam: (c) => c.cam.follow(c.cam.hero, { px: 10, lag: 0.5, dx: 110, dy: -10, box: [480, 560, 1300, 800] }) };
-takes.leap = { ticks: 280, warm: away, set: (c) => { stage(850, 1110, 0)(c); c.spawn('shooter', 1330, 1090); c.spawn('grunt', 1400, 1000); c.spawn('shooter', 1300, 1210); }, beat(c, k) { const T = c.thumbs, e = c.near(); T.aim((k > 16 && k < 84 && e) || (k > 128 && e) ? c.to(e) : null); T.move(k > 66 && k < 124 ? 0 : k > 150 && k < 200 ? -1.9 : null); if (k === 92) T.dash(); }, cam: (c) => c.cam.blend(c.cam.keys([[70, 990, 1120, 10], [150, 1120, 1120, 10]]), c.cam.follow(c.cam.hero, { px: 10, lag: 0.4 }), 130, 200) };
-takes.blade = { ticks: 260, warm: away, set: (c) => { stage(820, 700, 0)(c); for (const e of [['grunt', 1160, 640], ['grunt', 1190, 740], ['grunt', 1240, 690], ['swarmling', 1120, 780], ['swarmling', 1150, 620]]) c.spawn(...e); }, beat(c, k) { const T = c.thumbs, e = c.near(), d = e ? Math.hypot(e.x - c.P.x, e.y - c.P.y) : 999; T.aim(e && d > 170 && k > 14 && k < 40 ? c.to(e) : null); if (k > 60 && e && d < 150) { if (!c.mem.cut) c.P.meleeCharge = 3; if (k > (c.mem.next || 0)) { c.P.facing = c.P.aim = c.to(e); T.melee(); c.mem.cut = (c.mem.cut || 0) + 1; c.mem.next = k + 17; if (c.mem.cut % 3 === 0) c.mem.cut = 0; } } }, cam: (c) => c.cam.follow(c.cam.hero, { px: 14, lag: 0.4, dead: 14, dx: 60, dy: -10 }) };
 takes.hammer = { ticks: 260, async warm(c) { await away(c); c.hush(); c.mem.n = await c.nemesis('shooter', ['armored', 'swift'], 640, 1080); }, set(c) { c.bare(); const n = c.mem.n, set = () => { n.body.reset(610, 1130); c.put(930, 1150, PI); }; set(); c.P.superCharge = 0; c.steps(30); set(); },
   beat(c, k) { const T = c.thumbs, n = c.mem.n; n._moveCd = 1e9; if (k === 40) c.gs._castNemesisMove(n, 'slidesmash'); const a = c.to(n); T.aim((k > 6 && k < 54) || k > 186 ? a : null); T.move(k > 58 && k < 112 ? 0.12 : null, 0.9); if (k === 82) T.dash(); }, cam: (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.n, 1]), { px: 10, lag: 0.45, dy: 10, box: [384, 270, 1216, 1500] }) };
 takes.chain = { ticks: 330, warm: away, pre: 10, set: (c) => { stage(560, 700, 0)(c); for (const e of [['bomber', 1130, 690], ['bomber', 1190, 740], ['grunt', 1150, 640], ['grunt', 1210, 690], ['shooter', 1260, 700]]) c.spawn(...e); }, beat(c, k) { const T = c.thumbs, e = c.near(); T.aim(e && k > 42 ? c.to(e) : null); T.move(k > 60 && k < 105 ? PI : null, 0.7); }, cam: (c) => c.cam.keys([[44, 780, 690, 9], [90, 600, 684, 14]]) };
@@ -96,5 +88,6 @@ upright('chain', (c) => c.cam.keys([[44, 740, 690, 8], [90, 610, 684, 12]]));
 upright('nave', (c) => c.cam.keys([[60, 800, 480, 8], [430, 800, 800, 8]]));
 upright('shove', (c) => c.cam.follow(c.cam.between([c.cam.hero, 1], [(q) => q.mem.v, 1.1]), { px: 10, lag: 0.5 }));
 upright('dark', (c) => c.cam.still(1060, 890, 12));
-upright('answer', (c) => c.cam.keys([[70, 480, 880, 14], [112, 740, 880, 7, 'out']]));
-upright('title', (c) => c.cam.blend(c.cam.follow(ofDroid(c), { px: 16, lag: 0.6, lead: 0.1 }), c.cam.still(928, 700, 9), 150, 440));
+upright('answer', (c) => c.cam.keys([[70, 480, 880, 14], [106, 880, 880, 7, 'out']]));
+// Upright, the frame would show who is firing: here he stands a room further down.
+takes.titleUp = { ...takes.title, set: (c) => { takes.title.set(c); c.put(960, 1330, PI / 2); }, cam: (c) => c.cam.still(928, 690, 9) };
