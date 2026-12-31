@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { rankFor } from '../data/ranks.js';
 import { VIEW, FONTS } from '../config.js';
-import { getDuelRequest } from '../systems/debug.js';
+import { getDuelRequest, isVisualPilotV2 } from '../systems/debug.js';
 import { SFX } from '../systems/FX.js';
 import { addTitleLogo } from '../title/logo.js';
 
@@ -76,7 +76,9 @@ export class TitleScene extends Phaser.Scene {
 
     // ── Mandalorian portrait ──────────────────────────────────────────────
     // Use player sprite frame 0 at large scale
-    const portrait = this.add.sprite(cx, VIEW.height * 0.655, 'player', 0).setScale(1.9);
+    // The V2 hero is taller: 5 px a cell, between the tagline and the score with the float included.
+    const v2 = isVisualPilotV2();
+    const portrait = this.add.sprite(cx, v2 ? 833 : VIEW.height * 0.655, 'player', 0).setScale(v2 ? 1.25 : 1.9);
     portrait.play('mando-idle-front');
     // Subtle float tween
     this.tweens.add({

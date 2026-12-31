@@ -410,7 +410,8 @@ export function setB0(v) {
 // ── Roster visual A/B (`?roster=v1`) ──────────────────────────────────────
 //
 // SINCE R1 THIS AND THE SIX GAMEPLAY SWITCHES BELOW ARE ON BY DEFAULT — see
-// THE GAMEPLAY BASELINE after them. Each comment's "default off" / "absent"
+// THE GAMEPLAY BASELINE after them, and since 2026-12-31 the approved presentation switches are on for a plain link
+// (systems/look.js). Each comment's "default off" / "absent"
 // describes the `?baseline=legacy` game (the pre-R1 default).
 //
 // The Regular/Elite roster redesign arrives behind this switch. It selects

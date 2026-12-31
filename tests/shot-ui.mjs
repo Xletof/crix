@@ -5,7 +5,7 @@
 import { createRequire } from 'module';
 import { mkdirSync } from 'fs';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const [,,S='/tmp/crix-ui',arm='a']=process.argv; mkdirSync(S,{recursive:true}); const FULL='visualPilot=v2c&polish=p1&fxPilot=p2a3&motion=m1&world=w2&model=s1&shots=f1&zones=z1&carry=c1';
+const [,,S='/tmp/crix-ui',arm='a']=process.argv; mkdirSync(S,{recursive:true});
 const b=await chromium.launch(), p=await b.newPage({viewport:{width:720,height:1280}}); p.on('pageerror',e=>console.log('ERR',e.message));
 const shot=n=>p.screenshot({path:`${S}/${n}.png`}), w=ms=>p.waitForTimeout(ms), act=(s)=>p.waitForFunction(k=>window.game?.scene.isActive(k),s,{timeout:30000});
 const go=async(q='')=>{await p.goto('http://localhost:5173/?'+q);await act('Title');await w(700)};
@@ -18,7 +18,7 @@ if(arm==='a'){
  await p.evaluate(s=>{game.scene.stop('Intro');game.scene.start('GameOver',{win:false,mode:'endless',stats:s})},st); await w(5000); await shot('10-gameover-endless');
  await p.evaluate(s=>{game.scene.start('GameOver',{win:true,stats:s})},st); await w(5000); await shot('11-victory');
 }else{
- await go('nodlg=1'+(arm==='c'?'&'+FULL:'')); await p.evaluate(()=>{game.scene.stop('Title');game.scene.start('Game',{mode:'endless'})}); await act('HUD'); await w(2600);await p.evaluate(()=>{const q=game.scene.getScene('Game').player;q.takeDamage=()=>{}});await w(2200); await shot(arm==='c'?'05-hud-full-look':'04-hud-default');
+ await go('nodlg=1'+(arm==='c'?'':'&look=r1')); await p.evaluate(()=>{game.scene.stop('Title');game.scene.start('Game',{mode:'endless'})}); await act('HUD'); await w(2600);await p.evaluate(()=>{const q=game.scene.getScene('Game').player;q.takeDamage=()=>{}});await w(2200); await shot(arm==='c'?'05-hud-full-look':'04-hud-default');
  if(arm==='b'){ await menu('Pause',null,'06-pause'); await menu('Controls',null,'07-controls'); await menu('Upgrade',null,'08-upgrade'); await menu('Dialogue',{name:'DARTH VADER',sub:'LORD OF THE SITH',color:'#ff2828',text:'You have come far, bounty hunter.',traits:[]},'09-dialogue',2500); await menu('Debug',null,'12-debug'); }
 }
 await b.close(); console.log(arm,'done');

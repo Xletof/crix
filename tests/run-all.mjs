@@ -39,6 +39,7 @@ const TESTS = [
   'smoke-camera',
   'smoke-champion',
   'smoke-clock',
+  'smoke-default',
   'smoke-world',
   'smoke-models',
   'smoke-shots',

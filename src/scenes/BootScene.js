@@ -8,6 +8,7 @@ import { ENCOUNTERS } from '../data/encounters.js';
 import { b0Store } from '../systems/b0Report.js';
 import { applyB1Tuning } from '../systems/b1Combat.js';
 import { CAMERA } from '../config.js';
+import { resolveLook, lookOf } from '../systems/look.js';
 import { setEng, isEng } from '../systems/engFlags.js';
 import { installGpuRecovery } from '../systems/gpuRecovery.js';
 import { installGfxCache } from '../systems/gfxCache.js';
@@ -28,7 +29,10 @@ export class BootScene extends Phaser.Scene {
     // player and hangs a bot for the whole measurement cap. Read here rather
     // than set per-test so a harness copied from another inherits it — see the
     // note in systems/debug.js.
-    const params = new URLSearchParams(globalThis.location?.search || '');
+    const link = new URLSearchParams(globalThis.location?.search || '');
+    // THE DEFAULT LOOK: a plain link reads as the full approved look; one that names a part of it, or `?look=r1`, is
+    // taken literally. Grammar: systems/look.js.
+    const params = resolveLook(link);
     if (params.has('nodlg')) setDialogueMuted(true);
     // `?nofreeze=1` mutes hitstop. Harnesses only — see systems/debug.js.
     if (params.has('nofreeze')) setHitstopMuted(true);
@@ -39,8 +43,7 @@ export class BootScene extends Phaser.Scene {
     // `?marksmanAngle=` `?bulwarkAngle=` override one switch each. Grammar and
     // the R0 experiment labels: systems/debug.js, "THE GAMEPLAY BASELINE".
     applyGameplayFlags(params);
-    // `?visualPilot=v2` — the Visual Identity V2 look-development candidate
-    // (presentation only, opt-in, not a default). Applied before Preload paints
+    // The parts of the look (`visualPilot`, `polish`, … `carry`). Applied before Preload paints
     // anything, because its protagonist is painted into the `player` key there.
     applyVisualFlags(params);
     // `?colliders=1` draws enemy physics footprints (diagnostic only).
@@ -112,7 +115,7 @@ export class BootScene extends Phaser.Scene {
     if (isEng('clock')) installFrameClock(this.game);
     // `?perf=1` (overlay) / `?perf=2` (record only): opt-in performance recorder for handset measurement; nothing
     // exists without the flag (systems/perfRecorder.js).
-    if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: globalThis.location?.search || '' });
+    if (params.has('perf') && !/^(0|off|false)$/i.test(params.get('perf'))) installPerfRecorder(this.game, params.get('perf') || '1', { build: typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev', flags: `${globalThis.location?.search || ''}${lookOf(link) === 'full' ? ' [full look]' : ''}` });
 
     this.scene.start('Preload');
   }
