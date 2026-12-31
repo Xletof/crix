@@ -31,7 +31,7 @@ def cut(E):
     for i, (t, w) in enumerate(L):
         a = shot(t, 72 if i == 4 else 48, 12, **bolt, px=10); y0 = E.pick(0.70, 0.62); E.text(w, a, end - a, x=0.5, y=y0 + i * E.pick(0.055, 0.032), cell=E.pick(4, 3), how='type', per=0.35, out=0, color=lambda k, last=(i == 4): PALE if last or k < 48 else STEEL); E.punch(a, 0.03, 8)
     # ── JULY ──
-    a = shot('P11', 216, 30, name='sneak'); say('IT IS A STEALTH GAME.', a + 40, 150, cell=E.pick(4, 4))
+    a = shot('P11', 216, E.pick(30, 88), name='sneak'); say('IT IS A STEALTH GAME.', a + 40, 150, cell=E.pick(4, 4))
     a = shot('P12', 264, 4, name='swarm'); say('IT IS NOT A STEALTH GAME.', a + 12, 100, how='slam'); E.shake(a, 18, 18); E.shake(a + 92, 22, 18); E.shake(a + 188, 22, 18)
     a = shot('P13', 216, 0, name='mute'); say('WE ADDED MUSIC.', a + 24, 78); say('(IT IS PLAYING NOW.)', a + 118, 98, cell=mid, out=0)
     a = shot('P14', 192, 6, name='drop'); say('FIX: INAUDIBLE MUSIC', a, 96, how='slam', out=5); E.white(a, 10, amt=0.85); E.shake(a, 20, 16); E.punch(a, 0.08, 14)
