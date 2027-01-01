@@ -619,6 +619,7 @@ export function applyVisualFlags(params) {
   setZones(params.get('zones'));
   setCarry(params.get('carry'));
   setMotionSound(params.get('m1snd') !== '0');
+  setFeel(params.get('feel'), params.get('key'));
 }
 
 // ── P1 — COMBAT VISUAL POLISH (`?visualPilot=v2c&polish=p1`) ───────────────
@@ -761,6 +762,23 @@ export function isModelS1() { return model === 's1'; }
 let shots = null;
 export function setShots(v) { shots = v === 'f1' ? 'f1' : null; }
 export function isShotsF1() { return shots === 'f1'; }
+
+// ── FEEL — THE MOVE STICK, HIS FEET AND THE RED SUPER KEY (`?feel=f1|f2`) ───
+//
+// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2027-01-01: "movement is key for us …
+// actually deliver high experience", "make the super button red and glowing
+// better when filled"), NOT A DEFAULT, waiting for the phone. It goes over any
+// look and does not decide it: `?feel=f1` alone is the full look plus this.
+//   f1 / f2   the same rules on a longer / shorter lead (`src/feel/stick.js`),
+//             and the red key
+//   key       the red key alone, over the shipped stick and feet
+//   &key=old  the shipped blue key under f1 / f2
+// `src/feel/`, `docs/engineering/feel.md`.
+let feel = null, redKey = false;
+export function setFeel(v, key) { feel = v === 'f1' || v === 'f2' ? v : null; redKey = (!!feel || v === 'key') && key !== 'old'; }
+/** 'f1' | 'f2' | null: the move stick's lead and his feet. */
+export function getFeel() { return feel; }
+export function isRedKey() { return redKey; }
 
 // ── ZONES — RINGS AND WARNINGS IN PIXEL ART (`…&zones=z1`) ──────────────────
 //

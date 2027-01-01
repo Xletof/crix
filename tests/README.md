@@ -147,6 +147,7 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 | `smoke-cluster.mjs` | Munitions lock **distinct** targets, flat scale, no ground phase, guidance lines cleaned up, generic hit beep suppressed |
 | `smoke-controls.mjs` | The control-layout editor moves the real hit regions (not just sprites), persists, and resets |
 | `smoke-debug.mjs` | Debug menu actions actually apply *and* the HUD re-syncs |
+| `smoke-feel.mjs` | `?feel=f1`, `f2`, `key`: the move stick, his feet and the red Super key. Every claim about the stick is asked of the shipped stick in the same run and has to fail there. About 15 s |
 | `smoke-deflect.mjs` | DEFLECTION is a readable STANCE: eight directional parry families, the live blade matches `parryPose` frame by frame, the guard is not his aim pose, no other saber system may start while it is up, melee still lands — and a super is CAUGHT and returned as one bounded, non-homing orb that travels at a CONSTANT `PLAYER.superSpeed` (1080px/s) from release to termination with no ramp, settle or falloff, thrown by a dedicated saber power sweep that owns the blade and launches it on its power frame, whose 44px body did not grow with any of it, wearing a bounded three-remnant wake that lies along its real velocity rather than at the player, and which lives until it hits something or leaves the world |
 | `smoke-depth.mjs` | Airborne objects draw over the room; nose tracks travel (no tumble) |
 | `smoke-dialogue.mjs` | **The nemeses speak, and a stranger stays quiet.** No line repeats until its pool is exhausted; a first-time nemesis raises no card at all (the pacing contract); both scenes pause AND resume; a card refuses to open over the upgrade picker and is held rather than dropped |
@@ -184,6 +185,8 @@ does NOT, because hitstop is its subject — same split as `smoke-dialogue` and
 
 | File | Use it when |
 |---|---|
+| `diag-stick.mjs` | **From the thumb to his feet**: push to speed, start, stop, turning back after an overshoot, screen edge, a lift in the moment of a hit, walls, two scripted thumbs. `--q=feel=f1` for a link. Prints numbers, judges nothing |
+| `shot-feel.mjs` | Strips of the red Super key filling, full and used, and of the stick's light. Look at them |
 | `diag-flight.mjs` | A munition is missing: per-munition flight time, closest approach, end altitude |
 | `diag-combat-text.mjs` | **What is the combat text covering?** Concurrent labels, how many overlap an actor's body, how many sit on a live danger telegraph, and the allocation rate — across six real fights. `--shots` also captures frozen frames of the Broken Wings casts and a Vader exchange. Run it with `--label baseline` on the old build and `--label after` on the new one; it prints an A/B you can read side by side. `--only-frozen` re-shoots just the stills (40s instead of 6min) |
 | `diag-encounter.mjs` | Fight length and dps across the endless ladder. **Its bot never dies** (`lives = 9999`, revived in-frame), so its dps is an uninterrupted CEILING and `hp / dps` is not fight length — read it for RELATIVE comparison only. Sizing Vader's pool off it once shipped a 300,000-hp boss |

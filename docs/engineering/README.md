@@ -22,6 +22,7 @@ touches matching code; otherwise open what the task needs.
 | [`shots.md`](shots.md) | the fire in pixel art (`?shots=f1`): the language of rounds, flashes and strikes, how the shipped effects run unseen, traps | `src/shots/` |
 | [`zones.md`](zones.md) | the rings and warning zones in pixel art (`?zones=z1`): what a zone must tell, the painter, how any floor drawing is laid on the grid, traps | `src/zones/` |
 | [`carry.md`](carry.md) | the carried stream (`?carry=c1`): his rounds stay evenly spaced however he runs, what that changes in a fight, thin walls, the auto-aim lead | `src/systems/carry.js` |
+| [`feel.md`](feel.md) | the move stick, his feet and the red Super key (`?feel=f1`, `f2`): thumb to velocity, who reads the stick, walls, traps | `src/feel/` |
 | `src/systems/look.js` (its header) | what a plain link gets, and how links that name a part are read | — |
 | [`identity.md`](identity.md) | what CRIX is: look, color meanings, voice, type, timing, read out of the works the HUMAN called its "EXACT soul". Before designing anything a player sees or reads | the films, W2, the logo |
 | [`ui.md`](ui.md) | menus, cards, HUD: which screen lives where, what is frozen, traps, the title logo | `src/scenes/*Scene.js`, `src/title/`, `HUD.js` |

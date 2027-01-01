@@ -9,7 +9,9 @@ import { DashButton } from './DashButton.js';
 import { MeleeButton } from './MeleeButton.js';
 import { HackMinigame } from './HackMinigame.js';
 import { getControl } from './controlLayout.js';
-import { isEncDebug, getEncForce, setEncForce, isChampDebug } from './debug.js';
+import { isEncDebug, getEncForce, setEncForce, isChampDebug, getFeel, isRedKey } from './debug.js';
+import { RunStick } from '../feel/RunStick.js';
+import { CoreKey } from '../feel/CoreKey.js';
 import { ENCOUNTERS } from '../data/encounters.js';
 import { ROOMS } from '../data/rooms.js';
 import { SFX } from './FX.js';
@@ -72,7 +74,7 @@ export class HUDScene extends Phaser.Scene {
     // (Pause > CONTROLS edits it). The `radius` passed here is the *unscaled*
     // base; the widget multiplies it by the layout scale itself.
     const superL = getControl('superBtn');
-    this.superButton = new SuperButton(this, {
+    this.superButton = new (isRedKey() ? CoreKey : SuperButton)(this, {
       x: superL.x,
       y: superL.y,
       scale: superL.scale,
@@ -140,7 +142,7 @@ export class HUDScene extends Phaser.Scene {
     // Joysticks
     const moveL = getControl('moveStick');
     const fireL = getControl('fireStick');
-    this.moveStick = new Joystick(this, 'left', {
+    this.moveStick = new (getFeel() ? RunStick : Joystick)(this, 'left', {
       x: moveL.x, y: moveL.y, scale: moveL.scale,
       onMove: (v) => this.gameScene?.player?.setMoveInput(v),
       onEnd: () => this.gameScene?.player?.setMoveInput({ x: 0, y: 0, force: 0 }),

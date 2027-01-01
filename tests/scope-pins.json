@@ -3,6 +3,39 @@
   "version": 2,
   "phase": "EFI-2 — integration, performance recovery and engineering readiness (opt-in ?eng= candidates lc31, hudtext, gfx, package efi2; separate B2 exception b2td; ?perf recorder)",
   "files": {
+    "src/entities/Player.js": {
+      "sha256": "e5736cb2f775d34f753c77d0019413248f06be321e20f84683f8d2fd1348e793",
+      "plus": 7,
+      "minus": 2
+    },
+    "src/feel/CoreKey.js": {
+      "new": true,
+      "sha256": "5779109644d425cbf4e3339e8fe48a51bb6cd023ed236cd2405afc14932d00c3"
+    },
+    "src/feel/RunStick.js": {
+      "new": true,
+      "sha256": "c6de1a847317ff38b33ce98fe592a56d548c54374e6ca3323872ced5d5d60d08"
+    },
+    "src/feel/art.js": {
+      "new": true,
+      "sha256": "b183d88979c84ce87c05cb715d69564edad732a350d6bcc53e38937d1e6f73a5"
+    },
+    "src/feel/feet.js": {
+      "new": true,
+      "sha256": "4fb70a207a842561f658d273bc8ab3c42e8bb1624dd84430a8a8489e9d105fba"
+    },
+    "src/feel/paint.js": {
+      "new": true,
+      "sha256": "3f76b3065f584e916967165dc0da296343d204e61b7d30a4b94924791daebbf2"
+    },
+    "src/feel/stick.js": {
+      "new": true,
+      "sha256": "336270597a13a9579d52c8d987e5675c7e764e9d84a6e2cae282b1cec56b4091"
+    },
+    "src/feel/walk.js": {
+      "new": true,
+      "sha256": "6d94be2ff62cf776697eadd33475a4785680d1885f032cd59c0e684114a5033a"
+    },
     "src/main.js": {
       "sha256": "20725567bb354ada6e959ad785a3a2d6bf31c969f744891873a97797357532a8",
       "plus": 7,
@@ -62,8 +95,8 @@
       "minus": 4
     },
     "src/scenes/ControlsScene.js": {
-      "sha256": "677104239f871f1b1cbcc2dd9fb3303ee9c5ef2799911a40acf56ef403ed694a",
-      "plus": 40,
+      "sha256": "b7f5e6b1f75cb0dbc4ceee9a74c7eb15938dec48eeeeb22ae77f121036ed155b",
+      "plus": 43,
       "minus": 186
     },
     "src/scenes/DebugScene.js": {
@@ -97,9 +130,9 @@
       "minus": 204
     },
     "src/scenes/PreloadScene.js": {
-      "sha256": "668ed860b535c5f8cc75c9c9bfb52ba46e20ef3c0795c60bed864ec68622ee02",
-      "plus": 20,
-      "minus": 0
+      "sha256": "a377e7f299b648d82d62b245327f8dfcdcdc499f8f290f944be0a352cc0cbb77",
+      "plus": 23,
+      "minus": 1
     },
     "src/scenes/TitleScene.js": {
       "sha256": "51920a37da35ab190be05524cba9c212bcd9a42b32aece860a6ff1328dc2a2eb",
@@ -166,9 +199,9 @@
       "minus": 36
     },
     "src/systems/HUD.js": {
-      "sha256": "64557214880e7a4c4d25fcdb7697f80796fb6cb2cec5f89574927d40de8c4b09",
-      "plus": 189,
-      "minus": 1268
+      "sha256": "bf00b230009e018fd4fa0e2b427322cf416993a94e44b643d06379597970b34e",
+      "plus": 194,
+      "minus": 1271
     },
     "src/systems/HackMinigame.js": {
       "sha256": "5cfffde001acfa6ba492f10cd8f485c1fa934e98a0fcf49f29242deaf5e04001",
@@ -195,13 +228,18 @@
       "plus": 7,
       "minus": 0
     },
+    "src/systems/b2Super.js": {
+      "sha256": "7f1facac053b5e77e7bf2312c350e9f72385ffd2c8cd02773e5b8c756fef00f1",
+      "plus": 1,
+      "minus": 1
+    },
     "src/systems/carry.js": {
       "new": true,
       "sha256": "8b6c3af78579b1c9401cebc428d602a7e3ee21788bcd361cf4919e1e546f5fd9"
     },
     "src/systems/debug.js": {
-      "sha256": "9968cd9ba2598b1fc5554d22b54c4d4bca15bdcdbfded05e4be8b968b9b2996d",
-      "plus": 88,
+      "sha256": "2cd3d1e5a205adeb4161597943005d40b837e38c58bbb561be8493da51216230",
+      "plus": 106,
       "minus": 1
     },
     "src/systems/engFlags.js": {

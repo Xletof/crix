@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { PLAYER, WEAPONS } from '../config.js';
 import { SFX } from '../systems/FX.js';
-import { isGodMode } from '../systems/debug.js';
+import { isGodMode, getFeel } from '../systems/debug.js';
+import { feet } from '../feel/walk.js';
 import { Grenade } from './Grenade.js';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
@@ -121,6 +122,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // toward it instead of snapping. Kills the "dragging picture" feel.
     this._moveTargetX = 0;
     this._moveTargetY = 0;
+    this._feet = getFeel() ? feet(this) : null;
     // Smoothed move-vs-still envelope (0..1) for anim crossfade + scale.
     this._moveEnv = 0;
 
@@ -166,7 +168,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (!this.alive) { this._moveTargetX = 0; this._moveTargetY = 0; return; }
     // Hurt-stagger: ignore joystick input briefly so the knockback shove
     // is actually visible before the player resumes control.
-    if (this._hurtStaggerMs > 0) return;
+    // (`?feel`: heard all the same, or a thumb lifted in the stagger is lost and he runs on; preUpdate holds him still anyway.)
+    if (this._hurtStaggerMs > 0 && !this._feet) return;
     if (vec?.force > 0) {
       const speed = PLAYER.speed * this.moveMult;
       this._moveTargetX = vec.x * speed * vec.force;
@@ -988,6 +991,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // in it behaves identically.
       const tx    = (this._moveTargetX || 0) * drag;
       const ty    = (this._moveTargetY || 0) * drag;
+      if (this._feet) this._feet(tx, ty, dt); else {   // `?feel`: src/feel/
       const vx    = this.body.velocity.x;
       const vy    = this.body.velocity.y;
       const dx    = tx - vx;
@@ -999,6 +1003,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.body.setVelocity(tx, ty);
       } else {
         this.body.setVelocity(vx + (dx / dMag) * step, vy + (dy / dMag) * step);
+      }
       }
     }
 

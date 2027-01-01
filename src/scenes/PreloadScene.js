@@ -81,7 +81,7 @@ import { paintRosterMuzzles } from '../systems/rosterWeaponFx.js';
 import { paintSidearmMuzzle } from '../systems/bulwarkSidearm.js';
 import { registerRosterArt } from '../data/rosterArt.js';
 import { paintGunnerMuzzle } from '../systems/gunnerMuzzle.js';
-import { isVisualPilotV2 } from '../systems/debug.js';
+import { isVisualPilotV2, getFeel, isRedKey } from '../systems/debug.js';
 import { paintPilotHero } from '../systems/vpPaint.js';
 import { paintVisualPilot } from '../systems/visualPilot.js';
 import { paintPolishP1 } from '../systems/p1Paint.js';
@@ -92,6 +92,7 @@ import { armModels } from '../models/install.js';
 import { armShots } from '../shots/install.js';
 import { armZones } from '../zones/install.js';
 import { armCarry } from '../systems/carry.js';
+import { art } from '../feel/art.js';
 
 // All textures are programmatically painted. No external assets needed.
 
@@ -523,6 +524,7 @@ export class PreloadScene extends Phaser.Scene {
     armShots(this);
     armZones(this);
     armCarry(this);
+    if (getFeel() || isRedKey()) art(this);
     this.scene.start('Title');
   }
 }

@@ -159,7 +159,7 @@ export function installB2Super(scene, api, wrap, voice) {
   // B2-R10 `&b2ud=1`: one fan, no per-pellet bearings (see the header); stats.unified counts the held casts it kept whole
   const UD = isB2Unified();
   if (UD) Object.assign(stats, { unifiedFan: true, unified: 0 });
-  const moveOf = (p) => { const mx = p._moveTargetX || 0, my = p._moveTargetY || 0, full = PLAYER.speed * (p.moveMult || 1); return { a: Math.atan2(my, mx), f: full > 0 ? Math.hypot(mx, my) / full : 0 }; };
+  const moveOf = (p) => { const mx = p._moveTargetX || 0, my = p._moveTargetY || 0, full = PLAYER.speed * (p.moveMult || 1); return { a: Math.atan2(my, mx), f: full > 0 ? Math.hypot(mx, my) / full * (hudOf()?.moveStick?.share ?? 1) : 0 }; };   // `?feel`: he always runs flat out, so the stick says how far it is pushed
   // the eligible enemy nearest in angle to direction a, inside the cone around it (null when none)
   const enemyNear = (p, a) => { const half = Phaser.Math.DegToRad(C.coneDeg); let best = null, bd = Infinity; for (const e of candidates()) { if (!eligible(p, e)) continue; const d = Math.abs(wrapAng(Math.atan2(e.y - p.y, e.x - p.x) - a)); if (d <= half && d < bd) { bd = d; best = e; } } return best; };
   const bearing = (p, e) => Math.atan2(e.y - p.y, e.x - p.x);

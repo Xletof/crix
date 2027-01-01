@@ -10,6 +10,8 @@ import {
   resetControls,
 } from '../systems/controlLayout.js';
 import { ensure, dim, box, words, pic, Lid, Row, C, CELL } from '../ui/kit.js';
+import { isRedKey } from '../systems/debug.js';
+import { FEEL } from '../feel/art.js';
 
 const SLIDER_Y = 254, STEPS = 16;       // sixteen lamps between the smallest and the largest, 5% each
 const LOOK = { moveStick: { frame: 'stick', knob: 'knob-move' }, fireStick: { frame: 'stick', knob: 'knob-aim' }, superBtn: { frame: 'super-on' }, meleeBtn: { frame: 'melee-on' }, dashBtn: { frame: 'dash-on' } };
@@ -89,6 +91,7 @@ export class ControlsScene extends Phaser.Scene {
   _buildProxy(id) {
     const c = getControl(id), look = LOOK[id];
     const img = pic(this, c.x, c.y, look.frame, { depth: 6 });
+    if (id === 'superBtn' && isRedKey()) img.setTexture(FEEL, 'on-0');
     const knob = look.knob ? pic(this, c.x, c.y, look.knob, { depth: 7 }) : null;
     const label = words(this, c.x, c.y, c.label, { cell: 2, color: C.gold, depth: 8 });
     return { img, knob, label };
