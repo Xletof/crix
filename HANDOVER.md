@@ -28,7 +28,10 @@ command, fix the line.*
 - **Live and frozen as built at `b43af1d`:** the `f1` stick with the calmer ring, his feet, the red Super key, the blade key. `feel=f1` is part of `FULL` in `src/systems/look.js`, so a plain link has it. Nothing about their look or feel changed on the way.
 - **The old controls:** `?feel=off` (the full look with the stick, feet and keys from before). To make them the default again, take `&feel=f1` out of `FULL`. Literal links (`?look=r1`, `?baseline=…`, any link that names a part of the look) keep them unless they name `feel`.
 - **The thumb not heard after a hit** (register #41) is fixed in the live game with it.
-- **Checks when it went live:** `smoke-feel` 114 of 114, `smoke-default` 43 of 43. The full run was still going when this was deployed: its result is in the newest handover, `docs/handover/CRIX-SESSION-HANDOVER-2027-01-01.md`.
+- **Checks when it went live:** `smoke-feel` 114 of 114, `smoke-default` 43 of 43. The full run at `5cd9ec2` (74 suites besides those two, three at a time) is NOT green: 62 passed, 12 failed. Each of the 12 was run again alone, on this build and on `b43af1d`:
+  - `music-tiers`, `b2r8` and `flight` pass alone on both.
+  - `boss-moves` and `champion` fail by chance on both (an unseeded fight; a move asked for while the Champion is already casting is refused). `pathing` fails on both (its sampler: efficiency 1.07).
+  - `b2r9` and `b2r10` fail on both, only "every audio module is byte-identical", as on record. `b2r4`, `b2r5`, `b2r6`, `b2r7` fail on both: register #42.
 
 **The second round, as it was put to the HUMAN:**
 
@@ -1342,7 +1345,7 @@ The third and fourth sentences answer two questions: which arenas, W1 or W2; and
   captain-closeout (fails identically on `dc7d9ea`: inherited) and nemesis
   (its VOLATILE check fails 2 of 4 runs on HEAD and on `dc7d9ea`: inherited,
   intermittent) — `docs/evidence/b0-combat-baseline/suites.txt`.
-- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-31-2.md` (written before the default changed and M1 was frozen: the top of §0 wins). This block and the register are the orientation.
+- **Fresh session?** Newest handover: `docs/handover/CRIX-SESSION-HANDOVER-2027-01-01.md`. This block and the register are the orientation.
   Before it: `docs/handover/CRIX-SESSION-HANDOVER-2026-12-10.md` (PERF-0 / TEST-0 closed; B2 closed; the
   top-of-§0 blocks are newer than this paragraph).
   P2-A3 is APPROVED / FROZEN (opt-in, sharp discharge;
@@ -2552,6 +2555,7 @@ approved behaviour needs its own human gate).
 | 39 | **The "slow motion" beats make bodies faster, not slower.** `GameScene._slowMo` sets `physics.world.timeScale` to 0.2 to 0.7, but Arcade multiplies its STEP by it: a smaller value runs more steps per frame. At 0.3 bodies move about 3 times their normal distance per frame while timers crawl. Seven callers: stealth kill, slam finisher, the Super, a boss hit of 400 or more, a multikill of 3 or more, the player's death, room clear | confirmed defect, shipped (measured 19 px a frame against 6.3) | OPEN, not touched: `GameScene.js` is frozen and the fight's feel was approved with it; a HUMAN decision | this row |
 | 40 | **Text wider than its button or on its slider** (seen 2026-12-31): RETRY ENDLESS on the endless result screen, CHAMP: LOW HEALTH in debug, the volume labels on their tracks in pause | confirmed defect | **RESOLVED 2026-12-31** by the interface renovation; `smoke-ui` checks every label | `docs/evidence/ui-baseline/` |
 | 41 | **A thumb lifted or turned in the 110 ms after a hit is not heard: he runs on with nobody steering** until the next touch event (found 2027-01-01 by the move-stick audit; reproduced in `tests/smoke-feel.mjs`, "the old stick fails this"). `Player.setMoveInput` returns early while `_hurtStaggerMs > 0`; the walk step holds him still in that time anyway | **RESOLVED 2027-01-01** in the default game with the `f1` stick | Still there with `?feel=off` and in literal links (`?look=r1`, `?baseline=legacy`), where the old stick is kept as it was | `docs/evidence/feel-f1/README.md` |
+| 42 | **Four B2 suites fail their tick-for-tick fight checks on current builds**: live audio against the silent run (`smoke-b2r4`, `-b2r5`, `-b2r6`) and the diagnostic in MIXED s6 (`-b2r7`). Seen 2027-01-01 at `5cd9ec2`, and the same on `b43af1d`, alone and in the full run. `-b2r6` also needs `--old` for one check, as on record | test failure, cause NOT investigated; since which build unknown | DEFERRED: find out whether live audio really changes a fight or the harness does | `tests/smoke-b2r4.mjs` … `-b2r7.mjs` |
 
 ### Process and evidence caveats the next session needs
 
