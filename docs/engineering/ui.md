@@ -1,6 +1,6 @@
 # The interface: menus, cards, HUD
 
-**Status (2026-12-31): renovated, live for everyone, no flag** (HUMAN: "NEW UI goes live everyone"). Not yet judged on the phone; only that approves it. What was wrong before and the research behind it:
+**Status: HUMAN-APPROVED / FROZEN 2027-01-01** after playing it on the phone ("Okay all is approved"), as built at `1265255`; live for everyone, no flag, since 2026-12-31. It changes only on an explicit HUMAN instruction that names the part. What was wrong before and the research behind it:
 `docs/evidence/ui-audit/README.md`; pictures before `docs/evidence/ui-baseline/screens.jpg`, after `docs/evidence/ui-audit/after.jpg`. The soul it carries: `identity.md`. The design below is an agent's; the HUMAN's words win.
 
 ## The idea

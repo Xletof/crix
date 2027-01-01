@@ -15,13 +15,26 @@ the code at that commit, not remembered.
 
 ## 0. WHERE THINGS STAND — read this first
 
-*Updated 2026-12-31 (the interface renovated and live, awaiting the phone verdict. Before that, HUMAN verdicts: W2 and the whole new look approved and made the default, the interface renovation authorized; the films, the title logo: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
+*Updated 2027-01-01 (HUMAN verdict: the new interface is approved after playing it on the phone, and is frozen. Before that, 2026-12-31, HUMAN verdicts: W2 and the whole new look approved and made the default, the interface renovation authorized; the films, the title logo: below. Before that, C1: the HUMAN asked for evenly spaced bullets however he runs, and a gun that moves with him while he runs: both done, `&carry=c1` and inside `&motion=m1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, Z1: the HUMAN liked the bullets on the phone and the new Super, asked for the Super's old white and red plasma with reflections, then "continue to rings and warning zones": both done, `&shots=f1` and `&zones=z1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, F1: on the HUMAN's word "Start on bullets", every bullet, flash, impact and the Super are drawn in the game's own pixel art, `&shots=f1`, opt-in, on `FRIX`, awaiting the phone verdict. Before that, S1: the HUMAN liked the living arenas, found them flat and some fighters shapeless; the arenas got depth and the fighters are repainted, `&model=s1`, opt-in, on `FRIX`, awaiting the phone verdict; next, in their words, bullets, enemy bullets and firing. Before that, W: the living arenas, two opt-in candidates, `&world=w1` and `&world=w2`. Before that, M1.2: the HUMAN rejected M1's slide, asked for a step dash, diagonal animations, a better side run, and a dash that looks right while firing any other way; all of it is on `FRIX` as `&motion=m1`, awaiting the phone verdict; the slow-then-fast start is fixed in the default game on the HUMAN's instruction (2026-12-30, engine fix `clock`); the engine fixes, now eight, are ON BY DEFAULT on the HUMAN's instruction, `?eng=off` turns them off; Title font fixed on the HUMAN's instruction, shipped default; EFI-2 handset round CLOSED by the HUMAN, no verdict given; EFI-2 stays opt-in on `FRIX`; B2-R10 HUMAN-APPROVED / FROZEN; B2 development closed; the focus: mobile performance). Pages builds only from `FRIX`, so the live build is
 whatever `FRIX` points at: check `git rev-parse HEAD origin/FRIX` rather than
 trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### THE INTERFACE — RENOVATED, SHIPPED TO EVERYONE, NOT YET JUDGED ON A PHONE (2026-12-31)
+### THE INTERFACE — HUMAN-APPROVED / FROZEN 🔒 2027-01-01 (RENOVATED AND SHIPPED TO EVERYONE 2026-12-31)
+
+> "Okay all is approved"
+
+Asked whether that meant the new interface, after playing it on the phone: "Yes, I played it". (Both given in the HUMAN's crix chat and relayed to the session that built it, 2027-01-01.)
+
+- **Frozen, as built at `1265255`, the build that was live:** every menu and card, the HUD, the banners and gauges, the touch controls with their default places, the kit (`src/ui/`) and the words (`ui/voice.js`). Reopening any of it takes an
+  explicit HUMAN instruction that names it.
+- **Approved as a whole.** Seven things had been put to the HUMAN (the feel of the menus; reading the HUD in a fight; teeth at the edge instead of the red wash; the knife and slice button's new place; the blast door; the one SURE?;
+  speed). None got an answer of its own, so none may be quoted as praised on its own.
+- **Speed: nothing was said and nothing is measured on a phone.** The approval is no performance result; mobile performance stays as open as it was.
+- **It covers the interface only**: no other item in §0 that waits for a verdict was part of the question.
+
+What was asked for, and what was built (written 2026-12-31, before the verdict):
 
 > "We will now handle all the UI and MENU we need big audits research and renovation. Everything clicks until now we have to catch the VIBE and represent that on the menu and UI as well. [...] we will make better the best one because
 > it's ours, own unique and not generic. Still intuitive and smart in design like the videos."
@@ -43,7 +56,7 @@ command, fix the line.*
   Outside the full run, pass: `b0`, `b1`, `b2`, `b2c`, `b2t`, `b2r8`, `fx-p2a`, `fx-p2a2`, `fx-p2a3`, `polish-p1`, `gait-v2`, `motion-m1`, `visual-pilot`, `bulwark`, `bulwark-stuck`, `marksman-stuck`. `bulwark-angle` fails 3 of 75 and
   `marksman-angle` 1: checks on what one seeded stream makes the approved AI do; `cbd57c0` fails the same four, with the same numbers, once its letters' draws are kept apart (`lettersApart`, `tests/ui.mjs`).
   Not run: `integration-r0` (needs a `2ab24af` server), `b2r`, `b2r2` to `b2r7`, `demolisher`, `roster-*`, `move-v2`, `stuck-audit`. The production bundle was driven by taps on an emulated phone: no error, no missing file.
-- **Left:** the HUMAN's verdict on a phone; the "!" over a guard's head keeps its web font (`Enemy.js` is not edited).
+- **Left:** the "!" over a guard's head keeps its web font (`Enemy.js` is not edited).
 
 ### HUMAN VERDICTS, 2026-12-31 — THE NEW LOOK IS APPROVED AND IS THE DEFAULT, THE INTERFACE IS NEXT
 
@@ -78,7 +91,7 @@ The third and fourth sentences answer two questions: which arenas, W1 or W2; and
 | Title logo, `src/title/`, no flag | **HUMAN-APPROVED / FROZEN 🔒** |
 | Repainted fighters `&model=s1`; fire and Super `&shots=f1`; rings and warning zones `&zones=z1`; even rounds `&carry=c1` | **HUMAN-APPROVED / FROZEN 🔒**, as built at `04c85ec` |
 | M1 motion, `&motion=m1`, with round 3's step dash | **HUMAN-APPROVED / FROZEN 🔒** ("lock motion") |
-| New interface | authorized; **BUILT AND LIVE the same day**, awaiting the phone verdict: the block above |
+| New interface | authorized; built and live the same day; **HUMAN-APPROVED / FROZEN 🔒 2027-01-01**: the block above |
 
 - **These approvals win over the headings and "open" lines in the blocks below**, which keep their text as history.
 - **Interface (then not started; done since, see above).** Brief and pictures: `docs/evidence/ui-baseline/README.md`; map, traps, how to record an edit to a frozen file: `docs/engineering/ui.md`; the soul in

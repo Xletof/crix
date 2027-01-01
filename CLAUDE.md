@@ -95,8 +95,8 @@ gates below still apply.
   `docs/engineering/world.md`; W1 is a comparison flag), the repainted fighters (`&model=s1`; `models.md`), the
   fire in pixel art (`&shots=f1`; `shots.md`), rings and warning zones (`&zones=z1`; `zones.md`), his evenly
   spaced rounds (`&carry=c1`; `carry.md`), M1 motion (`&motion=m1`; `motion.md`) and the title logo (`src/title/`).
-- The interface renovation (HUMAN, 2026-12-31): the new UI is live for everyone, no flag, awaiting the phone
-  verdict. Every menu, card, the HUD and the touch controls are open to it as interface. Gameplay in the same files stays frozen. Read
+- APPROVED / FROZEN 2027-01-01: the interface, live for everyone, no flag, as built at `1265255`: every menu and card, the HUD, the
+  banners, the touch controls, the kit (`src/ui/`) and its words. For new interface the HUMAN asks for, read
   `docs/engineering/identity.md` (what CRIX is) and `ui.md` first.
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,

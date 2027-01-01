@@ -1,7 +1,7 @@
 # The interface audit and the research, 2026-12-31
 
 What was wrong with the interface as it shipped (build `0cbf600`, pictures in `../ui-baseline/screens.jpg`), what other games and the platform rules say, and what CRIX took from it.
-The result and its rules: `docs/engineering/ui.md`. After pictures: `after.jpg` here. Findings are an agent's; only a HUMAN handset verdict approves the renovation.
+The result and its rules: `docs/engineering/ui.md`. After pictures: `after.jpg` here. Findings are an agent's. **HUMAN verdict, 2027-01-01, after playing it on the phone: "Okay all is approved". The interface is APPROVED / FROZEN.**
 
 ## What was audited
 
