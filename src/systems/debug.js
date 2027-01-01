@@ -763,16 +763,16 @@ let shots = null;
 export function setShots(v) { shots = v === 'f1' ? 'f1' : null; }
 export function isShotsF1() { return shots === 'f1'; }
 
-// ── FEEL — THE MOVE STICK, HIS FEET AND THE RED SUPER KEY (`?feel=f1|f2`) ───
+// ── FEEL — THE MOVE STICK, HIS FEET, THE RED SUPER KEY AND THE BLADE KEY ────
 //
-// HUMAN-AUTHORIZED OPT-IN CANDIDATE (2027-01-01: "movement is key for us …
-// actually deliver high experience", "make the super button red and glowing
-// better when filled"), NOT A DEFAULT, waiting for the phone. It goes over any
-// look and does not decide it: `?feel=f1` alone is the full look plus this.
+// LIVE FOR EVERYONE, APPROVED / FROZEN (HUMAN, 2027-01-01: "All perfect put it
+// all live"): `f1` is part of the full look (systems/look.js). It goes over any
+// look and does not decide it.
 //   f1 / f2   the same rules on a longer / shorter lead (`src/feel/stick.js`),
-//             and the red key
-//   key       the red key alone, over the shipped stick and feet
-//   &key=old  the shipped blue key under f1 / f2
+//             and the two keys; `f1` is the default, `f2` a comparison
+//   key       the two keys alone, over the old stick and feet
+//   &key=old  the old keys under f1 / f2
+//   off       all of it off: the controls from before 2027-01-01
 // `src/feel/`, `docs/engineering/feel.md`.
 let feel = null, redKey = false;
 export function setFeel(v, key) { feel = v === 'f1' || v === 'f2' ? v : null; redKey = (!!feel || v === 'key') && key !== 'old'; }

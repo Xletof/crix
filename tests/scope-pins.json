@@ -246,7 +246,7 @@
       "sha256": "8b6c3af78579b1c9401cebc428d602a7e3ee21788bcd361cf4919e1e546f5fd9"
     },
     "src/systems/debug.js": {
-      "sha256": "2cd3d1e5a205adeb4161597943005d40b837e38c58bbb561be8493da51216230",
+      "sha256": "fc3b1fcc355400152c0066b762388f6434334af98f0cbd282689e3d9eb8b27d2",
       "plus": 106,
       "minus": 1
     },
@@ -289,7 +289,7 @@
     },
     "src/systems/look.js": {
       "new": true,
-      "sha256": "a7f0e4f7a4d16b3d07c7aa1f49d6878da5d4f1b857320b0d2fad9b305fb9c4e0"
+      "sha256": "e5afb0e598c894189204f43e34ae5aecb3a6831d86c5cd863dc375bfbe10ed20"
     },
     "src/systems/m1Fx.js": {
       "new": true,

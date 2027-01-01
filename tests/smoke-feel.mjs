@@ -1,6 +1,6 @@
 // THE MOVE STICK, HIS FEET, THE RED SUPER KEY AND THE BLADE KEY (`?feel=f1|f2`): docs/engineering/feel.md
 //
-// Every claim about the new stick is asked of the shipped one too, in the same run: where it says "the live stick fails this", a pass there is a
+// Every claim about the new stick is asked of the shipped one too, in the same run: where it says "the old stick fails this", a pass there is a
 // failure here, because a check that passes on the old behaviour proves nothing. The HUD's own touch handlers and the real physics, 60 steps a
 // second, no enemies. And one thumb of real touch events, cancelled by the phone. About 25 s.   usage: node tests/smoke-feel.mjs [--only=f1]
 import { createRequire } from 'module';
@@ -77,10 +77,10 @@ const ask = async (q) => { const page = await open(q); const r = await page.eval
   const count = () => { hud = g.scene.getScene('HUD'); return ['update', 'preupdate', 'shutdown'].map((k) => hud.events.listenerCount(k)).join() + '/' + ['pointerdown', 'pointermove', 'pointerup'].map((k) => hud.input.listenerCount(k)).join(); }; r.ears = [count()]; for (let i = 0; i < 3; i++) { gs.scene.restart({ mode: 'endless', seed: 7 }); adv(60); } r.ears.push(count());
   r.stick = g.scene.getScene('HUD').moveStick.constructor.name; r.sheet = g.textures.exists('crix-feel'); return r; }); await page.context().close(); return r; };
 
-const arms = only ? ['', only] : ['', 'feel=f1', 'feel=f2', 'feel=key']; const got = Object.fromEntries(await Promise.all(arms.map(async (q) => [q.replace('feel=', ''), await ask(q.startsWith('feel') || !q ? q : `feel=${q}`)])));
+const arms = only ? ['', only] : ['', 'feel=f1', 'feel=f2', 'feel=key']; /* '' is the old controls, feel=off */ const got = Object.fromEntries(await Promise.all(arms.map(async (q) => [q.replace('feel=', ''), await ask(!q ? 'feel=off' : q.startsWith('feel') ? q : `feel=${q}`)])));
 const live = got[''];
-check('a plain link: the shipped stick, the shipped key, nothing painted for this', live.stick === 'Joystick' && live.key.cls === 'SuperButton' && !live.sheet, [live.stick, live.key.cls, live.sheet]);
-for (const k of ['f1', 'f2']) { const r = got[k]; if (!r) continue; const both = (name, f, note) => { check(`${k}: ${name}`, f(r), note(r)); if (k === (only || 'f1')) check('    the live stick fails this', !f(live), note(live)); };
+check('`?feel=off`: the old stick, the old key, nothing painted for this', live.stick === 'Joystick' && live.key.cls === 'SuperButton' && !live.sheet, [live.stick, live.key.cls, live.sheet]);
+for (const k of ['f1', 'f2']) { const r = got[k]; if (!r) continue; const both = (name, f, note) => { check(`${k}: ${name}`, f(r), note(r)); if (k === (only || 'f1')) check('    the old stick fails this', !f(live), note(live)); };
   both('any push past the start is his full speed, and a resting thumb is none', (q) => q.push[0] === 0 && q.push.slice(1).every((v) => v >= 99), (q) => q.push);
   both(`he runs back within ${k === 'f1' ? 200 : 150} ms of the thumb turning, however far it had gone`, (q) => q.back.every((v) => v && v <= (k === 'f1' ? 200 : 150)), (q) => q.back);
   both('a square turn costs him no speed', (q) => q.cornerLow >= 99, (q) => q.cornerLow); both('a thumb lifted in the moment he is hit stops him', (q) => q.liftHurt.stag > 0 && q.liftHurt.speed === 0, (q) => q.liftHurt); both('a thumb turned in the moment he is hit turns him', (q) => q.turnHurt === -1, (q) => q.turnHurt);
@@ -93,7 +93,7 @@ for (const k of ['f1', 'f2', 'key']) { const r = got[k]; if (!r) continue; const
   check(`${k}: nearly full it licks over the rim; full, white first, then it burns with a beat`, /^simmer/.test(K.nearGlow) && K.flash.includes('flash') && K.ready.filter((f) => f.startsWith('on-')).length === 8 && K.glow && K.beats === 10, [K.nearGlow, K.flash, K.beats]); check(`${k}: taps and drags come out of it exactly as from the shipped key`, K.release === live.key.release && K.release.length > 20, K.release);
   check(`${k}: it sits where the player put it, at his size`, K.layout.join() === '500,900,4.8,4.8,69.6', K.layout); check(`${k}: locked, it goes dark and still under the lock; used, it runs out`, K.locked[0] && !K.locked[2] && K.lockedStill === 1 && K.used.startsWith('core-0-') && !K.off, [K.locked, K.lockedStill, K.used]); check(`${k}: hidden with the other controls`, K.hidden === 0, K.hidden); check(`${k}: draws nothing from the fight's luck`, K.draws === 0, K.draws); check(`${k}: three runs later nothing is left listening`, r.ears[0] === r.ears[1], r.ears); }
 
-check('a plain link: the shipped blade button', live.blade.cls === 'MeleeButton' && live.blade.tex !== 'crix-feel', live.blade.cls);
+check('`?feel=off`: the old blade button', live.blade.cls === 'MeleeButton' && live.blade.tex !== 'crix-feel', live.blade.cls);
 for (const k of ['f1', 'f2', 'key']) { const r = got[k]; if (!r) continue; const L = r.blade;
   check(`${k}: the blade key, and each hit lights a third of it, struck off in chips`, L.cls === 'BladeKey' && L.tex === 'crix-feel' && L.empty.startsWith('fill-0-') && L.third.every(([f, g, c], i) => +f.split('-')[1] === 5 * (i + 1) && g === `edge-${i + 1}` && c), L.third); check(`${k}: no dice are thrown for it`, L.draws === 0, L.draws);
   check(`${k}: full, white first, then the blade is out and the wings beat`, L.flash.includes('drawn-white') && L.ready.filter((f) => /^drawn-\d/.test(f)).length === 12 && L.wings === 10 && L.pips0 === 0, [L.flash, L.ready.length, L.wings]);
@@ -102,7 +102,8 @@ for (const k of ['f1', 'f2', 'key']) { const r = got[k]; if (!r) continue; const
   check(`${k}: tap and drag-aim are the shipped ones, number for number`, L.touch === live.blade.touch, L.touch); check(`${k}: it sits where the player put it; locked it goes dark; hidden, all of it is`, L.layout.join() === '400,880,4.8,4.8,55.2' && L.locked.join() === 'true,fill,false' && L.hidden === 0, [L.layout, L.locked, L.hidden]); }
 
 // ── real touches ── two thumbs, and the phone taking one away
-{ const page = await open(only ? `feel=${only}` : 'feel=f1', { isMobile: true }); await page.evaluate(() => { window.game.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 7 }); }); await page.waitForFunction(() => window.game.scene.getScene('HUD')?.moveStick && window.game.scene.getScene('Game')?.player, null, { timeout: 30000 }); await page.waitForTimeout(700);
+{ const page = await open(only ? `feel=${only}` : '', { isMobile: true }); await page.evaluate(() => { window.game.scene.getScene('Title').scene.start('Game', { mode: 'endless', seed: 7 }); }); await page.waitForFunction(() => window.game.scene.getScene('HUD')?.moveStick && window.game.scene.getScene('Game')?.player, null, { timeout: 30000 }); await page.waitForTimeout(700);
+  if (!only) { const w = await page.evaluate(async () => { const h = window.game.scene.getScene('HUD'), d = await import('/src/systems/debug.js'); return [d.getFeel(), h.moveStick.constructor.name, h.superButton.constructor.name, h.meleeButton.constructor.name]; }); check('a plain link: the f1 stick, the red key and the blade key', w.join() === 'f1,RunStick,CoreKey,BladeKey', w); }
   const c = await page.context().newCDPSession(page), t = (type, pts) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) }), st = () => page.evaluate(() => { const h = window.game.scene.getScene('HUD'); return [h.moveStick.active, h.moveStick.vec.force, +h.moveStick.vec.x.toFixed(2), h.fireStick.active]; });
   await t('touchStart', [[180, 1050, 1]]); await t('touchStart', [[180, 1050, 1], [560, 1100, 2]]); await t('touchMove', [[200, 1050, 1], [590, 1060, 2]]); await page.waitForTimeout(120); const a = await st(); await t('touchCancel', []); await page.waitForTimeout(120); const b = await st(), v = await page.evaluate(() => { const p = window.game.scene.getScene('Game').player; return Math.hypot(p._moveTargetX, p._moveTargetY); });
   check('real touches: both thumbs at once, 20 px is a run', a[0] && a[1] === 1 && a[2] === 1 && a[3], a); check('a touch the phone takes away lets go of both sticks', !b[0] && !b[3] && v === 0, [b, v]); await page.context().close(); }

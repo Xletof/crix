@@ -9,10 +9,12 @@
 //   `?baseline=legacy|production`   literal too: the pre-R1 game, or bare R1
 //   `?look=r1` (or off / 0)         bare R1, the default from 2026-11-03 to 2026-12-31
 //   `?look=full&world=w1`           the full look with the parts the link names put in their place
+// `feel` (the move stick, his feet, the two Super keys; live since 2027-01-01) is part of FULL but does not decide the look: `?feel=off` is the full
+// look with the controls from before, `?feel=f2` the full look with the other lead. A literal link has the old controls unless it names `feel`.
 // Anything else in the link (`eng`, `perf`, `nodlg`, `encdbg`, `room`, `duel`, `m1snd`, …) does not decide the look.
 export const FULL = 'visualPilot=v2c&polish=p1&fxPilot=p2a3'
   + '&b2=B&b2r=4&b2iso=1&b2c=1&b2aura=1&b2pf=1&b2fc=1&b2a=B2RE&b2tb=1&b2ti=1&b2ud=1'
-  + '&motion=m1&world=w2&model=s1&shots=f1&zones=z1&carry=c1';
+  + '&motion=m1&world=w2&model=s1&shots=f1&zones=z1&carry=c1&feel=f1';
 
 const PARTS = ['visualPilot', 'polish', 'fxPilot', 'muzzle', 'motion', 'world', 'model', 'shots', 'zones', 'carry', 'b0', 'b1', 'b2',
   'baseline', 'roster', 'gait', 'bulwarkStuck', 'marksmanStuck', 'marksmanAngle', 'bulwarkAngle'];

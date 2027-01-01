@@ -15,13 +15,14 @@ const check = (label, ok, detail = '') => { n++; if (!ok) bad++; console.log(`  
 const Q = (s) => new URLSearchParams(s);
 
 if (on('pure')) {
-  for (const s of ['', 'eng=off', 'perf=1', 'nodlg=1&nofreeze=1', 'encdbg=1&room=detention', 'duel=ripper&move=slidesmash', 'm1snd=0', 'look=full', 'look=nonsense', 'look=full&world=w1'])
+  for (const s of ['', 'eng=off', 'perf=1', 'nodlg=1&nofreeze=1', 'encdbg=1&room=detention', 'duel=ripper&move=slidesmash', 'm1snd=0', 'feel=off', 'feel=f2', 'look=full', 'look=nonsense', 'look=full&world=w1'])
     check(`full: ?${s}`, lookOf(Q(s)) === 'full');
   for (const s of ['look=r1', 'look=off', 'baseline=legacy', 'baseline=production', 'visualPilot=v2c', 'world=w1', 'b2=B', 'b0=P0A', 'b1=G', 'gait=off', 'move=v2', 'marksmanStuck=off', 'look=r1&world=w2']) {
     check(`literal: ?${s}`, lookOf(Q(s)) === 'literal' && resolveLook(Q(s)).toString() === Q(s).toString());
   }
   const r = resolveLook(Q('nodlg=1')); check('the plain link carries every part', [...Q(FULL)].every(([k, v]) => r.get(k) === v) && r.get('nodlg') === '1');
   check('`look=full&world=w1` swaps one part', resolveLook(Q('look=full&world=w1')).get('world') === 'w1' && resolveLook(Q('look=full&world=w1')).get('model') === 's1');
+  check('`feel=off` is the full look with the old controls', resolveLook(Q('feel=off')).get('feel') === 'off' && resolveLook(Q('feel=off')).get('world') === 'w2' && resolveLook(Q('world=w1')).get('feel') === null);
 }
 
 const browser = part === 'pure' ? null : await chromium.launch();
@@ -33,11 +34,11 @@ const open = async (q) => {
 };
 
 if (on('live')) {
-  const live = async (q) => { const p = await open(q); const r = await p.evaluate(async () => { const d = await import('/src/systems/debug.js'); return { v2c: d.isVisualPilotV2C(), p1: d.isPolishP1(), p2a3: d.isFxP2A3(), b2: d.isB2Unified() && d.isB2Intent(), m1: d.isMotionM1(), world: d.getWorld(), s1: d.isModelS1(), f1: d.isShotsF1(), z1: d.isZonesZ1(), c1: d.isCarryC1(), base: d.getGameplayBaseline(), v1: d.isRosterV1() }; }); await p.context().close(); return r; };
+  const live = async (q) => { const p = await open(q); const r = await p.evaluate(async () => { const d = await import('/src/systems/debug.js'); return { v2c: d.isVisualPilotV2C(), p1: d.isPolishP1(), p2a3: d.isFxP2A3(), b2: d.isB2Unified() && d.isB2Intent(), m1: d.isMotionM1(), world: d.getWorld(), feel: d.getFeel(), keys: d.isRedKey(), s1: d.isModelS1(), f1: d.isShotsF1(), z1: d.isZonesZ1(), c1: d.isCarryC1(), base: d.getGameplayBaseline(), v1: d.isRosterV1() }; }); await p.context().close(); return r; };
   const [a, b, c] = await Promise.all([live(''), live('look=r1'), live('world=w1')]);
-  check('plain: every part live over the R1 rules', a.v2c && a.p1 && a.p2a3 && a.b2 && a.m1 && a.world === 'w2' && a.s1 && a.f1 && a.z1 && a.c1 && a.base === 'production' && a.v1, JSON.stringify(a));
-  check('?look=r1: no part live, the R1 rules', !b.v2c && !b.p1 && !b.p2a3 && !b.b2 && !b.m1 && !b.world && !b.s1 && !b.f1 && !b.z1 && !b.c1 && b.base === 'production' && b.v1, JSON.stringify(b));
-  check('?world=w1: R1 and W1 only, as before', c.world === 'w1' && !c.v2c && !c.s1 && !c.f1, JSON.stringify(c));
+  check('plain: every part live over the R1 rules', a.v2c && a.p1 && a.p2a3 && a.b2 && a.m1 && a.world === 'w2' && a.s1 && a.f1 && a.z1 && a.c1 && a.feel === 'f1' && a.keys && a.base === 'production' && a.v1, JSON.stringify(a));
+  check('?look=r1: no part live, the R1 rules', !b.v2c && !b.p1 && !b.p2a3 && !b.b2 && !b.m1 && !b.world && !b.s1 && !b.f1 && !b.z1 && !b.c1 && !b.feel && !b.keys && b.base === 'production' && b.v1, JSON.stringify(b));
+  check('?world=w1: R1 and W1 only, as before', c.world === 'w1' && !c.v2c && !c.s1 && !c.f1 && !c.feel, JSON.stringify(c));
 }
 
 if (on('same')) {
