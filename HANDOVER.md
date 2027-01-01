@@ -34,7 +34,9 @@ command, fix the line.*
 - **Asked of the HUMAN:** which of the two feels, or neither; whether the red key and the stick go live, together or apart. Not asked for and not touched: top speed, enemies, the aim stick, how the Super is tapped and aimed.
 - **Without the link nothing changed:** five seeded fights of 420 ticks are `1265255`'s tick for tick. Frozen files edited, on record: `Player.js` (two seams), `HUD.js` (which class is built), `b2Super.js` (one factor, 1 without the flag).
 - **Speed on the phone, for the record:** asked how it felt compared with before, the HUMAN answered "About the same" (relayed by the same crix chat, 2027-01-01, about the interface at `1265255`). An impression, not a measurement: no phone has been measured.
-- **Checks:** see the commit that closes this phase.
+- **Checks:** `smoke-feel` 83 of 83. Pass: `ui`, `controls`, `default`, `camera`, `motion-m1`, `b2c`, `b2r8`, `restart`, `clock`, `carry`, `polish-p1`, `leak`. Not green, as before this work: `vader` ("the power CUTS"), `b2r9` and `b2r10` ("every audio
+  module is byte-identical"). `clock` failed one timing check while four lanes ran and passed alone. The full suite was not run. The production bundle was played by two scripted thumbs on an emulated phone, 20 s each on `f1` and `f2`: no error, no
+  missing file. Cost of the link in the seeded fight (this container, software rendering): the same draws and uploads, script and drawing 2.4 to 2.6-2.8 ms a frame. No phone was measured.
 ### THE INTERFACE — HUMAN-APPROVED / FROZEN 🔒 2027-01-01 (RENOVATED AND SHIPPED TO EVERYONE 2026-12-31)
 
 > "Okay all is approved"
