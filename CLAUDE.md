@@ -98,6 +98,8 @@ gates below still apply.
 - APPROVED / FROZEN 2027-01-01: the interface, live for everyone, no flag, as built at `1265255`: every menu and card, the HUD, the
   banners, the touch controls, the kit (`src/ui/`) and its words. For new interface the HUMAN asks for, read
   `docs/engineering/identity.md` (what CRIX is) and `ui.md` first.
+- APPROVED / FROZEN 2027-01-01, part of the default, as built at `b43af1d`: the move stick and its ring, his feet, the red Super button and
+  the blade button (`&feel=f1`; `docs/engineering/feel.md`). `?feel=off` is the full look with the controls from before.
 - `src/entities/Enemy.js` is frozen (guarded by `tests/enemy-frozen.mjs`). New
   enemy behaviour goes in a seam module installed from `GameScene.spawnEnemyAt`,
   with flag-off behaviour (`?baseline=legacy` plus the flag off) proven

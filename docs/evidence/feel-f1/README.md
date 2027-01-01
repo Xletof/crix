@@ -88,6 +88,10 @@ rim with a white flash and drives cold light up the blade, which overshoots and 
 about once a second. In the chain the wings do not rest, the lid turns bluer with each stroke, each stroke cuts, and three slanted marks above count them. Left alone, the chain goes dark without a stroke.
 Tap, drag-aim, size, place, lock, the charge and the chain are the shipped button's (`smoke-feel` compares them number for number).
 
-## The live game
+## Live (2027-01-01)
 
-Without `?feel=` nothing changed: five seeded fights of 420 ticks (fire, Vader, the Super, a dense wave, a cycle of pause, room change and restart) are the live build's (`1265255`) tick for tick.
+HUMAN, after playing it: "All perfect put it all live". A plain link has the `f1` stick, his feet and both keys as built at `b43af1d`; `?feel=off` has the old controls.
+
+## Without it
+
+With the old controls nothing changed: five seeded fights of 420 ticks (fire, Vader, the Super, a dense wave, a cycle of pause, room change and restart) are the live build's (`1265255`) tick for tick.

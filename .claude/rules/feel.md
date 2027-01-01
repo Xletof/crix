@@ -7,7 +7,7 @@ paths:
   - "tests/smoke-feel.mjs"
 ---
 
-`?feel=f1|f2` (move stick, feet, red Super key, blade key): opt-in. The HUMAN chose `f1` and called the red key good (2027-01-01); the slower ring and the blade key wait for the phone (`HANDOVER.md` §0 wins). The shipped stick and key are frozen. Read `docs/engineering/feel.md` first.
+`?feel=f1|f2` (move stick, feet, red Super key, blade key): `f1` is LIVE for everyone and HUMAN-APPROVED / FROZEN as built at `b43af1d` (2027-01-01; `HANDOVER.md` §0 wins); `?feel=off` is the old controls, also frozen. Change either only on an explicit HUMAN instruction that names it. Read `docs/engineering/feel.md` first.
 
 - The thumb says where, never how fast. Nothing may pass `PLAYER.speed * moveMult`.
 - The Super's heading reads `RunStick.share`, the camera and the dash read `_moveTarget*`: check all three after a change to the stick.

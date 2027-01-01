@@ -1,9 +1,10 @@
 # The thumb and his feet (`?feel=f1|f2`), the red Super key and the blade key
 
-> **Status (2027-01-01):** OPT-IN, built on the HUMAN's words ("movement is key for us … actually deliver high experience"; "make the super button red
+> **Status (2027-01-01):** LIVE FOR EVERYONE, HUMAN-APPROVED / FROZEN as built at `b43af1d` ("All perfect put it all live", after playing it). Built on the HUMAN's words ("movement is key for us … actually deliver high experience"; "make the super button red
 > and glowing better when filled"). The HUMAN chose `f1` and called the red key "good", asked for a ring that follows less and for the blade button
-> to be reworked too (2027-01-01); those two wait for the phone. A plain link has none of it. `HANDOVER.md` §0 wins.
-> Evidence: `docs/evidence/feel-f1/README.md`. Links: `?feel=f1`, `?feel=f2`, `?feel=key` (the two keys without the stick), `&key=old` (the shipped keys).
+> to be reworked too (2027-01-01); those two came with `b43af1d`. `HANDOVER.md` §0 wins.
+> Evidence: `docs/evidence/feel-f1/README.md`. `feel=f1` is part of `FULL` (`systems/look.js`): a plain link has it.
+> **The old controls:** `?feel=off`. A literal link (one that names a part of the look, `?look=r1`, `?baseline=…`) has them too unless it names `feel`. Comparison links: `?feel=f2`, `?feel=key` (the two keys without the stick), `&key=old` (the old keys).
 
 ## The rule
 
@@ -36,7 +37,7 @@ that maps push to speed therefore only ever takes speed away. Past 12 px of push
 ## Traps
 
 - **`setMoveInput` used to return early while he was staggered by a hit**, so a thumb lifted or turned in those 110 ms was lost and he ran on with nobody
-  steering. `preUpdate` holds him still in that time anyway. The live game still has it: register #41.
+  steering. `preUpdate` holds him still in that time anyway. With `?feel=off` and in literal links it is still there: register #41.
 - **A thumb at rest sends no events.** The stick speaks every frame it is held (`feed`), or a new life, a card or a hit leaves him standing under a pushed thumb.
 - **Which lead is better depends on the thumb**, not on the numbers: people who push from wherever the thumb is do better on a short one, people who put the
   thumb on a side of where it landed do better on a long one. Simulated both ways; the sums come out within 10% from 48 to 80 px. Ask the HUMAN, not the model.
@@ -52,4 +53,4 @@ that maps push to speed therefore only ever takes speed away. Past 12 px of push
 - The keys' frames are painted once (`paint()`, one 512 x 1024 sheet): 21 levels of 6, a lid of 8, a beat of 10. Frames change; nothing is redrawn or uploaded.
 - `node tools/ui/feel.mjs OUT.png` shows the sheet, `node tests/shot-feel.mjs OUT` strips of it in the game, `node tests/diag-stick.mjs --q=feel=f1` the numbers.
 
-After a change: `node tests/smoke-feel.mjs` (every claim is asked of the shipped stick too), `smoke-controls`, `smoke-b2r9`, `smoke-camera`, `smoke-motion-m1`.
+After a change: `node tests/smoke-feel.mjs` (every claim is asked of the old stick too), `smoke-controls`, `smoke-b2r9`, `smoke-camera`, `smoke-motion-m1`.
