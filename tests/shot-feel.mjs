@@ -1,4 +1,4 @@
-// PICTURES OF `?feel=`: the red Super key filling, full, held and used, and the stick's light, as strips of consecutive frames. Look at them.
+// PICTURES OF `?feel=`: the red Super key filling, full, held and used, the blade key and its chain, and the stick's light, as strips of consecutive frames. Look at them.
 // usage: node tests/shot-feel.mjs OUTDIR [--q=feel=f1]
 import { createRequire } from 'module'; import { mkdirSync, writeFileSync } from 'fs';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -18,4 +18,10 @@ await full('2-screen-ready');
 await save('3-used', () => { const B = hud.superButton, e = (x, y) => ({ id: 2, x, y, isDown: true }); return strip(24, 3, B.x, B.y, 150, (i) => { if (i === 1) B.handleDown(e(B.x, B.y)); if (i === 5) B.handleUp(e(B.x, B.y)); }); });
 await save('4-stick', () => { const S = hud.moveStick, e = (x, y) => ({ id: 1, x, y, isDown: true }); S.handleDown(e(180, 1050)); return strip(24, 3, 180, 1050, 150, (i) => { const a = i / 24 * Math.PI * 3; S.handleMove(e(180 + Math.cos(a) * i * 6, 1050 + Math.sin(a) * i * 5)); }); });
 await full('4-screen-run');
+// the blade key: three hits, ready, the chain of three, a chain let go
+await page.evaluate(() => { hud.moveStick.forceRelease(); hud.moveStick.lost = null; adv(40); window.blade = (c, st = 0, lunge = 0) => { const p = gs.player; p.meleeCharge = c; p._comboStage = st; p._comboWindowMs = st ? 2000 : 0; p._meleeLungeMs = lunge; hud.refreshMelee(); p._meleeLungeMs = 0; }; });
+await save('5-blade-fill', () => { blade(0); adv(40); const B = hud.meleeButton; return strip(40, 3, B.x, B.y, 110, (i) => { if (i === 2 || i === 14) blade((i === 2 ? 1 : 2)); }); });
+await save('6-blade-ready', () => { const B = hud.meleeButton; return strip(40, 3, B.x, B.y, 130, (i) => { if (i === 2) blade(3); }); });
+await save('7-blade-chain', () => { const B = hud.meleeButton; return strip(48, 3, B.x, B.y, 150, (i) => { if (i === 2) blade(0, 1, 180); if (i === 17) blade(0, 2, 180); if (i === 32) blade(0, 0, 200); }); });
+await page.evaluate(() => { charge(4); blade(3); adv(70); }); await full('7-screen-both-ready'); await page.evaluate(() => { charge(2); blade(2); adv(70); }); await full('7-screen-both-filling'); await page.evaluate(() => { charge(2); blade(1, 2); adv(30); }); await full('7-screen-chain');
 await br.close(); console.log('done');

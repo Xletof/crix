@@ -92,6 +92,7 @@ export class ControlsScene extends Phaser.Scene {
     const c = getControl(id), look = LOOK[id];
     const img = pic(this, c.x, c.y, look.frame, { depth: 6 });
     if (id === 'superBtn' && isRedKey()) img.setTexture(FEEL, 'on-0');
+    if (id === 'meleeBtn' && isRedKey()) img.setTexture(FEEL, 'drawn-0');
     const knob = look.knob ? pic(this, c.x, c.y, look.knob, { depth: 7 }) : null;
     const label = words(this, c.x, c.y, c.label, { cell: 2, color: C.gold, depth: 8 });
     return { img, knob, label };

@@ -3,6 +3,7 @@
 import { Pix, C, hash } from '../ui/pix.js';
 import { ICONS } from '../ui/icons.js';
 import { lampRing } from '../ui/controlsArt.js';
+import { bladePictures } from './bladePaint.js';
 
 // the Super's own plasma, as it leaves the gun (src/shots/palette.js): rim, deep, hue, light, core
 export const HOT = ['#5c0410', '#d00c20', '#ff2a36', '#ffa6ac', '#ffffff'];
@@ -98,6 +99,7 @@ export function paint() {
   for (let i = 0; i <= 4; i++) o[`rim-${i}`] = lampRing(33, 14.5, 4, i, 0, HOT[2], HOT[1], '#2b1a24'); o['rim-hot'] = lampRing(33, 14.5, 4, 4, 0, HOT[4]);
   for (let t = 0; t < BEAT; t++) o[`beat-${t}`] = beat(t); for (let t = 0; t < SIMMER; t++) o[`simmer-${t}`] = simmer(t); for (let t = 0; t < POP; t++) o[`pop-${t}`] = pop(t); for (let t = 0; t < SPARK; t++) o[`spark-${t}`] = spark(t);
   for (let i = 0; i < WAYS; i++) { const [p, off] = way(i); o[`way-${i}`] = p; at.push(off); }
+  bladePictures(o);
   const W = 512, put = [], frames = {}; let x = 1, y = 1, row = 0;
   for (const [k, p] of Object.entries(o).sort((a, b) => b[1].h - a[1].h)) { if (x + p.w + 1 > W) { x = 1; y += row + 1; row = 0; } put.push([p, x, y]); frames[k] = [x, y, p.w, p.h]; x += p.w + 1; row = Math.max(row, p.h); }
   let H = 64; while (H < y + row + 1) H *= 2; const d = new Uint8ClampedArray(W * H * 4); for (const [p, X, Y] of put) for (let v = 0; v < p.h; v++) d.set(p.d.subarray(v * p.w * 4, (v + 1) * p.w * 4), ((Y + v) * W + X) * 4);

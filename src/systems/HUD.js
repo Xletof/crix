@@ -12,6 +12,7 @@ import { getControl } from './controlLayout.js';
 import { isEncDebug, getEncForce, setEncForce, isChampDebug, getFeel, isRedKey } from './debug.js';
 import { RunStick } from '../feel/RunStick.js';
 import { CoreKey } from '../feel/CoreKey.js';
+import { BladeKey } from '../feel/BladeKey.js';
 import { ENCOUNTERS } from '../data/encounters.js';
 import { ROOMS } from '../data/rooms.js';
 import { SFX } from './FX.js';
@@ -109,7 +110,7 @@ export class HUDScene extends Phaser.Scene {
     // Melee "Broken Wings" button — left of super, above dash. Must also be
     // listed in fireStick.shouldClaim above or taps here leak into the primary.
     const meleeL = getControl('meleeBtn');
-    this.meleeButton = new MeleeButton(this, {
+    this.meleeButton = new (isRedKey() ? BladeKey : MeleeButton)(this, {
       x: meleeL.x,
       y: meleeL.y,
       scale: meleeL.scale,

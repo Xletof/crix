@@ -8,17 +8,25 @@
       "plus": 7,
       "minus": 2
     },
+    "src/feel/BladeKey.js": {
+      "new": true,
+      "sha256": "23f61e054e00da07365a199ff9f13565d0bf0bb4f09cb97f6663d3db088d86a8"
+    },
     "src/feel/CoreKey.js": {
       "new": true,
       "sha256": "5779109644d425cbf4e3339e8fe48a51bb6cd023ed236cd2405afc14932d00c3"
     },
     "src/feel/RunStick.js": {
       "new": true,
-      "sha256": "c6de1a847317ff38b33ce98fe592a56d548c54374e6ca3323872ced5d5d60d08"
+      "sha256": "b635d4db772583f158a06c9b06fd52d44808f4be7cc49a0ee5bda0f191998f04"
     },
     "src/feel/art.js": {
       "new": true,
       "sha256": "b183d88979c84ce87c05cb715d69564edad732a350d6bcc53e38937d1e6f73a5"
+    },
+    "src/feel/bladePaint.js": {
+      "new": true,
+      "sha256": "9af75169e5c103600b573254ae5d4b21e07675e5c0a6911e73052d70fe7ae853"
     },
     "src/feel/feet.js": {
       "new": true,
@@ -26,11 +34,11 @@
     },
     "src/feel/paint.js": {
       "new": true,
-      "sha256": "3f76b3065f584e916967165dc0da296343d204e61b7d30a4b94924791daebbf2"
+      "sha256": "6556275df911a468e8be2418dfe3b0ad2d83d49d8e5f33b9d852352d8ffb368f"
     },
     "src/feel/stick.js": {
       "new": true,
-      "sha256": "336270597a13a9579d52c8d987e5675c7e764e9d84a6e2cae282b1cec56b4091"
+      "sha256": "e31f9440ff49b7e99f0f7802561e0fbbf5dfbb8692aad0a19d6fa55fb32568d5"
     },
     "src/feel/walk.js": {
       "new": true,
@@ -95,8 +103,8 @@
       "minus": 4
     },
     "src/scenes/ControlsScene.js": {
-      "sha256": "b7f5e6b1f75cb0dbc4ceee9a74c7eb15938dec48eeeeb22ae77f121036ed155b",
-      "plus": 43,
+      "sha256": "e07947e068e28263daf9aee791b7fb4c2b9b07068d7238387f409a72fcd4a37b",
+      "plus": 44,
       "minus": 186
     },
     "src/scenes/DebugScene.js": {
@@ -199,9 +207,9 @@
       "minus": 36
     },
     "src/systems/HUD.js": {
-      "sha256": "bf00b230009e018fd4fa0e2b427322cf416993a94e44b643d06379597970b34e",
-      "plus": 194,
-      "minus": 1271
+      "sha256": "7962643bc694c7261ada1d558944b29f90af35df856b89a91d5e5ca25e6607a9",
+      "plus": 196,
+      "minus": 1272
     },
     "src/systems/HackMinigame.js": {
       "sha256": "5cfffde001acfa6ba492f10cd8f485c1fa934e98a0fcf49f29242deaf5e04001",

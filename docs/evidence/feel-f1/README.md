@@ -62,6 +62,32 @@ question about the HUMAN's thumb, and no number here answers it.
 and settles, and the mark turns white-hot from below as it is reached. The four lamps of the rim still count the quarters; each one lights with a white flash. From three quarters it licks over the
 rim and shakes by a cell. Full: a white flash, a burst, the lid stands up and burns, and about once a second a ring runs out of it until it is used. Used: white, then it drains. Tap, drag, size, place and lock are the shipped button's.
 
+## The second round: a calmer ring, and the blade key (2027-01-01)
+
+> "Okay the button is good I also want rework on blade super button. I pick first feel and my only feedback is it should follow finger a little little less fast. It moves a lot with finger we just need to pitch it down like find sweet
+> spot and research. I feel like saying 15% less." (HUMAN)
+
+**The ring.** How far it travels against the first `f1`, over three simulated thumbs (strokes; long and short pushes round one spot), and what turning back costs. Joysticks that follow
+(nipplejs, Godot's) move the base 1:1 past its edge; no source found gives a slower follow or a number for it, so the choice rests on these sums and the HUMAN's own 15%.
+
+| rule | ring's travel | thumb at most | stroke to turn back |
+|---|---|---|---|
+| first `f1`: 68 px lead, 1:1 | 100 / 100 / 100% | 68 px | 84 px |
+| **85% of the pull, leash 68 to 80 px (built)** | **87 / 78 / 83%** | **80 px** | **90 to 96 px** |
+| 85% without an end | 80 / 74 / 83% | 115 px | 90 to 102 px and growing |
+| 92%, leash to 80 px | 92 / 87 / 95% | 80 px | 84 to 96 px |
+| 70%, leash to 80 px | 82 / 71 / 62% | 80 px | 96 px |
+| a longer lead, 76 px, 1:1 | 84 / 78 / 42% | 76 px | 90 px |
+| 1:1 with a lag of 60 ms | 96 / 90 / 91% | 110 px | 102 to 114 px |
+
+In the game (`diag-stick`), before and now: turned back from the ring's edge / 40 / 80 px past 167 / 167 / 167 and 167 / 167 / 183 ms; square turn 83 / 83 and 83 / 100 ms; the thumb that
+thinks in places over 45 degrees off 18% and 15% of the time. Everything else in the first table is the same.
+
+**The blade key.** `blade-filling.png`, `blade-ready.png`, `blade-chain.png`, `both-keys.png`. His blade lies in a dark steel lid. Each of the three hits strikes chips off it, lights a third of the
+rim with a white flash and drives cold light up the blade, which overshoots and settles. Full: a white flash, two crescents cut across it, the blade springs out past the rim, and two wings of light whip round it
+about once a second. In the chain the wings do not rest, the lid turns bluer with each stroke, each stroke cuts, and three slanted marks above count them. Left alone, the chain goes dark without a stroke.
+Tap, drag-aim, size, place, lock, the charge and the chain are the shipped button's (`smoke-feel` compares them number for number).
+
 ## The live game
 
 Without `?feel=` nothing changed: five seeded fights of 420 ticks (fire, Vader, the Super, a dense wave, a cycle of pause, room change and restart) are the live build's (`1265255`) tick for tick.

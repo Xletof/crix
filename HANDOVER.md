@@ -21,7 +21,18 @@ trusting a hash written here, and `git rev-parse --abbrev-ref HEAD` for the
 branch name. This line has named a stale branch three times — trust the
 command, fix the line.*
 
-### THE MOVE STICK, HIS FEET AND THE RED SUPER KEY — OPT-IN TEST LINKS, AWAITING THE PHONE (2027-01-01)
+### THE MOVE STICK, HIS FEET, THE RED SUPER KEY AND THE BLADE KEY — OPT-IN TEST LINK, SECOND ROUND AWAITING THE PHONE (2027-01-01)
+
+> "Okay the button is good I also want rework on blade super button. I pick first feel and my only feedback is it should follow finger a little little less fast. It moves a lot with finger we just need to pitch it down like find sweet
+> spot and research. I feel like saying 15% less." (HUMAN, in their crix-dev-hub chat, relayed word for word, 2027-01-01 21:37Z.)
+
+- **Decided:** the feel is `f1`; the red key is good and stays as it is. `f2` was not picked and is left as played.
+- **Built, both on `?feel=f1`:** the ring takes 85% of a pull past its 68 px lead, and the thumb is never more than 80 px out (13 to 22% less ring travel over simulated thumbs; turning back after a very long push 183 ms, was 167). And the
+  blade key (`src/feel/BladeKey.js`), on every `?feel=` link: light runs up his blade with each hit, full it springs out past the rim, three marks count the chain. Touch, charge and chain are the shipped ones.
+- **Checks of this round:** `smoke-feel` 113 of 113; `ui`, `controls`, `restart`, `default`, `b2c`, `leak`, `enemy-frozen` pass; without the link three seeded fights of 420 ticks (fire, super, cycle) are `bc6db25`'s tick for tick. The full suite was not run.
+- **Waiting for the HUMAN:** is the ring's follow right now; is the blade key right; then, whether all of it goes live for everyone. The plain game has none of it: that hold is the relaying session's, not the HUMAN's words.
+
+**The first round, as it was put to the HUMAN:**
 
 > "Okay I definitely want to make the super button red and glowing better when filled. Also the filling animation of button should be reworked. One major and another thing is that when we touch control thumb control: pushing it very small
 > makes character walk very slow like its fully proportionate. This makes it hard midgame when accidentally pushing very small and we go slow. We should audit this and come up with a better way to implement into CRIX as movement is key for
@@ -31,7 +42,7 @@ command, fix the line.*
   `?feel=key` is the red key alone; `&key=old` the shipped key. **A plain link has none of it**: the live game stays as it is until the HUMAN has played these (asked for in the same message, in the words of the session that relayed it).
 - **Audit, numbers, pictures:** `docs/evidence/feel-f1/README.md`. **Rules and traps:** `docs/engineering/feel.md`. **Test:** `tests/smoke-feel.mjs`; measuring: `tests/diag-stick.mjs`.
 - **A bug in the live game, found by the audit and left alone there** (register #41): a thumb lifted or turned in the 110 ms after a hit is not heard, and he runs on. Fixed under `?feel=`.
-- **Asked of the HUMAN:** which of the two feels, or neither; whether the red key and the stick go live, together or apart. Not asked for and not touched: top speed, enemies, the aim stick, how the Super is tapped and aimed.
+- **Asked of the HUMAN then (answered above):** which of the two feels, or neither; whether the red key and the stick go live, together or apart. Not asked for and not touched: top speed, enemies, the aim stick, how the Super is tapped and aimed.
 - **Without the link nothing changed:** five seeded fights of 420 ticks are `1265255`'s tick for tick. Frozen files edited, on record: `Player.js` (two seams), `HUD.js` (which class is built), `b2Super.js` (one factor, 1 without the flag).
 - **Speed on the phone, for the record:** asked how it felt compared with before, the HUMAN answered "About the same" (relayed by the same crix chat, 2027-01-01, about the interface at `1265255`). An impression, not a measurement: no phone has been measured.
 - **Checks:** `smoke-feel` 83 of 83. Pass: `ui`, `controls`, `default`, `camera`, `motion-m1`, `b2c`, `b2r8`, `restart`, `clock`, `carry`, `polish-p1`, `leak`. Not green, as before this work: `vader` ("the power CUTS"), `b2r9` and `b2r10` ("every audio

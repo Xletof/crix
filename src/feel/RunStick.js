@@ -2,7 +2,7 @@
 // speed: its rim is lit where he is running, and it comes along behind the thumb.
 import { Joystick } from '../systems/Joystick.js';
 import { getFeel } from '../systems/debug.js';
-import { Stick, LEADS } from './stick.js';
+import { Stick, STICK, LEADS, FOLLOW } from './stick.js';
 import { FEEL, AT, art } from './art.js';
 import { WAYS } from './paint.js';
 
@@ -11,7 +11,7 @@ const KNOB = 40;      // the knob is drawn this far out at the end of the lead, 
 export class RunStick extends Joystick {
   constructor(scene, side, opts) {
     super(scene, side, opts); art(scene);
-    this.rule = new Stick(LEADS[getFeel()] * this.scale); this.lost = null;
+    this.rule = new Stick(LEADS[getFeel()] * this.scale, STICK, ...FOLLOW[getFeel()]); this.lost = null;
     this.way = scene.add.image(this.homeX, this.homeY, FEEL, 'way-0').setDepth(50.5).setVisible(false); this._size();
     scene.events.on('preupdate', this.feed, this);
   }
@@ -36,7 +36,7 @@ export class RunStick extends Joystick {
 
   updateVec(px, py) {
     const r = this.rule; if (!r.held) r.down(px, py); r.move(px, py);
-    const k = KNOB * this.scale / r.lead; this.base.setPosition(r.bx, r.by); this.knob.setPosition(r.bx + (r.x - r.bx) * k, r.by + (r.y - r.by) * k);
+    const k = KNOB * this.scale / (r.lead * r.far); this.base.setPosition(r.bx, r.by); this.knob.setPosition(r.bx + (r.x - r.bx) * k, r.by + (r.y - r.by) * k);
     const v = this.vec; v.x = r.run ? r.ux : 0; v.y = r.run ? r.uy : 0; v.force = r.run ? 1 : 0; v.angle = Math.atan2(r.uy, r.ux); this._way();
   }
   _way() {
