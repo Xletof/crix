@@ -34,7 +34,8 @@ command, fix the line.*
   cover, once, and comes back. No shot without a lit gun, none begun from off the screen.
 - **Links:** https://xletof.github.io/crix/?gunners=g2 ; a plain link has none of it. Seam `src/squad/` (`nav.js`, `squad.js`) from `spawnEnemyAt`; `Enemy.js` untouched; swarmlings, nemeses and every other role untouched.
 - **Cost:** 1.1 to 1.5 µs a man a tick, today's 1.4; 24 men at once 0.2% of a frame (this container, not a phone).
-- **Numbers, method, what is not checked:** `docs/evidence/squad-g2/README.md`. **Test:** `tests/smoke-squad.mjs`. **Subsystem notes:** `docs/engineering/enemies.md`, "The squad".
+- **Numbers, method, checks, what is not checked:** `docs/evidence/squad-g2/README.md`. The full suite was not run. **Test:** `tests/smoke-squad.mjs`. **Films** of the staged scenes, before and after: `tests/film-squad.mjs`; the HUMAN
+  asked to watch them on one private page, newest on top, which the HUMAN has. **Subsystem notes:** `docs/engineering/enemies.md`, "The squad".
 
 ### G1 — THE GUNNERS THAT STOOD STILL WHEN THE PLAYER HID (2027-01-02) — PLAYED, HUMAN VERDICT: NOT FIXED. Superseded by G2; `?gunners=g1` stays as a comparison
 
