@@ -10,7 +10,8 @@
 | Marksman stuck recovery B | **HUMAN-APPROVED / FROZEN (2026-11-03)** in the integrated configuration; A (`prog`) not approved | `marksmanStuck=early` — **default since R1** |
 | Marksman T1 tactical engagement (`0b772cf`) | HUMAN-APPROVED / FROZEN | `marksmanAngle=1` — **default since R1** |
 | Free-Bulwark T2 tactical engagement (`37135c9`) | HUMAN-APPROVED / FROZEN | `bulwarkAngle=1` — **default since R1** |
-| G1, the planted-shot release (Gunner, Rifleman) | CANDIDATE, 2027-01-02, awaiting the phone verdict | `gunners=g1` — opt-in |
+| G2, the squad (Gunner, Rifleman: `src/squad/`) | CANDIDATE, 2027-01-02, awaiting the phone verdict | `gunners=g2` — opt-in |
+| G1, the planted-shot release (Gunner, Rifleman) | HUMAN verdict 2027-01-02: not fixed; superseded by G2, kept for comparison | `gunners=g1` — opt-in |
 | Shared stuck-detection correction for other roles | audit done, correction NOT authorized | — |
 
 R1 (2026-11-03) made the HUMAN-approved integrated configuration — all seven
@@ -456,6 +457,19 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   - **IT PUBLISHES `_angDest`**, the same claim field T1 publishes, so with
     both flags T1 Marksmen avoid a Bulwark's destination — by design, through
     T1's existing generic read; T1's own code is byte-identical.
+
+### The squad (G2, `?gunners=g2`, `src/squad/`)
+
+- **Two questions, two tests.** "Can he shoot from there" is sight; "can he walk there" is the floor. The frozen legs (`_scoreSpot`) ask sight for both, and a hole in the floor lets sight through: that is how a Gunner walks into a pit's edge for a
+  minute. `Nav.sight` is `_hasLOS` answer for answer (the smoke asks both 240,000 times); `Nav.clear` is the body's.
+- **`nav.js` is exact, not a grid.** Boxes grown by the body, walks bend only at grown corners, 28 to 56 a room. Building is 0.03 to 0.1 ms once compiled; a walk is 2 to 5 µs. Three things it has to survive: a body pressed to a wall (closer than it would
+  choose to walk), a body put down INSIDE a box (the Hangar's own opening does it), and corners set 1 px outside the grown box, so "a corner straight ahead is no use" needs 8 px of slack or a walk is lost.
+- **An Elite's wall body is 42 px, not its 30 px bullet radius** (`sourceWidth / 2 * _baseScale`). One map per body, shared by the squad, rebuilt when `losRects` or `__pits` is a new object. Pits arrive after the room's own enemies.
+- **Measure being boxed in, not standing still.** G1 passed its own test while men paced 2 px at a crate. `tests/diag-squad.mjs`: the longest spell without a line inside a 40 px circle (`boxed`), and with or without one (`parked`).
+- **Left and right round a crate are equally short when the player circles it**, so a man flips between them unless turning back costs something (110 px a right angle, 220 about-face).
+- **The glow reads the shot's own clock** (`_weaponFx.tick` is wrapped: `chargeT = 300 - fireCd`). Anything else goes dark under a hit's stagger.
+- **Off the screen or on the run he readies the shot but does not start it**: `fireCd` may run to 300 and waits there. Holding it altogether cost a tenth of their fire.
+- **`_dest` is still published**, because T1 and T2 read it to keep clear of him.
 
 ### The planted shot (G1, `?gunners=g1`, `systems/gunnerRelease.js`)
 
