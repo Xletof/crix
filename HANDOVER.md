@@ -30,6 +30,8 @@ command, fix the line.*
 - **Both halves of the defect confirmed.** Longest standstill 52.2 s today, 3.0 s with it (that one an Elite pressed on a crate, another frozen quirk). Shots after a cut line came unlit 398 times of 403; now 1 of 40.
 - **Links:** https://xletof.github.io/crix/?gunners=g1 ; a plain link has none of it. Seam `src/systems/gunnerRelease.js`; `Enemy.js` untouched, no new random draw.
 - **Numbers, method, what was left alone:** `docs/evidence/gunners-g1/README.md`. **Test:** `tests/smoke-gunners.mjs`. **Asked of the HUMAN:** does it play right, and does it go live for everyone.
+- **Checks:** `smoke-gunners` 72 of 72 (its five sections run apart). The production bundle was played on an emulated phone from the title to a death: no error. Pass: `default` 43, `feel` 114, `motion-m1` 82, `carry` 102, `bulwark` 92,
+  `roster-gunner` 72, `gait-v2` 16, `move-v2` 9, `restart`, `encounters`, `leak`, the scope ledger, the build. `stuck-audit` 37 of 40: the same three "only these files changed since 04cd882" claims fail on `9835ab3`. The full suite was not run. No phone was used.
 ### THE MOVE STICK, HIS FEET, THE RED SUPER KEY AND THE BLADE KEY — HUMAN-APPROVED / FROZEN 🔒, LIVE FOR EVERYONE (2027-01-01)
 
 > "All perfect put it all live and the session should close with crix handoff" (HUMAN, after playing `?feel=f1`, answering "should the stick, the new movement and both buttons go live?"; sent to this session with their Allow, 21:57Z.)
