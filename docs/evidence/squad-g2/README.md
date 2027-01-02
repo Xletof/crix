@@ -53,9 +53,9 @@ goal weighed first so most others drop at the first sum. The room's map: up to 3
 ## Checks, 2027-01-02
 
 - `smoke-squad` 58 of 58. Section 7: the plain link, `?look=r1`, `?baseline=legacy` and `?gunners=g1` are `570c798` tick for tick and draw for draw.
-- Pass: `gunners` 72 (20 of them fail beside other suites, none alone), `default` 43, `feel` 114, `carry` 102, `bulwark` 92, `roster-gunner` 72, `gait-v2` 16, `move-v2` 9, `restart` 16, `encounters` 25, `leak`, `enemy-frozen`, the scope ledger, the build.
+- Pass: `gunners` 72 (20 of them fail beside other suites, none alone), `default` 43, `feel` 114, `motion-m1` 82, `carry` 102, `bulwark` 92, `roster-gunner` 72, `gait-v2` 16, `move-v2` 9, `restart` 16, `encounters` 25, `leak`, `enemy-frozen`, the scope ledger, the build.
 - Fail, and fail the same on `570c798`: `integration-r0` 42 of 47 (section 7 against `2ab24af`, same ticks, same draws), `marksman-angle` 49 of 50 ("no stop-go", 2 over 13 episodes), `stuck-audit` 37 of 40 (its "only these files changed" claims).
-- The production bundle played by taps on an emulated phone: no error. Not run: the full suite.
+- The live page (`FRIX` at `74707e9`) played by taps on an emulated phone, with and without the flag: no error. Not run: the full suite.
 
 `tests/film-squad.mjs` films the staged scenes with path, spot and state drawn on the copy.
 
