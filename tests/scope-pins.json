@@ -123,8 +123,8 @@
       "minus": 466
     },
     "src/scenes/GameScene.js": {
-      "sha256": "ea1b86b38e9182c2577a3642c1e65b6f1ca780cd08f2e4cf25179378a195709a",
-      "plus": 10,
+      "sha256": "cbecd2771ab631340ca702f0c7e43a7489ec300e0cab6161a1027c795489d318",
+      "plus": 13,
       "minus": 1
     },
     "src/scenes/IntroScene.js": {
@@ -196,6 +196,14 @@
       "new": true,
       "sha256": "76857d0f4377684fbf4d5a0437470d8da340f2d7ed5a89e541445130347fc6c2"
     },
+    "src/squad/nav.js": {
+      "new": true,
+      "sha256": "e10ae6fb838e65e79d016bf3a605d31987a1ce6e8d53351514e05209e1f73429"
+    },
+    "src/squad/squad.js": {
+      "new": true,
+      "sha256": "b11ed5676f82d3ad2484faba0d1b472c7e1c5a865fd55c19be70ad4970095def"
+    },
     "src/systems/DashButton.js": {
       "sha256": "81ca966fbe44802b1d23da9b7c05a148d4b21aa4809151b50dc9281b92a10e19",
       "plus": 23,
@@ -246,8 +254,8 @@
       "sha256": "8b6c3af78579b1c9401cebc428d602a7e3ee21788bcd361cf4919e1e546f5fd9"
     },
     "src/systems/debug.js": {
-      "sha256": "34124d20fd51cbd75245cef9e88fb46061a0cef47cbd0ae5a3269d3b88369166",
-      "plus": 114,
+      "sha256": "9f2d3f302acb263aefceed3115d056bc9ea3de763e7021ea144da58c2cccc22f",
+      "plus": 121,
       "minus": 1
     },
     "src/systems/engFlags.js": {

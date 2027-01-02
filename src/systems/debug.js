@@ -485,6 +485,12 @@ let gunnerRelease = false;
 export function setGunnerRelease(on) { gunnerRelease = !!on; }
 export function isGunnerRelease() { return gunnerRelease; }
 
+// `?gunners=g2` — Gunners and Riflemen that find a way round cover, work in pairs and react (HUMAN brief, 2027-01-02;
+// src/squad/). Opt-in and on ordinary movement-v2.2 men only, like `g1`, whose rule it contains.
+let squadOn = false;
+export function setSquad(on) { squadOn = !!on; }
+export function isSquad() { return squadOn; }
+
 // `?gait=v2` — the corrected roster-v1 LOCOMOTION PRESENTATION (anatomy gait,
 // distance-driven cadence, retreat / strafe playback). Presentation only: it
 // repaints the roster-v1 leg frames and picks the displayed frame after the
@@ -564,6 +570,7 @@ export function applyGameplayFlags(params) {
   const ba = v('bulwarkAngle');
   if (ba === '1') setBulwarkAngle(true); else if (OFF.has(ba)) setBulwarkAngle(false);
   setGunnerRelease(params.get('gunners') === 'g1');
+  setSquad(params.get('gunners') === 'g2');
 }
 applyGameplayBaseline('production');
 

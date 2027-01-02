@@ -34,7 +34,7 @@ import { pickLine, nemesisContext, vaderContext } from '../data/nemesisDialogue.
 import {
   isDialogueMuted, getDuelRequest, setDuelRequest, areMoveNamesMuted,
   isEncDebug, getEncForce, isChampDebug, getChampWhich, isCapTel, isB0, getB1Variant, getB2Variant, isChampPlacementOff, isVanguardScreenOff, isVanguardFrontOff,
-  isShowColliders, isMoveV2, isMoveV21, isMoveV22, isGaitV2, getBulwarkStuck, getMarksmanStuck, isMarksmanAngle, isBulwarkAngle, isGunnerRelease,
+  isShowColliders, isMoveV2, isMoveV21, isMoveV22, isGaitV2, getBulwarkStuck, getMarksmanStuck, isMarksmanAngle, isBulwarkAngle, isGunnerRelease, isSquad,
   isVisualPilotV2, getVisualPilot,
 } from '../systems/debug.js';
 import { installBulwarkStuck } from '../systems/bulwarkStuck.js';
@@ -42,6 +42,7 @@ import { installMarksmanStuck } from '../systems/marksmanStuck.js';
 import { installMarksmanAngle } from '../systems/marksmanAngle.js';
 import { installBulwarkAngle } from '../systems/bulwarkAngle.js';
 import { installGunnerRelease } from '../systems/gunnerRelease.js';
+import { enlist } from '../squad/squad.js';
 import { attachTelegraphs } from '../systems/Telegraph.js';
 import { attachHazards } from '../systems/Hazard.js';
 import { attachCaptainTelemetry } from '../systems/CaptainTelemetry.js';
@@ -2090,6 +2091,8 @@ export class GameScene extends Phaser.Scene {
       if (isMoveV22()) enemy._v22 = true;
       // `?gunners=g1` (opt-in): a warned shot whose line is cut is dropped instead of planting him for good
       if (isMoveV22() && isGunnerRelease()) installGunnerRelease(enemy);
+      // `?gunners=g2` (opt-in): he finds a way round cover, works with his mates and reacts (src/squad/)
+      if (isMoveV22() && isSquad()) enlist(enemy);
     }
     // `?bulwarkStuck=prog|early` — the Phase 3B CANDIDATE stuck recovery, on
     // the ordinary Bulwark only (free, VANGUARD screen and opening pair,
