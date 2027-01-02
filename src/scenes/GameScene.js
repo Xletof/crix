@@ -34,13 +34,14 @@ import { pickLine, nemesisContext, vaderContext } from '../data/nemesisDialogue.
 import {
   isDialogueMuted, getDuelRequest, setDuelRequest, areMoveNamesMuted,
   isEncDebug, getEncForce, isChampDebug, getChampWhich, isCapTel, isB0, getB1Variant, getB2Variant, isChampPlacementOff, isVanguardScreenOff, isVanguardFrontOff,
-  isShowColliders, isMoveV2, isMoveV21, isMoveV22, isGaitV2, getBulwarkStuck, getMarksmanStuck, isMarksmanAngle, isBulwarkAngle,
+  isShowColliders, isMoveV2, isMoveV21, isMoveV22, isGaitV2, getBulwarkStuck, getMarksmanStuck, isMarksmanAngle, isBulwarkAngle, isGunnerRelease,
   isVisualPilotV2, getVisualPilot,
 } from '../systems/debug.js';
 import { installBulwarkStuck } from '../systems/bulwarkStuck.js';
 import { installMarksmanStuck } from '../systems/marksmanStuck.js';
 import { installMarksmanAngle } from '../systems/marksmanAngle.js';
 import { installBulwarkAngle } from '../systems/bulwarkAngle.js';
+import { installGunnerRelease } from '../systems/gunnerRelease.js';
 import { attachTelegraphs } from '../systems/Telegraph.js';
 import { attachHazards } from '../systems/Hazard.js';
 import { attachCaptainTelemetry } from '../systems/CaptainTelemetry.js';
@@ -2087,6 +2088,8 @@ export class GameScene extends Phaser.Scene {
       if (isMoveV21()) { this.__laneN = ((this.__laneN ?? -1) + 1) % 3; enemy._lane = this.__laneN - 1; }
       // v2.2: each leg chooses and publishes a firing spot instead
       if (isMoveV22()) enemy._v22 = true;
+      // `?gunners=g1` (opt-in): a warned shot whose line is cut is dropped instead of planting him for good
+      if (isMoveV22() && isGunnerRelease()) installGunnerRelease(enemy);
     }
     // `?bulwarkStuck=prog|early` — the Phase 3B CANDIDATE stuck recovery, on
     // the ordinary Bulwark only (free, VANGUARD screen and opening pair,

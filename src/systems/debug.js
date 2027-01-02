@@ -478,6 +478,13 @@ let bulwarkAngle = false;
 export function setBulwarkAngle(on) { bulwarkAngle = !!on; }
 export function isBulwarkAngle() { return bulwarkAngle; }
 
+// `?gunners=g1` — G1, the planted-shot release (HUMAN brief, 2027-01-02) for the ORDINARY v2.2 GUNNER AND RIFLEMAN ONLY
+// (see systems/gunnerRelease.js): a warned shot whose line is cut is dropped, he walks on, and the next shot gets a whole
+// warning. Gameplay, OPT-IN, in neither baseline; does not decide the look (systems/look.js). Needs `move=v22`.
+let gunnerRelease = false;
+export function setGunnerRelease(on) { gunnerRelease = !!on; }
+export function isGunnerRelease() { return gunnerRelease; }
+
 // `?gait=v2` — the corrected roster-v1 LOCOMOTION PRESENTATION (anatomy gait,
 // distance-driven cadence, retreat / strafe playback). Presentation only: it
 // repaints the roster-v1 leg frames and picks the displayed frame after the
@@ -556,6 +563,7 @@ export function applyGameplayFlags(params) {
   if (ma === '1') setMarksmanAngle(true); else if (OFF.has(ma)) setMarksmanAngle(false);
   const ba = v('bulwarkAngle');
   if (ba === '1') setBulwarkAngle(true); else if (OFF.has(ba)) setBulwarkAngle(false);
+  setGunnerRelease(params.get('gunners') === 'g1');
 }
 applyGameplayBaseline('production');
 

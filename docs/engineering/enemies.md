@@ -10,6 +10,7 @@
 | Marksman stuck recovery B | **HUMAN-APPROVED / FROZEN (2026-11-03)** in the integrated configuration; A (`prog`) not approved | `marksmanStuck=early` — **default since R1** |
 | Marksman T1 tactical engagement (`0b772cf`) | HUMAN-APPROVED / FROZEN | `marksmanAngle=1` — **default since R1** |
 | Free-Bulwark T2 tactical engagement (`37135c9`) | HUMAN-APPROVED / FROZEN | `bulwarkAngle=1` — **default since R1** |
+| G1, the planted-shot release (Gunner, Rifleman) | CANDIDATE, 2027-01-02, awaiting the phone verdict | `gunners=g1` — opt-in |
 | Shared stuck-detection correction for other roles | audit done, correction NOT authorized | — |
 
 R1 (2026-11-03) made the HUMAN-approved integrated configuration — all seven
@@ -17,7 +18,8 @@ above — the gameplay baseline of the default game (`systems/debug.js`, THE GAM
 `?baseline=legacy` is the pre-R1 game; `?<flag>=off` turns one switch off. No
 module or parameter changed in the rollout, and none may change without new
 human authorization. The v2.2 planted-shot deadlock (register #6) ships with the
-default as a known defect; G1 is its proposed, unauthorized correction.
+default as a known defect; G1 (`?gunners=g1`) is its correction, opt-in until the HUMAN
+approves it.
 
 ## Invariants
 
@@ -454,6 +456,14 @@ Entries under the headings below were migrated from the root `CLAUDE.md` as it s
   - **IT PUBLISHES `_angDest`**, the same claim field T1 publishes, so with
     both flags T1 Marksmen avoid a Bulwark's destination — by design, through
     T1's existing generic read; T1's own code is byte-identical.
+
+### The planted shot (G1, `?gunners=g1`, `systems/gunnerRelease.js`)
+
+- **`fireCd` moves only with a line, and that is the cheapest line test there is.** The seam wraps `_maybeFireAt` and compares `fireCd` before and after: no
+  ray of its own, no draw. Unchanged = blind this tick.
+- **The glow has its own clock.** `_weaponFx.charge(300)` runs on the scene's delta and dies at 360 ms whatever the shot does. Anything that holds `fireCd`
+  back (a cut line, a hit's stagger) leaves the shot unlit. G1 pauses the glow in a flicker and puts it out with a dropped shot; the stagger case stays as shipped.
+- **After a drop `fireCd` waits at 300 ms plus this tick's delta**, so the first tick with a line lands on exactly 300 and the warning is whole at any frame rate.
 
 ### Visual Identity V2 swarmling (`?visualPilot=v2`, a candidate — not approved)
 

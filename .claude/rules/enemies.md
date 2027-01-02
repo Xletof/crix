@@ -9,6 +9,8 @@ paths:
   - "src/systems/shieldContact.js"
   - "src/systems/roster*.js"
   - "src/systems/gunnerMuzzle.js"
+  - "src/systems/gunnerRelease.js"
+  - "tests/*gunners*.mjs"
   - "src/data/rosterArt.js"
   - "tests/*bulwark*.mjs"
   - "tests/*marksman*.mjs"
@@ -32,6 +34,7 @@ Approvals are in `HANDOVER.md` §0.
   T1 (`marksmanAngle=1`), Bulwark T2 (`bulwarkAngle=1`). `?baseline=legacy` is
   the pre-R1 game. Not approved: `*Stuck=prog`. Do not change any of their
   parameters or the default without a human instruction.
+- G1 (`?gunners=g1`, `gunnerRelease.js`) is an opt-in candidate awaiting the HUMAN's phone verdict; test `tests/smoke-gunners.mjs`.
 - `firingSpot.js` is shared with T1: prove T1 byte-equivalent after any change.
 - Prove flag-off identity (`baseline=legacy`, flag off) against the previous
   build with the seeded replays; prove `?look=r1` and the plain link unchanged too.
